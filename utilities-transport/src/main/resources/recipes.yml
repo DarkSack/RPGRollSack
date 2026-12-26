@@ -1,6 +1,7 @@
-# Recetas de mesa de RPGRoll-Utilities-Transport que no son de un bloque: la tarjeta del filtro. Se aplican con /rpgu reload.
+# Recetas de mesa de RPGRoll-Utilities-Transport que no son de un bloque: la tarjeta del filtro y el medidor. Se aplican con /rpgu reload.
 # El formato es el de recipes.yml de RPGRoll-Utilities, que es también quien fija la energía de cada nivel.
 # Las tuberías y sus piezas están en blocks/, un archivo por bloque.
 # Al actualizar el plugin, este archivo recibe solo lo nuevo; lo que cambies o borres se queda como lo dejes.
 recipes:
   filter_advanced: {tier: 2, ingredients: {circuit_advanced: 1, PAPER: 4, HOPPER: 1}}
+  flow_meter: {tier: 1, ingredients: {COPPER_INGOT: 2, GLASS_PANE: 1, circuit_basic: 1, REDSTONE: 2}}

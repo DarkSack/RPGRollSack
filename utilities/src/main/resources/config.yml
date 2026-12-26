@@ -31,3 +31,7 @@ blocks:
   energy-multiplier: 1.0
   # Multiplica el tiempo (ticks) de las máquinas de blocks/ y de sus recetas; se redondea al más cercano.
   time-multiplier: 1.0
+
+effects:
+  # Un destello donde un extractor o un insertador mueve algo; se apaga solo si el servidor va justo.
+  pipes: true

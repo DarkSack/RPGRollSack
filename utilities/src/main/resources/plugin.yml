@@ -15,6 +15,9 @@ permissions:
   rpgutilities.energy.use:
     description: Usar el medidor de energía
     default: true
+  rpgutilities.transport.use:
+    description: Usar el medidor de flujo
+    default: true
   rpgutilities.machine.place:
     description: Colocar dispositivos
     default: true

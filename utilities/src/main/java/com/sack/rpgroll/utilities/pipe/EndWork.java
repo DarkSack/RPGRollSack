@@ -37,6 +37,12 @@ public final class EndWork {
     /** Lo que sigue encendido desde lo último que movió: sin esto parpadearía con cada pausa, y cada cambio se guarda. */
     private static final int LIT = 60;
 
+    /** Aviso de lo que sale de un cofre o entra en él. */
+    @FunctionalInterface
+    public interface Moved {
+        void moved(Device end, int items, boolean out);
+    }
+
     private static final class State {
         long next;
         int rest = REST;
@@ -53,16 +59,18 @@ public final class EndWork {
     private final WorldAccess world;
     private final Supplier<RecipeItems> items;
     private final Stacks stacks;
+    private final Moved moved;
     private final Map<Device, State> states = new WeakHashMap<>();
 
     public EndWork(ChestStore chests, Supplier<PipeRoutes> routes, ChestPermit permit, WorldAccess world,
-                   Supplier<RecipeItems> items, Stacks stacks) {
+                   Supplier<RecipeItems> items, Stacks stacks, Moved moved) {
         this.chests = chests;
         this.routes = routes;
         this.permit = permit;
         this.world = world;
         this.items = items;
         this.stacks = stacks;
+        this.moved = moved;
     }
 
     // --- Lo que se elige en su menú ---
@@ -148,6 +156,7 @@ public final class EndWork {
             if (in < n) nowhere.add(s);
             left -= in;
         }
+        if (left < t.rate()) moved.moved(d, t.rate() - left, true);
         return left < t.rate() ? Why.WORKING : !any ? Why.EMPTY : wanted ? Why.FULL : Why.FILTERED;
     }
 
@@ -180,7 +189,10 @@ public final class EndWork {
                 }
                 int in = chests.insert(at, some, simulate);
                 if (!simulate) st.full = in == 0;
-                if (!simulate && in > 0) st.lit = world.now() + LIT;
+                if (!simulate && in > 0) {
+                    st.lit = world.now() + LIT;
+                    moved.moved(d, in, false);
+                }
                 return in;
             }
         };

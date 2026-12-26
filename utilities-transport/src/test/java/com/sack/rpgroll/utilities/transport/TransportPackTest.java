@@ -80,6 +80,15 @@ class TransportPackTest {
         }
     }
 
+    /** Los fondos de sus cuatro menús, que son de la base. */
+    @Test void everyMenuHasItsBackground() throws IOException {
+        for (String id : List.of("end_extractor", "end_inserter", "end_node", "pipe_network")) {
+            String file = read(ASSETS.resolve("font/menus/" + id + ".json")).getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString();
+            assertEquals(NS + ":menus/" + id + ".png", file);
+            assertTrue(Files.isRegularFile(ASSETS.resolve("textures/menus/" + id + ".png")), id);
+        }
+    }
+
     @Test void nothingIsAlsoInTheOtherPacks() throws IOException {
         Path root = Path.of("src/main/resources/resourcepack/assets");
         try (Stream<Path> s = Files.walk(root)) {

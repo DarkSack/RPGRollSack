@@ -12,6 +12,9 @@ import com.sack.rpgroll.utilities.device.DeviceRow;
 import com.sack.rpgroll.utilities.device.DeviceService;
 import com.sack.rpgroll.utilities.energy.EnergyService;
 import com.sack.rpgroll.utilities.math.SafeMath;
+import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.pipe.PipeStats;
+import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.UtilitiesScheduler;
@@ -97,6 +100,8 @@ public final class RpguAdminCommands {
     private final Executor main;
     private final Host host;
     private EnergyService energy;
+    private DeviceGrid pipes;
+    private PipeStats pipeStats;
     /** Ítems de {@code give} que no son dispositivos (la batería portátil); cada llamada crea uno nuevo. */
     private final Map<String, Supplier<ItemStack>> extras = new java.util.LinkedHashMap<>();
 
@@ -219,6 +224,12 @@ public final class RpguAdminCommands {
         this.energy = energy;
     }
 
+    /** Las redes de tuberías, para {@code admin network inspect}. */
+    public void pipes(DeviceGrid pipes, PipeStats stats) {
+        this.pipes = pipes;
+        this.pipeStats = stats;
+    }
+
     private void admin(CommandSender s, String[] a) {
         String what = a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT);
         if (energy != null && what.equals("energy")) {
@@ -279,7 +290,13 @@ public final class RpguAdminCommands {
         Block b = p.getTargetBlockExact(5);
         BlockPos pos = b == null ? null : BlockPos.of(b);
         List<EnergyService.NetworkInfo> nets = pos == null ? List.of() : energy.networksAt(pos);
+        Pipes.View tubes = pos == null || pipes == null ? null : Pipes.view(pipes, pos);
+        if (tubes != null) {
+            lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "machines", tubes.machines(),
+                    "moved", tubes.ends().stream().mapToInt(pipeStats::lastMinute).sum());
+        }
         if (nets.isEmpty()) {
+            if (tubes != null) return;
             lang.send(s, "energy.admin.network.none");
             return;
         }

@@ -166,6 +166,57 @@ menu:
     hint: "&7Marque itens na fileira de cima; não são gastos. Sem marcas, recolhe tudo."
     mode_hint: "&7Clique para mudar."
     full: "&cNão cabem mais itens com dados neste filtro. Tire alguma marca."
+  end:
+    only: "&eSó passa o marcado"
+    except: "&ePassa tudo menos o marcado"
+    marks_hint: "&7Marque itens acima; não são gastos. Sem marcas, passa tudo."
+    choose_hint: "&7Clique direito em uma marca: sua quantidade e o que se confere."
+    turns: "&eDivisão: &fpor turnos"
+    turns_hint: "&7Um destino de cada vez."
+    balanced: "&eDivisão: &fequilibrada"
+    balanced_hint: "&7Ao destino que tem menos daquilo."
+    priority: "&ePrioridade: &f{priority}"
+    priority_high: "alta"
+    priority_normal: "normal"
+    priority_low: "baixa"
+    priority_hint: "&7Em alta recebe antes de todos; em baixa, o que ninguém mais quis."
+    card: "&eCartão de filtro avançado"
+    card_hint: "&7Coloque aqui: 27 marcas, cada uma com quantidade e o que se confere."
+    front_hint: "&7Seu baú tem que estar ali. Clique para girar."
+    part_name: "&eNome: &f{mode}"
+    part_enchantments: "&eEncantamentos: &f{mode}"
+    part_wear: "&eDesgaste: &f{mode}"
+    checked: "tem que coincidir"
+    ignored: "tanto faz"
+    amount_none: "&eQuantidade: &fsem limite"
+    amount_keep: "&eDeixa no baú: &f{number}"
+    amount_limit: "&eNão passa de: &f{number}"
+    amount_both: "&eMantém no baú: &f{number}"
+    amount_hint: "&7Clique esquerdo: 1 a mais. Clique direito: 1 a menos."
+    amount_fast: "&7Com Shift, de 64 em 64."
+    moved: "&7Último minuto: &f{count} &7itens"
+    why:
+      working: "&aTrabalhando"
+      ready: "&aPronto para receber"
+      empty: "&eSeu baú está vazio"
+      full: "&eNão há espaço em nenhum destino"
+      chest_full: "&eSeu baú está cheio"
+      filtered: "&eO filtro não deixa passar o que há"
+      no_signal: "&eParado pelo sinal de redstone"
+      no_permission: "&cSeu dono não pode quebrar esse baú"
+      no_chest: "&cNão há um baú na frente"
+      locked: "&cSeu baú está trancado ou tem saque fechado"
+      waiting: "&eO baú está em um chunk não carregado"
+  pipe_network:
+    title: "Rede de tubos"
+    info: "&eEsta rede"
+    pipes: "&7Tubos: &f{count}"
+    ends: "&7Extratores, insersores e nós: &f{count}"
+    machines: "&7Máquinas: &f{count}"
+    end: "&e{type}"
+    at: "&7Em &f{x} {y} {z}"
+    previous: "&ePágina anterior"
+    next: "&ePróxima página"
   detector:
     counts: "&eConta: &f{what}"
     players: "Jogadores"
@@ -376,6 +427,10 @@ rpgu:
     removed: "&a{player} não é mais de confiança."
 backup:
   mysql: "Com MySQL use mysqldump; as cópias integradas são só de SQLite."
+pipe:
+  no_permission: "&cVocê não tem permissão para usar o medidor de fluxo."
+  closed: "&eEsse interruptor está fechado: não une nenhuma rede."
+  network: "&6Tubos: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7itens"
 energy:
   meter:
     network: "&6Rede {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, passagem &f{throughput} RE/t"
@@ -398,6 +453,8 @@ energy:
 item:
   energy_meter:
     name: "Medidor de energia"
+  flow_meter:
+    name: "Medidor de fluxo"
   battery_portable:
     name: "Bateria portátil"
   device:

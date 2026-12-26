@@ -166,6 +166,57 @@ menu:
     hint: "&7Mark items in the row above; they are not used up. With no marks, it collects everything."
     mode_hint: "&7Click to change."
     full: "&cThis filter cannot hold more items with data. Remove a mark."
+  end:
+    only: "&eOnly marked items pass"
+    except: "&eEverything but marked items passes"
+    marks_hint: "&7Mark items above; they are not used up. With no marks, everything passes."
+    choose_hint: "&7Right click a mark: its amount and what is checked."
+    turns: "&eSharing: &ftaking turns"
+    turns_hint: "&7One destination at a time."
+    balanced: "&eSharing: &fbalanced"
+    balanced_hint: "&7To the destination with the least of it."
+    priority: "&ePriority: &f{priority}"
+    priority_high: "high"
+    priority_normal: "normal"
+    priority_low: "low"
+    priority_hint: "&7High receives before anyone else; low takes what nobody else wanted."
+    card: "&eAdvanced filter card"
+    card_hint: "&7Put it here: 27 marks, each with an amount and what is checked."
+    front_hint: "&7Its chest must be there. Click to turn it."
+    part_name: "&eName: &f{mode}"
+    part_enchantments: "&eEnchantments: &f{mode}"
+    part_wear: "&eWear: &f{mode}"
+    checked: "must match"
+    ignored: "any"
+    amount_none: "&eAmount: &fno limit"
+    amount_keep: "&eKeeps in the chest: &f{number}"
+    amount_limit: "&eUp to: &f{number}"
+    amount_both: "&eHolds in the chest: &f{number}"
+    amount_hint: "&7Left click: 1 more. Right click: 1 less."
+    amount_fast: "&7With Shift, 64 at a time."
+    moved: "&7Last minute: &f{count} &7items"
+    why:
+      working: "&aWorking"
+      ready: "&aReady to receive"
+      empty: "&eIts chest is empty"
+      full: "&eNo room at any destination"
+      chest_full: "&eIts chest is full"
+      filtered: "&eThe filter blocks what is there"
+      no_signal: "&eStopped by the redstone signal"
+      no_permission: "&cIts owner cannot break that chest"
+      no_chest: "&cThere is no chest in front of it"
+      locked: "&cIts chest is locked or has unopened loot"
+      waiting: "&eThe chest is in an unloaded chunk"
+  pipe_network:
+    title: "Pipe network"
+    info: "&eThis network"
+    pipes: "&7Pipes: &f{count}"
+    ends: "&7Extractors, inserters and nodes: &f{count}"
+    machines: "&7Machines: &f{count}"
+    end: "&e{type}"
+    at: "&7At &f{x} {y} {z}"
+    previous: "&ePrevious page"
+    next: "&eNext page"
   detector:
     counts: "&eCounts: &f{what}"
     players: "Players"
@@ -376,6 +427,10 @@ rpgu:
     removed: "&a{player} is no longer trusted."
 backup:
   mysql: "With MySQL use mysqldump; built-in backups are SQLite only."
+pipe:
+  no_permission: "&cYou do not have permission to use the flow meter."
+  closed: "&eThat switch is closed: it joins no network."
+  network: "&6Pipes: &f{pipes}&7, ends &f{ends}&7, machines &f{machines}&7, last minute &f{moved} &7items"
 energy:
   meter:
     network: "&6Network {id}: &f{nodes} &7devices, charge &f{stored} / {capacity} RE&7, moved &f{moved} RE&7, throughput &f{throughput} RE/t"
@@ -398,6 +453,8 @@ energy:
 item:
   energy_meter:
     name: "Energy meter"
+  flow_meter:
+    name: "Flow Meter"
   battery_portable:
     name: "Portable battery"
   device:

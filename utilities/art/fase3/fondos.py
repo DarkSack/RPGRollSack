@@ -15,7 +15,7 @@ cámbiala también en el menú. El de los dispositivos va por número de filas (
 
 Los de las máquinas (machine_<id>) van al pack de RPGRoll-Utilities-Machines: la misma distribución para todas
 (MachineMenu) y una banda del color de cada una. machine_generic, con la banda gris, va en el de la base: es el fondo de
-un bloque de blocks/ que no trae el suyo (Fase 4B-1).
+un bloque de blocks/ que no trae el suyo (Fase 4B-1). Los de las tuberías van al de RPGRoll-Utilities-Transport.
 
 Los de la 4B-2 llevan fluidos. Las máquinas tienen sus ranuras de serie, los depósitos que usan (con tubo y marco del
 color de la máquina) y los dos huecos de cubo, con la silueta de un cubo lleno y la de uno vacío: se ven mientras no hay
@@ -26,7 +26,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2 y el de fase4e.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e y el de fase5a.
 """
 import json
 import sys
@@ -37,6 +37,7 @@ NS = 'rpgroll_utilities'
 ASSETS = Path('src') / 'main' / 'resources' / 'resourcepack' / 'assets' / NS
 OUT = Path(__file__).resolve().parents[2] / ASSETS
 OUT_MACHINES = Path(__file__).resolve().parents[3] / 'utilities-machines' / ASSETS
+OUT_TRANSPORT = Path(__file__).resolve().parents[3] / 'utilities-transport' / ASSETS
 
 
 def rng(a, b):
@@ -109,6 +110,11 @@ WORLD_MACHINES = {'mechanical_miner': ((184, 84, 42), 0, 6, [], False, True), 'b
 BIG_MACHINES = {'furnace_industrial': ((184, 84, 42), 6, 6, []), 'multiblock_refinery': ((56, 74, 144), 1, 6, TANKS),
                 'multiblock_processor': ((88, 184, 140), 6, 6, [28]), 'multiblock_assembler': ((207, 192, 152), 6, 6, [])}
 DETECTOR = (212, 44, 48)
+# Los de Transport (EndMenu y NetMenu), con el color de su modelo: arriba, lo de la marca elegida; tres filas de marcas; abajo, cómo
+# reparte (38), con qué prioridad recibe (39), la tarjeta (41), redstone (43) y frente (44).
+ENDS = {'end_extractor': ((216, 104, 28), [38]), 'end_inserter': ((44, 120, 200), [39]), 'end_node': ((109, 74, 158), [38, 39])}
+CARD = (150, 96, 214)
+PIPES = (147, 161, 173)
 # Un solo depósito (FluidDeviceMenu): cubo, depósito y cubo; estado, dueño, info, caras y acceso.
 FLUID_DEVICE = ('forja', 3, [11, 13, 15], {}, [18, 20, 22, 24, 26])
 FLUID_DEVICES = {'tank_generic': (96, 168, 204), 'pump_generic': (64, 130, 204), 'fluid_device': (226, 150, 40)}
@@ -213,6 +219,34 @@ def detector(m, color, im):
         arrow(m, d, slot, color)
 
 
+def pipe_end(m, color, im):
+    """Las nueve marcas de siempre, con marco de su color; las dieciocho de la tarjeta y su hueco, en violeta."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    for slot in rng(9, 35) + [41]:
+        tank(m, d, slot, color if slot < 18 else CARD if slot == 41 else m.mix(CARD, m.INK, 0.45))
+    for a, b in ((1, 1), (5, 5), (7, 8)):  # lo que queda libre de la fila de arriba, de su color y sin las rayas de la familia
+        (x0, y), (x1, _) = m.slot_xy(a), m.slot_xy(b)
+        d.rectangle([x0 + 1, y - 2, x1 + 16, y + 18], fill=m.mix(color, m.INK, 0.6), outline=m.OUT)
+        d.line([(x0 + 2, y - 1), (x1 + 15, y - 1)], fill=m.mix(color, m.INK, 0.2))
+    arrow(m, d, 1, color)
+    arrow(m, d, 5, color)
+
+
+def network(m, im):
+    """Un tramo de tubería entre los dos botones de página."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=PIPES)
+    for a, b in ((46, 48), (50, 52)):
+        (x0, y), (x1, _) = m.center(a), m.center(b)
+        d.rectangle([x0 - 7, y - 3, x1 + 6, y + 2], fill=PIPES, outline=m.OUT)
+        d.line([(x0 - 6, y - 2), (x1 + 5, y - 2)], fill=m.mix(PIPES, (255, 255, 255), 0.5))
+        for x in (x0 - 8, (x0 + x1) // 2 - 1, x1 + 5):
+            d.rectangle([x, y - 5, x + 2, y + 4], fill=(184, 134, 42), outline=m.OUT)
+
+
 def pattern(m, im):
     """La flecha del patrón a lo que se fabrica."""
     from PIL import ImageDraw
@@ -260,6 +294,10 @@ def main(maquinas, preview_dir):
         big[f'machine_{k}'] = ((kind, rows, content, icons, slots + [48]), OUT_MACHINES,
                                partial(plan, m, partial(wet, m, color, tanks) if tanks else partial(machine, m, color), color))
     menus.update(big)
+    pipes = {k: (('forja', 6, rng(9, 35), {}, [0, 2, 3, 4, 6, 36, 41, 43, 44, 45, 47, 49, 53] + own), OUT_TRANSPORT, partial(pipe_end, m, color))
+             for k, (color, own) in ENDS.items()}
+    pipes['pipe_network'] = (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(network, m))
+    menus.update(pipes)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -283,10 +321,11 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys()), ('fase4b2', fluids.keys()),
-                       ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys())):
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys()), ('fase4b2', fluids.keys()),
+                       ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys()),
+                       ('fase5a', pipes.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
-    print(f'fondos: {len(images)} menús e invisible en {OUT} y {OUT_MACHINES}')
+    print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES} y {OUT_TRANSPORT}')
 
 
 def preview(images, out):

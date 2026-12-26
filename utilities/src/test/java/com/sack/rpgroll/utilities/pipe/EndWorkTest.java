@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static com.sack.rpgroll.utilities.pipe.PipeFixture.*;
 import static org.bukkit.Material.*;
@@ -46,6 +47,7 @@ class EndWorkTest extends EndFixture {
         for (int i = 0; i < 4; i++) tick(d);
         assertEquals(74, count(to, IRON_INGOT));
         assertTrue(chests.pending());
+        assertEquals(Map.of("sale extractor", 77, "entra inserter", 77), flow);
     }
 
     @Test void intoAMachine() {

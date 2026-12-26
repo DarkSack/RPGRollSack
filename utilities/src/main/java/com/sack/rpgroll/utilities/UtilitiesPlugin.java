@@ -66,7 +66,10 @@ import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.pipe.ChestPermit;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.pipe.EndWork;
+import com.sack.rpgroll.utilities.pipe.FlowMeter;
+import com.sack.rpgroll.utilities.pipe.PipeFx;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes;
+import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.pipe.SwitchType;
@@ -111,6 +114,8 @@ import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.gui.AdminDevicesMenu;
 import com.sack.rpgroll.utilities.gui.DeviceGui;
+import com.sack.rpgroll.utilities.gui.EndMenu;
+import com.sack.rpgroll.utilities.gui.NetMenu;
 import com.sack.rpgroll.utilities.gui.DeviceMenu;
 import com.sack.rpgroll.utilities.gui.FluidDeviceMenu;
 import com.sack.rpgroll.utilities.gui.FluidIcons;
@@ -204,6 +209,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private UtilitiesScheduler scheduler;
     private ChestStore chests;
     private EndWork ends;
+    private boolean pipeFx;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
@@ -380,8 +386,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true);
         MachineMenu.Blueprint blueprint = multiblocks(devices, displays, mutual);
         BukkitFrontWorld front = new BukkitFrontWorld();
+        PipeFx fx = new PipeFx(() -> pipeFx && scheduler.level() == DegradeLevel.NORMAL, front::now);
+        PipeStats pipeStats = new PipeStats(front::now);
         PipeRoutes[] routing = new PipeRoutes[1]; // los extremos envían por ella y ella les entrega
-        ends = new EndWork(chests, () -> routing[0], new ChestPermit(front, chests::halves), front, () -> recipeItems, Stacks.BUKKIT);
+        ends = new EndWork(chests, () -> routing[0], new ChestPermit(front, chests::halves), front, () -> recipeItems, Stacks.BUKKIT,
+                (end, items, out) -> {
+                    pipeStats.record(end, items);
+                    fx.moved(end, out);
+                });
         PipeRoutes routes = routing[0] = new PipeRoutes(pipes, mutual, devices::moved, ends::target, Stacks.BUKKIT);
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move, routes::send);
@@ -441,6 +453,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                             recipeItems, Stacks.BUKKIT, prompts, "");
                     case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
+                    case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
+                            new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
                     case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
                     case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
                     default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
@@ -458,6 +472,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var meter = new com.sack.rpgroll.utilities.energy.EnergyMeter(lang, energy, index);
         admin.extraItem(com.sack.rpgroll.utilities.energy.EnergyMeter.ID, meter::create);
         getServer().getPluginManager().registerEvents(meter, this);
+        FlowMeter flow = new FlowMeter(lang, pipes, index, (p, d) -> new NetMenu(p, d, lang, pipes, ends, pipeStats, this::stationIcon).open());
+        admin.extraItem(FlowMeter.ID, flow::create);
+        admin.pipes(pipes, pipeStats);
+        getServer().getPluginManager().registerEvents(flow, this);
         MaterialsConfig materialsConfig = MaterialsConfig.load(
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "materials.yml")), Material::isBlock,
                 // los bloques de la base se registran más abajo, con registerBlocks: sus ids de serie cuentan ya
@@ -646,8 +664,15 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     /** Pone en un config.yml de antes de la 1.1.0 los límites de extractores, insertadores y nodos; si ya los tenía, falso. */
+    private static final String FX_NOTE = "Un destello donde un extractor o un insertador mueve algo; se apaga solo si el servidor va justo.";
+
     static boolean addTransportLimits(org.bukkit.configuration.file.FileConfiguration c) {
-        if (c.contains("limits.transport-per-player", true) || c.contains("limits.transport-per-chunk", true)) return false;
+        boolean fx = !c.contains("effects.pipes", true);
+        if (fx) {
+            c.set("effects.pipes", true);
+            c.setComments("effects.pipes", java.util.List.of(FX_NOTE));
+        }
+        if (c.contains("limits.transport-per-player", true) || c.contains("limits.transport-per-chunk", true)) return fx;
         c.set("limits.transport-per-player", TRANSPORT_PLAYER);
         c.set("limits.transport-per-chunk", TRANSPORT_CHUNK);
         c.setComments("limits.transport-per-player", java.util.List.of("Extractores, insertadores y nodos de transferencia; las tuberías cuentan como cables."));
@@ -901,8 +926,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 .map(p -> lang.raw("rpgu.validate.recipe." + p.reason(), "file", p.file(), "recipe", p.recipe())).toList();
     }
 
-    /** Lee {@code menus.pack} y lo registra; también para el recargo de la config. */
+    /** Lee {@code menus.pack} y lo registra, y si hay destellos; también para el recargo de la config. */
     public void registerMenuSkin() {
+        pipeFx = getConfig().getBoolean("effects.pipes", true);
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
                 MenuSkin.of(getConfig().getString("menus.pack", ""), JAR_MENUS, embeddedPack));
     }

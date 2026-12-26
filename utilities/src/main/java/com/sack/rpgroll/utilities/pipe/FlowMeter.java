@@ -1,0 +1,72 @@
+package com.sack.rpgroll.utilities.pipe;
+
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.utilities.device.BlockPos;
+import com.sack.rpgroll.utilities.device.ChunkIndex;
+import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.function.BiConsumer;
+
+/** El medidor de flujo: un ítem de mano que, con clic derecho en una tubería o en algo conectado a ella, enseña su red. */
+public final class FlowMeter implements Listener {
+    public static final String ID = "flow_meter";
+    public static final String PERM = "rpgutilities.transport.use";
+
+    private final LangManager lang;
+    private final DeviceGrid pipes;
+    private final ChunkIndex index;
+    private final BiConsumer<Player, Device> menu;
+
+    /** @param menu abre la red de esa pieza */
+    public FlowMeter(LangManager lang, DeviceGrid pipes, ChunkIndex index, BiConsumer<Player, Device> menu) {
+        this.lang = lang;
+        this.pipes = pipes;
+        this.index = index;
+        this.menu = menu;
+    }
+
+    public ItemStack create() {
+        ItemStack item = new ItemStack(Material.PAPER);
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(UtilitiesItems.ID_KEY, PersistentDataType.STRING, ID);
+        meta.setItemModel(new NamespacedKey("rpgroll_utilities", ID));
+        meta.displayName(lang.component("item." + ID + ".name"));
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private static boolean isMeter(ItemStack item) {
+        ItemMeta meta = item == null ? null : item.getItemMeta();
+        return meta != null && ID.equals(meta.getPersistentDataContainer().get(UtilitiesItems.ID_KEY, PersistentDataType.STRING));
+    }
+
+    /** En NORMAL, antes que el menú del dispositivo (HIGH). En lo que no toca ninguna tubería no hace nada. */
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onInteract(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || !isMeter(e.getItem())) return;
+        BlockPos pos = BlockPos.of(e.getClickedBlock());
+        Device d = index.whole(pos).orElse(null);
+        if (d == null) return;
+        boolean closed = d.type instanceof SwitchType && !SwitchType.open(d);
+        if (!closed && pipes.graph().networksOf(pos).isEmpty()) return;
+        e.setCancelled(true);
+        Player p = e.getPlayer();
+        if (!p.hasPermission(PERM)) lang.send(p, "pipe.no_permission");
+        else if (closed) lang.send(p, "pipe.closed");
+        else menu.accept(p, d);
+    }
+}

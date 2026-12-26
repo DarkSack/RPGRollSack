@@ -166,6 +166,57 @@ menu:
     hint: "&7Marca ítems en la fila de arriba; no se gastan. Sin marcas, recoge todo."
     mode_hint: "&7Clic: cambiar."
     full: "&cNo caben más ítems con datos en este filtro. Quita alguna marca."
+  end:
+    only: "&eSolo pasa lo marcado"
+    except: "&ePasa todo menos lo marcado"
+    marks_hint: "&7Marca ítems arriba; no se gastan. Sin marcas, pasa todo."
+    choose_hint: "&7Clic derecho en una marca: su cantidad y qué se mira de ella."
+    turns: "&eReparto: &fpor turnos"
+    turns_hint: "&7Un destino cada vez."
+    balanced: "&eReparto: &fequilibrado"
+    balanced_hint: "&7Al destino que menos tiene de eso."
+    priority: "&ePrioridad: &f{priority}"
+    priority_high: "alta"
+    priority_normal: "normal"
+    priority_low: "baja"
+    priority_hint: "&7En alta recibe antes que nadie; en baja, lo que nadie más quiso."
+    card: "&eTarjeta de filtro avanzado"
+    card_hint: "&7Ponla aquí: 27 marcas, cada una con cantidad y con lo que se mira."
+    front_hint: "&7Ahí tiene que estar su cofre. Clic para girarlo."
+    part_name: "&eNombre: &f{mode}"
+    part_enchantments: "&eEncantamientos: &f{mode}"
+    part_wear: "&eDesgaste: &f{mode}"
+    checked: "tiene que coincidir"
+    ignored: "da igual"
+    amount_none: "&eCantidad: &fsin límite"
+    amount_keep: "&eDeja en el cofre: &f{number}"
+    amount_limit: "&eNo pasa de: &f{number}"
+    amount_both: "&eMantiene en el cofre: &f{number}"
+    amount_hint: "&7Clic izquierdo: 1 más. Clic derecho: 1 menos."
+    amount_fast: "&7Con Mayús, de 64 en 64."
+    moved: "&7Último minuto: &f{count} &7ítems"
+    why:
+      working: "&aTrabajando"
+      ready: "&aListo para recibir"
+      empty: "&eSu cofre está vacío"
+      full: "&eNo hay sitio en ningún destino"
+      chest_full: "&eSu cofre está lleno"
+      filtered: "&eEl filtro no deja pasar lo que hay"
+      no_signal: "&eParado por la señal de redstone"
+      no_permission: "&cSu dueño no puede romper ese cofre"
+      no_chest: "&cNo tiene un cofre delante"
+      locked: "&cSu cofre tiene llave o botín sin abrir"
+      waiting: "&eEl cofre está en un chunk sin cargar"
+  pipe_network:
+    title: "Red de tuberías"
+    info: "&eEsta red"
+    pipes: "&7Tuberías: &f{count}"
+    ends: "&7Extractores, insertadores y nodos: &f{count}"
+    machines: "&7Máquinas: &f{count}"
+    end: "&e{type}"
+    at: "&7En &f{x} {y} {z}"
+    previous: "&ePágina anterior"
+    next: "&ePágina siguiente"
   detector:
     counts: "&eCuenta: &f{what}"
     players: "Jugadores"
@@ -376,6 +427,10 @@ rpgu:
     removed: "&a{player} ya no es de confianza."
 backup:
   mysql: "Con MySQL usa mysqldump; las copias integradas son solo de SQLite."
+pipe:
+  no_permission: "&cNo tienes permiso para usar el medidor de flujo."
+  closed: "&eEse interruptor está cerrado: no une ninguna red."
+  network: "&6Tuberías: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7ítems"
 energy:
   meter:
     network: "&6Red {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, paso &f{throughput} RE/t"
@@ -398,6 +453,8 @@ energy:
 item:
   energy_meter:
     name: "Medidor de energía"
+  flow_meter:
+    name: "Medidor de flujo"
   battery_portable:
     name: "Batería portátil"
   device:
