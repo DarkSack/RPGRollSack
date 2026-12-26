@@ -21,6 +21,9 @@ device:
   crate_large:
     name: "Contenedor"
     lore: "&718 pilas más en la bodega."
+  nitro:
+    name: "Nitro"
+    lore: "&7Casi el doble de rápido mientras mantienes Ctrl. Gasta mucha energía."
   vehicle_dock:
     name: "Muelle de vehículos"
 item:
@@ -32,6 +35,7 @@ item:
 slot:
   front: "frontal"
   motion: "movimiento"
+  boost: "impulso"
   storage: "almacén"
 place:
   out: "&cEse vehículo ya está fuera: {world} {x} {y} {z}."
@@ -47,12 +51,16 @@ pickup:
   hint: "&7Agáchate y golpea para recogerlo."
   owner: "&cSolo su dueño puede recogerlo."
 drive:
-  hint: "&7W A S D conduce · Espacio perfora · F abre el panel · Mayús baja"
+  hint: "&7W A S D conduce · Espacio enciende o apaga el taladro · F abre el panel · Mayús baja"
+  hint_boost: "&7Mantén Ctrl para usar el nitro."
+  outside: "&cSube al vehículo para encender el taladro."
   busy: "&cYa hay alguien dentro."
   denied: "&cEse vehículo no es tuyo."
   hud: "&e⚡ {energy} %  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
 status:
   idle: ""
+  "on": "&ataladro encendido"
+  boost: "&6nitro"
   digging: "&aperforando"
   stuck: "&catascada"
   no_energy: "&csin energía"
@@ -96,12 +104,12 @@ menu:
   look_off:
     name: "&eGirar con A y D"
     lore: "&7Clic para girar con la mirada."
-  push_on:
-    name: "&ePerforar al empujar: &así"
-    lore: "&7Clic para perforar solo con espacio."
-  push_off:
-    name: "&ePerforar al empujar: &cno"
-    lore: "&7Clic para que perfore sola al avanzar contra la pared."
+  drill_on:
+    name: "&eTaladro: &aencendido"
+    lore: "&7Clic o Espacio para apagarlo."
+  drill_off:
+    name: "&eTaladro: &capagado"
+    lore: "&7Clic o Espacio para encenderlo."
 command:
   description: "Tus vehículos"
   usage: "&cUso: &f/vehiculos [lista | recuperar <id>]"

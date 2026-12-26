@@ -21,6 +21,9 @@ device:
   crate_large:
     name: "Container"
     lore: "&718 more stacks of cargo."
+  nitro:
+    name: "Nitro"
+    lore: "&7Almost twice as fast while you hold Ctrl. Uses a lot of energy."
   vehicle_dock:
     name: "Vehicle Dock"
 item:
@@ -32,6 +35,7 @@ item:
 slot:
   front: "front"
   motion: "motion"
+  boost: "boost"
   storage: "storage"
 place:
   out: "&cThat vehicle is already out: {world} {x} {y} {z}."
@@ -47,12 +51,16 @@ pickup:
   hint: "&7Sneak and hit it to pick it up."
   owner: "&cOnly its owner can pick it up."
 drive:
-  hint: "&7W A S D drives · Space drills · F opens the panel · Shift gets off"
+  hint: "&7W A S D drives · Space turns the drill on or off · F opens the panel · Shift gets out"
+  hint_boost: "&7Hold Ctrl to use the nitro."
+  outside: "&cGet in the vehicle to turn the drill on."
   busy: "&cSomeone is already inside."
   denied: "&cThat vehicle is not yours."
   hud: "&e⚡ {energy}%  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
 status:
   idle: ""
+  "on": "&adrill on"
+  boost: "&6nitro"
   digging: "&adrilling"
   stuck: "&cstuck"
   no_energy: "&cno energy"
@@ -96,12 +104,12 @@ menu:
   look_off:
     name: "&eSteer with A and D"
     lore: "&7Click to steer by looking."
-  push_on:
-    name: "&eDrill when pushing: &aon"
-    lore: "&7Click to drill only with space."
-  push_off:
-    name: "&eDrill when pushing: &coff"
-    lore: "&7Click to drill on its own when driving into a wall."
+  drill_on:
+    name: "&eDrill: &aon"
+    lore: "&7Click or press Space to turn it off."
+  drill_off:
+    name: "&eDrill: &coff"
+    lore: "&7Click or press Space to turn it on."
 command:
   description: "Your vehicles"
   usage: "&cUsage: &f/vehicles [list | recover <id>]"

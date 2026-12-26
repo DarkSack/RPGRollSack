@@ -4,6 +4,7 @@ import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.utilities.device.ChunkKey;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.vehicles.def.Catalog;
+import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.VehicleDef;
 import com.sack.rpgroll.vehicles.drive.Mover;
 import com.sack.rpgroll.vehicles.store.ChunkDug;
@@ -15,6 +16,7 @@ import org.bukkit.Chunk;
 import org.bukkit.Input;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -202,6 +204,7 @@ public final class VehicleService {
         }
         World w = v.body.root().getWorld();
         Player pilot = v.auto ? Bukkit.getPlayer(v.owner) : v.body.pilot();
+        if (pilot == null) v.drill = false;
         if (pilot == null && !v.awake) {
             if (phase % 20 == 0 && !Mover.supported(w, v)) v.awake = true; // le quitaron el suelo
             return 0;
@@ -210,22 +213,29 @@ public final class VehicleService {
         Input in = pilot == null || v.auto ? null : pilot.getCurrentInput();
         int throttle = v.auto ? pilot == null ? 0 : 1 : in == null ? 0 : (in.isForward() ? 1 : 0) - (in.isBackward() ? 1 : 0);
         int steer = in == null ? 0 : (in.isRight() ? 1 : 0) - (in.isLeft() ? 1 : 0);
-        boolean drilling = v.auto || in != null && (in.isJump() || v.option(Vehicle.PUSH) && in.isForward() && v.speed < 1.5);
+        boolean on = v.auto || v.drill;
         if (throttle != 0 && v.energy < v.def.driveEnergy()) throttle = 0;
+        long nitro = (long) v.stat(SlotType.BOOST, "energy", 0);
+        boolean before = v.boost;
+        v.boost = in != null && in.isSprint() && throttle > 0 && v.module(SlotType.BOOST) != null && v.energy >= v.def.driveEnergy() + nitro;
         double ox = v.x, oy = v.y, oz = v.z;
         long energy = v.energy;
         float yaw = v.yaw;
         double moved = Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null ? pilot.getYaw() : Float.NaN);
         if (throttle != 0) v.energy -= v.def.driveEnergy();
+        if (v.boost && moved > .02) { // contra una pared no gasta
+            v.energy -= nitro;
+            flames(w, v, !before);
+        }
         int broken = 0;
-        if (drilling && pilot != null) {
+        if (on && pilot != null && throttle >= 0) { // marcha atrás no pica
             broken = digger.dig(w, v, pilot, phase, allowed);
         } else {
             digger.stop(v);
-            v.status = v.energy < v.def.driveEnergy() ? "no_energy" : "idle";
+            v.status = v.energy < v.def.driveEnergy() ? "no_energy" : on ? "on" : v.boost ? "boost" : "idle";
         }
         v.body.follow(Mover.slope(w, v));
-        v.body.animate(moved, drilling && v.status.equals("digging"));
+        v.body.animate(moved, on && (v.status.equals("digging") || v.status.equals("on")));
         if (v.auto) {
             v.energy = v.def.battery();
             if (v.cargoUsed() >= v.cargo().size() - 2) for (int i = 0; i < v.cargo().size(); i++) v.cargo().extract(i, 99, false);
@@ -243,6 +253,21 @@ public final class VehicleService {
             }
         }
         return broken;
+    }
+
+    /** Enciende o apaga el taladro. */
+    public void toggleDrill(Vehicle v) {
+        v.drill = !v.drill;
+        v.body.root().getWorld().playSound(v.body.root().getLocation(), Sound.BLOCK_LEVER_CLICK, .7f, v.drill ? 1.2f : .8f);
+    }
+
+    /** El escape del nitro, por detrás. */
+    private static void flames(World w, Vehicle v, boolean start) {
+        double rad = Math.toRadians(v.yaw), back = v.def.length() / 2 + .1, side = v.def.width() * .38;
+        for (int s = -1; s <= 1; s += 2) {
+            w.spawnParticle(Particle.FLAME, v.x + Math.sin(rad) * back + Math.cos(rad) * side * s, v.y + .9, v.z - Math.cos(rad) * back + Math.sin(rad) * side * s, 2, .05, .05, .05, .02);
+        }
+        if (start) w.playSound(v.body.root().getLocation(), Sound.ENTITY_BLAZE_SHOOT, .7f, .7f);
     }
 
     /** Media y percentil 99 de esta tarea desde la última lectura (como mucho, un minuto), en ms. */

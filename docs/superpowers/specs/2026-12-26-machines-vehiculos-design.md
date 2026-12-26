@@ -326,7 +326,8 @@ menor (comprobado en `materials.yml`), y una prueba lo vigilará.
 | Acción | Control |
 |---|---|
 | Acelerar, frenar, girar | W/S, A/D (o girar con la mirada, a elegir en el panel) |
-| Perforar | Espacio mantenido, o sola al empujar contra la pared (a elegir en el panel) |
+| Perforar | Espacio enciende y apaga el taladro, también desde el panel (pedido por Sack el 2026-12-26 tras probarla) |
+| Nitro | Ctrl mantenido, si lleva el módulo (pedido el mismo día) |
 | Subir o bajar la rampa | Mirar arriba o abajo |
 | Abrir el panel | Clic izquierdo al aire o F; clic derecho desde fuera |
 | Bajarse | Mayús |

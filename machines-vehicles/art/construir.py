@@ -18,16 +18,17 @@ HERE = Path(__file__).resolve().parent
 NS = 'rpgroll_vehicles'
 OUT = HERE.parent / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets' / NS
 YELLOW, CYAN, BLACK, RED = (216, 148, 26), (18, 200, 232), (24, 24, 27), (255, 106, 24)
+VIOLET, GREEN = (109, 74, 158), (90, 220, 120)
 
 # id: (familia, filas, contenido, {casilla: icono}, huecos), como MENUS_JUGADOR
 MENUS = {
     'panel': ('forja', 3, [], {}, [10, 12, 13, 15, 16]),
     'cargo': ('forja', 6, list(range(45)), {45: 'volver'}, [49]),
-    'modules': ('forja', 3, [11, 13, 15], {18: 'volver'}, [22]),
+    'modules': ('forja', 3, [10, 12, 14, 16], {18: 'volver'}, [22]),
 }
 
 
-def digger(m, d, x, y, drill=None, wheels=None, crate=None):
+def digger(m, d, x, y, drill=None, wheels=None, crate=None, nitro=None):
     """La Ligera de perfil, de 60×15, mirando a la izquierda. Los colores marcan cada módulo."""
     paint, dark, light = YELLOW, m.mix(YELLOW, m.INK, 0.45), m.mix(YELLOW, (255, 255, 255), 0.5)
     d.polygon([(x, y + 8), (x + 12, y + 4), (x + 12, y + 12)], fill=drill or (185, 195, 206), outline=m.OUT)
@@ -40,6 +41,8 @@ def digger(m, d, x, y, drill=None, wheels=None, crate=None):
     d.rectangle([x + 39, y + 4, x + 46, y + 11], fill=paint, outline=m.OUT)
     d.line([(x + 14, y + 4), (x + 23, y + 4)], fill=light)
     d.rectangle([x + 47, y + 3, x + 59, y + 11], fill=crate or dark, outline=m.OUT)
+    if nitro:
+        d.rectangle([x + 40, y, x + 47, y + 3], fill=nitro, outline=m.OUT)
     for cx in (x + 20, x + 40):
         d.ellipse([cx - 4, y + 8, cx + 4, y + 16], fill=BLACK, outline=wheels or m.OUT)
         d.ellipse([cx - 1, y + 11, cx + 1, y + 13], fill=wheels or paint)
@@ -69,11 +72,13 @@ def cargo(m, im):
 def modules(m, im):
     """Cada módulo con su color, unido por un cable a su ranura."""
     d = strip(m, im)
-    digger(m, d, 58, 18, RED, CYAN, (109, 74, 158))
-    for slot, color, x in ((11, RED, 62), (13, CYAN, 88), (15, (109, 74, 158), 112)):
+    digger(m, d, 58, 18, RED, CYAN, VIOLET, GREEN)
+    # x, y: de qué pieza sale el cable; el del nitro pasa por detrás de la rueda
+    for slot, color, x, y in ((10, RED, 62, 31), (12, CYAN, 78, 35), (14, GREEN, 104, 30), (16, VIOLET, 117, 30)):
         sx, sy = m.slot_xy(slot)
         d.rectangle([sx - 1, sy - 1, sx + 18, sy + 18], outline=color)
-        d.line([(x, 31), (x, sy - 1), (min(max(x, sx - 1), sx + 18), sy - 1)], fill=color)
+        to = min(max(x, sx + 2), sx + 15)
+        d.line([(x, y), (x, 33), (to, 33), (to, sy - 1)], fill=color)
 
 
 def icons():
@@ -116,13 +121,13 @@ def icons():
             for c, bit in enumerate(row):
                 if bit == '1':
                     d.point((x + 2 + c, 6 + r), fill=white)
-    for name, light in (('push_on', green), ('push_off', off)):  # taladro contra la pared, y su piloto
+    for name, light, tip in (('drill_on', green, steel), ('drill_off', off, dim)):  # el taladro y su piloto
         d = new(name)
-        d.rectangle([12, 0, 15, 15], fill=dim, outline=ink)
-        d.polygon([(1, 4), (11, 8), (1, 12)], fill=steel, outline=ink)
-        d.line([(4, 6), (4, 10)], fill=dim)
-        d.line([(7, 7), (7, 9)], fill=dim)
-        d.rectangle([1, 0, 5, 3], fill=light, outline=ink)
+        d.rectangle([0, 4, 3, 13], fill=YELLOW if light is green else off, outline=ink)
+        d.polygon([(3, 3), (15, 8), (15, 9), (3, 14)], fill=tip, outline=ink)
+        for x, h in ((6, 3), (9, 2), (12, 1)):
+            d.line([(x, 8 - h), (x + 1, 9 + h)], fill=ink)
+        d.rectangle([11, 0, 15, 4], fill=light, outline=ink)
     d = new('help')
     for c, o in ((ink, 1), (white, 0)):
         for x, y in ((5, 3), (6, 2), (7, 2), (8, 2), (9, 2), (10, 3), (10, 4), (10, 5), (9, 6), (8, 7), (7, 8), (7, 9), (7, 12)):
@@ -136,6 +141,9 @@ def icons():
     d = new('empty_motion')
     d.ellipse([2, 2, 13, 13], outline=dim)
     d.ellipse([6, 6, 9, 9], outline=dim)
+    d = new('empty_boost')  # botella
+    d.rectangle([5, 4, 10, 14], outline=dim)
+    d.rectangle([7, 1, 8, 4], outline=dim)
     d = new('empty_storage')
     d.rectangle([2, 4, 13, 13], outline=dim)
     d.line([(2, 7), (13, 7)], fill=dim)
@@ -186,8 +194,8 @@ def menus(maquinas, preview):
         sheet.alpha_composite(im.resize((im.width * 2, im.height * 2), Image.NEAREST), (6 + n * (m.W * 2 + 12), 6))
     drawn = icons()
     # En la vista previa, cada icono en su casilla
-    shown = [(0, 10, 'energy'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 15, 'look_on'), (0, 16, 'push_on'), (1, 49, 'help'), (2, 22, 'help'),
-             (2, 11, 'empty_front'), (2, 13, 'empty_motion'), (2, 15, 'empty_storage')] + [(1, i, 'closed') for i in range(27, 45)]
+    shown = [(0, 10, 'energy'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (1, 49, 'help'), (2, 22, 'help'),
+             (2, 10, 'empty_front'), (2, 12, 'empty_motion'), (2, 14, 'empty_boost'), (2, 16, 'empty_storage')] + [(1, i, 'closed') for i in range(27, 45)]
     for n, slot, name in shown:
         x, y = m.slot_xy(slot)
         sheet.alpha_composite(drawn[name].resize((32, 32), Image.NEAREST), (6 + n * (m.W * 2 + 12) + (x + 1) * 2, 6 + (y + 1) * 2))

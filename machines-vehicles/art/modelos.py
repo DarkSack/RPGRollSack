@@ -143,6 +143,17 @@ def crate(z, y, w, h, d, ore=True):
     return p
 
 
+def nitro():
+    """Dos botellas tumbadas a los lados del motor, con la tobera hacia atrás."""
+    p = tube('bottle', (8.8, 0, 0), 10, 1.8, 'cell', axis='z', round=True)
+    for z in (-3.6, 3.6):
+        p += tube('strap', (8.8, 0, z), 1.2, 2.1, 'frame', axis='z', round=True)
+    p += tube('neck', (8.8, 0, 5.6), 1.6, 1, 'copper', axis='z', round=True)
+    p += tube('nozzle', (8.8, 0, -5.8), 2, 1.5, 'steel', axis='z', round=True) + tube('fire', (8.8, 0, -6.6), .8, 1, 'hot', axis='z', round=True)
+    p.append(box('arm', (7, 0, 0), (2, 1.4, 3), 'frame'))
+    return both(p)
+
+
 M = mats(YELLOW)
 
 
@@ -199,6 +210,7 @@ MODELS = [
     piece('drill_industrial', drill(0, 0, 0, 8.6, 22, ring_mat='hot'), (0, 0, 13)),
     piece('crate_small', crate(0, 0, 12, 6, 7, ore=False), (0, 5, 0)),
     piece('crate_large', crate(0, 0, 15, 10, 9), (0, 5, 0)),
+    piece('nitro', nitro(), (0, 0, 0)),
     piece('vehicle_dock', dock(False), (0, 8, 0)),
     piece('vehicle_dock_on', dock(True), (0, 8, 0)),
 ]

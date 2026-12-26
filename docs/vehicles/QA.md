@@ -15,6 +15,15 @@ Banco: `E:\Dev\scratchpad\vehiculos-banco` (Docker, jars de desarrollo). Bots en
 | `scripts/carga.js`: 100 aparcados | 0,07 ms por tick (límite: 0,7 ms) |
 | Cliente 26.3 | PASS: ítems, vehículo, montar, conducir, túnel, panel, bodega, módulos, muelle y receta. Capturas en `capturas/` |
 
+### Cambios tras probarla Sack (2026-12-26)
+
+- **«Perforar al empujar» se quitó.** Apagaba el taladro al pasar de 1,5 bloques por segundo, así que al abrirse el túnel se encendía y se
+  apagaba y perdía el bloque a medias. Ahora es un interruptor: Espacio o el botón del panel.
+- **Nitro**, un módulo nuevo en una cuarta ranura, con Ctrl. Con orugas, 4,5 → 8,1 bloques por segundo y 104 → 1600 RE en el mismo rato.
+- `prueba.js`: PASS, 49 comprobaciones (47 en verde y dos fallos del guion en la primera vuelta). `extras.js`: PASS. Pruebas de Java: PASS.
+- Sin ver en el cliente: el modelo del nitro montado, sus llamas y el menú de módulos con cuatro ranuras. Los cortes y la carga no se
+  repitieron: el guardado y la excavación no cambiaron.
+
 ### Fallos que salieron y se arreglaron
 
 - **Un clic del panel contaba dos veces.** El plugin registraba el `GUIListener` que la Lib ya registra. Los botones que alternan se anulaban

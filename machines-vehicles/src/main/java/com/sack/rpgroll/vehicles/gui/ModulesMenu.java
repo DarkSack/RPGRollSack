@@ -14,7 +14,7 @@ import java.util.Map;
 
 /** Los módulos: un clic en uno tuyo lo pone en su ranura y te devuelve el que había. */
 public final class ModulesMenu extends VehicleMenu {
-    static final Map<Integer, SlotType> SLOTS = Map.of(11, SlotType.FRONT, 13, SlotType.MOTION, 15, SlotType.STORAGE);
+    static final Map<Integer, SlotType> SLOTS = Map.of(10, SlotType.FRONT, 12, SlotType.MOTION, 14, SlotType.BOOST, 16, SlotType.STORAGE);
     static final int BACK = 18, INFO = 22;
 
     public ModulesMenu(Player player, Vehicle v, Menus menus) {

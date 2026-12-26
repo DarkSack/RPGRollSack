@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /** Un vehículo, fuera o en forma de ítem. Vive siempre en memoria; sus entidades son el {@link VehicleBody}. Solo hilo principal. */
 public final class Vehicle {
-    public static final int LOOK = 1, PUSH = 2;
+    public static final int LOOK = 1;
 
     public final UUID id;
     public final VehicleDef def;
@@ -39,6 +39,10 @@ public final class Vehicle {
     public double speed, fall;
     /** Falso mientras está quieto, sin piloto y apoyado: no gasta nada. */
     public boolean awake = true;
+    /** El taladro encendido: se apaga al bajar el piloto. */
+    public boolean drill;
+    /** El nitro empuja en este tick. */
+    public boolean boost;
     public double progress;
     public Block target;
     /** Hasta ese tick no vuelve a intentarlo: la bodega estaba llena o la zona protegida. */
@@ -128,8 +132,10 @@ public final class Vehicle {
         return n;
     }
 
-    public double maxSpeed() { return def.forward() * stat(SlotType.MOTION, "speed", 1); }
-    public double acceleration() { return def.acceleration() * stat(SlotType.MOTION, "acceleration", 1); }
+    /** Hasta 20: un bloque por tick, lo más que se mueve sin saltarse una pared. */
+    public double maxSpeed() { return Math.min(20, def.forward() * stat(SlotType.MOTION, "speed", 1) * boosted("speed")); }
+    public double acceleration() { return def.acceleration() * stat(SlotType.MOTION, "acceleration", 1) * boosted("acceleration"); }
+    private double boosted(String key) { return boost ? stat(SlotType.BOOST, key, 1) : 1; }
     public double turn() { return def.turn() * stat(SlotType.MOTION, "turn", 1); }
     public boolean turnsInPlace() { return stat(SlotType.MOTION, "in-place", 0) > 0; }
 }

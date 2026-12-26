@@ -33,7 +33,7 @@ import java.util.function.BiPredicate;
 public final class VehiclesPlugin extends JavaPlugin {
     private static final String BASE = "RPGRoll-Utilities";
     private static final List<String> VEHICLES = List.of("light_drill");
-    private static final List<String> MODULES = List.of("drill_light", "drill_industrial", "wheels_light", "tracks_light", "crate_small", "crate_large");
+    private static final List<String> MODULES = List.of("drill_light", "drill_industrial", "wheels_light", "tracks_light", "crate_small", "crate_large", "nitro");
 
     private static final class Texts extends LangManager implements ExpansionTexts {
         private Texts(Plugin plugin) {

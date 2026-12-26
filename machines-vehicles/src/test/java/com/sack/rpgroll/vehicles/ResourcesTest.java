@@ -40,8 +40,8 @@ class ResourcesTest {
     @Test void everyModelHasItsFiles() throws IOException {
         Catalog c = catalog();
         Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible", "menus/energy", "menus/cargo", "menus/modules", "menus/look_on",
-                "menus/look_off", "menus/push_on", "menus/push_off"));
-        models.addAll(List.of("menus/help", "menus/closed", "menus/empty_front", "menus/empty_motion", "menus/empty_storage"));
+                "menus/look_off", "menus/drill_on", "menus/drill_off"));
+        models.addAll(List.of("menus/help", "menus/closed", "menus/empty_front", "menus/empty_motion", "menus/empty_boost", "menus/empty_storage"));
         models.addAll(c.vehicles().keySet());
         models.addAll(c.modules().keySet());
         c.vehicles().values().forEach(v -> v.body().forEach(p -> models.add(p.model().split(":")[1])));

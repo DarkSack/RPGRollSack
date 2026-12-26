@@ -27,7 +27,8 @@ class CatalogTest {
         assertEquals(18, v.storage());
         assertEquals(6, v.forward());
         assertEquals(3, c.modules().get("drill_light").stat("hardness", 0));
-        assertEquals(6, c.modules().size());
+        assertEquals(7, c.modules().size());
+        assertFalse(SlotType.BOOST.required() || v.defaults().containsKey(SlotType.BOOST));
         c.modules().values().forEach(m -> assertEquals(Optional.empty(), c.incompatible(v, m.slot(), m), m.id()));
     }
 

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "rpgroll_vehicles:item/menus/push_off"
+    "layer0": "rpgroll_vehicles:item/menus/empty_boost"
   }
 }

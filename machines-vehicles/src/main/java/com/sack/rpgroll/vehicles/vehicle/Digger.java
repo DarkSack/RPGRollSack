@@ -45,14 +45,13 @@ public final class Digger implements Listener {
         while (true) {
             Block b = next(w, v);
             if (b == null) {
-                if (first) v.status = "idle";
+                if (first) v.status = "on";
                 stop(v);
                 return broken;
             }
             float hard = b.getType().getHardness();
             if (hard < 0 || hard > power || deny.contains(b.getType()) || b.getState(false) instanceof TileState || service.isDevice(b)) {
-                v.status = "stuck";
-                v.speed = 0;
+                v.status = "stuck"; // no lo frena: encendido, tiene que poder irse
                 stop(v);
                 return broken;
             }

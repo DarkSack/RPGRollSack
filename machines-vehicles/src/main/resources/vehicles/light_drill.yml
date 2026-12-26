@@ -6,7 +6,7 @@ size: {width: 1.44, height: 1.85, length: 2.34, seat: 0.42}
 tunnel: {width: 2, height: 2, start: 1.05, reach: 2.4}
 battery: 200000
 storage: 18
-slots: {front: small, motion: small, storage: small}
+slots: {front: small, motion: small, boost: small, storage: small}
 default-modules: {front: drill_light, motion: wheels_light}
 body:
   - {model: "rpgroll_vehicles:body_light", at: [0, 1.0, 0]}

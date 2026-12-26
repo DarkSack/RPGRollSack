@@ -5,6 +5,7 @@ import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.vehicles.def.Catalog;
+import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.VehicleDef;
 import com.sack.rpgroll.vehicles.drive.Mover;
 import com.sack.rpgroll.vehicles.gui.Menus;
@@ -30,6 +31,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -162,6 +164,7 @@ final class VehicleListener implements Listener {
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
+            if (v.module(SlotType.BOOST) != null) lang.send(p, "drive.hint_boost");
         } else if (v.body.pilot() != p) {
             lang.send(p, "drive.busy");
         }
@@ -213,6 +216,14 @@ final class VehicleListener implements Listener {
         if (v == null) return;
         e.setCancelled(true);
         new PanelMenu(e.getPlayer(), v, menus).open();
+    }
+
+    /** Cada pulsación de saltar enciende o apaga el taladro; dejarla pulsada no hace nada más. */
+    @EventHandler
+    public void onInput(PlayerInputEvent e) {
+        if (!e.getInput().isJump() || e.getPlayer().getCurrentInput().isJump()) return;
+        Vehicle v = service.ridden(e.getPlayer());
+        if (v != null && !v.auto) service.toggleDrill(v);
     }
 
     private final java.util.Map<UUID, Integer> mounted = new java.util.HashMap<>();

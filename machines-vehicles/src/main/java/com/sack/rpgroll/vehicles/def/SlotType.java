@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /** Dónde va un módulo. */
 public enum SlotType {
-    FRONT, MOTION, STORAGE;
+    FRONT, MOTION, BOOST, STORAGE;
 
     /** Como se escribe en los YAML y en los idiomas. */
     public String key() {
@@ -13,7 +13,7 @@ public enum SlotType {
 
     /** Sin este módulo el vehículo no hace nada: se cambia por otro, no se quita. */
     public boolean required() {
-        return this != STORAGE;
+        return this == FRONT || this == MOTION;
     }
 
     public static SlotType of(String key) {
