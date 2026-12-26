@@ -1,0 +1,8 @@
+# speed, acceleration y turn multiplican los del vehículo; in-place = gira parado
+slot: motion
+size: small
+tier: 1
+stats: {speed: 1, acceleration: 1, turn: 1}
+parts:
+  - {model: "rpgroll_vehicles:wheels_light", at: [0, 0.35, 0.625], spin: wheel}
+  - {model: "rpgroll_vehicles:wheels_light", at: [0, 0.35, -0.625], spin: wheel}

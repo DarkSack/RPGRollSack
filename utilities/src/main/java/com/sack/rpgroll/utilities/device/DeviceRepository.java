@@ -4,6 +4,7 @@ import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.chest.ChestLedger;
 import com.sack.rpgroll.utilities.chest.ChestRepository;
 import com.sack.rpgroll.utilities.storage.Database;
+import com.sack.rpgroll.utilities.storage.SqlWork;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -131,6 +132,12 @@ public final class DeviceRepository {
 
     /** Con lo movido en los cofres del juego en la misma transacción; si falla aparte, su causa va con el id de cada cofre. */
     public CompletableFuture<Map<UUID, Exception>> saveBatch(List<DeviceRow> rows, List<ChestLedger.Row> chests) {
+        return saveBatch(rows, chests, Map.of());
+    }
+
+    /** Y con el trabajo de las expansiones ({@code extra}); el que falla aparte va con su clave. */
+    public CompletableFuture<Map<UUID, Exception>> saveBatch(List<DeviceRow> rows, List<ChestLedger.Row> chests,
+            Map<UUID, SqlWork<Void>> extra) {
         return db.submit(c -> {
             try {
                 Database.runTransaction(c, x -> {
@@ -138,6 +145,7 @@ public final class DeviceRepository {
                         saveRow(x, r);
                     }
                     if (!chests.isEmpty()) ChestRepository.write(x, db.dialect(), chests);
+                    for (SqlWork<Void> w : extra.values()) w.run(x);
                     return null;
                 });
                 return Map.of();
@@ -163,6 +171,13 @@ public final class DeviceRepository {
                         chests.forEach(r -> failed.put(r.chest(), e));
                     }
                 }
+                extra.forEach((key, w) -> {
+                    try {
+                        Database.runTransaction(c, w);
+                    } catch (SQLException | RuntimeException e) {
+                        failed.put(key, e);
+                    }
+                });
                 return failed;
             }
         });

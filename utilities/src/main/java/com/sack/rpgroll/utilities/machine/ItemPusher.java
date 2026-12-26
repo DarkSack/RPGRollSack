@@ -58,12 +58,21 @@ public final class ItemPusher {
         push(view, (face, slot) -> slot >= MachineType.OUTPUT && slot < end, Integer.MAX_VALUE);
     }
 
+    /** Todo el inventario de un dispositivo sin caras, por las seis. Devuelve cuántos ítems salieron. */
+    public int pushAll(DeviceView view) {
+        return push((Device) view, (face, slot) -> true, Integer.MAX_VALUE, face -> true);
+    }
+
     /** Lo que diga {@code rule}, como mucho {@code max} ítems, y los fluidos. Devuelve cuántos ítems pasaron. */
     public int push(DeviceView view, Rule rule, int max) {
         Device d = (Device) view; // la base crea todos los dispositivos
+        return push(d, rule, max, face -> Faces.mode(d, face) == Faces.Mode.OUT);
+    }
+
+    private int push(Device d, Rule rule, int max, java.util.function.IntPredicate out) {
         int moved = 0;
         for (int face = 0; face < 6; face++) {
-            if (Faces.mode(d, face) != Faces.Mode.OUT) continue;
+            if (!out.test(face)) continue;
             for (Device to : index.around(d, face)) {
                 if (!admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
                 int items = to.inventory.size() == 0 ? 0 : move(d, face, rule, max - moved, s -> to.inventory.insert(s, false));

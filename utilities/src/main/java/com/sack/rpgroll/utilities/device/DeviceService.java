@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.api.UtilitiesStorage.Companion;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.event.DeviceBreakEvent;
@@ -13,6 +14,7 @@ import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.TickRegistry;
 import com.sack.rpgroll.utilities.storage.Database;
+import com.sack.rpgroll.utilities.storage.SqlWork;
 import com.sack.rpgroll.utilities.world.DetectorType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.Chunk;
@@ -74,6 +76,8 @@ public final class DeviceService {
     private Consumer<Device> deactivated = d -> { };
     private ChestMoves chests = ChestMoves.NONE;
     private Runnable afterImmediateSave = () -> { };
+    /** Lo que las expansiones guardan con los dispositivos, por su plugin. */
+    private final Map<Object, Companion> companions = new java.util.LinkedHashMap<>();
     private Presence presence = new Presence() { };
     /**
      * Filas de dispositivos ya descargados cuyo volcado falló; van en el lote de cada volcado siguiente. Solo el hilo
@@ -197,6 +201,16 @@ public final class DeviceService {
 
     public void chests(ChestMoves moves) {
         this.chests = moves;
+    }
+
+    /** Lo de una expansión, en la misma transacción que los dispositivos ({@link #moved}); null lo quita. Solo hilo principal. */
+    public void companion(Object owner, Companion c) {
+        if (c == null) companions.remove(owner); else companions.put(owner, c);
+    }
+
+    /** Hilo principal: ese dispositivo cambió junto con algo de un acompañante. */
+    public void moved(Device d) {
+        linked.add(d);
     }
 
     /** Hilo principal: guarda ya los de {@link #moved} con lo de los cofres. */
@@ -934,9 +948,9 @@ public final class DeviceService {
         return save(withPairs(List.of()));
     }
 
-    /** {@link #save} lleva siempre lo de los cofres: si hay algo, van también las máquinas con las que se movió. */
+    /** {@link #save} lleva siempre lo de los cofres y lo de las expansiones: si hay algo, van también las máquinas con las que se movió. */
     private List<DeviceRow> withPairs(List<DeviceRow> rows) {
-        return chests.pending() ? Stream.concat(rows.stream(), takeLinked().stream()).toList() : rows;
+        return chests.pending() || companions.values().stream().anyMatch(Companion::pending) ? Stream.concat(rows.stream(), takeLinked().stream()).toList() : rows;
     }
 
     /**
@@ -961,13 +975,23 @@ public final class DeviceService {
                             Stream.concat(old.absorbed().stream(), r.absorbed().stream()).toList()));
         });
         List<ChestLedger.Row> moves = chests.pending() ? chests.take() : List.of();
-        if (batch.isEmpty() && moves.isEmpty()) {
+        Map<UUID, SqlWork<Void>> extra = new java.util.LinkedHashMap<>();
+        Map<UUID, Companion> from = new java.util.LinkedHashMap<>();
+        for (Companion c : List.copyOf(companions.values())) {
+            SqlWork<Void> work = c.pending() ? c.take() : null;
+            if (work == null) continue;
+            UUID key = UUID.randomUUID();
+            extra.put(key, work);
+            from.put(key, c);
+        }
+        if (batch.isEmpty() && moves.isEmpty() && extra.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
         long seq = ++saveSeq;
         CompletableFuture<Void> done = new CompletableFuture<>();
         List<DeviceRow> all = List.copyOf(batch.values());
-        (moves.isEmpty() ? repo.saveBatch(all) : repo.saveBatch(all, moves)).whenComplete((failed, ex) -> main.execute(() -> {
+        (!extra.isEmpty() ? repo.saveBatch(all, moves, extra) : moves.isEmpty() ? repo.saveBatch(all)
+                : repo.saveBatch(all, moves)).whenComplete((failed, ex) -> main.execute(() -> {
             Throwable first = null;
             List<ChestLedger.Row> lost = moves.stream().filter(r -> ex != null || failed.containsKey(r.chest())).toList();
             if (!lost.isEmpty()) {
@@ -975,6 +999,15 @@ public final class DeviceService {
                 chests.failed(lost);
             }
             if (lost.size() < moves.size()) chests.saved(moves.stream().filter(r -> !lost.contains(r)).toList());
+            for (var e : from.entrySet()) {
+                Throwable cause = ex != null ? ex : failed.get(e.getKey());
+                first = first == null ? cause : first;
+                try {
+                    e.getValue().done(cause);
+                } catch (RuntimeException bad) { // el fallo de una expansión no deja a medias la cuenta de los demás
+                    audit.record("-", "companion.error", e.getKey().toString(), String.valueOf(bad));
+                }
+            }
             for (var e : batch.entrySet()) {
                 UUID id = e.getKey();
                 Throwable cause = ex != null ? ex : failed.get(id);

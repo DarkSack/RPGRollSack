@@ -42,6 +42,7 @@ include(
     "utilities",
     "utilities-machines",
     "utilities-transport",
+    "machines-vehicles",
     "combat",
     "traders",
     "cooking",

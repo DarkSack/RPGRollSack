@@ -1,0 +1,6 @@
+slot: storage
+size: small
+tier: 2
+stats: {slots: 18}
+parts:
+  - {model: "rpgroll_vehicles:crate_large", at: [0, 0.875, -1.28125]}

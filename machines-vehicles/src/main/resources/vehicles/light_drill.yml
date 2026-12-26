@@ -1,0 +1,12 @@
+# Perforadora ligera. Medidas en bloques, velocidades en bloques por segundo y giro en grados por segundo.
+tier: 1
+drive: {forward: 6.0, reverse: 2.5, acceleration: 4.0, turn: 90, energy: 4}
+size: {width: 1.44, height: 1.85, length: 2.34, seat: 0.42}
+# start = de dónde sale el taladro; reach = hasta dónde llega
+tunnel: {width: 2, height: 2, start: 1.05, reach: 2.4}
+battery: 200000
+storage: 18
+slots: {front: small, motion: small, storage: small}
+default-modules: {front: drill_light, motion: wheels_light}
+body:
+  - {model: "rpgroll_vehicles:body_light", at: [0, 1.0, 0]}

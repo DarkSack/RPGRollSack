@@ -1,0 +1,7 @@
+# hardness = dureza máxima; rate = bloques de piedra por segundo; energy = multiplica el gasto por bloque
+slot: front
+size: small
+tier: 1
+stats: {hardness: 3, rate: 4, energy: 1}
+parts:
+  - {model: "rpgroll_vehicles:drill_light", at: [0, 0.78125, 1.5325], spin: drill}

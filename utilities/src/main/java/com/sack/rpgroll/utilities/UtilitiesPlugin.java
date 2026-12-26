@@ -106,6 +106,8 @@ import com.sack.rpgroll.utilities.recipe.VanillaSmelting;
 import com.sack.rpgroll.utilities.recipe.VanillaStonecutting;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import com.sack.rpgroll.utilities.api.UtilitiesStorage;
+import com.sack.rpgroll.utilities.storage.SqlWork;
 import com.sack.rpgroll.utilities.storage.ModuleMigrations;
 import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.InventoryGUI;
@@ -209,6 +211,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private UtilitiesScheduler scheduler;
     private ChestStore chests;
     private EndWork ends;
+    private ItemPusher pusher;
+    /** Añade un ítem de una expansión a las recetas, a /rpgu give y a /dar. */
+    private java.util.function.BiConsumer<String, Supplier<ItemStack>> newItem;
     private boolean pipeFx;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
@@ -396,7 +401,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     fx.moved(end, out);
                 });
         PipeRoutes routes = routing[0] = new PipeRoutes(pipes, mutual, devices::moved, ends::target, Stacks.BUKKIT);
-        ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
+        pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer())::move, routes::send);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
@@ -505,6 +510,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         BrigadierCommands.register(this, "rpgutilities", lang.raw("command.description"), List.of("rpgu"), rpgu, rpgu,
                 "rpgutilities.use");
         var extras = admin.extraItems(); // los mismos que /rpgu give
+        newItem = (id, factory) -> {
+            if (extras.containsKey(id) || registry.get(id).isPresent()) throw new IllegalArgumentException("Id de ítem duplicado: " + id);
+            registry.reserve(List.of(id));
+            admin.extraItem(id, factory);
+        };
         // Cada llamada crea un ítem nuevo (una batería, con su propia reserva); un id desconocido da vacío.
         Function<String, Optional<ItemStack>> create = id -> extras.containsKey(id)
                 ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1));
@@ -1050,6 +1060,18 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
         @Override public Optional<String> idOf(ItemStack item) { return items.idOf(item); }
         @Override public Optional<DeviceView> deviceAt(Block block) { return index.at(BlockPos.of(block)).map(d -> d); }
+        @Override public UtilitiesStorage storage() { return storage; }
+        @Override public void registerItem(Plugin owner, String id, Supplier<ItemStack> factory) { newItem.accept(id, factory); }
+        @Override public boolean trusts(UUID owner, UUID who) { return trust.isTrusted(owner, who); }
+        @Override public int push(DeviceView device) { return pusher.pushAll(device); }
+
+        private final UtilitiesStorage storage = new UtilitiesStorage() {
+            @Override public Dialect dialect() { return database.dialect(); }
+            @Override public <T> CompletableFuture<T> transaction(SqlWork<T> work) { return database.transaction(work); }
+            @Override public void companion(Plugin owner, Companion c) { devices.companion(owner, c); }
+            @Override public void moved(DeviceView device) { devices.moved((com.sack.rpgroll.utilities.device.Device) device); }
+            @Override public void flush() { devices.flushMoves(); }
+        };
     }
 
     private Database openDatabase(YamlConfiguration storage) throws SQLException {

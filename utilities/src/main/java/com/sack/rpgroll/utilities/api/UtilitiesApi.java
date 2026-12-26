@@ -7,7 +7,9 @@ import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /** API pública; se obtiene del ServicesManager (ServicePriority.Normal). */
 public interface UtilitiesApi {
@@ -34,4 +36,19 @@ public interface UtilitiesApi {
     Optional<ItemStack> createItem(String id, int amount);
     Optional<String> idOf(ItemStack item);
     Optional<DeviceView> deviceAt(Block block);
+    /** La base de datos de Utilities, para lo que guarde la expansión; sus tablas, con {@link #registerMigrations}. */
+    UtilitiesStorage storage();
+    /**
+     * Un ítem de la expansión que no es un bloque: vale como resultado de una receta de mesa y en {@code /rpgu give} y
+     * {@code /dar}. {@code factory} crea uno nuevo cada vez, con {@code rpgroll_utilities:id=<id>} en su PDC. Lanza
+     * IllegalArgumentException si el id ya existe.
+     */
+    void registerItem(Plugin owner, String id, Supplier<ItemStack> factory);
+    /** Si {@code owner} le dio su confianza a {@code who} con {@code /rpgu trust}. */
+    boolean trusts(UUID owner, UUID who);
+    /**
+     * Hilo principal: pasa el inventario de un dispositivo a las máquinas y las tuberías pegadas a él, por sus seis caras y
+     * con las reglas de siempre (dueños, caras y filtros del otro). Devuelve cuántos ítems salieron.
+     */
+    int push(DeviceView device);
 }

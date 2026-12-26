@@ -1,0 +1,7 @@
+slot: motion
+size: small
+tier: 1
+stats: {speed: 0.75, acceleration: 1.25, turn: 1.1, in-place: 1}
+parts:
+  # Con spin: track, el modelo de marcha es el mismo con _on
+  - {model: "rpgroll_vehicles:tracks_light", at: [0, 0.34375, 0], spin: track}

@@ -1,0 +1,6 @@
+slot: front
+size: small
+tier: 2
+stats: {hardness: 5, rate: 8, energy: 1.25, reach: 0.6}
+parts:
+  - {model: "rpgroll_vehicles:drill_industrial", at: [0, 0.8125, 1.8125], spin: drill}

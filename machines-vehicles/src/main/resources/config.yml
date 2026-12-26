@@ -1,0 +1,22 @@
+# RPGRoll-Vehicles. Los vehículos están en vehicles/ y sus módulos en modules/.
+menus:
+  # auto = los fondos que trae el jar, si está SackResourcePack; vacío = menús normales.
+  pack: auto
+
+limits:
+  # Fuera a la vez. Con el permiso rpgvehicles.limit.<n> manda el número mayor.
+  per-player: 2
+  per-chunk: 4
+
+digging:
+  # Bloques por tick de un vehículo y de todos juntos.
+  per-vehicle: 2
+  per-server: 8
+  # Lo que ningún taladro rompe, además de lo irrompible y de lo que guarda algo dentro.
+  deny: [BUDDING_AMETHYST, REINFORCED_DEEPSLATE, SPAWNER, TRIAL_SPAWNER, VAULT]
+
+# Mundos donde no se pueden colocar.
+disabled-worlds: []
+
+# Órdenes de prueba de carga (/vehiculos carga). Solo para bancos.
+debug: false

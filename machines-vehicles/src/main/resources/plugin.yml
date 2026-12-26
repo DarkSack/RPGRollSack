@@ -1,0 +1,15 @@
+name: RPGRoll-Vehicles
+version: 0.1.0
+main: com.sack.rpgroll.vehicles.VehiclesPlugin
+api-version: "26.1.1"
+author: Sack
+description: Maquinaria minera pilotable para RPGRoll-Utilities
+depend: [RPGRoll-Lib, RPGRoll-Utilities]
+softdepend: [SackResourcePack]
+permissions:
+  rpgvehicles.use:
+    description: Colocar, conducir y usar vehículos.
+    default: true
+  rpgvehicles.admin:
+    description: Listar, traer y dar vehículos, y usar los ajenos.
+    default: op
