@@ -1,6 +1,6 @@
 # RPGRoll Utilities, fase 5D: el indexador — diseño (2026-12-26)
 
-Pendiente de aprobar. Parte de `2026-12-25-utilities-fase5-transporte-design.md` y de `2026-12-26-utilities-fase5c-enlaces-design.md`; lo que
+Aprobado por Sack el 2026-12-26. Parte de `2026-12-25-utilities-fase5-transporte-design.md` y de `2026-12-26-utilities-fase5c-enlaces-design.md`; lo que
 aquí no se dice sigue como allí.
 
 ## 1. Intención
