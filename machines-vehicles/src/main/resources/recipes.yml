@@ -1,0 +1,13 @@
+# Recetas de mesa de RPGRoll-Vehicles. Se aplican con /rpgu reload.
+# El formato es el de recipes.yml de RPGRoll-Utilities, que es también quien fija la energía de cada nivel.
+# Al actualizar el plugin, este archivo recibe solo lo nuevo; lo que cambies o borres se queda como lo dejes.
+recipes:
+  # La perforadora sale con el taladro ligero y las ruedas puestos
+  light_drill: {tier: 1, ingredients: {casing_basic: 2, coil: 4, plate_metal: 8, gear: 6, circuit_basic: 2, GLASS_PANE: 4}}
+  drill_light: {tier: 1, ingredients: {plate_metal: 4, gear: 3, rod: 2, IRON_BLOCK: 1}}
+  wheels_light: {tier: 1, ingredients: {plate_metal: 2, gear: 4, rod: 2, LEATHER: 4}}
+  tracks_light: {tier: 1, ingredients: {plate_metal: 6, gear: 6, screw: 8, rod: 4}}
+  crate_small: {tier: 1, ingredients: {plate_metal: 4, screw: 4, CHEST: 1}}
+  drill_industrial: {tier: 2, ingredients: {ingot_steel: 6, gear: 4, motor: 1, DIAMOND: 3}}
+  crate_large: {tier: 2, ingredients: {plate_industrial: 4, screw: 8, CHEST: 2}}
+  vehicle_dock: {tier: 1, ingredients: {casing_basic: 1, coil: 2, circuit_basic: 1, wire: 4, HOPPER: 1}}

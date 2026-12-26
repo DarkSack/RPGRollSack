@@ -1,0 +1,111 @@
+plugin:
+  prefix: "&8[&6Vehicles&8] &r"
+device:
+  light_drill:
+    name: "Light Drill"
+  drill_light:
+    name: "Light Drill Head"
+    lore: "&7Breaks blocks up to the hardness of deepslate."
+  drill_industrial:
+    name: "Industrial Drill Head"
+    lore: "&7Twice as fast, and mines deepslate ores."
+  wheels_light:
+    name: "Wheels"
+    lore: "&7The fastest."
+  tracks_light:
+    name: "Tracks"
+    lore: "&7Slower, but they turn on the spot."
+  crate_small:
+    name: "Crate"
+    lore: "&79 more stacks of cargo."
+  crate_large:
+    name: "Container"
+    lore: "&718 more stacks of cargo."
+  vehicle_dock:
+    name: "Vehicle Dock"
+item:
+  name: "&f{name} &8· &7T{tier}"
+  energy: "&7Energy: &e{stored} / {capacity} RE"
+  cargo: "&7Cargo: &f{used} &7stacks"
+  place: "&eRight-click the ground to place it."
+  slot: "&7Slot: &f{slot}"
+slot:
+  front: "front"
+  motion: "motion"
+  storage: "storage"
+place:
+  out: "&cThat vehicle is already out: {world} {x} {y} {z}."
+  unknown: "&cThat kind of vehicle no longer exists on this server."
+  world: "&cVehicles cannot be placed in this world."
+  permission: "&cYou do not have permission to use vehicles."
+  tier: "&cYou have not reached its tier yet."
+  limit_player: "&cYou already have as many vehicles out as you can."
+  limit_chunk: "&cThere are too many vehicles in this area."
+  room: "&cIt does not fit there."
+  protected: "&cYou cannot place it here."
+pickup:
+  hint: "&7Sneak and hit it to pick it up."
+  owner: "&cOnly its owner can pick it up."
+drive:
+  hint: "&7W A S D drives · Space drills · F opens the panel · Shift gets off"
+  busy: "&cSomeone is already inside."
+  denied: "&cThat vehicle is not yours."
+  hud: "&e⚡ {energy}%  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
+status:
+  idle: ""
+  digging: "&adrilling"
+  stuck: "&cstuck"
+  no_energy: "&cno energy"
+  full: "&ccargo full"
+  protected: "&cprotected area"
+module:
+  slot: "&cThat module goes in another slot."
+  no_slot: "&cThis vehicle does not have that slot."
+  size: "&cIt is too big for this vehicle."
+  required: "&cIt cannot go without one: click another to swap it."
+  cargo: "&cEmpty some of the cargo first."
+  moving: "&cStop the vehicle before changing modules."
+menu:
+  gone: "&cThe vehicle is no longer within reach."
+  inventory_full: "&cYour inventory is full."
+  back: "&eBack"
+  panel:
+    title: "&8{vehicle}"
+  energy:
+    name: "&eEnergy: &f{percent}%"
+    lore: "&7{stored} / {capacity} RE"
+  cargo:
+    title: "&8Cargo"
+    closed: "&8Closed: fit a bigger storage module"
+    name: "&eCargo"
+    lore: "&7{used} of {size} stacks. Click to open it."
+  cargo_help:
+    name: "&eCargo: &f{used}/{size}"
+    lore: "&7Click: take · Right-click: half · Click your own item: put it in"
+  modules:
+    title: "&8Modules"
+    empty: "&7No module: &f{slot}"
+    name: "&eModules"
+    lore: "&7Click to change them."
+  modules_help:
+    name: "&eModules"
+    lore: "&7Click a module in your inventory to fit it."
+  look_on:
+    name: "&eSteer by looking"
+    lore: "&7Click to steer with A and D."
+  look_off:
+    name: "&eSteer with A and D"
+    lore: "&7Click to steer by looking."
+  push_on:
+    name: "&eDrill when pushing: &aon"
+    lore: "&7Click to drill only with space."
+  push_off:
+    name: "&eDrill when pushing: &coff"
+    lore: "&7Click to drill on its own when driving into a wall."
+command:
+  description: "Your vehicles"
+  usage: "&cUsage: &f/vehicles [list | recover <id>]"
+  none: "&7No vehicles."
+  out: "&e{name} &8({id}) &7at &f{world} {x} {y} {z} &8· &a{percent}%"
+  stored: "&e{name} &8({id}) &7stored as an item &8· &a{percent}%"
+  recovered: "&aHere is its item. Whoever places it becomes its owner."

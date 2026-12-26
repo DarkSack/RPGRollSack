@@ -1,0 +1,8 @@
+# Modelos y menús de RPGRoll-Vehicles, generados con machines-vehicles/art/construir.py (skill minecraft-models).
+id: rpgroll-vehicles
+name: rpgroll-vehicles
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_vehicles
+priority: 28
+description: 'Modelos y menús de RPGRoll-Vehicles'

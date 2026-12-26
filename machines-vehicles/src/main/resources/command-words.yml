@@ -1,0 +1,7 @@
+# Nombres de los comandos y sus subcomandos en cada idioma (lo lee BrigadierCommands de la Lib).
+commands:
+  rpgvehicles:
+    names: {es: vehiculos, pt: veiculos}
+    subcommands:
+      list: {es: lista, pt: lista}
+      recover: {es: recuperar, pt: recuperar}

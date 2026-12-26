@@ -1,0 +1,111 @@
+plugin:
+  prefix: "&8[&6Vehículos&8] &r"
+device:
+  light_drill:
+    name: "Perforadora ligera"
+  drill_light:
+    name: "Taladro ligero"
+    lore: "&7Rompe hasta la dureza de la pizarra profunda."
+  drill_industrial:
+    name: "Taladro industrial"
+    lore: "&7El doble de rápido y pica menas de pizarra profunda."
+  wheels_light:
+    name: "Ruedas"
+    lore: "&7Las más rápidas."
+  tracks_light:
+    name: "Orugas"
+    lore: "&7Más lentas, pero giran en el sitio."
+  crate_small:
+    name: "Cajón"
+    lore: "&79 pilas más en la bodega."
+  crate_large:
+    name: "Contenedor"
+    lore: "&718 pilas más en la bodega."
+  vehicle_dock:
+    name: "Muelle de vehículos"
+item:
+  name: "&f{name} &8· &7T{tier}"
+  energy: "&7Energía: &e{stored} / {capacity} RE"
+  cargo: "&7Bodega: &f{used} &7pilas"
+  place: "&eClic derecho en el suelo para colocarla."
+  slot: "&7Ranura: &f{slot}"
+slot:
+  front: "frontal"
+  motion: "movimiento"
+  storage: "almacén"
+place:
+  out: "&cEse vehículo ya está fuera: {world} {x} {y} {z}."
+  unknown: "&cEse vehículo es de un tipo que ya no existe en este servidor."
+  world: "&cEn este mundo no se pueden colocar vehículos."
+  permission: "&cNo tienes permiso para usar vehículos."
+  tier: "&cEs de un nivel que aún no tienes."
+  limit_player: "&cYa tienes fuera todos los vehículos que puedes."
+  limit_chunk: "&cEn esta zona ya hay demasiados vehículos."
+  room: "&cNo cabe ahí."
+  protected: "&cAquí no puedes colocarlo."
+pickup:
+  hint: "&7Agáchate y golpea para recogerlo."
+  owner: "&cSolo su dueño puede recogerlo."
+drive:
+  hint: "&7W A S D conduce · Espacio perfora · F abre el panel · Mayús baja"
+  busy: "&cYa hay alguien dentro."
+  denied: "&cEse vehículo no es tuyo."
+  hud: "&e⚡ {energy} %  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
+status:
+  idle: ""
+  digging: "&aperforando"
+  stuck: "&catascada"
+  no_energy: "&csin energía"
+  full: "&cbodega llena"
+  protected: "&czona protegida"
+module:
+  slot: "&cEse módulo va en otra ranura."
+  no_slot: "&cEste vehículo no tiene esa ranura."
+  size: "&cEs demasiado grande para este vehículo."
+  required: "&cNo puede quedarse sin él: haz clic en otro para cambiarlo."
+  cargo: "&cVacía antes parte de la bodega."
+  moving: "&cPara el vehículo antes de cambiar módulos."
+menu:
+  gone: "&cEl vehículo ya no está a tu alcance."
+  inventory_full: "&cTu inventario está lleno."
+  back: "&eVolver"
+  panel:
+    title: "&8{vehicle}"
+  energy:
+    name: "&eEnergía: &f{percent} %"
+    lore: "&7{stored} / {capacity} RE"
+  cargo:
+    title: "&8Bodega"
+    closed: "&8Cerrada: pon un almacén más grande"
+    name: "&eBodega"
+    lore: "&7{used} de {size} pilas. Clic para abrirla."
+  cargo_help:
+    name: "&eBodega: &f{used}/{size}"
+    lore: "&7Clic: sacar · Derecho: la mitad · Clic en algo tuyo: meterlo"
+  modules:
+    title: "&8Módulos"
+    empty: "&7Sin módulo: &f{slot}"
+    name: "&eMódulos"
+    lore: "&7Clic para cambiarlos."
+  modules_help:
+    name: "&eMódulos"
+    lore: "&7Haz clic en un módulo de tu inventario para ponerlo."
+  look_on:
+    name: "&eGirar con la mirada"
+    lore: "&7Clic para girar con A y D."
+  look_off:
+    name: "&eGirar con A y D"
+    lore: "&7Clic para girar con la mirada."
+  push_on:
+    name: "&ePerforar al empujar: &así"
+    lore: "&7Clic para perforar solo con espacio."
+  push_off:
+    name: "&ePerforar al empujar: &cno"
+    lore: "&7Clic para que perfore sola al avanzar contra la pared."
+command:
+  description: "Tus vehículos"
+  usage: "&cUso: &f/vehiculos [lista | recuperar <id>]"
+  none: "&7No hay ningún vehículo."
+  out: "&e{name} &8({id}) &7en &f{world} {x} {y} {z} &8· &a{percent} %"
+  stored: "&e{name} &8({id}) &7guardado como ítem &8· &a{percent} %"
+  recovered: "&aTe di su ítem. Quien lo coloque pasa a ser su dueño."

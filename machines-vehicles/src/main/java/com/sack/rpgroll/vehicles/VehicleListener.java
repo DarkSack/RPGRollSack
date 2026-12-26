@@ -1,0 +1,281 @@
+package com.sack.rpgroll.vehicles;
+
+import com.sack.rpgroll.common.block.MachineBreakEvent;
+import com.sack.rpgroll.common.block.Protection;
+import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.utilities.device.Stacks;
+import com.sack.rpgroll.vehicles.def.Catalog;
+import com.sack.rpgroll.vehicles.def.VehicleDef;
+import com.sack.rpgroll.vehicles.drive.Mover;
+import com.sack.rpgroll.vehicles.gui.Menus;
+import com.sack.rpgroll.vehicles.gui.PanelMenu;
+import com.sack.rpgroll.vehicles.vehicle.Vehicle;
+import com.sack.rpgroll.vehicles.vehicle.VehicleBody;
+import com.sack.rpgroll.vehicles.vehicle.VehicleItems;
+import com.sack.rpgroll.vehicles.vehicle.VehicleService;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Colocar, montar, abrir el panel y recoger; y los chunks que van y vienen. */
+final class VehicleListener implements Listener {
+    private final Plugin plugin;
+    private final VehicleService service;
+    private final VehicleItems items;
+    private final Catalog catalog;
+    private final Menus menus;
+    private final LangManager lang;
+    private final int perPlayer, perChunk;
+    private final Set<String> disabledWorlds;
+
+    VehicleListener(Plugin plugin, VehicleService service, VehicleItems items, Catalog catalog, Menus menus, LangManager lang,
+            int perPlayer, int perChunk, Set<String> disabledWorlds) {
+        this.plugin = plugin;
+        this.service = service;
+        this.items = items;
+        this.catalog = catalog;
+        this.menus = menus;
+        this.lang = lang;
+        this.perPlayer = perPlayer;
+        this.perChunk = perChunk;
+        this.disabledWorlds = disabledWorlds;
+    }
+
+    // --- Colocar ---
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onPlace(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() == null) return;
+        ItemStack hand = e.getItem();
+        VehicleDef def = items.vehicleOf(hand);
+        UUID id = def == null ? null : VehicleItems.vehicleId(hand);
+        if (id == null || e.useItemInHand() == org.bukkit.event.Event.Result.DENY) return;
+        Player p = e.getPlayer();
+        Block on = e.getClickedBlock();
+        if (on.getType().isInteractable() && !p.isSneaking()) return; // abre su puerta o su cofre
+        e.setCancelled(true);
+        if (service.ridden(p) != null) return;
+        Vehicle v = service.byId(id);
+        String no = refuse(p, v, id, def);
+        if (no != null) {
+            lang.send(p, no, "world", v == null ? "" : v.world, "x", v == null ? 0 : (int) v.x, "y", v == null ? 0 : (int) v.y, "z", v == null ? 0 : (int) v.z);
+            return;
+        }
+        Location hit = e.getInteractionPoint() == null ? on.getLocation() : e.getInteractionPoint();
+        Block floor = e.getBlockFace() == BlockFace.UP ? on : on.getRelative(e.getBlockFace()).getRelative(BlockFace.DOWN);
+        // En el borde entre bloques y mirando recto: así el túnel sale de dos justos
+        double x = Math.round(hit.getX()), z = Math.round(hit.getZ()), y = floor.getY() + 1;
+        float yaw = Math.round(p.getYaw() / 90) * 90;
+        World w = p.getWorld();
+        if (v == null) {
+            v = new Vehicle(id, def, p.getUniqueId(), catalog, Stacks.BUKKIT);
+        }
+        v.yaw = yaw;
+        if (!Mover.free(w, v, x, y, z)) {
+            lang.send(p, "place.room");
+            return;
+        }
+        if (!Protection.canPlace(p, cells(w, v.def, x, y, z), hand)) {
+            lang.send(p, "place.protected");
+            return;
+        }
+        v.owner = p.getUniqueId();
+        service.place(v, w, x, y, z, yaw);
+        hand.subtract();
+    }
+
+    /** Por qué no puede colocarlo ahí; null si puede. */
+    private String refuse(Player p, Vehicle v, UUID id, VehicleDef def) {
+        if (v != null && v.world != null) return "place.out"; // el ítem es una copia
+        if (v == null && service.known(id)) return "place.unknown";
+        if (disabledWorlds.contains(p.getWorld().getName())) return "place.world";
+        if (!p.hasPermission("rpgvehicles.use")) return "place.permission";
+        if (!p.hasPermission("rpgutilities.tier." + def.tier())) return "place.tier";
+        List<Vehicle> out = service.all().stream().filter(o -> o.world != null).toList();
+        if (!p.hasPermission("rpgvehicles.admin") && out.stream().filter(o -> o.owner.equals(p.getUniqueId())).count() >= limit(p)) return "place.limit_player";
+        Chunk c = p.getLocation().getChunk();
+        long near = out.stream().filter(o -> o.world.equals(c.getWorld().getName()) && (int) Math.floor(o.x) >> 4 == c.getX() && (int) Math.floor(o.z) >> 4 == c.getZ()).count();
+        return near >= perChunk ? "place.limit_chunk" : null;
+    }
+
+    private int limit(Player p) {
+        return p.getEffectivePermissions().stream().filter(a -> a.getValue() && a.getPermission().startsWith("rpgvehicles.limit."))
+                .mapToInt(a -> {
+                    try {
+                        return Integer.parseInt(a.getPermission().substring("rpgvehicles.limit.".length()));
+                    } catch (NumberFormatException e) {
+                        return -1;
+                    }
+                }).max().orElse(perPlayer);
+    }
+
+    private static List<Block> cells(World w, VehicleDef def, double x, double y, double z) {
+        List<Block> out = new ArrayList<>();
+        int r = (int) Math.ceil(def.length() / 2);
+        for (int dx = -r; dx < r; dx++) for (int dz = -r; dz < r; dz++) for (int dy = 0; dy < Math.ceil(def.height()); dy++) {
+            out.add(w.getBlockAt((int) x + dx, (int) y + dy, (int) z + dz));
+        }
+        return out;
+    }
+
+    // --- Montar, panel y recoger ---
+
+    @EventHandler
+    public void onUse(PlayerInteractEntityEvent e) {
+        Vehicle v = service.of(e.getRightClicked());
+        if (v == null) return;
+        e.setCancelled(true);
+        Player p = e.getPlayer();
+        if (e.getHand() != EquipmentSlot.HAND || v.auto || !allowed(p, v)) return;
+        if (p.isSneaking()) {
+            new PanelMenu(p, v, menus).open();
+        } else if (v.body.pilot() == null) {
+            v.body.root().addPassenger(p);
+            lang.send(p, "drive.hint");
+        } else if (v.body.pilot() != p) {
+            lang.send(p, "drive.busy");
+        }
+    }
+
+    /** Un golpe agachado lo recoge: solo su dueño y sin nadie dentro. */
+    @EventHandler
+    public void onHit(PrePlayerAttackEntityEvent e) {
+        Vehicle v = service.of(e.getAttacked());
+        if (v == null) return;
+        e.setCancelled(true);
+        Player p = e.getPlayer();
+        if (v.auto || service.ridden(p) != null) return;
+        if (!p.isSneaking()) {
+            lang.send(p, "pickup.hint");
+        } else if (!v.owner.equals(p.getUniqueId()) && !p.hasPermission("rpgvehicles.admin")) {
+            lang.send(p, "pickup.owner");
+        } else if (v.body.pilot() != null) {
+            lang.send(p, "drive.busy");
+        } else if (p.getInventory().firstEmpty() < 0) {
+            lang.send(p, "menu.inventory_full");
+        } else {
+            service.pickUp(v); // primero la base: un corte ahora lo deja en forma de ítem, no en dos sitios
+            p.getInventory().addItem(items.of(v));
+            p.saveData();
+        }
+    }
+
+    private boolean allowed(Player p, Vehicle v) {
+        if (p.hasPermission("rpgvehicles.use") && menus.access().test(p, v)) return true;
+        lang.send(p, "drive.denied");
+        return false;
+    }
+
+    @EventHandler
+    public void onSwing(PlayerAnimationEvent e) {
+        Player p = e.getPlayer();
+        Vehicle v = service.ridden(p);
+        // Montar también mueve el brazo: ese no cuenta
+        if (v != null && p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING
+                && riding(p) > 5) {
+            new PanelMenu(p, v, menus).open();
+        }
+    }
+
+    @EventHandler
+    public void onSwap(PlayerSwapHandItemsEvent e) {
+        Vehicle v = service.ridden(e.getPlayer());
+        if (v == null) return;
+        e.setCancelled(true);
+        new PanelMenu(e.getPlayer(), v, menus).open();
+    }
+
+    private final java.util.Map<UUID, Integer> mounted = new java.util.HashMap<>();
+
+    /** Ticks que lleva montado. */
+    private int riding(Player p) {
+        return Bukkit.getCurrentTick() - mounted.getOrDefault(p.getUniqueId(), 0);
+    }
+
+    @EventHandler
+    public void onMount(org.bukkit.event.entity.EntityMountEvent e) {
+        if (e.getEntity() instanceof Player p && service.of(e.getMount()) != null) mounted.put(p.getUniqueId(), Bukkit.getCurrentTick());
+    }
+
+    /** Desde la cabina no se pica a mano. */
+    @EventHandler(ignoreCancelled = true)
+    public void onDamageBlock(BlockDamageEvent e) {
+        if (service.ridden(e.getPlayer()) != null) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent e) {
+        if (!(e instanceof MachineBreakEvent) && service.ridden(e.getPlayer()) != null) e.setCancelled(true);
+    }
+
+    // --- El piloto se va ---
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        if (service.ridden(e.getPlayer()) != null) e.getPlayer().leaveVehicle();
+        mounted.remove(e.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onDeath(PlayerDeathEvent e) {
+        if (service.ridden(e.getPlayer()) != null) e.getPlayer().leaveVehicle();
+    }
+
+    /** Paper guarda al jugador montado junto con su montura: tras un corte vuelve con una raíz que ya no es de nadie. */
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        Entity root = e.getPlayer().getVehicle();
+        if (root == null || !root.getPersistentDataContainer().has(VehicleBody.TAG, PersistentDataType.STRING) || service.of(root) != null) return;
+        for (Entity p : List.copyOf(root.getPassengers())) {
+            root.removePassenger(p);
+            if (!(p instanceof Player)) p.remove();
+        }
+        root.remove();
+    }
+
+    // --- Chunks ---
+
+    @EventHandler
+    public void onLoad(ChunkLoadEvent e) {
+        Chunk c = e.getChunk();
+        if (e.isNewChunk() || !service.unsettled(c)) return;
+        Bukkit.getScheduler().runTask(plugin, () -> { // romper bloques durante la carga no es seguro
+            if (c.getWorld().isChunkLoaded(c.getX(), c.getZ())) service.settle(c.getWorld().getChunkAt(c.getX(), c.getZ()));
+        });
+    }
+
+    @EventHandler
+    public void onUnload(ChunkUnloadEvent e) {
+        service.unload(e.getChunk());
+    }
+}

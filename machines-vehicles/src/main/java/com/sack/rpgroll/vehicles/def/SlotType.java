@@ -16,7 +16,7 @@ public enum SlotType {
         return this != STORAGE;
     }
 
-    static SlotType of(String key) {
+    public static SlotType of(String key) {
         for (SlotType t : values()) if (t.key().equals(key)) return t;
         return null;
     }

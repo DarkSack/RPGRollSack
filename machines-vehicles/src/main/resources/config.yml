@@ -15,8 +15,13 @@ digging:
   # Lo que ningún taladro rompe, además de lo irrompible y de lo que guarda algo dentro.
   deny: [BUDDING_AMETHYST, REINFORCED_DEEPSLATE, SPAWNER, TRIAL_SPAWNER, VAULT]
 
+# El muelle: cuánta energía guarda y cuánta recibe por tick. Al vehículo le pasa el doble.
+dock:
+  capacity: 20000
+  transfer: 200
+
 # Mundos donde no se pueden colocar.
 disabled-worlds: []
 
-# Órdenes de prueba de carga (/vehiculos carga). Solo para bancos.
+# Órdenes de prueba de carga (/rpgvehicles load). Solo para bancos.
 debug: false
