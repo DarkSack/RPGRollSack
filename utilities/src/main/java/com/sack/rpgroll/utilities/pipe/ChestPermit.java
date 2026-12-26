@@ -28,7 +28,7 @@ public final class ChestPermit {
 
     /** El cofre que tiene delante. */
     public static BlockPos chest(Device d) {
-        return d.pos.neighbours().get(Front.face(d));
+        return d.pos.neighbour(Front.face(d));
     }
 
     /** UNKNOWN hasta la primera respuesta sobre ese cofre. */

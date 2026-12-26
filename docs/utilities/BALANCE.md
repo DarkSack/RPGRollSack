@@ -242,6 +242,21 @@ En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 
 - Al cargar, una receta que con otras daría una vuelta con ganancia se omite con el motivo `gain`. Ese control conoce las
   recetas de Utilities y las de horno, pero no las de la mesa de crafteo vanilla ni las de otros plugins.
 
+## 3 bis. Transporte (fase 5A)
+
+| Pieza | Nivel | Mueve | Receta |
+|---|---|---|---|
+| Tubería de objetos | T1 | Al instante | 2 lingotes de cobre + 1 panel de cristal, da 4 |
+| Extractor | T1 | 16 cada 10 ticks (32 por segundo) | 1 tolva + 1 engranaje + 2 lingotes de cobre |
+| Insertador | T1 | Lo que le llegue | 1 tolva + 1 placa de metal + 2 lingotes de cobre |
+| Nodo de transferencia | T2 | 64 cada 10 ticks (128 por segundo) | 2 tolvas + 1 engranaje + 1 placa de metal + 1 circuito avanzado |
+| Interruptor | T1 | — | 2 lingotes de cobre + 1 panel de cristal + 1 palanca + 1 redstone |
+| Filtro avanzado | T2 | — | 4 papeles + 1 tolva + 1 circuito avanzado |
+| Medidor de flujo | T1 | — | 2 lingotes de cobre + 1 panel de cristal + 1 circuito básico + 2 redstone |
+
+Una tolva mueve 2,5 por segundo. Las tuberías no gastan energía. `rate` se cambia en `blocks/extractor.yml` y `blocks/transfer_node.yml`.
+Límites de serie: 300 extremos por jugador y 64 por chunk; tuberías e interruptores cuentan con los cables.
+
 ## 4. Discos de almacenamiento
 
 | Disco | Bytes | Tipos máx. |

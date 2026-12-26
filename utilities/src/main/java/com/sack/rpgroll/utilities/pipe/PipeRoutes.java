@@ -48,7 +48,7 @@ public final class PipeRoutes {
     /**
      * @param mutual si el dueño de cada uno puede usar el otro
      * @param moved  recibe el origen y el destino después de cada movimiento, para guardarlos juntos
-     * @param ends   el cofre de un insertador o un nodo como destino; null si ahora no puede recibir
+     * @param ends   el cofre de un insertador o un nodo como destino
      */
     public PipeRoutes(DeviceGrid grid, BiPredicate<Device, Device> mutual, BiConsumer<Device, Device> moved,
                       Function<Device, Target> ends, Stacks stacks) {
@@ -86,7 +86,7 @@ public final class PipeRoutes {
 
     private int share(Device from, Net net, ItemStack s, boolean balanced, BlockPos chest) {
         Target[] targets = new Target[net.all().size()];
-        for (int i = 0; i < targets.length; i++) targets[i] = target(from, net.all().get(i), chest);
+        for (int i = 0; i < targets.length; i++) targets[i] = target(from, net.all().get(i));
         int left = s.getAmount();
         for (Priority p : Priority.values()) {
             List<Integer> turn = new ArrayList<>();
@@ -94,12 +94,14 @@ public final class PipeRoutes {
                 int i = (net.turn()[p.ordinal()] + k) % targets.length;
                 if (targets[i] != null && targets[i].priority() == p) turn.add(i);
             }
-            if (balanced && turn.size() > 1) {
+            if (balanced) {
+                turn.removeIf(i -> !open(from, chest, targets[i]));
                 Map<Integer, Integer> has = new HashMap<>();
                 for (int i : turn) has.put(i, targets[i].has(s));
                 turn.sort(Comparator.comparing(has::get));
             }
             for (int i : turn) {
+                if (!balanced && !open(from, chest, targets[i])) continue; // solo el que toca: mirarlos todos cuesta
                 int in = targets[i].insert(stacks.withAmount(s, left), false);
                 if (in == 0) continue;
                 left -= in;
@@ -120,13 +122,15 @@ public final class PipeRoutes {
         if (a != null || b != null) moved.accept(a == null ? b : a, b == null ? a : b);
     }
 
-    private Target target(Device from, Hanging h, BlockPos chest) {
+    private boolean open(Device from, BlockPos chest, Target t) {
+        return mutual.test(from, t.device()) && t.open() && (chest == null || !chest.equals(t.chest()));
+    }
+
+    /** Lo que ya se sabe que no puede ser destino es null. */
+    private Target target(Device from, Hanging h) {
         Device d = h.device();
-        if (d == from || !ItemPusher.ready(d) || !mutual.test(from, d)) return null;
-        if (d.type instanceof EndType e) {
-            Target t = e.puts() ? ends.apply(d) : null;
-            return t == null || t.chest().equals(chest) ? null : t;
-        }
+        if (d == from || !ItemPusher.ready(d)) return null;
+        if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
         if (Faces.has(d.type)) {
             boolean open = false;
             for (int f = 0; f < 6 && !open; f++) open = h.faces().test(f) && Faces.mode(d, f) == Faces.Mode.IN;

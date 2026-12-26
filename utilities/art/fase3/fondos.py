@@ -228,8 +228,8 @@ def pipe_end(m, color, im):
         tank(m, d, slot, color if slot < 18 else CARD if slot == 41 else m.mix(CARD, m.INK, 0.45))
     for a, b in ((1, 1), (5, 5), (7, 8)):  # lo que queda libre de la fila de arriba, de su color y sin las rayas de la familia
         (x0, y), (x1, _) = m.slot_xy(a), m.slot_xy(b)
-        d.rectangle([x0 + 1, y - 2, x1 + 16, y + 18], fill=m.mix(color, m.INK, 0.6), outline=m.OUT)
-        d.line([(x0 + 2, y - 1), (x1 + 15, y - 1)], fill=m.mix(color, m.INK, 0.2))
+        d.rectangle([x0 + 1, y - 2, x1 + (20 if b == 8 else 16), y + 18], fill=m.mix(color, m.INK, 0.6), outline=m.OUT)
+        d.line([(x0 + 2, y - 1), (x1 + (19 if b == 8 else 15), y - 1)], fill=m.mix(color, m.INK, 0.2))
     arrow(m, d, 1, color)
     arrow(m, d, 5, color)
 

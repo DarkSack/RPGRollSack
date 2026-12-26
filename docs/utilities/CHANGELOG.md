@@ -3,6 +3,26 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
+## Sin publicar — RPGRoll-Utilities 1.1.0 y RPGRoll-Utilities-Transport
+
+### Fase 5A: tuberías de objetos
+
+- Expansión nueva, RPGRoll-Utilities-Transport, que pide la base 1.1.0. Trae la tubería, el extractor, el insertador, el nodo de transferencia,
+  el interruptor, la tarjeta de filtro avanzado y el medidor de flujo.
+- Las tuberías unen máquinas por las mismas caras de entrada y salida de siempre, y llevan los objetos al instante.
+- El extractor y el insertador trabajan con cofres normales, trampa y de cobre y con barriles, también dobles. Una caída del servidor no pierde ni
+  duplica lo que pasó por la tubería.
+- El dueño de la pieza tiene que poder romper el cofre: en el terreno de otra persona no saca nada sin su permiso. Un cofre con llave, o de botín
+  sin abrir, no se toca.
+- Cada extremo tiene filtro (9 marcas; con la tarjeta, 27, cada una con cantidad y con lo que se mira de ella), prioridad, reparto por turnos o
+  equilibrado, señal de redstone y frente. Su menú dice por qué está parado y cuánto movió en el último minuto.
+- `/rpgu admin network inspect` cuenta también la red de tuberías de la pieza que se mira.
+- `config.yml` gana `limits.transport-per-player` (300), `limits.transport-per-chunk` (64) y `effects.pipes`; en uno ya instalado se añaden solos.
+- Permiso nuevo: `rpgutilities.transport.use` (de serie, para todos), para usar el medidor.
+- Para los archivos de `blocks/`: `type: pipe`, `extractor`, `inserter`, `transfer_node` y `switch`, y `rate`.
+- Nota de actualización: nada colocado cambia. Se crean dos tablas, `u_chest` y `u_chest_move`, con copia automática antes. Volver a la 1.0.0
+  con tuberías puestas no está soportado.
+
 ## 1.0.0 (2026-12-25) — RPGRoll-Utilities y RPGRoll-Utilities-Machines
 
 Primera versión en la tienda, en acceso anticipado. Reúne todas las fases de abajo.

@@ -54,7 +54,9 @@ plataforma (solo Java):
 |---|---|---|
 | Bloques propios | Sin mods en el cliente no existen bloques nuevos | Portador vanilla + `ItemDisplay` con modelo |
 | Fluidos | No son líquidos vanilla | Fluidos virtuales en mB; se muestran en el menú y en el modelo del tanque |
-| Animación de tuberías | Una entidad por ítem en tránsito sería inviable | Partículas opcionales con tope; nada de entidades por ítem |
+| Animación de tuberías | Una entidad por ítem en tránsito sería inviable | Destello en los extremos con tope (`effects.pipes`); nada de entidades por ítem |
+| Cofres para las tuberías (fase 5A) | Valen el cofre normal, el trampa, los de cobre y el barril, también dobles. No valen la tolva, el soltador, la caja de shulker ni el cofre de Ender, ni los cofres de otros plugins que no sean un bloque del juego | Una máquina o un cofre al lado |
+| Otro plugin o un comando que cambia un cofre sin avisar (fase 5A) | Si hay una caída antes de que se guarde el chunk, al cofre nuevo se le pueden aplicar movimientos del anterior | Queda en `u_audit` como `chest.fixed` o `chest.missing` |
 | Silenciadores de área o personales | Paper no filtra sonidos por jugador sin paquetes | Requiere ProtocolLib o PacketEvents; viabilidad por verificar en la fase 9 |
 | Búsqueda en el menú | El inventario no tiene campo de texto | Búsqueda por chat (`ChatPromptManager` de la Lib) o por yunque |
 | Recetas en el libro vanilla | Al pasar de la fase 2 a la 3, las claves de compresión cambian de `rpgroll_utilities:*` a `rpgroll-utilities:*` | Vanilla borra las viejas del libro de cada jugador al entrar, con una línea ERROR por receta en el log. Las nuevas se vuelven a registrar tras cada `/minecraft:reload` |

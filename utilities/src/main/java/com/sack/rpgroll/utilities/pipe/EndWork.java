@@ -77,6 +77,7 @@ public final class EndWork {
 
     public static Priority priority(Device d) {
         String s = d.data(PRIORITY);
+        if (s == null) return Priority.NORMAL;
         for (Priority p : Priority.values()) if (p.name().toLowerCase(Locale.ROOT).equals(s)) return p;
         return Priority.NORMAL;
     }
@@ -165,37 +166,55 @@ public final class EndWork {
         return Filter.rules(d, advanced ? Filter.ADVANCED : Filter.BASIC, advanced, items.get(), stacks);
     }
 
-    /** El cofre de un insertador o un nodo como destino; null si ahora no puede recibir. */
+    /** El cofre de un insertador o un nodo como destino. */
     public Target target(Device d) {
-        if (blocked(d) != null) return null;
-        BlockPos at = ChestPermit.chest(d);
-        BlockPos chest = chests.halves(at).getFirst();
-        State st = state(d);
-        Filter.Rules filter = filter(d);
-        return new Target() {
-            @Override public Device device() { return d; }
-            @Override public Priority priority() { return EndWork.priority(d); }
-            @Override public BlockPos chest() { return chest; }
-            @Override public int has(ItemStack s) { return chests.count(at, x -> stacks.similar(x, s)); }
+        return new Put(d);
+    }
 
-            @Override public int insert(ItemStack s, boolean simulate) {
-                Filter.Rule rule = filter.of(s);
-                if (!filter.passes(rule)) return 0;
-                ItemStack some = s;
-                if (rule != null && rule.amount() > 0) {
-                    int room = rule.amount() - chests.count(at, rule::matches);
-                    if (room <= 0) return 0;
-                    if (room < s.getAmount()) some = stacks.withAmount(s, room);
-                }
-                int in = chests.insert(at, some, simulate);
-                if (!simulate) st.full = in == 0;
-                if (!simulate && in > 0) {
-                    st.lit = world.now() + LIT;
-                    moved.moved(d, in, false);
-                }
-                return in;
+    private final class Put implements Target {
+        private final Device d;
+        private BlockPos at;
+        private Filter.Rules filter;
+        private BlockPos chest;
+
+        Put(Device d) {
+            this.d = d;
+        }
+
+        @Override public Device device() { return d; }
+        @Override public Priority priority() { return EndWork.priority(d); }
+
+        @Override public boolean open() {
+            if (blocked(d) != null) return false;
+            if (chest == null) {
+                at = ChestPermit.chest(d);
+                chest = chests.halves(at).getFirst();
             }
-        };
+            return true;
+        }
+
+        @Override public BlockPos chest() { return chest; }
+        @Override public int has(ItemStack s) { return chests.count(at, x -> stacks.similar(x, s)); }
+
+        @Override public int insert(ItemStack s, boolean simulate) {
+            if (filter == null) filter = filter(d);
+            Filter.Rule rule = filter.of(s);
+            if (!filter.passes(rule)) return 0;
+            ItemStack some = s;
+            if (rule != null && rule.amount() > 0) {
+                int room = rule.amount() - chests.count(at, rule::matches);
+                if (room <= 0) return 0;
+                if (room < s.getAmount()) some = stacks.withAmount(s, room);
+            }
+            int in = chests.insert(at, some, simulate);
+            State st = state(d);
+            if (!simulate) st.full = in == 0;
+            if (!simulate && in > 0) {
+                st.lit = world.now() + LIT;
+                moved.moved(d, in, false);
+            }
+            return in;
+        }
     }
 
     /** Cómo está ahora, para los menús. */

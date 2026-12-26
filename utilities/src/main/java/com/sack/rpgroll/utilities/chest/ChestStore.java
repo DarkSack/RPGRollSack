@@ -71,6 +71,11 @@ public final class ChestStore implements DeviceService.ChestMoves {
     private final Set<ChunkKey> compared = new HashSet<>();
     /** Los que esperan a la base, con el número de su carga. */
     private final Map<ChunkKey, Long> waiting = new HashMap<>();
+    /** Las claves de lo último que se movió: sacarlas comprime el objeto, y se piden dos por envío. */
+    private record Key(ItemStack item, String key) {}
+    private static final int KEYS = 16;
+    private final List<Key> keys = new ArrayList<>();
+    private int oldest;
     private final Set<ChunkKey> retry = new HashSet<>();
     private long loads;
 
@@ -172,7 +177,11 @@ public final class ChestStore implements DeviceService.ChestMoves {
     }
 
     private String key(ItemStack s) {
-        return Base64.getEncoder().encodeToString(stacks.toBytes(stacks.withAmount(s, 1)));
+        for (Key k : keys) if (stacks.similar(k.item(), s)) return k.key();
+        ItemStack one = stacks.withAmount(s, 1);
+        Key k = new Key(one, Base64.getEncoder().encodeToString(stacks.toBytes(one)));
+        if (keys.size() < KEYS) keys.add(k); else keys.set(oldest++ % KEYS, k);
+        return k.key();
     }
 
     /** Al acabar cada tick: el chunk solo se guarda entre ticks, así que contenido y marca van siempre juntos. */

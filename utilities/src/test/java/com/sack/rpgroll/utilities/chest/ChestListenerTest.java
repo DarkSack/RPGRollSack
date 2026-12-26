@@ -112,6 +112,20 @@ class ChestListenerTest {
                 && m.getAnnotation(EventHandler.class).priority() == org.bukkit.event.EventPriority.MONITOR && m.getAnnotation(EventHandler.class).ignoreCancelled()).count());
     }
 
+    /** Raspar o encerar un cofre de cobre lo cambia de bloque, pero sigue siendo el mismo cofre. */
+    @Test void aScrapedCopperChestIsStillTheSame() {
+        org.bukkit.block.Block b = mock(org.bukkit.block.Block.class);
+        when(b.getWorld()).thenReturn(world);
+        var e = mock(org.bukkit.event.entity.EntityChangeBlockEvent.class);
+        when(e.getBlock()).thenReturn(b);
+        when(e.getTo()).thenReturn(org.bukkit.Material.WAXED_COPPER_CHEST);
+        listener.onEntityChange(e);
+        verify(store, never()).onGone(any());
+        when(e.getTo()).thenReturn(org.bukkit.Material.AIR);
+        listener.onEntityChange(e);
+        verify(store).onGone(any());
+    }
+
     @Test void chunksComeAndGo() {
         Chunk c = mock(Chunk.class);
         when(c.getWorld()).thenReturn(world);

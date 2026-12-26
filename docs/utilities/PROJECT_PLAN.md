@@ -64,6 +64,16 @@ vanilla, no. Las mejoras son de velocidad, eficiencia y paralelo, de un solo niv
 El arte básico (modelo, textura, fondo de menú) se hace junto con cada pieza en su fase. La fase 13 es
 el pulido global.
 
+### Partes de la fase 5 (Sack, 2026-12-25)
+
+Diseño: `docs/superpowers/specs/2026-12-25-utilities-fase5-transporte-design.md`. **Transport sale a la venta cuando estén las tres.**
+
+| Parte | Contenido |
+|---|---|
+| 5A | Objetos: tubería, extractor, insertador, nodo, filtros, interruptor y medidor. Plan: `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` |
+| 5B | Fluidos y experiencia: conducto de fluidos, de experiencia y universal, y válvula |
+| 5C | Lejos y señales: transmisor y receptor inalámbricos, conector dimensional, puente de red y cable de señales |
+
 ## Publicación por tandas (Sack, 2026-11-25)
 
 | Tanda | Tras la fase | Productos | Estado en la tienda |

@@ -10,6 +10,9 @@ public interface Target {
 
     PipeRoutes.Priority priority();
 
+    /** Si ahora puede recibir. Se pregunta solo cuando le toca, y antes que lo de abajo. */
+    default boolean open() { return true; }
+
     /** Cuánto entra; con {@code simulate}, cuánto entraría. */
     int insert(ItemStack s, boolean simulate);
 

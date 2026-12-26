@@ -63,6 +63,7 @@ public final class ChestListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityChange(EntityChangeBlockEvent e) {
+        if (e.getTo().name().endsWith("COPPER_CHEST")) return; // raspado o encerado: sigue ahí, con lo suyo
         store.onGone(BlockPos.of(e.getBlock()));
     }
 

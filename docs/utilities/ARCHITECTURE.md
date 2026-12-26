@@ -301,6 +301,24 @@ sustituye a las piezas). Las piezas son dispositivos `FrameType`, que no guardan
   entidades que no se guardan con el mundo.
 - **`from`:** una máquina hace también las recetas de otras, a su coste y con su duración. Es de un solo nivel y se salta lo que no cabe.
 
+## 6 septies. Tuberías (fase 5A)
+
+El código está en la base (`…utilities.pipe`, `chest` y `network`); RPGRoll-Utilities-Transport trae los bloques, las recetas y el arte.
+
+- **Red:** `network/DeviceGrid` es el grafo común de cables y tuberías: quién se une con quién (acceso, caras cerradas y máquinas de varios
+  bloques). `Pipes` dice qué pieza une y cuál cuelga. Poner o quitar una pieza solo rehace lo suyo; en cada tick no se recalcula nada.
+- **Reparto:** `PipeRoutes.send` entrega una pila al instante: primero los destinos de más prioridad y, dentro de ella, por turnos o al que menos
+  tiene. `ItemPusher` la llama después de las máquinas pegadas a esa cara. `MachineType.pipeSlots` evita que un ingrediente llene las ranuras
+  de los que faltan.
+- **Extremos:** `EndWork` es lo que hacen el extractor, el insertador y el nodo, y por qué están parados (`Why`). Sin trabajo miran cada 20 y luego
+  cada 40 ticks. `ChestPermit` guarda la última respuesta de las protecciones en `chest_ok`.
+- **Cofres del juego:** todo pasa por `ChestStore`. Cada mitad lleva una `ChestMark` en sus datos (id, posición, última tanda confirmada y lo
+  movido desde ella) que se escribe al final del tick, así que Paper la guarda siempre junto con el contenido. `ChestLedger` junta lo movido
+  en tandas numeradas; van a `u_chest_move` en la misma transacción que las máquinas, una vez por segundo. Al cargar un chunk,
+  `ChestLedger.correction` dice qué sumar o quitar al cofre. La historia se borra cuando el cofre lleva `chest-history-minutes`
+  (`storage.yml`, 20) cargado con ella ya apuntada; la de uno quitado, a los 30 días.
+- **Menús y medidor:** `EndMenu` sirve a los tres extremos, `NetMenu` enseña la red y `PipeStats` cuenta el último minuto en memoria.
+
 ## 7. Configuración en disco
 
 ```

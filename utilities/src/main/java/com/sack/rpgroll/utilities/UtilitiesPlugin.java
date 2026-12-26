@@ -663,9 +663,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 getConfig().getInt("limits." + group + "per-chunk", chunk));
     }
 
-    /** Pone en un config.yml de antes de la 1.1.0 los límites de extractores, insertadores y nodos; si ya los tenía, falso. */
     private static final String FX_NOTE = "Un destello donde un extractor o un insertador mueve algo; se apaga solo si el servidor va justo.";
 
+    /** Pone en un config.yml de antes de la 1.1.0 los destellos y los límites de extractores, insertadores y nodos; si ya estaba todo, falso. */
     static boolean addTransportLimits(org.bukkit.configuration.file.FileConfiguration c) {
         boolean fx = !c.contains("effects.pipes", true);
         if (fx) {

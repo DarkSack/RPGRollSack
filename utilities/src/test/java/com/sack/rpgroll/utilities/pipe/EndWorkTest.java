@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.pipe.PipeFixture.Box;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes.Priority;
 import com.sack.rpgroll.utilities.world.Front;
 import com.sack.rpgroll.utilities.world.Redstone;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -367,5 +368,29 @@ class EndWorkTest extends EndFixture {
         world.locked.add(other);
         Device d = end("extractor", 0, WEST);
         assertEquals(ChestPermit.Answer.NO, permit.of(d));
+    }
+
+    /** Equilibrado y con un solo destino, también se mira si ese puede recibir. */
+    @Test void balancedDoesNotSkipTheChecksOfTheOnlyOne() {
+        chest(from, of(STONE, 5));
+        Device d = line();
+        kinds.put(to, Kind.LOCKED);
+        EndWork.toggleBalanced(d);
+        tick(d);
+        assertEquals(5, count(from, STONE));
+        assertEquals(Why.FULL, work.why(d));
+    }
+
+    /** Más objetos distintos de los que recuerda a la vez: cada uno se apunta por separado y con lo suyo. */
+    @Test void manyKindsAreEachCountedApart() {
+        ItemStack[] kinds = new ItemStack[27];
+        for (int i = 0; i < 27; i++) kinds[i] = STACKS.of("K" + i, i + 1);
+        chest(from, kinds);
+        Device d = line();
+        for (int i = 0; i < 40; i++) tick(d);
+        Map<String, Integer> out = new java.util.HashMap<>();
+        for (var row : chests.take()) if (row.pos().equals(from)) row.net().forEach((k, n) -> out.merge(k, n, Integer::sum));
+        assertEquals(27, out.size());
+        assertEquals(java.util.stream.IntStream.rangeClosed(1, 27).map(n -> -n).boxed().collect(java.util.stream.Collectors.toSet()), new java.util.HashSet<>(out.values()));
     }
 }
