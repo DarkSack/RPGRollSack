@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.chest;
 
+import com.sack.rpgroll.common.block.ItemContainer;
+import com.sack.rpgroll.common.block.ItemContainerEvent;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkKey;
@@ -100,15 +102,38 @@ class ChestListenerTest {
         verify(store).onGone(at(7));
     }
 
+    /** Un pistón rompe las shulkers que empuja. */
+    @Test void aPistonEndsIt() {
+        Block b = block(5);
+        var e = mock(org.bukkit.event.block.BlockPistonExtendEvent.class);
+        when(e.getBlocks()).thenReturn(List.of(b));
+        listener.onPiston(e);
+        verify(store).onGone(at(5));
+    }
+
+    @Test void theOnesOfOtherPluginsComeAndGo() {
+        Block b = block(5);
+        ItemContainer c = mock(ItemContainer.class);
+        when(c.anchor()).thenReturn(b);
+        var boxes = new CustomChestListener(store);
+        boxes.onChange(new ItemContainerEvent(c, ItemContainerEvent.Change.APPEARED));
+        verify(store).onBox(at(5));
+        boxes.onChange(new ItemContainerEvent(c, ItemContainerEvent.Change.UNLOADED));
+        verify(store).onBoxUnload(at(5));
+        boxes.onChange(new ItemContainerEvent(c, ItemContainerEvent.Change.REMOVED));
+        verify(store).onGone(at(5));
+        verifyNoMoreInteractions(store);
+    }
+
     /** Lo que se cancela no rompe nada, y se escucha después que nadie. */
     @Test void onlyWhatReallyHappens() {
         for (var m : ChestListener.class.getDeclaredMethods()) {
             EventHandler h = m.getAnnotation(EventHandler.class);
-            if (h == null || !List.of("onBreak", "onEntityExplode", "onBlockExplode", "onEntityChange").contains(m.getName())) continue;
+            if (h == null || !List.of("onBreak", "onEntityExplode", "onBlockExplode", "onEntityChange", "onPiston").contains(m.getName())) continue;
             assertTrue(h.ignoreCancelled(), m.getName());
             assertEquals(org.bukkit.event.EventPriority.MONITOR, h.priority(), m.getName());
         }
-        assertEquals(4, Arrays.stream(ChestListener.class.getDeclaredMethods()).filter(m -> m.isAnnotationPresent(EventHandler.class)
+        assertEquals(5, Arrays.stream(ChestListener.class.getDeclaredMethods()).filter(m -> m.isAnnotationPresent(EventHandler.class)
                 && m.getAnnotation(EventHandler.class).priority() == org.bukkit.event.EventPriority.MONITOR && m.getAnnotation(EventHandler.class).ignoreCancelled()).count());
     }
 

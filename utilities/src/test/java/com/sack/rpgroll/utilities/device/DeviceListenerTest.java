@@ -327,8 +327,16 @@ class DeviceListenerTest {
         when(chest.getState(false)).thenReturn(barrel);
         Block stone = block(4);
         when(stone.getState(false)).thenReturn(mock(org.bukkit.block.BlockState.class));
+        Block drawer = block(4); // de otro plugin
+        when(drawer.getState(false)).thenReturn(mock(org.bukkit.block.BlockState.class));
+        com.sack.rpgroll.common.block.ItemContainers drawers = b -> b == drawer
+                ? Optional.of(mock(com.sack.rpgroll.common.block.ItemContainer.class)) : Optional.empty();
+        var services = mock(org.bukkit.plugin.ServicesManager.class);
+        when(services.getRegistrations(com.sack.rpgroll.common.block.ItemContainers.class)).thenReturn(java.util.List.of(
+                new org.bukkit.plugin.RegisteredServiceProvider<>(com.sack.rpgroll.common.block.ItemContainers.class, drawers,
+                        org.bukkit.plugin.ServicePriority.Normal, mock(org.bukkit.plugin.Plugin.class))));
         for (DeviceType type : java.util.List.of(end, TestBlocks.cable(1))) {
-            for (Block against : java.util.List.of(chest, stone)) {
+            for (Block against : java.util.List.of(chest, drawer, stone)) {
                 DeviceService service = mock(DeviceService.class);
                 UtilitiesItems items = mock(UtilitiesItems.class);
                 UtilitiesRegistry registry = mock(UtilitiesRegistry.class);
@@ -343,9 +351,12 @@ class DeviceListenerTest {
                 when(e.getPlayer()).thenReturn(p);
                 when(e.getBlockPlaced()).thenReturn(placed);
                 when(e.getBlockAgainst()).thenReturn(against);
-                new DeviceListener(service, index, items, registry, mock(PlacementRules.class), mock(TrustRepository.class),
-                        mock(LangManager.class), null, ev -> { }).onPlaced(e);
-                boolean faces = type == end && against == chest;
+                try (var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
+                    bukkit.when(org.bukkit.Bukkit::getServicesManager).thenReturn(services);
+                    new DeviceListener(service, index, items, registry, mock(PlacementRules.class), mock(TrustRepository.class),
+                            mock(LangManager.class), null, ev -> { }).onPlaced(e);
+                }
+                boolean faces = type == end && against != stone;
                 verify(service, times(faces ? 1 : 0)).place(p, placed, type, null, 3);
                 verify(service, times(faces ? 0 : 1)).place(p, placed, type, null);
             }

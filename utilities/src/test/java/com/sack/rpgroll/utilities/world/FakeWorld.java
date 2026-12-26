@@ -21,6 +21,13 @@ public class FakeWorld implements WorldAccess {
     @Override public boolean online(UUID owner) { return online; }
     @Override public boolean powered(BlockPos p) { return powered; }
 
+    /** Lo que responde el plugin de un contenedor propio. */
+    public final java.util.Map<BlockPos, Boolean> uses = new java.util.HashMap<>();
+
+    @Override public boolean mayUse(UUID owner, BlockPos p) {
+        return uses.containsKey(p) ? online && uses.get(p) : mayBreak(owner, p);
+    }
+
     @Override public boolean mayBreak(UUID owner, BlockPos p) {
         asked++;
         return online && !locked.contains(p);

@@ -33,19 +33,35 @@ class EndFixture {
     final Map<BlockPos, ItemStack[]> boxes = new HashMap<>();
     final Map<BlockPos, ChestWorld.Kind> kinds = new HashMap<>();
     final Map<BlockPos, List<BlockPos>> pairs = new HashMap<>();
+    /** Los bloques que ocupa cada contenedor de otro plugin, y su principal: lo que guarda está en {@link #boxes}. */
+    final Map<BlockPos, BlockPos> customs = new HashMap<>();
     final FakeWorld world = new FakeWorld();
     final RecipeItems items = new RecipeItems(id -> Optional.empty(), s -> Optional.empty(), s -> false, m -> STACKS.of(m.name(), 1), STACKS);
     final ChestStore chests = new ChestStore(new ChestWorld() {
         @Override public boolean loaded(ChunkKey k) { return true; }
         @Override public boolean autosaves(String w) { return true; }
-        @Override public Kind kind(BlockPos p) { return kinds.getOrDefault(p, boxes.containsKey(p) ? Kind.CHEST : Kind.NONE); }
-        @Override public List<BlockPos> halves(BlockPos p) { return pairs.getOrDefault(p, List.of(p)); }
+        @Override public Kind kind(BlockPos p) { return kinds.getOrDefault(p, boxes.containsKey(p) || customs.containsKey(p) ? Kind.CHEST : Kind.NONE); }
+        @Override public List<BlockPos> halves(BlockPos p) { return customs.containsKey(p) ? List.of(customs.get(p)) : pairs.getOrDefault(p, List.of(p)); }
         @Override public ItemStack[] read(BlockPos half) { return boxes.get(half).clone(); }
         @Override public void write(BlockPos half, int slot, ItemStack s) { boxes.get(half)[slot] = s; }
         @Override public String mark(BlockPos half) { return null; }
         @Override public void mark(BlockPos half, String s) { }
         @Override public Set<BlockPos> marked(ChunkKey k) { return Set.of(); }
         @Override public void marked(ChunkKey k, Set<BlockPos> all) { }
+        @Override public boolean custom(BlockPos p) { return customs.containsKey(p); }
+        /** Un solo hueco sin tope. */
+        @Override public int push(BlockPos p, ItemStack s, boolean simulate) {
+            ItemStack[] t = boxes.get(p);
+            boolean empty = STACKS.empty(t[0]);
+            if (!empty && !STACKS.similar(t[0], s)) return 0;
+            if (!simulate) t[0] = STACKS.withAmount(s, s.getAmount() + (empty ? 0 : t[0].getAmount()));
+            return s.getAmount();
+        }
+        @Override public int pull(BlockPos p, int slot, int n) {
+            ItemStack[] t = boxes.get(p);
+            t[slot] = STACKS.withAmount(t[slot], t[slot].getAmount() - n);
+            return n;
+        }
         @Override public void drop(BlockPos at, ItemStack s) { throw new AssertionError("al suelo"); }
     }, mock(ChestRepository.class), STACKS, Runnable::run, () -> { }, mock(AuditLog.class), () -> 0, Set.of());
     final DeviceGrid grid = new DeviceGrid(Pipes::part, Pipes::closed);

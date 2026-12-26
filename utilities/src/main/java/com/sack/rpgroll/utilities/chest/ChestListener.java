@@ -13,6 +13,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
@@ -65,6 +66,11 @@ public final class ChestListener implements Listener {
     public void onEntityChange(EntityChangeBlockEvent e) {
         if (e.getTo().name().endsWith("COPPER_CHEST")) return; // raspado o encerado: sigue ahí, con lo suyo
         store.onGone(BlockPos.of(e.getBlock()));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPiston(BlockPistonExtendEvent e) {
+        gone(e.getBlocks()); // las shulkers que empuja se rompen
     }
 
     private void gone(List<Block> blocks) {

@@ -20,6 +20,11 @@ public interface WorldAccess {
     /** Si el dueño puede romper ahí según las protecciones; falso si no está conectado. */
     boolean mayBreak(UUID owner, BlockPos p);
 
+    /** Si el dueño puede meter y sacar del contenedor de ahí; falso si no está conectado. */
+    default boolean mayUse(UUID owner, BlockPos p) {
+        return mayBreak(owner, p);
+    }
+
     /** Si el dueño puede poner {@code item} ahí según las protecciones; falso si no está conectado. */
     boolean mayPlace(UUID owner, BlockPos p, ItemStack item);
 }

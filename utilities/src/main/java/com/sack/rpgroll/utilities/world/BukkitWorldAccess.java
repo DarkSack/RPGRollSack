@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.world;
 
 import com.sack.rpgroll.common.block.Protection;
+import com.sack.rpgroll.utilities.chest.BukkitChestWorld;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -49,6 +50,11 @@ class BukkitWorldAccess implements WorldAccess {
 
     @Override public boolean powered(BlockPos p) {
         return block(p).isBlockIndirectlyPowered() || signal.test(p); // también la directa
+    }
+
+    @Override public boolean mayUse(UUID owner, BlockPos p) {
+        Player player = Bukkit.getPlayer(owner);
+        return player != null && BukkitChestWorld.mayUse(player, block(p));
     }
 
     @Override public boolean mayBreak(UUID owner, BlockPos p) {

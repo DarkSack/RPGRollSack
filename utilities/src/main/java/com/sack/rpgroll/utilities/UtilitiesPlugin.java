@@ -1257,6 +1257,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         chests = new ChestStore(new BukkitChestWorld(), repo, Stacks.BUKKIT, main, devices::flushMoves, audit, System::currentTimeMillis, known);
         devices.chests(chests);
         getServer().getPluginManager().registerEvents(new ChestListener(chests, lang), this);
+        if (BukkitChestWorld.CUSTOM_CHESTS) {
+            getServer().getPluginManager().registerEvents(new com.sack.rpgroll.utilities.chest.CustomChestListener(chests), this);
+        }
         for (var w : Bukkit.getWorlds()) for (var c : w.getLoadedChunks()) chests.onChunk(ChestListener.key(c), false);
         long keep = Math.max(5, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))
                 .getLong("chest-history-minutes", 20)) * 60_000L;

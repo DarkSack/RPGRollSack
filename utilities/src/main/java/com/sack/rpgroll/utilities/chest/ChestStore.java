@@ -10,6 +10,8 @@ import com.sack.rpgroll.utilities.device.DeviceService;
 import com.sack.rpgroll.utilities.device.Stacks;
 import org.bukkit.inventory.ItemStack;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -25,7 +27,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 
 /**
- * Los cofres del juego que usan las tuberías. Todo lo que entra o sale pasa por aquí y se apunta ({@link ChestLedger}); al
+ * Los cofres del juego y los contenedores de otros plugins que usan las tuberías. Todo lo que entra o sale pasa por aquí y se apunta ({@link ChestLedger}); al
  * cargar un chunk se compara lo apuntado en cada cofre con la base y se corrige lo que una caída dejó distinto. Mientras no
  * se ha comparado, nadie lo toca. Solo hilo principal.
  */
@@ -77,6 +79,10 @@ public final class ChestStore implements DeviceService.ChestMoves {
     private final List<Key> keys = new ArrayList<>();
     private int oldest;
     private final Set<ChunkKey> retry = new HashSet<>();
+    /** Los contenedores de otros plugins ya comparados, y los que esperan a la base: van a su paso, no al de su chunk. */
+    private final Set<BlockPos> boxes = new HashSet<>();
+    private final Map<BlockPos, Long> waitingBoxes = new HashMap<>();
+    private final Set<BlockPos> retryBoxes = new HashSet<>();
     private long loads;
 
     /** @param flush guarda ya lo pendiente ({@code DeviceService.flushMoves}) */
@@ -98,7 +104,12 @@ public final class ChestStore implements DeviceService.ChestMoves {
         if (!compared.contains(p.chunk())) return Ready.WAITING;
         ChestWorld.Kind kind = world.kind(p);
         if (kind != ChestWorld.Kind.CHEST) return kind == ChestWorld.Kind.NONE ? Ready.NO_CHEST : Ready.LOCKED;
+        boolean custom = world.custom(p);
         for (BlockPos half : world.halves(p)) {
+            if (custom && !boxes.contains(half)) {
+                if (!waitingBoxes.containsKey(half)) onBox(half); // apareció antes que nosotros
+                if (!boxes.contains(half)) return Ready.WAITING;
+            }
             if (!compared.contains(half.chunk())) return Ready.WAITING;
             Half h = live.get(half);
             if (h != null && h.ledger.unconfirmed().size() >= MAX_UNCONFIRMED) return Ready.WAITING;
@@ -126,8 +137,13 @@ public final class ChestStore implements DeviceService.ChestMoves {
 
     /** Cuánto entra; con {@code simulate}, cuánto entraría. */
     public int insert(BlockPos p, ItemStack s, boolean simulate) {
-        if (stacks.empty(s)) return 0;
+        if (stacks.empty(s) || !world.takes(p, s)) return 0;
         List<BlockPos> halves = world.halves(p);
+        if (world.custom(p)) {
+            int in = world.push(halves.getFirst(), s, simulate);
+            if (!simulate && in > 0) moved(halves.getFirst(), key(s), in);
+            return in;
+        }
         ItemStack[] before = contents(p).toArray(ItemStack[]::new);
         ItemStack[] after = before.clone();
         TreeSet<Integer> touched = new TreeSet<>();
@@ -153,14 +169,53 @@ public final class ChestStore implements DeviceService.ChestMoves {
         if (stacks.empty(s) || amount <= 0) return 0;
         int out = Math.min(amount, s.getAmount());
         String key = key(s);
+        if (world.custom(half)) {
+            out = world.pull(half, at, out);
+            if (out > 0) moved(half, key, -out);
+            return out;
+        }
         world.write(half, at, out == s.getAmount() ? stacks.air() : stacks.withAmount(s, s.getAmount() - out));
         moved(half, key, -out);
         return out;
     }
 
+    /** Saca hasta {@code amount} de lo que sea igual a {@code what}, de las pilas pequeñas a las grandes; cuánto salió. */
+    public int remove(BlockPos p, ItemStack what, int amount) {
+        List<ItemStack> has = contents(p);
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < has.size(); i++) if (!stacks.empty(has.get(i)) && stacks.similar(has.get(i), what)) slots.add(i);
+        slots.sort(Comparator.comparing(i -> has.get(i).getAmount()));
+        int left = amount;
+        for (int i : slots) {
+            if (left <= 0) break;
+            left -= take(p, i, left);
+        }
+        return amount - left;
+    }
+
+    /** Si la base ya tiene todo lo que se movió en él. */
+    public boolean settled(BlockPos p) {
+        for (BlockPos half : world.halves(p)) {
+            Half h = live.get(half);
+            if (h != null && (pending.contains(h) || !h.ledger.unconfirmed().isEmpty())) return false;
+        }
+        return true;
+    }
+
+    /** Los de otros plugins llevan un id de otra versión: su chunk no los da por perdidos cuando aún no han aparecido. */
+    private static UUID boxId() {
+        return UUID.nameUUIDFromBytes(UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static boolean isBox(UUID id) {
+        return id.version() == 3;
+    }
+
     private void moved(BlockPos half, String key, int signed) {
+        if (!world.marks(half)) return;
         Half h = live.computeIfAbsent(half, p -> {
-            Half x = new Half(new ChestMark(UUID.randomUUID(), p, 0, Map.of())); // sin marca, o la copia de otro
+            UUID id = world.custom(p) ? boxId() : UUID.randomUUID();
+            Half x = new Half(new ChestMark(id, p, 0, Map.of())); // sin marca, o la copia de otro
             byId.put(x.id, x);
             remember(p);
             return x;
@@ -172,6 +227,7 @@ public final class ChestStore implements DeviceService.ChestMoves {
 
     private void remember(BlockPos p) {
         if (known != null) known.add(p.chunk());
+        if (world.custom(p)) return; // se le busca cuando aparece
         Set<BlockPos> all = new HashSet<>(world.marked(p.chunk()));
         if (all.add(p)) world.marked(p.chunk(), all);
     }
@@ -261,12 +317,55 @@ public final class ChestStore implements DeviceService.ChestMoves {
                 return;
             }
             waiting.remove(k);
+            histories.keySet().removeIf(ChestStore::isBox);
             compare(marked, marks, histories);
             Set<BlockPos> now = new HashSet<>();
-            for (BlockPos p : live.keySet()) if (p.chunk().equals(k)) now.add(p);
+            live.forEach((p, h) -> {
+                if (p.chunk().equals(k) && !isBox(h.id)) now.add(p);
+            });
             if (!now.equals(world.marked(k))) world.marked(k, now);
             compared.add(k);
         }));
+    }
+
+    /** Un contenedor de otro plugin apareció: se compara como un cofre; hasta entonces, {@link Ready#WAITING}. */
+    public void onBox(BlockPos anchor) {
+        if (!world.custom(anchor)) return;
+        String raw = world.marks(anchor) ? world.mark(anchor) : null;
+        if (!world.marks(anchor) || raw == null && known != null && !known.contains(anchor.chunk())) {
+            boxes.add(anchor);
+            return;
+        }
+        long load = ++loads;
+        boxes.remove(anchor);
+        waitingBoxes.put(anchor, load);
+        ChestMark read = ChestMark.decode(raw);
+        ChestMark m = read != null && read.pos().equals(anchor) && isBox(read.id()) ? read : null;
+        repo.load(anchor.chunk(), m == null ? Set.of() : Set.of(m.id())).whenComplete((all, ex) -> main.execute(() -> {
+            if (!Objects.equals(waitingBoxes.get(anchor), load)) return;
+            if (ex != null) {
+                audit.record("-", "chest.load.failed", anchor.toString(), String.valueOf(ex));
+                retryBoxes.add(anchor);
+                return;
+            }
+            waitingBoxes.remove(anchor);
+            Map<UUID, History> mine = new HashMap<>(all);
+            mine.values().removeIf(h -> !isBox(h.chest()) || !h.pos().equals(anchor));
+            compare(Set.of(), m == null ? Map.of() : Map.of(anchor, m), mine);
+            boxes.add(anchor);
+        }));
+    }
+
+    /** Se descarga; aún está ahí, y sus datos se guardan después. */
+    public void onBoxUnload(BlockPos anchor) {
+        boxes.remove(anchor);
+        waitingBoxes.remove(anchor);
+        Half h = live.get(anchor);
+        if (h == null) return;
+        endTick();
+        if (pending.contains(h)) flush.run();
+        live.remove(anchor);
+        if (idle(h)) byId.remove(h.id);
     }
 
     private void compare(Set<BlockPos> marked, Map<BlockPos, ChestMark> marks, Map<UUID, History> histories) {
@@ -315,6 +414,11 @@ public final class ChestStore implements DeviceService.ChestMoves {
             audit.record("-", "chest.unreadable", p.toString(), n + " x " + item);
             return;
         }
+        if (n > 0 && world.custom(p)) {
+            int in = world.push(p, stacks.withAmount(one, n), false);
+            for (int left = n - in; left > 0; left -= stacks.maxStack(one)) world.drop(p, stacks.withAmount(one, Math.min(left, stacks.maxStack(one))));
+            return;
+        }
         ItemStack[] t = world.read(p);
         if (n > 0) {
             int left = n;
@@ -331,6 +435,10 @@ public final class ChestStore implements DeviceService.ChestMoves {
         for (int i = 0; i < t.length && left > 0; i++) {
             if (stacks.empty(t[i]) || !stacks.similar(t[i], one)) continue;
             int out = Math.min(left, t[i].getAmount());
+            if (world.custom(p)) {
+                left -= world.pull(p, i, out);
+                continue;
+            }
             world.write(p, i, out == t[i].getAmount() ? stacks.air() : stacks.withAmount(t[i], t[i].getAmount() - out));
             left -= out;
         }
@@ -346,7 +454,7 @@ public final class ChestStore implements DeviceService.ChestMoves {
         compared.remove(k);
         waiting.remove(k);
         retry.remove(k);
-        List<Half> leaving = live.values().stream().filter(h -> h.pos.chunk().equals(k)).toList();
+        List<Half> leaving = live.values().stream().filter(h -> h.pos.chunk().equals(k) && !isBox(h.id)).toList();
         if (leaving.isEmpty()) return;
         endTick();
         if (leaving.stream().anyMatch(pending::contains)) flush.run(); // en la base antes de que nadie la vuelva a leer
@@ -358,6 +466,8 @@ public final class ChestStore implements DeviceService.ChestMoves {
 
     /** Lo rompieron. Su cuenta se queda por si una caída lo devuelve. */
     public void onGone(BlockPos p) {
+        boxes.remove(p);
+        waitingBoxes.remove(p);
         Half h = live.get(p);
         if (h == null) return;
         if (pending.contains(h)) flush.run();
@@ -370,6 +480,9 @@ public final class ChestStore implements DeviceService.ChestMoves {
 
     /** Cada segundo: vuelve a pedir lo que la base no pudo dar. */
     public void second() {
+        List<BlockPos> boxesAgain = List.copyOf(retryBoxes);
+        retryBoxes.clear();
+        boxesAgain.stream().filter(p -> waitingBoxes.containsKey(p) && world.loaded(p.chunk())).forEach(this::onBox);
         if (retry.isEmpty()) return;
         List<ChunkKey> again = List.copyOf(retry);
         retry.clear();
