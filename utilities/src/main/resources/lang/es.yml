@@ -171,6 +171,8 @@ menu:
     except: "&ePasa todo menos lo marcado"
     marks_hint: "&7Marca ítems arriba; no se gastan. Sin marcas, pasa todo."
     choose_hint: "&7Clic derecho en una marca: su cantidad y qué se mira de ella."
+    no_mark: "&eNinguna marca elegida"
+    no_mark_card: "&7Con la tarjeta de filtro avanzado, aquí va lo de la marca que elijas."
     turns: "&eReparto: &fpor turnos"
     turns_hint: "&7Un destino cada vez."
     balanced: "&eReparto: &fequilibrado"

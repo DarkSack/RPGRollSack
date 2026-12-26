@@ -171,6 +171,8 @@ menu:
     except: "&eEverything but marked items passes"
     marks_hint: "&7Mark items above; they are not used up. With no marks, everything passes."
     choose_hint: "&7Right click a mark: its amount and what is checked."
+    no_mark: "&eNo mark chosen"
+    no_mark_card: "&7With the advanced filter card, the mark you choose shows here."
     turns: "&eSharing: &ftaking turns"
     turns_hint: "&7One destination at a time."
     balanced: "&eSharing: &fbalanced"

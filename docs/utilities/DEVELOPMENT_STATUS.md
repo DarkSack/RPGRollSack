@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-26.
 
-## Fase actual: 5A · Tuberías de objetos — probada en el banco, sin ver en el cliente
+## Fase actual: 5A · Tuberías de objetos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` (spec `2026-12-25-utilities-fase5-transporte-design.md`, aprobada por Sack).
 Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, sin publicar ni desplegar: Transport sale a la venta con la 5B y la 5C. Detalle en `QA.md`, «Fase 5A».

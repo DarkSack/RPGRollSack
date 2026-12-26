@@ -71,4 +71,19 @@ class PipeStatsTest {
         f.grid.activate(alone);
         assertNull(Pipes.view(f.grid, alone.pos));
     }
+
+    /** El centro del extremo es 0 y su cofre está en la cara: en la junta misma, los dos bloques tapan el destello. */
+    @Test void theSparkIsOutsideBothBlocks() {
+        for (int face = 0; face < 6; face++) {
+            for (int pick = 0; pick < 3; pick++) {
+                double[] at = PipeFx.spot(face, pick);
+                int along = face < 2 ? 2 : face < 4 ? 0 : 1;
+                int out = 0;
+                for (int axis = 0; axis < 3; axis++) if (axis != along && Math.abs(at[axis]) > 0.5) out++;
+                assertEquals(1, out, face + " " + pick);
+                assertEquals(0.5, Math.abs(at[along]), 0.01, face + " " + pick);
+                assertTrue(face > 3 || at[1] >= 0, "de lado, nunca bajo el suelo");
+            }
+        }
+    }
 }

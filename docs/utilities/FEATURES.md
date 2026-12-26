@@ -227,26 +227,26 @@ Plugin: RPGRoll-Utilities-Transport · 20 elementos
 
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `pipe_item` | Tubería de objetos | T1 | core | En pruebas | Mesa T1 (×4) | Sí | Sí | — | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Lleva objetos al instante; no guarda nada |
+| `pipe_item` | Tubería de objetos | T1 | core | En pruebas | Mesa T1 (×4) | Sí | Sí | — | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Lleva objetos al instante; no guarda nada |
 | `conduit_fluid` | Conducto de fluidos | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `conduit_xp` | Conducto de experiencia | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `conduit_universal` | Conducto universal | T3 | energy (soft) | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `extractor` | Extractor | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | 16 objetos cada 10 ticks |
-| `inserter` | Insertador | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | No trabaja solo: recibe |
-| `transfer_node` | Nodo de transferencia | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | 64 objetos cada 10 ticks; saca y mete en el mismo cofre |
-| `filter_basic` | Filtro básico | T1 | core | En pruebas | — | — | — | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | No es un objeto: son las 9 marcas del menú de cada extremo |
-| `filter_advanced` | Filtro avanzado | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Tarjeta: 27 marcas con cantidad, nombre, encantamientos y desgaste |
-| `distributor` | Distribuidor | T2 | core | En pruebas | — | — | — | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | No es un bloque: es el reparto por turnos o equilibrado del extractor y del nodo |
+| `extractor` | Extractor | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 16 objetos cada 10 ticks |
+| `inserter` | Insertador | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | No trabaja solo: recibe |
+| `transfer_node` | Nodo de transferencia | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 64 objetos cada 10 ticks; saca y mete en el mismo cofre |
+| `filter_basic` | Filtro básico | T1 | core | En pruebas | — | — | — | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | No es un objeto: son las 9 marcas del menú de cada extremo |
+| `filter_advanced` | Filtro avanzado | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Tarjeta: 27 marcas con cantidad, nombre, encantamientos y desgaste |
+| `distributor` | Distribuidor | T2 | core | En pruebas | — | — | — | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | No es un bloque: es el reparto por turnos o equilibrado del extractor y del nodo |
 | `network_bridge` | Puente de red | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `wireless_transmitter` | Transmisor inalámbrico | T4 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `wireless_receiver` | Receptor inalámbrico | T4 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `dimensional_connector` | Conector dimensional | T5 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solo entre mundos autorizados |
-| `flow_meter` | Medidor de flujo | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Enseña la red y lo movido en el último minuto; no se guarda |
+| `flow_meter` | Medidor de flujo | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Enseña la red y lo movido en el último minuto; no se guarda |
 | `valve` | Válvula | T2 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `transport_switch` | Interruptor | T1 | core | En pruebas | Mesa T1 | Sí | Sí | — | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Sin menú: el clic lo abre o cierra y la señal lo invierte |
+| `transport_switch` | Interruptor | T1 | core | En pruebas | Mesa T1 | Sí | Sí | — | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Sin menú: el clic lo abre o cierra y la señal lo invierte |
 | `signal_cable` | Cable de señales de control | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `network_config` | Configuración de redes (prioridad, round robin, equilibrada, listas, cantidad, componentes, redstone, canales, acceso, sentido) | — | core | En pruebas | — | — | — | Sí | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Prioridad, turnos, equilibrado, listas, cantidad, componentes, redstone, acceso y sentido. Sin canales (diseño, sección 2) |
-| `transport_fx` | Efectos visuales del movimiento | — | core | En pruebas | — | — | — | — | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots | Pospuesto | Destello en los extremos: 20 por tick como mucho y a 16 bloques |
+| `transport_fx` | Efectos visuales del movimiento | — | core | En pruebas | — | — | — | — | Fase 5A | Unitarias + banco 5A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Destello en los extremos: 20 por tick como mucho y a 16 bloques |
 
 ## Almacenamiento
 

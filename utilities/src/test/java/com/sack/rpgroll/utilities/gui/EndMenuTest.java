@@ -132,7 +132,9 @@ class EndMenuTest extends MachineMenuFixture {
         click(m, 18, ClickType.LEFT, stacks.of("SAND", 1));
         assertEquals("STONE", stacks.kind(top[9]));
         assertEquals(2, Filter.marks(device, 27).stream().filter(x -> x != null).count());
-        assertNull(top[0]);
+        assertEquals("menu.end.no_mark", names.get(top[0]));
+        assertEquals(List.of("menu.end.no_mark_card"), lores.get(top[0]));
+        left(m, 0);
         left(m, 6);
         right(m, 9);                                   // sin la tarjeta no hay nada que elegir: la borra
         assertNull(Filter.marks(device, 27).getFirst());
@@ -164,6 +166,7 @@ class EndMenuTest extends MachineMenuFixture {
         click(m, 20, ClickType.LEFT, stacks.of("IRON_SWORD", 1));
         left(m, 6);
         assertEquals(0, Filter.marks(device, 27).get(11).amount()); // sin elegirla no hay botones
+        assertEquals(List.of("menu.end.choose_hint"), lores.get(top[0]));
         right(m, 20);
         assertEquals("IRON_SWORD", stacks.kind(top[0]));
         assertEquals("menu.end.amount_none", names.get(top[6]));
@@ -178,10 +181,10 @@ class EndMenuTest extends MachineMenuFixture {
         assertEquals(new Filter.Mark("k:IRON_SWORD", Set.of(Part.WEAR), 63), Filter.marks(device, 27).get(11));
         assertEquals(List.of("menu.end.amount_keep number 63", "menu.end.part_wear mode menu.end.ignored"), lores.get(top[20]));
         right(m, 20);                                  // otra vez: ya no está elegida
-        assertNull(top[0]);
+        assertEquals("menu.end.no_mark", names.get(top[0]));
         right(m, 20);
         left(m, 20);                                   // borrarla también
-        assertNull(top[0]);
+        assertEquals("menu.end.no_mark", names.get(top[0]));
         assertNull(Filter.marks(device, 27).get(11));
     }
 
@@ -258,7 +261,7 @@ class EndMenuTest extends MachineMenuFixture {
             for (String k : List.of("why.ready", "why.chest_full", "only", "except", "marks_hint", "choose_hint", "turns", "turns_hint", "balanced",
                     "balanced_hint", "priority", "priority_high", "priority_normal", "priority_low", "priority_hint", "card", "card_hint",
                     "front_hint", "part_name", "part_enchantments", "part_wear", "checked", "ignored", "amount_none", "amount_keep",
-                    "amount_limit", "amount_both", "amount_hint", "amount_fast", "moved")) assertNotNull(y.getString("menu.end." + k), l + " " + k);
+                    "amount_limit", "amount_both", "no_mark", "no_mark_card", "amount_hint", "amount_fast", "moved")) assertNotNull(y.getString("menu.end." + k), l + " " + k);
             for (String k : List.of("title", "info", "pipes", "ends", "machines", "end", "at", "previous", "next")) {
                 assertNotNull(y.getString("menu.pipe_network." + k), l + " " + k);
             }

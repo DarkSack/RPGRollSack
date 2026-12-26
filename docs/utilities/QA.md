@@ -979,6 +979,13 @@ Banco: `E:\Dev\scratchpad\utilities-qa-5a-20261226`, Paper 26.1.2: `utilities-qa
   toca. Raspar o encerar un cofre de cobre olvidaba su cuenta. Un extractor borrado con `/fill` o WorldEdit seguía sacando objetos sin verse
   hasta recargar el chunk; ahora se para (banco `fantasma`).
 - Tras esos cambios se repitieron `reparto`, `menus`, `cofres` y diez cortes más con la fábrica entera, también exactos.
+- **Cliente 26.3 (2026-12-26), PASS:** contenedor `utilities-qa-5a-cliente` (Paper 26.3-262, volúmenes `-5a-c`), escena de
+  `scripts/cliente5a.js`. Vistos los tres extremos en las seis caras, las formas de tubería, el interruptor abierto y cerrado, la unión con una
+  máquina y con un barril, de día y de noche; colocados a mano extractor, tubería e insertador contra dos cofres; los cuatro menús, la tarjeta,
+  una marca y sus opciones.
+- Encontrado en el cliente y arreglado: el destello nacía entre los dos bloques y no se veía; ahora sale por el borde de la junta. La fila de
+  arriba del menú estaba vacía sin explicar nada; ahora un catalejo dice cómo elegir una marca.
+- Sin ver en el cliente: Mayús+clic en los menús (lo cubren los bots) y dos jugadores a la vez.
 - Si el servidor cae en los segundos siguientes a colocar un extremo, espera a que su dueño entre para volver a preguntar el permiso.
 
 ### Trampas nuevas

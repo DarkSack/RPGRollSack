@@ -112,6 +112,9 @@ public final class EndMenu extends InventoryGUI implements DeviceGui {
         }
         if (chosen >= 0) {
             chosen(marks.get(chosen));
+        } else {
+            setItem(CHOSEN, new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.end.no_mark"))
+                    .setLore(List.of(lang.component(advanced ? "menu.end.choose_hint" : "menu.end.no_mark_card"))).build());
         }
         boolean except = Filter.except(device);
         List<Component> hints = new ArrayList<>(List.of(lang.component("menu.end.marks_hint"), lang.component("menu.filter.mode_hint")));
