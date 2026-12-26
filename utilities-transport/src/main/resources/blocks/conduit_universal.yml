@@ -1,0 +1,40 @@
+# Conducto universal (conduit_universal) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Tubería, conducto de fluidos, conducto de experiencia y cable en uno solo; se une a cualquiera de ellos y a todo lo que
+#   ellos llegan. Cada cosa va por su red, así que no se estorban. La energía pasa como por un cable de su nivel. Dos piezas se unen si el dueño de cada una puede usar la otra. Cuenta como un cable en los
+#   límites de config.yml de RPGRoll-Utilities. Al romperlo sale un ítem normal que se apila.
+#
+# Campos
+#   type        conduit (une; no guarda nada)
+#   carries     lo que lleva: una lista con item, fluid, experience o energy. Con energy es, además, un cable de su nivel
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model       opcional: modelo (item_model, "pack:modelo") con el formato de brazos de los cables: 6 indicadores de
+#               custom_model_data, en el orden N, S, E, W, UP y DOWN
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: conduit
+enabled: true
+tier: 3
+carries: [item, fluid, experience, energy]
+name:
+  es: "Conducto universal"
+  en: "Universal conduit"
+  pt_BR: "Conduto universal"
+craft: {tier: 3, ingredients: {crystal_energy: 1, alloy_conductive: 3, plate_industrial: 2, COPPER_INGOT: 4, GOLD_INGOT: 1, LAPIS_LAZULI: 2, GLASS: 4}, amount: 4}

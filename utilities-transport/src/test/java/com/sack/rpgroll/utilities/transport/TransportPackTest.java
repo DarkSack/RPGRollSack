@@ -21,7 +21,7 @@ class TransportPackTest {
     private static final String NS = "rpgroll_utilities";
     private static final Path ASSETS = Path.of("src/main/resources/resourcepack/assets", NS);
     private static final List<String> MODELS = List.of("pipe_item", "transport_switch", "transport_switch_on", "extractor", "extractor_on",
-            "inserter", "inserter_on", "transfer_node", "transfer_node_on");
+            "inserter", "inserter_on", "transfer_node", "transfer_node_on", "conduit_fluid", "conduit_xp", "conduit_universal", "valve", "valve_on");
 
     private static JsonObject read(Path p) throws IOException {
         assertTrue(Files.isRegularFile(p), "falta " + p);
@@ -62,27 +62,28 @@ class TransportPackTest {
 
     /** Los brazos, en el orden de los flags que manda la base: N, S, E, W, UP y DOWN. */
     @Test void theArmsFollowTheFlags() throws IOException {
-        for (String id : List.of("pipe_item", "transport_switch", "transport_switch_on")) {
+        for (String id : List.of("pipe_item", "transport_switch", "transport_switch_on", "conduit_fluid", "conduit_xp", "conduit_universal", "valve", "valve_on")) {
+            String own = id.startsWith("transport_switch") ? "pipe_item" : id.replace("_on", "");
             JsonArray parts = read(ASSETS.resolve("items/" + id + ".json")).getAsJsonObject("model").getAsJsonArray("models");
             assertEquals(7, parts.size(), id);
             List<String> arms = List.of("n", "s", "e", "w", "up", "down");
             for (int i = 0; i < 6; i++) {
                 JsonObject arm = parts.get(i + 1).getAsJsonObject();
                 assertEquals(i, arm.get("index").getAsInt());
-                assertEquals(NS + ":item/pipe_item/arm_" + arms.get(i), arm.getAsJsonObject("on_true").get("model").getAsString());
+                assertEquals(NS + ":item/" + own + "/arm_" + arms.get(i), arm.getAsJsonObject("on_true").get("model").getAsString());
             }
         }
     }
 
     @Test void theTwoStatesLookDifferent() throws IOException {
-        for (String id : List.of("transport_switch", "extractor", "inserter", "transfer_node")) {
+        for (String id : List.of("transport_switch", "extractor", "inserter", "transfer_node", "valve")) {
             assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + id + ".png"), ASSETS.resolve("textures/item/" + id + "_on.png")), id);
         }
     }
 
-    /** Los fondos de sus cuatro menús, que son de la base. */
+    /** Los fondos de sus menús, que son de la base. */
     @Test void everyMenuHasItsBackground() throws IOException {
-        for (String id : List.of("end_extractor", "end_inserter", "end_node", "pipe_network")) {
+        for (String id : List.of("end_extractor", "end_inserter", "end_node", "pipe_network", "valve")) {
             String file = read(ASSETS.resolve("font/menus/" + id + ".json")).getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString();
             assertEquals(NS + ":menus/" + id + ".png", file);
             assertTrue(Files.isRegularFile(ASSETS.resolve("textures/menus/" + id + ".png")), id);

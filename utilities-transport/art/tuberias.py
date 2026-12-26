@@ -1,11 +1,14 @@
 """
-Arte de RPGRoll-Utilities-Transport (Fase 5A). Desde la raíz del repo:
+Arte de RPGRoll-Utilities-Transport (Fases 5A y 5B). Desde la raíz del repo:
 
     python utilities-transport/art/tuberias.py [carpeta de vistas previas]
 
 - La tubería y el interruptor van, como los cables, en un solo items/<id>.json de tipo minecraft:composite: un núcleo y seis
   brazos con condición sobre custom_model_data (N, S, E, W, UP, DOWN). El interruptor tiene dos núcleos, abierto
   (transport_switch_on) y cerrado (transport_switch), y los brazos de la tubería.
+- Los conductos, igual: cada uno con su núcleo y sus brazos. El de fluidos es azul con abrazaderas; el de experiencia, fino y verde
+  encendido; el universal, una canal negra con un hilo de cada color (objetos, fluidos, experiencia y energía). La válvula es un
+  dado de latón con un volante: verde y levantado abierta, rojo y bajado cerrada.
 - Extractor, insertador y nodo son de un bloque con el frente (su cofre) al sur; el display los gira. Las flechas de los lados
   dicen el sentido: naranjas, del cofre a la red; azules, de la red al cofre. En marcha se encienden.
 - La tarjeta del filtro y el medidor de flujo son ítems de la base y van a su pack.
@@ -59,6 +62,14 @@ mat('lamp_closed', 'gem', ramp('#4a0606', '#e03028', '#ffd0c0'), glow=11)
 mat('enamel_violet', 'flat', ramp('#22103c', '#6a3ca8', '#c4a0f4'), tone=3)
 mat('symbol_violet', 'metal', ramp('#7a4ac0', '#dcb8ff', '#fcf4ff'), glow=6)
 
+mat('water_glass', 'crystal', ramp('#0a2c6a', '#2f7ae0', '#b4e0ff'), glow=4)
+mat('xp_glow', 'energy', ramp('#2c7a06', '#8af02c', '#f0ffb0'), glow=13, cycles=1.0)
+mat('xp_gem', 'gem', ramp('#1e6a04', '#7ee62a', '#f4ffc8'), glow=13)
+mat('line_item', 'flat', ramp('#6a7784', '#c6d2dc', '#ffffff'), tone=3, glow=5)
+mat('line_fluid', 'flat', ramp('#0c3c9c', '#3c8cff', '#b4dcff'), tone=3, glow=7)
+mat('line_xp', 'flat', ramp('#2c7a06', '#86ec2c', '#eaffb0'), tone=3, glow=7)
+mat('line_energy', 'flat', ramp('#8a1c04', '#ff5a20', '#ffd0a0'), tone=3, glow=7)
+
 CORE = 7.0
 RADIUS = 2.3
 
@@ -99,6 +110,117 @@ def switch_core(opened):
     return parts
 
 
+# ================================================================ conductos y válvula
+
+def fluid_arm(n):
+    """Tubo azul gordo con dos abrazaderas de hierro."""
+    start = CORE / 2 - 0.4
+    return _pipe('pipe', n, 2.7, start, 7.9, 'blue') + [_arm_box('clamp', n, 6.4, 7.0, 8, 'iron'), _arm_box('clamp', n, 6.2, 4.2, 5.0, 'iron')]
+
+
+def fluid_core():
+    """Un bulbo de cristal azul entre dos marcos de hierro."""
+    c = 7.6
+    return [box('bulb', (8, 8, 8), (c - 0.7,) * 3, 'water_glass')] + energia.cage(8 - c / 2, 8 + c / 2, 1.3, 'iron')
+
+
+def xp_arm(n):
+    """Hilo verde encendido por dentro de tres anillos oscuros."""
+    return _pipe('pipe', n, 1.35, 2.4, 7.9, 'xp_glow') + [_arm_box('ring', n, 4.4, a, b, 'black_steel') for a, b in ((3.4, 4.1), (5.4, 6.1), (7.3, 8))]
+
+
+def xp_core():
+    """Un orbe: tres losas cruzadas, encendidas, con una cruz oscura en cada cara."""
+    a, b = 6.0, 4.0
+    parts = [box('orb', (8, 8, 8), size, 'xp_gem') for size in ((a, b, b), (b, a, b), (b, b, a), (5.2, 5.2, 5.2))]
+    return parts + energia.cage(8 - 3.1, 8 + 3.1, 0.8, 'black_steel')
+
+
+LINES = ('line_item', 'line_fluid', 'line_xp', 'line_energy')
+
+
+def universal_arm(n):
+    """Canal negra; por el centro de cada lado corre un hilo de un color y la junta es de acero."""
+    start, w = CORE / 2 - 0.4, 5.0
+    k = [i for i in range(3) if n[i]][0]
+    others = [i for i in range(3) if i != k]
+    out = [_arm_box('duct', n, w, start, 7.95, 'black_steel'), _arm_box('flange', n, 6.6, 7.1, 8, 'iron')]
+    for (i, s), m in zip(((others[0], 1), (others[0], -1), (others[1], 1), (others[1], -1)), LINES):
+        lo, hi = energia._span(n, 1.8, start, 7.1)
+        lo[i], hi[i] = 8 + s * (w / 2) - 0.25, 8 + s * (w / 2) + 0.25
+        out.append(Part('line', lo, hi, m))
+    return out
+
+
+def universal_core():
+    """Dado negro con los cuatro colores en cada cara."""
+    c = 8.0
+    parts = [box('core', (8, 8, 8), (c - 0.6,) * 3, 'black_plate')] + energia.cage(8 - c / 2, 8 + c / 2, 1.1, 'iron')
+    for k in range(3):
+        a, b = [i for i in range(3) if i != k]
+        for s in (-1, 1):
+            for (u, v), m in zip(((-1.35, -1.35), (1.35, -1.35), (-1.35, 1.35), (1.35, 1.35)), LINES):
+                at, size = [8.0] * 3, [1.9] * 3
+                at[k] += s * (c / 2 - 0.15)
+                at[a] += u
+                at[b] += v
+                size[k] = 0.6
+                parts.append(box('lamp', at, size, m))
+    return parts
+
+
+def valve_arm(n):
+    """Tubo de latón con una brida ancha: sirve para los dos conductos."""
+    return _pipe('pipe', n, 2.5, CORE / 2 - 0.4, 7.9, 'brass') + [_arm_box('flange', n, 7.2, 6.8, 8, 'iron')]
+
+
+def valve_core(opened):
+    """Cuerpo de latón con un vástago y su volante: abierta, verde y arriba; cerrada, rojo, bajado y girado, con una placa que tapa."""
+    c = 7.8
+    m, lamp = ('green', 'lamp_open') if opened else ('red', 'lamp_closed')
+    parts = [box('core', (8, 8, 8), (c - 0.6,) * 3, 'brass')] + energia.cage(8 - c / 2, 8 + c / 2, 1.2, 'iron')
+    for k in range(3):
+        for s in (-1, 1):
+            if (k, s) == (1, 1):
+                continue
+            at, size = [8.0] * 3, [3.4] * 3
+            at[k] += s * (c / 2 - 0.1)
+            size[k] = 0.7
+            parts.append(box('lamp', at, size, lamp))
+    top = 8 + c / 2
+    y = top + (3.0 if opened else 1.5)
+    parts.append(box('stem', (8, (top + y) / 2, 8), (1.4, y - top + 0.4, 1.4), 'iron'))
+    turn = 0 if opened else 45
+    ring = [((8, y, 8 + d), (6.6, 1.1, 1.3)) for d in (-2.7, 2.7)] + [((8 + d, y, 8), (1.3, 1.1, 4.2)) for d in (-2.7, 2.7)]
+    ring += [((8, y, 8), (4.2, 0.7, 1.0)), ((8, y + 0.02, 8), (1.0, 0.7, 4.2))]
+    for at, size in ring:
+        parts.append(Part('wheel', tuple(at[i] - size[i] / 2 for i in range(3)), tuple(at[i] + size[i] / 2 for i in range(3)), m,
+                          r=(0, turn, 0), origin=(8, y, 8)))
+    parts.append(box('hub', (8, y + 0.1, 8), (1.8, 1.4, 1.8), 'iron'))
+    return parts
+
+
+def valve_straight():
+    return valve_arm((1, 0, 0)) + valve_arm((-1, 0, 0))
+
+
+CONDUITS = (('conduit_fluid', 'Conducto de fluidos', fluid_core, fluid_arm), ('conduit_xp', 'Conducto de experiencia', xp_core, xp_arm),
+            ('conduit_universal', 'Conducto universal', universal_core, universal_arm))
+
+
+def conduits():
+    out = []
+    for ident, name, core, one in CONDUITS:
+        out.append(piece(ident, core(), name))
+        out += [piece('%s/arm_%s' % (ident, key), one(n), name) for key, n in ARMS]
+        out.append(piece(ident + '/item', core() + one((1, 0, 0)) + one((-1, 0, 0)), name, 0.9))
+    for ident, opened in (('valve', False), ('valve_on', True)):
+        out.append(piece(ident, valve_core(opened), 'Válvula'))
+    out += [piece('valve/arm_' + key, valve_arm(n), 'Válvula') for key, n in ARMS]
+    out.append(piece('valve/item', valve_core(True) + valve_straight(), 'Válvula', 0.85))
+    return out
+
+
 def piece(ident, parts, name, gui=None):
     it = Item(ident, parts, M, style='furniture', base='paper', name=name, density=1)
     if gui:
@@ -125,12 +247,12 @@ def model(path):
     return {'type': 'minecraft:model', 'model': '%s:item/%s' % (NAMESPACE, path)}
 
 
-def definition(core, item):
+def definition(core, item, arm='pipe_item'):
     """Como los cables: en el mundo (contexto none), el núcleo; en la mano y el inventario, la pieza recta."""
     first = {'type': 'minecraft:select', 'property': 'minecraft:display_context',
              'cases': [{'when': 'none', 'model': model(core)}], 'fallback': model(item)}
     arms = [{'type': 'minecraft:condition', 'property': 'minecraft:custom_model_data', 'index': i,
-             'on_true': model('pipe_item/arm_' + key), 'on_false': {'type': 'minecraft:empty'}}
+             'on_true': model(arm + '/arm_' + key), 'on_false': {'type': 'minecraft:empty'}}
             for i, (key, _) in enumerate(ARMS)]
     return {'model': {'type': 'minecraft:composite', 'models': [first] + arms}}
 
@@ -220,7 +342,7 @@ def handheld():
 
 
 def models():
-    return pipes() + ends() + handheld()
+    return pipes() + conduits() + ends() + handheld()
 
 
 def junctions():
@@ -232,26 +354,37 @@ def junctions():
     return out + [piece('vista_' + ('abierto' if o else 'cerrado'), switch_core(o) + straight(), 'v') for o in (True, False)]
 
 
+def conduit_junctions():
+    """Cada conducto con todos sus brazos y en esquina, y la válvula abierta y cerrada en una recta."""
+    arms = dict(ARMS)
+    out = [piece('vista_%s_%d' % (ident, len(keys)), core() + [p for k in keys for p in one(arms[k])], 'v')
+           for ident, _, core, one in CONDUITS for keys in (tuple(arms), ('n', 'up'))]
+    return out + [piece('vista_valve_' + ('abierta' if o else 'cerrada'), valve_core(o) + valve_straight(), 'v') for o in (True, False)]
+
+
 if __name__ == '__main__':
     target = sys.argv[1] if len(sys.argv) > 1 else 'E:/Dev/RPGRoll/docs/utilities/arte/fase5a'
     for k, n in ARMS:  # el brazo llega al borde: si no, se vería un hueco entre dos tuberías
         axis = [a for a in range(3) if n[a]][0]
-        assert any((p.to[axis] == 16) if n[axis] > 0 else (p.frm[axis] == 0) for p in arm(n)), k
+        for one in (arm, valve_arm, fluid_arm, xp_arm, universal_arm):
+            assert any((p.to[axis] == 16) if n[axis] > 0 else (p.frm[axis] == 0) for p in one(n)), (one, k)
     for e in ends():
         mesas.check(e)
-    own, base = pipes() + ends(), handheld()
+    own, base = pipes() + conduits() + ends(), handheld()
     mesas.build(own, __file__, OUT, PACK)
     mesas.copy_to(base, OUT, BASE)
     folder = os.path.join(PACK, 'assets', NAMESPACE, 'items')
-    for sub in ('pipe_item', 'transport_switch'):
+    lines = [c[0] for c in CONDUITS]
+    for sub in ['pipe_item', 'transport_switch', 'valve'] + lines:
         shutil.rmtree(os.path.join(folder, sub))
-    for ident, item in (('pipe_item', 'pipe_item/item'), ('transport_switch', 'transport_switch/item'),
-                        ('transport_switch_on', 'transport_switch/item')):
+    for ident, item, own_arm in [('pipe_item', 'pipe_item/item', 'pipe_item'), ('transport_switch', 'transport_switch/item', 'pipe_item'),
+                                 ('transport_switch_on', 'transport_switch/item', 'pipe_item'), ('valve', 'valve/item', 'valve'),
+                                 ('valve_on', 'valve/item', 'valve')] + [(c, c + '/item', c) for c in lines]:
         with open(os.path.join(folder, ident + '.json'), 'w', encoding='utf-8', newline='\n') as f:
-            json.dump(definition(ident, item), f, indent=1)
+            json.dump(definition(ident, item, own_arm), f, indent=1)
             f.write('\n')
     with open(os.path.join(PACK, 'pack.yml'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(PACK_YML)
-    with ProcessPoolExecutor(3) as pool:
-        list(pool.map(mesas.previews, (ends(), junctions(), base), [target] * 3, ('extremos', 'tuberias', 'mano')))
+    with ProcessPoolExecutor(4) as pool:
+        list(pool.map(mesas.previews, (ends(), junctions(), conduit_junctions(), base), [target] * 4, ('extremos', 'tuberias', 'conductos', 'mano')))
     print('Vistas previas en %s' % target)
