@@ -1,6 +1,6 @@
 # RPGRoll Utilities, fase 5: transporte — diseño (2026-12-25)
 
-Parte del diseño general `2026-11-25-rpgroll-utilities-design.md`. Lo que aquí no se dice sigue como en él y en los de la fase 4.
+Aprobado por Sack el 2026-12-26. Parte del diseño general `2026-11-25-rpgroll-utilities-design.md`. Lo que aquí no se dice sigue como en él y en los de la fase 4.
 
 La fase va en tres partes. Este documento fija el reparto y diseña entera la **5A, objetos**. La 5B y la 5C tendrán el suyo.
 
@@ -121,7 +121,7 @@ Nada vuelve al cofre ni a la máquina de donde salió. Si no cabe en ningún sit
 
 **Que una máquina no se atasque.** Por tubería, una máquina de recetas solo admite un ingrediente si hay una receta suya que use todo lo
 que ya tiene dentro y además ese. Si tiene una receta elegida, solo cuentan los de esa. Y deja sitio para los que falten: cuando la receta
-pide varios, cada uno ocupa una sola ranura. Pegadas o a mano sigue como hasta ahora. Las mejoras no entran por tubería.
+pide varios, cada uno ocupa una sola ranura. Pegadas o a mano sigue como hasta ahora, y lo que se procesa solo, sin otro ingrediente, también. Las mejoras no entran por tubería.
 
 **El filtro básico.** Nueve marcas que no gastan el objeto y un botón: solo estas, o todas menos estas. Es el mismo del recolector.
 
@@ -161,8 +161,8 @@ minutos después. Tras una caída, el cofre puede volver más atrás que nuestra
 **La idea: manda la base, y el cofre se pone al día.**
 - Cada cofre que usa una tubería lleva una marca nuestra en sus propios datos, que Paper guarda junto con su contenido: un identificador, el
   número del último movimiento y los movimientos que la base aún no ha confirmado.
-- La base guarda cada movimiento (cofre, número, qué objeto, cuántos, si entra o sale) en la misma transacción que el otro lado. Se confirma
-  como mucho cada segundo.
+- La base guarda los movimientos (cofre, número, qué objeto, cuántos, si entra o sale) en la misma transacción que el otro lado, sumados por
+  segundo.
 - Al cargar el cofre se comparan los números. Si va **por detrás**, se le repiten los que le faltan. Si va **por delante**, se deshacen los
   que la base no llegó a guardar.
 - Un cofre doble son dos mitades, cada una con su marca, porque pueden estar en chunks distintos.
