@@ -26,6 +26,8 @@ public interface DeviceType {
     /** El que se usa de verdad: además de la ranura, ve el dispositivo. */
     default boolean accepts(DeviceView device, int slot, ItemStack item) { return accepts(slot, item); }
     default boolean plainDrop() { return false; }         // true = al romperlo sale create(type,1) y se borra la fila
+    /** Con qué límite cuenta al colocarlo. */
+    default LimitGroup limitGroup() { return plainDrop() ? LimitGroup.CABLE : LimitGroup.MACHINE; }
     default float displayScale() { return 1.002f; }       // tamaño del display; 1.002 no parpadea contra el portador
     /** Sus depósitos de fluido, con índices fijos; vacío = sin fluidos. */
     default java.util.List<TankSpec> tanks() { return java.util.List.of(); }

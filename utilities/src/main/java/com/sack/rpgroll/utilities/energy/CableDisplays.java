@@ -6,6 +6,7 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceDisplays;
+import com.sack.rpgroll.utilities.pipe.Pipes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,8 +19,9 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Los brazos de los cables: 6 flags de {@code custom_model_data} en orden N, S, E, W, UP, DOWN (el índice que usa la
- * condición del modelo). Un brazo sale hacia cada cara con un cable o un dispositivo con energía. Solo hilo principal.
+ * Los brazos de los cables y de las tuberías: 6 flags de {@code custom_model_data} en orden N, S, E, W, UP, DOWN (el índice que usa la
+ * condición del modelo). Un brazo de cable sale hacia cada cara con un cable o un dispositivo con energía; uno de tubería,
+ * hacia lo que dice {@link Pipes#arm}. Solo hilo principal.
  * <p>
  * Cargar un chunk activa cada pieza por separado y cada activación toca 7 posiciones; por eso se apuntan y se dibujan
  * juntas en la vuelta siguiente del hilo principal, una vez cada una, y un cable cuyos brazos no cambian no se toca:
@@ -66,12 +68,14 @@ public final class CableDisplays {
     }
 
     private void draw(BlockPos p) {
-        Device d = index.at(p).filter(x -> role(x) == EnergyRole.CABLE).orElse(null);
+        Device d = index.at(p).filter(x -> role(x) == EnergyRole.CABLE || Pipes.pipe(x)).orElse(null);
         if (d == null) {
             drawn.remove(p);
             return;
         }
-        List<Boolean> flags = p.neighbours().stream().map(this::connects).toList();
+        boolean pipe = Pipes.pipe(d);
+        List<Boolean> flags = new ArrayList<>(6);
+        for (BlockPos q : p.neighbours()) flags.add(connects(q, pipe, flags.size()));
         Drawn last = drawn.get(p);
         if (last != null && last.cable() == d && last.flags().equals(flags)) return;
         if (displays.flags(d, flags)) { // sin display (aún sin cargar) no se apunta: el próximo refresco lo reintenta
@@ -80,8 +84,8 @@ public final class CableDisplays {
     }
 
     /** Uno ocupado se está rompiendo: ya salió de la red aunque siga en el índice hasta que termine. De uno de varios bloques, cualquier pieza. */
-    private boolean connects(BlockPos q) {
-        return index.whole(q).filter(d -> !d.busy && d.usable() && role(d) != null).isPresent();
+    private boolean connects(BlockPos q, boolean pipe, int face) {
+        return index.whole(q).filter(d -> !d.busy && d.usable() && (pipe ? Pipes.arm(d, face) : role(d) != null)).isPresent();
     }
 
     private static EnergyRole role(Device d) {

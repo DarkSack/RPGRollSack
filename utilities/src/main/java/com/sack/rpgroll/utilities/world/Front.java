@@ -5,6 +5,8 @@ import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.multiblock.Body;
+import com.sack.rpgroll.utilities.pipe.EndType;
+import org.bukkit.block.BlockFace;
 
 /** La cara por la que trabaja una máquina, o la que da a quien puso una de varios bloques, en el orden de {@code BlockPos.neighbours()}: N, S, E, W, UP, DOWN. */
 public final class Front {
@@ -20,7 +22,7 @@ public final class Front {
     private Front() {}
 
     public static boolean has(DeviceType t) {
-        return t instanceof WorkMachine m && m.front() || Body.of(t) != null;
+        return t instanceof WorkMachine m && m.front() || t instanceof EndType || Body.of(t) != null;
     }
 
     /** La cara hacia la que mira un jugador. */
@@ -32,6 +34,18 @@ public final class Front {
             case 1 -> 3;
             case 2 -> 0;
             default -> 2;
+        };
+    }
+
+    /** Esa dirección como cara; null, al norte. */
+    public static int toward(BlockFace f) {
+        return switch (f) {
+            case SOUTH -> 1;
+            case EAST -> 2;
+            case WEST -> 3;
+            case UP -> UP;
+            case DOWN -> DOWN;
+            case null, default -> 0;
         };
     }
 

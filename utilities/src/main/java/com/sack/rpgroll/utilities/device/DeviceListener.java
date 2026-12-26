@@ -4,10 +4,13 @@ import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.event.DevicePlaceEvent;
+import com.sack.rpgroll.utilities.chest.BukkitChestWorld;
 import com.sack.rpgroll.utilities.multiblock.Body;
 import com.sack.rpgroll.utilities.multiblock.FrameType;
+import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -91,8 +94,8 @@ public final class DeviceListener implements Listener {
                 type.tier() == 0 || p.hasPermission("rpgutilities.tier." + type.tier()),
                 p.hasPermission("rpgutilities.bypass"),
                 // shortcut: solo cuenta los dispositivos cargados; subir a un recuento en la base si hace falta.
-                index.countByOwner(p.getUniqueId(), type.plainDrop()), index.countIn(pos.chunk(), type.plainDrop()),
-                type.plainDrop());
+                index.countByOwner(p.getUniqueId(), type.limitGroup()), index.countIn(pos.chunk(), type.limitGroup()),
+                type.limitGroup());
         Optional<String> deny = rules.deny(ctx);
         if (deny.isPresent()) {
             e.setCancelled(true);
@@ -109,8 +112,15 @@ public final class DeviceListener implements Listener {
     /** En MONITOR ya nadie más puede cancelar: aquí nace el dispositivo. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlaced(BlockPlaceEvent e) {
-        items.idOf(e.getItemInHand()).flatMap(registry::get).ifPresent(type ->
-                service.place(e.getPlayer(), e.getBlockPlaced(), type, items.boundId(e.getItemInHand()).orElse(null)));
+        items.idOf(e.getItemInHand()).flatMap(registry::get).ifPresent(type -> {
+            UUID bound = items.boundId(e.getItemInHand()).orElse(null);
+            if (type instanceof EndType && BukkitChestWorld.isChest(e.getBlockAgainst())) { // mira a su cofre
+                service.place(e.getPlayer(), e.getBlockPlaced(), type, bound,
+                        Front.toward(e.getBlockPlaced().getFace(e.getBlockAgainst())));
+            } else {
+                service.place(e.getPlayer(), e.getBlockPlaced(), type, bound);
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

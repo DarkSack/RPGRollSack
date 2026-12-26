@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.api.LimitGroup;
+
 import java.util.ArrayList;
 import java.util.Set;
 import java.util.Collection;
@@ -91,15 +93,14 @@ public final class ChunkIndex {
     public Optional<Device> byId(UUID id) { return Optional.ofNullable(byId.get(id)); }
     public Collection<Device> in(ChunkKey k) { return List.copyOf(byChunk.getOrDefault(k, Map.of()).values()); }
     public Collection<Device> all() { return List.copyOf(byId.values()); }
-    /** Los cables ({@code plainDrop}) llevan su propio límite: se cuentan aparte del resto. */
-    public int countIn(ChunkKey k, boolean plainDrop) {
+    public int countIn(ChunkKey k, LimitGroup group) {
         return (int) byChunk.getOrDefault(k, Map.of()).values().stream()
-                .filter(d -> d.type.plainDrop() == plainDrop).count();
+                .filter(d -> d.type.limitGroup() == group).count();
     }
 
     // shortcut: recorre todo; subir a un contador por dueño si hay miles de dispositivos.
-    public int countByOwner(UUID owner, boolean plainDrop) {
-        return (int) byId.values().stream().filter(d -> d.owner.equals(owner) && d.type.plainDrop() == plainDrop)
+    public int countByOwner(UUID owner, LimitGroup group) {
+        return (int) byId.values().stream().filter(d -> d.owner.equals(owner) && d.type.limitGroup() == group)
                 .count();
     }
 }

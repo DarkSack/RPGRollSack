@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.device;
 
 import com.sack.rpgroll.utilities.api.DeviceState;
+import com.sack.rpgroll.utilities.api.LimitGroup;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -14,7 +15,7 @@ class ChunkIndexTest {
 
     static Device dev(UUID owner, int x, int z, boolean cable) {
         com.sack.rpgroll.utilities.api.DeviceType t = org.mockito.Mockito.mock(com.sack.rpgroll.utilities.api.DeviceType.class);
-        org.mockito.Mockito.when(t.plainDrop()).thenReturn(cable);
+        org.mockito.Mockito.when(t.limitGroup()).thenReturn(cable ? LimitGroup.CABLE : LimitGroup.MACHINE);
         return new Device(UUID.randomUUID(), t, new BlockPos("w", x, 64, z), owner, "PRIVATE",
                 DeviceState.OFF, new java.util.HashMap<>(), null);
     }
@@ -48,10 +49,10 @@ class ChunkIndexTest {
         ix.put(dev(UUID.randomUUID(), 3, 3));
         ix.put(dev(a, 40, 40));
         ix.put(dev(a, 4, 4, true)); // un cable cuenta aparte
-        assertEquals(3, ix.countByOwner(a, false));
-        assertEquals(3, ix.countIn(new ChunkKey("w", 0, 0), false));
-        assertEquals(1, ix.countByOwner(a, true));
-        assertEquals(1, ix.countIn(new ChunkKey("w", 0, 0), true));
+        assertEquals(3, ix.countByOwner(a, LimitGroup.MACHINE));
+        assertEquals(3, ix.countIn(new ChunkKey("w", 0, 0), LimitGroup.MACHINE));
+        assertEquals(1, ix.countByOwner(a, LimitGroup.CABLE));
+        assertEquals(1, ix.countIn(new ChunkKey("w", 0, 0), LimitGroup.CABLE));
     }
 
     @Test void inReturnsACopySafeToIterateWhileRemoving() {
@@ -61,7 +62,7 @@ class ChunkIndexTest {
         for (Device d : ix.in(new ChunkKey("w", 0, 0))) {
             ix.remove(d.id);
         }
-        assertEquals(0, ix.countIn(new ChunkKey("w", 0, 0), false));
+        assertEquals(0, ix.countIn(new ChunkKey("w", 0, 0), LimitGroup.MACHINE));
     }
 
     // ---- conjuntos (4E) ----

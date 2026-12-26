@@ -288,6 +288,11 @@ public final class DeviceService {
      * está el portador (ver {@link #isStale}); si no, se re-liga a P.
      */
     public void place(Player p, Block block, DeviceType type, UUID boundId) {
+        place(p, block, type, boundId, Front.has(type) ? Front.looking(type, p.getYaw(), p.getPitch()) : 0);
+    }
+
+    /** @param front hacia dónde mira, si es de los que tienen frente */
+    public void place(Player p, Block block, DeviceType type, UUID boundId, int front) {
         // Un ítem de una versión con otro portador: sin esto, al confirmar volvería el ítem y el bloque se quedaría.
         if (block.getType() != type.carrier()) {
             block.setType(type.carrier(), false);
@@ -297,7 +302,7 @@ public final class DeviceService {
         Device d = new Device(id, type, pos, p.getUniqueId(), "TRUSTED", DeviceState.PENDING,
                 new HashMap<>(), new DeviceInventory(type.inventorySize(), stacks));
         if (Front.has(type)) {
-            Front.set(d, Front.looking(type, p.getYaw(), p.getPitch()));
+            Front.set(d, front);
         }
         // Con boundId el UUID puede ser el de un dispositivo vivo (una copia): ni índice ni display hasta confirmar.
         if (boundId == null) {

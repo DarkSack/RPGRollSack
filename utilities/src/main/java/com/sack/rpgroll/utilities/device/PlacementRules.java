@@ -1,27 +1,24 @@
 package com.sack.rpgroll.utilities.device;
 
+import com.sack.rpgroll.utilities.api.LimitGroup;
+
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 /** Decide si se puede colocar un dispositivo; devuelve la clave de idioma del rechazo. -1 = ilimitado. */
 public final class PlacementRules {
     public record PlaceContext(String world, boolean hasPlacePerm, boolean hasTypePerm, boolean hasTierPerm,
-            boolean bypass, int ownerCount, int chunkCount, boolean cable) {
+            boolean bypass, int ownerCount, int chunkCount, LimitGroup group) {
     }
 
-    private final int perPlayer;
-    private final int perChunk;
-    private final int cablesPerPlayer;
-    private final int cablesPerChunk;
+    public record Limit(int perPlayer, int perChunk) {}
+
+    private final Map<LimitGroup, Limit> limits;
     private final Set<String> disabledWorlds;
 
-    /** Los cables ({@code PlaceContext.cable}) tienen sus propios límites: una red necesita muchos. */
-    public PlacementRules(int perPlayer, int perChunk, int cablesPerPlayer, int cablesPerChunk,
-            Set<String> disabledWorlds) {
-        this.perPlayer = perPlayer;
-        this.perChunk = perChunk;
-        this.cablesPerPlayer = cablesPerPlayer;
-        this.cablesPerChunk = cablesPerChunk;
+    public PlacementRules(Limit machines, Limit cables, Limit transport, Set<String> disabledWorlds) {
+        this.limits = Map.of(LimitGroup.MACHINE, machines, LimitGroup.CABLE, cables, LimitGroup.TRANSPORT, transport);
         this.disabledWorlds = disabledWorlds;
     }
 
@@ -37,8 +34,8 @@ public final class PlacementRules {
             return Optional.of("place.denied.tier");
         }
         if (!c.bypass()) {
-            int player = c.cable() ? cablesPerPlayer : perPlayer;
-            int chunk = c.cable() ? cablesPerChunk : perChunk;
+            int player = limits.get(c.group()).perPlayer();
+            int chunk = limits.get(c.group()).perChunk();
             if (player >= 0 && c.ownerCount() >= player) {
                 return Optional.of("place.denied.limit-player");
             }

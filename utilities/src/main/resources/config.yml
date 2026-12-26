@@ -8,6 +8,9 @@ limits:
   # Los cables llevan sus propios límites y no gastan los de arriba.
   cables-per-player: 2000
   cables-per-chunk: 256
+  # Extractores, insertadores y nodos de transferencia; las tuberías cuentan como cables.
+  transport-per-player: 300
+  transport-per-chunk: 64
 # Mundos donde no se pueden colocar.
 disabled-worlds: []
 

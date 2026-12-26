@@ -45,6 +45,11 @@ public final class BukkitChestWorld implements ChestWorld {
         };
     }
 
+    /** Si es un cofre o un barril de los que usan las tuberías. */
+    public static boolean isChest(Block b) {
+        return container(b) != null;
+    }
+
     private static Inventory inventory(BlockPos half) {
         Container c = container(block(half));
         return c instanceof Chest chest ? chest.getBlockInventory() : c.getInventory();

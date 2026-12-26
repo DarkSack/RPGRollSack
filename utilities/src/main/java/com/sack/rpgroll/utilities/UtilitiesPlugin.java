@@ -61,6 +61,10 @@ import com.sack.rpgroll.utilities.scheduler.Flusher;
 import com.sack.rpgroll.utilities.scheduler.UtilitiesScheduler;
 import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.energy.CableDisplays;
+import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.pipe.EndType;
+import com.sack.rpgroll.utilities.pipe.PipeType;
+import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.energy.CableType;
 import com.sack.rpgroll.utilities.energy.generator.FuelGenerator;
 import com.sack.rpgroll.utilities.energy.generator.CombustionGenerator;
@@ -197,7 +201,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
+    private static final int TRANSPORT_PLAYER = 300;
+    private static final int TRANSPORT_CHUNK = 64;
+
     private EnergyService energy;
+    /** Las redes de tuberías. */
+    private final DeviceGrid pipes = new DeviceGrid(Pipes::part, Pipes::closed);
     private Ghost ghost;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
@@ -222,6 +231,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         main = new MainQueue(getLogger());
         Bukkit.getScheduler().runTaskTimer(this, main::drain, 1L, 1L);
         saveDefaultConfig();
+        if (addTransportLimits(getConfig())) saveConfig();
         for (String file : List.of("storage.yml", "performance.yml", "security.yml", "command-words.yml")) {
             if (!new File(getDataFolder(), file).exists()) {
                 saveResource(file, false);
@@ -297,8 +307,18 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         this.devices = devices;
         energy = new EnergyService(energyConfig);
         energy.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
-        devices.lifecycle(energy::onActivate, energy::onDeactivate);
-        energy.onChange(new CableDisplays(index, displays, main, getLogger())::refresh); // también al cargar el chunk: es una activación
+        pipes.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
+        devices.lifecycle(d -> {
+            energy.onActivate(d);
+            pipes.activate(d);
+        }, d -> {
+            energy.onDeactivate(d);
+            pipes.deactivate(d);
+        });
+        CableDisplays arms = new CableDisplays(index, displays, main, getLogger());
+        energy.onChange(arms::refresh); // también al cargar el chunk: es una activación
+        pipes.onChange(arms::refresh);
+        scheduler.addSystemTask("pipes", 10, now -> pipes.recheck());
         PortableBattery battery = new PortableBattery(lang, energyConfig.tier(1).capacity());
         itemEnergy = new ItemEnergyRepository(database, main);
         itemEnergy.registerType(PortableBattery.ID, battery.capacity());
@@ -388,6 +408,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     () -> recipeItems), () -> recipeItems, pusher::push, look);
             case "crafter" -> new ItemMachineType(d, energyConfig, new CraftWork(d, Stacks.BUKKIT, () -> recipeItems, crafting),
                     () -> recipeItems, pusher::push, look);
+            case "extractor", "inserter", "transfer_node" -> new EndType(d, look, (end, t) -> { });
             case "sorter" -> new SorterType(d, energyConfig, () -> recipeItems, Stacks.BUKKIT, pusher, look);
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
                     () -> fluidsConfig, () -> recipeItems);
@@ -488,7 +509,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
             @Override public void formed(Device c, java.util.Set<BlockPos> pieces, boolean now) {
                 energy.extent(c, pieces);
-                if (c.state != DeviceState.PAUSED && c.state != DeviceState.ERROR) energy.onActivate(c);
+                pipes.extent(c, pieces);
+                if (c.state != DeviceState.PAUSED && c.state != DeviceState.ERROR) {
+                    energy.onActivate(c);
+                    pipes.activate(c);
+                }
                 World w = now ? Bukkit.getWorld(c.pos.world()) : null;
                 if (w == null) return;
                 w.playSound(c.location().add(0.5, 0.5, 0.5), Sound.BLOCK_BEACON_ACTIVATE, 1, 1.2f);
@@ -500,6 +525,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             @Override public void waiting(Device c) {
                 energy.onDeactivate(c);
                 energy.extent(c, java.util.Set.of());
+                pipes.deactivate(c);
+                pipes.extent(c, java.util.Set.of());
             }
 
             @Override public void changed(Device c) { ghost[0].changed(c); }
@@ -532,6 +559,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             Supplier<FluidsConfig> fluids, Supplier<RecipeItems> items) {
         return switch (d.type()) {
             case "cable" -> new CableType(d, c, look);
+            case "pipe" -> new PipeType(d, look);
             case "frame" -> new com.sack.rpgroll.utilities.multiblock.FrameType(d, look);
             case "generator_fuel" -> new FuelGenerator(d, c, look);
             case "solar" -> new SolarPanel(d, c, look);
@@ -586,10 +614,22 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     private PlacementRules placementRules() {
-        return new PlacementRules(getConfig().getInt("limits.per-player", 50),
-                getConfig().getInt("limits.per-chunk", 16), getConfig().getInt("limits.cables-per-player", 2000),
-                getConfig().getInt("limits.cables-per-chunk", 256),
+        return new PlacementRules(limit("", 50, 16), limit("cables-", 2000, 256), limit("transport-", TRANSPORT_PLAYER, TRANSPORT_CHUNK),
                 new HashSet<>(getConfig().getStringList("disabled-worlds")));
+    }
+
+    private PlacementRules.Limit limit(String group, int player, int chunk) {
+        return new PlacementRules.Limit(getConfig().getInt("limits." + group + "per-player", player),
+                getConfig().getInt("limits." + group + "per-chunk", chunk));
+    }
+
+    /** Pone en un config.yml de antes de la 1.1.0 los límites de extractores, insertadores y nodos; si ya los tenía, falso. */
+    static boolean addTransportLimits(org.bukkit.configuration.file.FileConfiguration c) {
+        if (c.contains("limits.transport-per-player", true) || c.contains("limits.transport-per-chunk", true)) return false;
+        c.set("limits.transport-per-player", TRANSPORT_PLAYER);
+        c.set("limits.transport-per-chunk", TRANSPORT_CHUNK);
+        c.setComments("limits.transport-per-player", java.util.List.of("Extractores, insertadores y nodos de transferencia; las tuberías cuentan como cables."));
+        return true;
     }
 
     private ExplosionPolicy explosionPolicy() {

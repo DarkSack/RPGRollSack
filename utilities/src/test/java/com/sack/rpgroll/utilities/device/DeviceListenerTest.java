@@ -39,6 +39,7 @@ class DeviceListenerTest {
         UtilitiesRegistry registry = mock(UtilitiesRegistry.class);
         DeviceType type = mock(DeviceType.class);
         when(type.id()).thenReturn("furnace");
+        when(type.limitGroup()).thenReturn(com.sack.rpgroll.utilities.api.LimitGroup.MACHINE);
         ItemStack stack = mock(ItemStack.class);
         when(items.idOf(stack)).thenReturn(Optional.of("furnace"));
         when(registry.get("furnace")).thenReturn(Optional.of(type));
@@ -54,7 +55,7 @@ class DeviceListenerTest {
         when(e.getPlayer()).thenReturn(p);
         when(e.getBlockPlaced()).thenReturn(block);
         var listener = new DeviceListener(service, new ChunkIndex(), items, registry,
-                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), mock(LangManager.class), null,
+                new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), Set.of()), mock(TrustRepository.class), mock(LangManager.class), null,
                 ev -> ((DevicePlaceEvent) ev).setCancelled(true));
 
         listener.onPlace(e);
@@ -76,7 +77,7 @@ class DeviceListenerTest {
         when(e.getItemInHand()).thenReturn(stack);
         when(e.getPlayer()).thenReturn(p);
         LangManager lang = mock(LangManager.class);
-        new DeviceListener(svc, new ChunkIndex(), items, registry, new PlacementRules(50, 16, 2000, 256, Set.of()),
+        new DeviceListener(svc, new ChunkIndex(), items, registry, new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), Set.of()),
                 mock(TrustRepository.class), lang, null, ev -> { }).onPlace(e);
         verify(e).setCancelled(true);
         verify(lang).send(p, "rpgu.unknown_type", "type", "compactor");
@@ -87,7 +88,7 @@ class DeviceListenerTest {
         when(items.idOf(vanilla)).thenReturn(Optional.empty());
         BlockPlaceEvent v = mock(BlockPlaceEvent.class);
         when(v.getItemInHand()).thenReturn(vanilla);
-        new DeviceListener(svc, new ChunkIndex(), items, registry, new PlacementRules(50, 16, 2000, 256, Set.of()),
+        new DeviceListener(svc, new ChunkIndex(), items, registry, new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), Set.of()),
                 mock(TrustRepository.class), lang, null, ev -> { }).onPlace(v);
         verify(v, never()).setCancelled(true);
     }
@@ -136,7 +137,7 @@ class DeviceListenerTest {
 
     private DeviceListener listener(boolean protectionAllows) {
         var l = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
-                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), mock(LangManager.class), null,
+                new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), Set.of()), mock(TrustRepository.class), mock(LangManager.class), null,
                 ev -> { });
         l.protection((pl, b) -> protectionAllows);
         return l;
@@ -210,7 +211,7 @@ class DeviceListenerTest {
         PlayerInteractEvent blockStanding = rightClick(survival(owner, true), block(1), true);
         LangManager lang = mock(LangManager.class);
         var listener = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
-                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), lang, null, ev -> { });
+                new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), Set.of()), mock(TrustRepository.class), lang, null, ev -> { });
 
         for (PlayerInteractEvent e : new PlayerInteractEvent[] {axe, blockSneaking, blockStanding}) {
             when(e.getHand()).thenReturn(EquipmentSlot.OFF_HAND);
@@ -283,7 +284,7 @@ class DeviceListenerTest {
         when(e.getItemInHand()).thenReturn(stack);
         when(e.getPlayer()).thenReturn(p);
         when(e.getBlockPlaced()).thenReturn(b);
-        new DeviceListener(service, index, items, registry, new PlacementRules(50, 1, 50, 2, Set.of()),
+        new DeviceListener(service, index, items, registry, new PlacementRules(new PlacementRules.Limit(50, 1), new PlacementRules.Limit(50, 2), new PlacementRules.Limit(300, 64), Set.of()),
                 mock(TrustRepository.class), mock(LangManager.class), null, ev -> { }).onPlace(e);
         return e;
     }
@@ -303,6 +304,7 @@ class DeviceListenerTest {
         when(p.hasPermission("rpgutilities.bypass")).thenReturn(false);
         DeviceType furnace = mock(DeviceType.class);
         when(furnace.id()).thenReturn("furnace");
+        when(furnace.limitGroup()).thenReturn(com.sack.rpgroll.utilities.api.LimitGroup.MACHINE);
         DeviceType cable = TestBlocks.cable(1);
         put(cable, 1, owner);
 
@@ -313,6 +315,41 @@ class DeviceListenerTest {
         verify(place(cable, p, 7), never()).setCancelled(true);
         put(cable, 3, owner);
         verify(place(cable, p, 8)).setCancelled(true);            // límite de cables por chunk: 2
+    }
+
+    /** Un extremo de tubería puesto contra un cofre lo mira; contra otra cosa, o si no es un extremo, decide el jugador. */
+    @Test void anEndFacesTheChestItIsPlacedAgainst() {
+        DeviceType end = new com.sack.rpgroll.utilities.pipe.EndType(TestBlocks.def("extractor", "{type: extractor, tier: 1, rate: 16}"),
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("extractor"), (d, t) -> { });
+        Player p = mock(Player.class);
+        Block chest = block(4);
+        org.bukkit.block.Barrel barrel = mock(org.bukkit.block.Barrel.class);
+        when(chest.getState(false)).thenReturn(barrel);
+        Block stone = block(4);
+        when(stone.getState(false)).thenReturn(mock(org.bukkit.block.BlockState.class));
+        for (DeviceType type : java.util.List.of(end, TestBlocks.cable(1))) {
+            for (Block against : java.util.List.of(chest, stone)) {
+                DeviceService service = mock(DeviceService.class);
+                UtilitiesItems items = mock(UtilitiesItems.class);
+                UtilitiesRegistry registry = mock(UtilitiesRegistry.class);
+                ItemStack stack = mock(ItemStack.class);
+                when(items.idOf(stack)).thenReturn(Optional.of("x"));
+                when(items.boundId(stack)).thenReturn(Optional.empty());
+                when(registry.get("x")).thenReturn(Optional.of(type));
+                Block placed = block(5);
+                when(placed.getFace(against)).thenReturn(org.bukkit.block.BlockFace.WEST);
+                BlockPlaceEvent e = mock(BlockPlaceEvent.class);
+                when(e.getItemInHand()).thenReturn(stack);
+                when(e.getPlayer()).thenReturn(p);
+                when(e.getBlockPlaced()).thenReturn(placed);
+                when(e.getBlockAgainst()).thenReturn(against);
+                new DeviceListener(service, index, items, registry, mock(PlacementRules.class), mock(TrustRepository.class),
+                        mock(LangManager.class), null, ev -> { }).onPlaced(e);
+                boolean faces = type == end && against == chest;
+                verify(service, times(faces ? 1 : 0)).place(p, placed, type, null, 3);
+                verify(service, times(faces ? 0 : 1)).place(p, placed, type, null);
+            }
+        }
     }
 
     // ---- máquinas de varios bloques (4E) ----
@@ -327,7 +364,7 @@ class DeviceListenerTest {
         when(p.hasPermission("rpgutilities.machine.use")).thenReturn(true);
         java.util.List<Device> opened = new java.util.ArrayList<>();
         var l = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
-                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), mock(LangManager.class),
+                new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), Set.of()), mock(TrustRepository.class), mock(LangManager.class),
                 (who, d) -> opened.add(d), ev -> { });
         for (int x : new int[] {1, 3, 2}) l.onInteract(rightClick(p, block(x), false));
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(big, loose, big), opened);
@@ -368,7 +405,7 @@ class DeviceListenerTest {
         index.put(big);
         LangManager lang = mock(LangManager.class);
         var l = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
-                new PlacementRules(50, 16, 2000, 256, Set.of()), mock(TrustRepository.class), lang, null, ev -> { });
+                new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), Set.of()), mock(TrustRepository.class), lang, null, ev -> { });
         l.protection((pl, b) -> true);
         Player p = survival(owner, true);
         PlayerInteractEvent standing = leftClick(p, block(1));
