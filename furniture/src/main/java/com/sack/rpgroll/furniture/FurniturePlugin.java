@@ -87,11 +87,14 @@ public class FurniturePlugin extends JavaPlugin {
         service.onBeforeRemove(storage::flush);
 
         FurnitureInteractions interactions = new FurnitureInteractions(service, seats, storage, lang);
-        LifecycleListener lifecycle = new LifecycleListener(this, keys, index, seats, storage);
+        LifecycleListener lifecycle = new LifecycleListener(this, keys, service, seats, storage);
 
         var plugins = getServer().getPluginManager();
         plugins.registerEvents(new FurnitureListener(service, interactions, lang), this);
         plugins.registerEvents(lifecycle, this);
+        if (LibVersion.has(this, "1.1.19")) { // con una Lib anterior, los almacenes funcionan igual y nadie más los ve
+            com.sack.rpgroll.furniture.storage.FurnitureContainers.publish(this, service, storage);
+        }
         lifecycle.indexLoaded();
 
         getServer().getScheduler().runTaskTimer(this, new AmbientTask(index, manager, () -> settings.ambientRange()),

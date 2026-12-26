@@ -94,6 +94,39 @@ public class FurnitureService {
         this.settings = settings;
     }
 
+    /** Se entera de cada mueble que aparece (colocado o cargado) y del que se va; aún está entero cuando se va. */
+    public interface Watch {
+        void appeared(PlacedFurniture furniture);
+
+        /** @param gone si se retira; si no, se descarga o cambia de bloques */
+        void leaving(PlacedFurniture furniture, boolean gone);
+    }
+
+    private Watch watch = new Watch() {
+        @Override
+        public void appeared(PlacedFurniture furniture) {
+        }
+
+        @Override
+        public void leaving(PlacedFurniture furniture, boolean gone) {
+        }
+    };
+
+    public void watch(Watch watch) {
+        this.watch = watch;
+    }
+
+    /** Lo apunta en el índice y avisa. */
+    public void appear(PlacedFurniture furniture) {
+        index.add(furniture);
+        watch.appeared(furniture);
+    }
+
+    /** Se descarga: avisa antes de que nadie lo olvide. */
+    public void unloading(PlacedFurniture furniture) {
+        watch.leaving(furniture, false);
+    }
+
     public void onBeforeRemove(java.util.function.Consumer<PlacedFurniture> hook) {
         beforeRemove.add(hook);
     }
@@ -246,7 +279,7 @@ public class FurnitureService {
         }
 
         applyLight(furniture, def);
-        index.add(furniture);
+        appear(furniture);
         return furniture;
     }
 
@@ -318,6 +351,7 @@ public class FurnitureService {
     public void remove(PlacedFurniture furniture, boolean drop) {
 
         Optional<FurnitureDefinition> def = definition(furniture);
+        watch.leaving(furniture, true);
         beforeRemove.forEach(hook -> hook.accept(furniture));
 
         Location dropAt = furniture.center().add(0, 0.5, 0);
@@ -385,6 +419,7 @@ public class FurnitureService {
                     return false;
                 }
             }
+            watch.leaving(furniture, false);
             beforeRemove.forEach(hook -> hook.accept(furniture));
             for (BlockKey key : current) {
                 Block block = key.block();
@@ -395,12 +430,13 @@ public class FurnitureService {
             cells.forEach(cell -> cell.setType(Material.BARRIER, false));
             furniture.barriers(cells);
         } else {
+            watch.leaving(furniture, false);
             beforeRemove.forEach(hook -> hook.accept(furniture));
         }
 
         furniture.display().setRotation(yaw, 0);
         repositionShelf(furniture, def, yaw);
-        index.add(furniture);
+        appear(furniture);
         return true;
     }
 
