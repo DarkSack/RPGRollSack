@@ -33,6 +33,8 @@ final class Hangers {
     private final Carry carry;
     private final DeviceGrid grid;
     private final Map<Long, Net> nets = new HashMap<>();
+    /** A qué redes se pasa desde cada una, por las válvulas que las separan. */
+    private final Map<Long, Set<EnergyGraph.Network>> next = new HashMap<>();
     private long version = -1;
 
     Hangers(Carry carry, DeviceGrid grid) {
@@ -57,11 +59,36 @@ final class Hangers {
         return t != null && Pipes.pipe(t, carry) && grid.linked(device, q);
     }
 
-    Net net(EnergyGraph.Network n) {
-        if (version != grid.version()) {
-            nets.clear();
-            version = grid.version();
+    /** Olvida lo de antes si algo entró o salió. */
+    private void update() {
+        if (version == grid.version()) return;
+        version = grid.version();
+        nets.clear();
+        next.clear();
+        for (BlockPos p : grid.apart()) for (BlockPos q : p.neighbours()) {
+            if (!grid.borders(p, q)) continue;
+            EnergyGraph.Network a = grid.graph().networkOf(p).orElseThrow();
+            EnergyGraph.Network b = grid.graph().networkOf(q).orElseThrow();
+            next.computeIfAbsent(a.id(), k -> new LinkedHashSet<>()).add(b);
+            next.computeIfAbsent(b.id(), k -> new LinkedHashSet<>()).add(a);
         }
+    }
+
+    /** Las redes vecinas; de una de conductos, siempre las de sus válvulas. */
+    Set<EnergyGraph.Network> next(EnergyGraph.Network n) {
+        update();
+        return next.getOrDefault(n.id(), Set.of());
+    }
+
+    /** La válvula que es esa red ella sola, o null. */
+    Device apart(EnergyGraph.Network n) {
+        if (n.cables().size() != 1) return null;
+        Device d = grid.at(n.cables().iterator().next());
+        return Pipes.apart(d) ? d : null;
+    }
+
+    Net net(EnergyGraph.Network n) {
+        update();
         return nets.computeIfAbsent(n.id(), id -> {
             List<Hanging> all = new ArrayList<>();
             for (Device d : grid.at(n.consumers())) {

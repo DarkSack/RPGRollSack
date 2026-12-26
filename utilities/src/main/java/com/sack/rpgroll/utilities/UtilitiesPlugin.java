@@ -76,6 +76,8 @@ import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.pipe.SwitchType;
+import com.sack.rpgroll.utilities.pipe.ValveType;
+import com.sack.rpgroll.utilities.pipe.Valves;
 import com.sack.rpgroll.utilities.energy.CableType;
 import com.sack.rpgroll.utilities.energy.generator.FuelGenerator;
 import com.sack.rpgroll.utilities.energy.generator.CombustionGenerator;
@@ -226,7 +228,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private Map<Carry, DeviceGrid> grids() {
         Map<Carry, DeviceGrid> out = new java.util.EnumMap<>(Carry.class);
-        for (Carry c : Carry.values()) if (c != Carry.ENERGY) out.put(c, new DeviceGrid(d -> Pipes.part(d, c, () -> fluidsConfig), Pipes::closed));
+        for (Carry c : Carry.values()) if (c != Carry.ENERGY) out.put(c, new DeviceGrid(d -> Pipes.part(d, c, () -> fluidsConfig), Pipes::closed, Pipes::apart));
         return out;
     }
     private Ghost ghost;
@@ -405,11 +407,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     pipeStats.record(end, items);
                     fx.moved(end, out);
                 });
+        Valves valves = new Valves(front, front::now);
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT);
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer(), List.of(
-                        new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now),
-                        new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now))), routes::send);
+                        new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves),
+                        new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves))), routes::send);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);
@@ -444,6 +447,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     () -> recipeItems, pusher::push, look);
             case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick,
                     s -> Upgrades.FILTER.equals(recipeItems.keyOf(s)));
+            case "valve" -> new ValveType(d, look, valves);
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
                 grids.get(Carry.ITEM).activate(x);

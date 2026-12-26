@@ -95,4 +95,26 @@ class DeviceGridTest {
         assertEquals(after, grid.version());
         assertEquals(Set.of(mine.pos), hanging(tube));
     }
+
+    @Test void whatIsApartKeepsItsOwnNetwork() {
+        DeviceGrid g = new DeviceGrid(d -> Optional.of(new DeviceGrid.Part(d.type.id().equals("d") ? EnergyRole.CONSUMER : EnergyRole.CABLE, 0)),
+                d -> -1, d -> d.type.id().equals("v"));
+        List<Device> row = new ArrayList<>();
+        for (String k : List.of("t", "v", "t", "v", "d")) {
+            Device d = new Device(UUID.randomUUID(), new Kind(k), new BlockPos("w", row.size(), 0, 0), new UUID(0, 1), "PRIVATE",
+                    DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null));
+            row.add(d);
+            g.activate(d);
+        }
+        assertEquals(4, row.stream().limit(4).flatMap(d -> g.graph().networksOf(d.pos).stream()).distinct().count());
+        assertEquals(Set.of(row.get(4).pos), g.graph().networkOf(row.get(3).pos).orElseThrow().consumers());
+        assertTrue(g.borders(row.get(0).pos, row.get(1).pos));
+        assertTrue(g.borders(row.get(1).pos, row.get(2).pos));
+        assertFalse(g.borders(row.get(3).pos, row.get(4).pos)); // cuelga de ella: no hay nada que cruzar
+        assertEquals(Set.of(row.get(1).pos, row.get(3).pos), g.apart());
+        g.access((who, owner, access) -> false, () -> 0);
+        assertFalse(g.borders(row.get(0).pos, row.get(1).pos));
+        g.deactivate(row.get(1));
+        assertEquals(Set.of(row.get(3).pos), g.apart());
+    }
 }

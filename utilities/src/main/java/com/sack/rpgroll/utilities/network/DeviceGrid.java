@@ -8,6 +8,7 @@ import com.sack.rpgroll.utilities.energy.EnergyService.AccessModel;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 /**
@@ -35,10 +37,12 @@ public final class DeviceGrid {
      * El acceso y la cara cerrada de cada pieza cuando entró en el grafo: las aristas se calculan con ellos y no con los
      * vivos, así el grafo no cambia a medias si alguien los cambia; {@link #recheck} ve la diferencia y rehace sus aristas.
      */
-    private record Seen(Device device, String access, int closed) {}
+    private record Seen(Device device, String access, int closed, boolean cable) {}
 
     private final Function<Device, Optional<Part>> part;
     private final ToIntFunction<Device> closed;
+    private final Predicate<Device> isApart;
+    private final Set<BlockPos> apart = new LinkedHashSet<>();
     private final EnergyGraph graph = new EnergyGraph(this::linked);
     /** Las demás posiciones de una máquina montada; la red puede tocarla por cualquiera. */
     private final Map<Device, Set<BlockPos>> extents = new HashMap<>();
@@ -56,8 +60,14 @@ public final class DeviceGrid {
 
     /** @param closed la cara por la que un dispositivo no se une a nada, o -1 */
     public DeviceGrid(Function<Device, Optional<Part>> part, ToIntFunction<Device> closed) {
+        this(part, closed, d -> false);
+    }
+
+    /** @param apart las que unen lo que cuelga de ellas sin fundirse con las otras que unen: cada una es su propia red */
+    public DeviceGrid(Function<Device, Optional<Part>> part, ToIntFunction<Device> closed, Predicate<Device> apart) {
         this.part = part;
         this.closed = closed;
+        this.isApart = apart;
     }
 
     /** El modelo de acceso entre piezas vecinas; sin él, todo se une. Si {@code trustVersion} cambia, cambió la confianza. */
@@ -96,8 +106,9 @@ public final class DeviceGrid {
         Part is = part.apply(d).orElse(null);
         if (is == null || !d.usable() || at(d.pos) == d) return;
         List<BlockPos> at = positions(d);
-        Seen now = new Seen(d, d.access, closed.applyAsInt(d));
+        Seen now = new Seen(d, d.access, closed.applyAsInt(d), is.role() == EnergyRole.CABLE);
         for (BlockPos p : at) {
+            if (now.cable() && isApart.test(d)) apart.add(p);
             seen.put(p, now);
             graph.add(p, is.role(), is.transfer());
         }
@@ -112,6 +123,7 @@ public final class DeviceGrid {
         for (BlockPos p : at) {
             graph.remove(p); // antes de olvidarlo: las aristas se calculan con lo que hay aquí
             seen.remove(p);
+            apart.remove(p);
         }
         version++;
         at.forEach(changes);
@@ -174,6 +186,25 @@ public final class DeviceGrid {
 
     /** Si dos piezas vecinas se unen. */
     public boolean linked(BlockPos p, BlockPos q) {
+        return joins(p, q) && !divides(p, q);
+    }
+
+    /** Si dos vecinas se unirían de no ser una de las que van aparte: por ahí se cruza de una red a otra. */
+    public boolean borders(BlockPos p, BlockPos q) {
+        return divides(p, q) && joins(p, q);
+    }
+
+    /** Dónde están las que van aparte. */
+    public Set<BlockPos> apart() { return Collections.unmodifiableSet(apart); }
+
+    private boolean divides(BlockPos p, BlockPos q) {
+        if (!apart.contains(p) && !apart.contains(q)) return false;
+        Seen a = seen.get(p);
+        Seen b = seen.get(q);
+        return a != null && b != null && a.cable() && b.cable();
+    }
+
+    private boolean joins(BlockPos p, BlockPos q) {
         Device a = at(p);
         Device b = at(q);
         return a != null && b != null && open(p, q) && open(q, p) && accessModel.allows(a.owner, b.owner, seen.get(q).access())

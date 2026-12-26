@@ -35,14 +35,18 @@ public final class Pipes {
         return uses(d, c, fluids) ? Optional.of(DEVICE) : Optional.empty();
     }
 
-    /** Tubería, interruptor o conducto. */
+    /** Tubería, interruptor, conducto o válvula. */
     public static boolean pipe(Device d) {
-        return d.type instanceof PipeType || d.type instanceof SwitchType || d.type instanceof ConduitType;
+        return d.type instanceof PipeType || d.type instanceof SwitchType || d.type instanceof ConduitType || apart(d);
     }
+
+    /** Lo que separa dos redes: una válvula. */
+    public static boolean apart(Device d) { return d.type instanceof ValveType; }
 
     /** Si une en esa red. */
     public static boolean pipe(Device d, Carry c) {
-        return d.type instanceof ConduitType t ? t.carries().contains(c) : pipe(d) && c == Carry.ITEM;
+        if (d.type instanceof ConduitType t) return t.carries().contains(c);
+        return apart(d) ? c == Carry.FLUID || c == Carry.EXPERIENCE : pipe(d) && c == Carry.ITEM;
     }
 
     /** Lo que tiene inventario, un depósito para algo de eso o energía. */

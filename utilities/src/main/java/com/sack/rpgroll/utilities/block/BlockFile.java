@@ -30,7 +30,7 @@ public final class BlockFile {
     static final List<String> TYPES = List.of("machine", "tank", "pump", "cable", "generator_fuel", "solar",
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
             "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
-            "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit");
+            "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -117,7 +117,7 @@ public final class BlockFile {
                             (int) number(y, "interval", 20L, 1, 1_200, "interval"),
                             number(y, "energy", 200L, 0, energy.applyAsLong(tier.intValue()), "energy"));
                 }
-                case "frame", "pipe", "switch", "inserter" -> { }
+                case "frame", "pipe", "switch", "inserter", "valve" -> { }
                 case "conduit" -> {
                     List<?> carries = y.getList("carries", List.of());
                     check(!carries.isEmpty() && carries.stream().allMatch(c -> Carry.of(c) != null)
