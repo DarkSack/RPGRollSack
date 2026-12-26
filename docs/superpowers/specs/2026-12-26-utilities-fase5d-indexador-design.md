@@ -7,10 +7,13 @@ aquí no se dice sigue como allí.
 
 Quien ya tiene la fábrica acaba con decenas de cofres y no recuerda dónde está cada cosa. Sack lo pidió así: «una maquina que podrá revisar todos
 los cofres que sean tuyos y buscar el item que quieras y sacarlo directamente de ahi». Después eligió: «por tuberías y verlos y sacarlos y que
-tenga buscador».
+tenga buscador», y añadió: «debe contemplar cofres dobles, asi como contenedores personalizados, que aunque no son cofres tal cual si son
+contenedores de items, como los storages drawers, etc.».
 
-El indexador es un bloque unido a tus cofres por tuberías. Lo abres, escribes lo que buscas, ves cuánto tienes entre todos y lo sacas con un
+El indexador es un bloque unido por tuberías a tus cofres y a los demás contenedores de objetos. Lo abres, escribes lo que buscas, ves cuánto tienes entre todos y lo sacas con un
 clic, también de los cofres lejanos cuya zona no está cargada.
+
+En este documento, **cofre** es cualquier contenedor de los del apartado 5, no solo el del juego.
 
 ## 2. Objetivos, no objetivos y antiobjetivos
 
@@ -24,7 +27,8 @@ clic, también de los cofres lejanos cuya zona no está cargada.
 - Guardar objetos desde el menú. Para eso están los insertadores.
 - Fabricar desde el menú ni pedir objetos con redstone.
 - Mirar dentro de las cajas de shulker: cada una cuenta como un objeto.
-- Contar lo que hay dentro de las máquinas, en cofres de ender o en cajas de shulker colocadas.
+- Contar lo que hay dentro de las máquinas ni en cofres de ender, tolvas, soltadores y dispensadores: están de paso o son de otra cosa.
+- Hacer los cajones. Son de la fase 6; aquí se deja listo que entren el día que existan.
 - Bedrock.
 
 **Antiobjetivos** (aunque funcione, sería un fracaso)
@@ -55,6 +59,14 @@ clic, también de los cofres lejanos cuya zona no está cargada.
 | **Basta con que una tubería lo toque (elegido)** | Una fila de cofres se une pasando una tubería por delante |
 | Una pieza por cofre | Más control, pero treinta cofres piden treinta piezas y gastan el límite de extremos |
 
+**Los contenedores que no son del juego** (decisión mía)
+
+| Enfoque | Por qué sí o por qué no |
+|---|---|
+| **Una puerta común en la Lib (elegido)** | Cada plugin dice qué hay en su contenedor y cómo se saca. Furniture es el primero, los cajones de la fase 6 y otros plugins usan la misma |
+| Leer los datos de cada plugin desde Utilities | Se rompe con cada versión de los demás y ata Utilities a Furniture |
+| Adivinar por el bloque | Un mueble o un cajón no guarda sus objetos en el bloque: no hay nada que leer |
+
 ## 4. La pieza
 
 | Id | Nivel | Qué hace |
@@ -71,12 +83,28 @@ límite de extractores e insertadores. Puede haber varios en una red. No es dest
 
 ## 5. Qué cofres cuentan
 
-- Un cofre, cofre trampa, cofre de cobre o barril **pegado a una tubería, un conducto universal o un interruptor abierto** de la red.
-- El que tiene delante un extractor, un insertador o un nodo de la red.
-- Los que están al otro lado de un puente o de un enlace, **si sus objetos podrían llegar por él hasta el indexador**: mandan su sentido, su
+**Qué contenedores**
+
+| Contenedor | Cómo entra |
+|---|---|
+| Cofre, cofre trampa, cofre de cobre y barril | Como en la 5A |
+| **Cofre doble** | Cuenta una vez, con sus 54 huecos, aunque la tubería toque solo una mitad. Si la otra mitad está en un chunk sin cargar, espera |
+| Caja de shulker colocada | Como un cofre |
+| Muebles de RPGRoll-Furniture con almacén: armarios, cajoneras y los que añada el servidor | Por la puerta común. Sirve cualquiera de los bloques que ocupa el mueble |
+| Cajones y cofres mejorados de Utilities | Cuando salgan, en la fase 6, desde el primer día |
+| Contenedores de otros plugins | Si por debajo usan un cofre o un barril del juego, ya funcionan. Si guardan los objetos a su manera, su plugin tiene que usar la puerta común: no hay otra forma de leerlos |
+
+Un contenedor puede tener mucho más de una pila en un hueco, como un cajón con 4 000 de piedra: se cuenta por cantidad, no por huecos.
+
+**Cuándo están unidos**
+- **Pegados a una tubería, un conducto universal o un interruptor abierto** de la red.
+- Con un extractor, un insertador o un nodo de la red delante.
+- Al otro lado de un puente o de un enlace, **si sus objetos podrían llegar por él hasta el indexador**: mandan su sentido, su
   botón de objetos, sus marcas y su señal. Lo que un enlace no deja pasar no sale en el menú.
 
-Uno doble cuenta una vez. Los cerrados con llave y los de botín sin abrir no cuentan, como en la 5A.
+Los cerrados con llave y los de botín sin abrir no cuentan, como en la 5A.
+
+Los extractores, los insertadores y los nodos también aprenden a usar las cajas de shulker y los muebles con almacén: pasan por el mismo sitio.
 
 La tubería saca un brazo hacia el cofre que toca, para que se vea que está unido. Tocarlo no le saca nada: solo un extractor o un nodo lo vacían solos.
 
@@ -124,6 +152,7 @@ mantiene nada cargado, y los enlaces de la 5C se siguen parando.
 - Abrirlo: su dueño y quien tenga su confianza, como cualquier máquina.
 - **Cada cofre se comprueba con quien está usando el menú, no con el dueño:** solo ve y saca de los que podría romper según las protecciones. Dar
   confianza en una máquina no abre un cofre protegido.
+- Un mueble con almacén solo para su dueño (`owner-only`) sigue siendo solo para su dueño.
 - De los lejanos no se puede preguntar a las protecciones, así que solo los ve el dueño del indexador, y al sacar se comprueba.
 - Las piezas de otro dueño se unen a la red con la regla de siempre: los dos tienen que tenerse confianza.
 - Cada retirada queda en la auditoría: quién, qué, cuánto y de qué cofre.
@@ -136,10 +165,16 @@ El cofre lo guarda el mundo y el inventario, el archivo del jugador. Lo que sale
 en el mismo segundo. Una caída en ese segundo puede devolver lo último sacado al cofre y dejarlo también en el jugador, o al revés; antes
 o después de él, no. Es menos riesgo que el de sacar a mano de un cofre, donde pueden pasar minutos.
 
+Las cajas de shulker y los muebles de Furniture llevan la misma cuenta que los cofres. Un contenedor de otro plugin se guarda como él decida: con esos, el
+riesgo es el de sacar a mano.
+
 Antes de soltar los chunks de un cofre lejano se espera a que las dos cosas estén guardadas.
 
 ## 10. Cambios en la base
 
+- **Lib:** la puerta común de contenedores. Para un bloque dice si hay uno, qué tiene y cuánto, saca y mete, quién puede, y avisa al ponerlo o quitarlo.
+- **Furniture:** ofrece por ella sus muebles con almacén, también con alguien mirándolos: todos ven el cambio al momento.
+- `ChestWorld`: las cajas de shulker y lo que llegue por la puerta común, con las marcas de la 5A cuando el contenedor las admite.
 - `BlockFile`: el tipo `indexer`.
 - Los cofres de una red, con los que se llega contra el sentido de los pasos. `Hangers.sources` ya hace ese recorrido entre redes.
 - `Pipes.arm`: el brazo hacia un cofre, que se rehace al poner o romper uno al lado.
@@ -150,7 +185,8 @@ Antes de soltar los chunks de un cofre lejano se espera a que las dos cosas est�
 - `config.yml` de la base: `indexer.max-chests: 512` y `indexer.download-names: true`. Pasado el máximo entran los más cercanos y el menú lo dice.
 - Medidor, `/rpgu admin network inspect` y visor de recetas, con la pieza nueva.
 
-Sin Transport nada de esto actúa, salvo la búsqueda por idioma.
+Sin Transport nada de esto actúa, salvo la búsqueda por idioma. Los muebles piden las versiones nuevas de la Lib y de Furniture; con las viejas,
+el indexador funciona igual pero no los ve.
 
 ## 11. Arte
 
@@ -159,10 +195,12 @@ de la tubería contra un cofre. Un fondo de menú dibujado.
 
 ## 12. Pruebas
 
-- **Unitarias:** qué cofres cuentan (pegado, por extremo, doble, con llave, por puente y enlace en los dos sentidos, con marcas); suma y orden; búsqueda con
+- **Unitarias:** qué cofres cuentan (pegado, por extremo, doble por cada mitad y partido entre dos chunks, shulker, por la puerta común, con más de una
+  pila por hueco, con llave, por puente y enlace en los dos sentidos, con marcas); suma y orden; búsqueda con
   tildes, por id y por idioma; sacar una pila, uno y todo, con el inventario casi lleno; cofre vaciado o cortado entre dibujar y hacer clic; permisos de
   quien usa el menú; lo recordado al descargar; camino largo, sin mundo y tarde.
-- **Banco con bots:** 40 cofres unidos, buscar y sacar; un cofre en el Nether por un enlace, sin nadie allí; dos jugadores sacando lo mismo a la vez;
+- **Banco con bots:** 40 cofres unidos, la mitad dobles, con barriles, shulkers y muebles, buscar y sacar; un mueble abierto por otro mientras se saca; romper una
+  shulker justo después de sacar de ella; un contenedor de prueba con 100 000 objetos por la puerta común; un cofre en el Nether por un enlace, sin nadie allí; dos jugadores sacando lo mismo a la vez;
   alguien de confianza que no ve lo protegido ni lo lejano; veinte `docker kill` sacando de cofres cargados y lejanos, contando
   todos los objetos; actualizar desde la 1.0.0 y desde un mundo de la 5C.
 - **Rendimiento:** 512 cofres dobles llenos. Abrir o buscar no sube ningún tick más de 5 ms. Con el menú cerrado, lo nuestro no pasa de 0,1 ms.
@@ -171,7 +209,8 @@ de la tubería contra un cofre. Un fondo de menú dibujado.
 
 ## 13. Decisiones
 
-**De Sack (2026-12-26):** los cofres son los unidos por tuberías, se ven y se saca de los lejanos, y tiene buscador.
+**De Sack (2026-12-26):** los cofres son los unidos por tuberías, se ven y se saca de los lejanos, tiene buscador y contempla cofres dobles y
+contenedores que no son cofres.
 
 **Mías, que Sack puede cambiar al aprobar:**
 1. Basta con que una tubería toque el cofre; no hace falta una pieza por cofre.
@@ -181,15 +220,18 @@ de la tubería contra un cofre. Un fondo de menú dibujado.
 5. Los nombres en español y portugués se bajan de Mojang una vez; se puede apagar.
 6. No gasta energía. Es de nivel 4.
 7. Hasta 512 cofres por indexador.
+8. Los contenedores propios entran por una puerta común en la Lib; Furniture es el primero.
+9. Los extractores, insertadores y nodos usan también esos contenedores.
 
 ## 14. Tamaño y orden
 
-Es un proyecto, menor que la 5C. Un solo plan:
-1. Los cofres de una red y el brazo de la tubería.
-2. Sumar, ordenar y buscar, con los nombres por idioma.
-3. El menú y sacar de los cargados.
-4. Recordar los lejanos y sacar de ellos.
-5. Medidor, arte, receta, banco completo, cliente y documentos.
+Es un proyecto, del tamaño de la 5C. Un solo plan:
+1. La puerta común, Furniture, las shulkers y los extremos con ellos.
+2. Los cofres de una red y el brazo de la tubería.
+3. Sumar, ordenar y buscar, con los nombres por idioma.
+4. El menú y sacar de los cargados.
+5. Recordar los lejanos y sacar de ellos.
+6. Medidor, arte, receta, banco completo, cliente y documentos.
 
 Con esto Transport queda completo. Ponerlo a la venta es otro paso: precio y despliegue en producción los decide Sack.
 
