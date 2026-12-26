@@ -4,4 +4,4 @@ tier: 2
 # speed y acceleration multiplican mientras se mantiene Ctrl; energy = RE por tick de más
 stats: {speed: 1.8, acceleration: 2.5, energy: 60}
 parts:
-  - {model: "rpgroll_vehicles:nitro", at: [0, 0.9375, -0.6875]}
+  - {model: "rpgroll_vehicles:nitro_pair", at: [0, 0.9375, -0.6875]}
