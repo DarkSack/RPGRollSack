@@ -2,7 +2,22 @@
 
 Última actualización: 2026-12-26.
 
-## Fase actual: 5A · Tuberías de objetos — probada en el banco y vista en el cliente
+## Fase actual: 5B · Conductos de fluidos y experiencia — probada en el banco y vista en el cliente
+
+Plan `docs/superpowers/plans/2026-12-26-utilities-fase5b-fluidos.md` (spec `2026-12-26-utilities-fase5b-fluidos-design.md`, aprobada por Sack).
+Sin publicar ni desplegar: Transport sale a la venta con la 5C, que es lo siguiente. Detalle en `QA.md`, «Fase 5B».
+
+| Criterio | Estado |
+|---|---|
+| Varios líquidos por la misma red y cada destino con el suyo | Hecho: banco `liquidos` |
+| Ni una caída pierde o duplica líquido, experiencia u objetos | Hecho: banco `cortes5b`, 20 exactos, y 5 más con la fábrica |
+| Todo por un solo tipo de conducto, energía incluida | Hecho: banco `universal` |
+| Válvula con señal, líquido y límite, con menos del 5 % de error | Hecho: banco `valvula`, 1,8 % |
+| Actualizar no cambia nada | Hecho: desde la 1.0.0 en 26.3 y desde la 5A |
+| 1 000 conductos y 100 tanques suben los ticks menos de 2 ms | Hecho: +1,09 ms; con universal, +1,04 |
+| Modelos y menús dibujados | Hecho; vistos en el cliente 26.3 |
+
+## Fase 5A · Tuberías de objetos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` (spec `2026-12-25-utilities-fase5-transporte-design.md`, aprobada por Sack).
 Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, sin publicar ni desplegar: Transport sale a la venta con la 5B y la 5C. Detalle en `QA.md`, «Fase 5A».

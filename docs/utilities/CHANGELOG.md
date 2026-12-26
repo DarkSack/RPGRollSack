@@ -23,6 +23,20 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Nota de actualización: nada colocado cambia. Se crean dos tablas, `u_chest` y `u_chest_move`, con copia automática antes. Volver a la 1.0.0
   con tuberías puestas no está soportado.
 
+### Fase 5B: conductos de fluidos y experiencia
+
+- Transport gana el conducto de fluidos, el de experiencia, el universal (los dos, la tubería y un cable T3 en una sola pieza) y la válvula.
+- Los conductos unen máquinas, generadores, bombas y tanques por sus caras de entrada y salida. Caben varios líquidos en la misma red y cada
+  destino coge el que usa: primero los que lo gastan, por turnos, y después los tanques. Pasa lo mismo que entre dos pegados.
+- La válvula separa dos redes: abierta o cerrada, con señal de redstone, un solo líquido y de 100 a 4 000 mB por segundo.
+- En el menú de un tanque se elige qué líquido admite.
+- En el menú de una máquina, un tanque o un generador, Mayús y clic derecho dos veces con el cursor vacío tira lo que tiene un depósito. No se
+  recupera, y queda en la auditoría. La experiencia no se tira: se saca.
+- El medidor de flujo y `/rpgu admin network inspect` cuentan también las redes de líquidos y de experiencia.
+- Por un conducto o una tubería, una máquina solo recibe lo que puede combinar con lo que ya tiene: así no se atasca.
+- Para los archivos de `blocks/`: `type: conduit`, con `carries: [item, fluid, experience, energy]`, y `type: valve`.
+- Nota de actualización: nada colocado cambia y la base no se migra.
+
 ## 1.0.0 (2026-12-25) — RPGRoll-Utilities y RPGRoll-Utilities-Machines
 
 Primera versión en la tienda, en acceso anticipado. Reúne todas las fases de abajo.

@@ -993,3 +993,38 @@ Banco: `E:\Dev\scratchpad\utilities-qa-5a-20261226`, Paper 26.1.2: `utilities-qa
 - Llenar un cofre por RCON y cortar enseguida no es una pérdida: Paper aún no lo había guardado. `save-all flush` antes de contar.
 - Un mundo abierto con 26.3 deja a 26.1.2 parado en «Preparing spawn area», sin decirlo claro.
 - El contenedor no trae `jcmd`: `Jfr.java` graba por JMX y `perfil.py` reparte las muestras.
+
+## Fase 5B: conductos de fluidos y experiencia (2026-12-26)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-5b-20261226`, copia del de la 5A: `utilities-qa-5b` y `-a` (Paper 26.1.2), `-b` y `-cliente` (26.3). Pasos en
+`scripts/qa5b.js`, `cortes5b.js`, `carga5b.js`, `act.sh` y `cliente5b.js`; `siembra.js` pone una escena entera por la base.
+
+| Paso | Resultado |
+|---|---|
+| `liquidos`: bomba de agua y de lava en una red con lavadora, extrusora, generador de lava, destilador y tanque fijado a agua | PASS: 5 de 5, cada uno solo con lo suyo |
+| `xp`: recolector → encantador, y alguien que mete y saca niveles | PASS: 5 de 5; 2 782 puntos de 2 782. Nada pasa al conducto de fluidos de al lado |
+| `universal`: cofre → lavadora → cofre, bomba, acumulador, recolector y encantador con un solo tipo de conducto | PASS: 3 de 3 |
+| `valvula`: cerrada, un líquido, límite y redstone | PASS: 6 de 6. Límite de 500: 509 mB por segundo en 31 s (+1,8 %; tope 5) |
+| `menus`: medidor en tres redes, `admin network inspect`, vaciar y fijar un tanque, auditoría | PASS: 7 de 7 |
+| `cortes5b`: veinte `docker kill` (la mitad tras `save-all` o en `save-all flush`) con agua, experiencia y lava moviéndose y objetos por el universal | PASS: 20 exactos, mB por líquido y objeto a objeto |
+| Repetido de la 5A: `red`, `reparto`, `menus`, `cofres` y cinco cortes con la fábrica entera | PASS: 40 de 40 y 5 exactos |
+| Actualizar desde el mundo de la 5A y desde la 1.0.0 vendida (Paper 26.3) | PASS: 1 174 y 5 764 dispositivos, 9 y 12 591 casillas y 37 depósitos idénticos |
+| Carga: 1 000 conductos de fluidos y 100 tanques trabajando, 45 s | PASS: 3,80 ms de media; la misma zona sin ellos, también recién arrancada, 2,72 (+1,09; tope 2) |
+| Lo mismo con el universal | PASS: 3,76 ms (+1,04) |
+| Quieto, en JFR | PASS: ninguna de 175 muestras en las redes de conductos; todo el plugin, 0,12 ms por tick con otras escenas activas. Los modelos cuestan lo mismo que en la 5A |
+| Quitar y poner el conducto del medio, diez veces | PASS con reserva: el peor tick, 8,25 ms con todo incluido, 4,6 sobre la media (tope 5). Este equipo tenía otra carga: quieto y sin tocar nada, el peor fue 7,5 |
+
+- Encontrado y arreglado: la bomba colgaba también de los conductos de experiencia; la válvula decía que rechazaba un líquido mientras dejaba pasar
+  el elegido; y el medidor decía «nada le da a esta red» cuando la válvula ya había gastado lo de ese segundo.
+- **Cliente 26.3 (2026-12-26), PASS:** los tres conductos sueltos, en línea, en cruz y subiendo, junto a la tubería y el cable, de día y de noche; el
+  universal con una pieza distinta en cada cara; la válvula abierta y cerrada, tumbada y en vertical; los menús de la válvula, del tanque y del
+  medidor; y un universal colocado a mano, que se une al de fluidos.
+- Sin ver en el cliente: vaciar un depósito con Mayús y clic derecho (lo cubren los bots) y dos jugadores a la vez.
+- Sabido, de antes de esta fase: si se borra una pieza con `/fill` y se pone otra en el mismo sitio antes de recargar el chunk, el modelo viejo se queda.
+  Se quita con `/kill` en esa entidad.
+
+### Trampas nuevas
+
+- La bomba y los recolectores no trabajan sin su dueño conectado: en el banco hace falta el bot dentro.
+- Un anillo de dos tanques iguales no prueba nada al cortar: lo que va vuelve en el mismo tick. Hace falta una válvula en la vuelta.
+- Comparar ticks solo entre arranques iguales: recién arrancado, el mismo mundo cuesta 1 ms más.
