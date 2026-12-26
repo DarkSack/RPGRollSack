@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.12.3"
+version = "1.12.4"
 
 base.archivesName.set("RPGRoll-Mobs")
 
@@ -56,4 +56,10 @@ dependencies {
 
 repositories {
     maven("https://repo.magmaguy.com/releases")
+}
+
+// BundledSpeedTest lee las criaturas de packs/: sin esto, cambiar un pack no vuelve a pasar la prueba.
+tasks.test {
+    inputs.files(fileTree(rootProject.file("packs")) { include("*/RPGRoll-Mobs/**/*.yml") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }

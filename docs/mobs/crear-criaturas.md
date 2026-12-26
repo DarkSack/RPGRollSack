@@ -32,6 +32,9 @@ una vaca no hace falta tocar código: se crea un archivo y se usa `/mobadmin rel
 (`movement_speed_multiplier: 1.1`). `health`, `damage` y `movement` son nombres cortos. En las que explotan,
 `explosion_radius` multiplica el radio (máximo 1) y `block_damage: 0` evita que rompan bloques.
 
+En las criaturas de `mobs/`, `stats.speed` va en centésimas de la velocidad del juego, no en porcentaje: un zombi es 23, un
+esqueleto 25, una araña 30 y un piglin bruto 35. Con 100 corre a unos 15 bloques por segundo y no hay quien escape.
+
 `conditions` acepta `worlds`, `environments`, `biomes` (con `#` para etiquetas), `structures`, `regions`, `tags`,
 `not-tags`, `min-y`, `max-y`, `min-temperature`, `max-temperature`, `hour`, `moon-phases`, `weather`, `difficulties`,
 `sees-sky`, `nearby-blocks`, `min-player-level` y `max-player-level`.

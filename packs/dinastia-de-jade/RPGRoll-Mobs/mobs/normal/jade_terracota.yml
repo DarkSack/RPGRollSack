@@ -20,7 +20,7 @@ stats:
   health: 160
   damage: 14
   defense: 10
-  speed: 90
+  speed: 21
   armor: 8
   dodge: 0
   accuracy: 85
