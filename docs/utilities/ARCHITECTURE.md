@@ -344,7 +344,8 @@ El código está en la base (`…utilities.pipe`, `chest` y `network`); RPGRoll-
   reserva a reserva. Los círculos se buscan solo cuando cambia la lista de caminos.
 - **Guardar la energía junta:** el ciclo avisa de cada dispositivo al que le cambió (`onMoved`) y todos van en el siguiente guardado, aunque lo pida
   uno solo. Si no, descargar un lado del enlace dejaba su energía en la base sin haberla restado del otro.
-- **Señales:** `Signals` mira en cada tick una décima parte de cada red; de una encendida, solo la pieza por la que le llega. `BukkitWorldAccess` pregunta por
+- **Señales:** `Signals` mira en cada tick una décima parte de cada red; de una encendida, solo la pieza por la que le llega. También pone el
+  estado de sus cables, que no se tickean. `BukkitWorldAccess` pregunta por
   la redstone y por los cables de señales en el mismo sitio, así que cada pieza la oye sin saber de dónde viene.
 
 ## 7. Configuración en disco

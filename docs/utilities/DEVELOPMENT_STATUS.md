@@ -2,10 +2,26 @@
 
 Última actualización: 2026-12-26.
 
-## Fase actual: 5B · Conductos de fluidos y experiencia — probada en el banco y vista en el cliente
+## Fase actual: 5C · Enlaces y señales — probada en el banco
+
+Plan `docs/superpowers/plans/2026-12-26-utilities-fase5c-enlaces.md` (spec `2026-12-26-utilities-fase5c-enlaces-design.md`, aprobada por Sack).
+Sin publicar ni desplegar: Transport sale a la venta con la 5D, el indexador, que es lo siguiente. Detalle en `QA.md`, «Fase 5C».
+
+| Criterio | Estado |
+|---|---|
+| Una mina del Nether surte una fábrica del mundo principal | Hecho: banco `mina` |
+| Con un lado sin cargar se para, lo dice y sigue solo | Hecho: banco `parar` |
+| Ni una caída pierde o duplica nada entre los dos mundos, energía incluida | Hecho: banco `cortes5c`, 25 exactos, y 5 más con la fábrica |
+| Nadie ve las coordenadas de otro | Hecho: banco `amigo` |
+| Actualizar no cambia nada | Hecho: desde la 1.0.0 en 26.3 y desde la 5B |
+| 100 enlaces y 1 000 cables de señales suben los ticks menos de 2 ms | Hecho, justo: +1,98 ms |
+| Quietos, menos de 0,1 ms nuestros | No: 0,15 ms con los 1 000 cables apagados |
+| Modelos y cuatro menús dibujados | Hecho |
+
+## Fase 5B · Conductos de fluidos y experiencia — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5b-fluidos.md` (spec `2026-12-26-utilities-fase5b-fluidos-design.md`, aprobada por Sack).
-Sin publicar ni desplegar: Transport sale a la venta con la 5C, que es lo siguiente. Detalle en `QA.md`, «Fase 5B».
+Sin publicar ni desplegar. Detalle en `QA.md`, «Fase 5B».
 
 | Criterio | Estado |
 |---|---|

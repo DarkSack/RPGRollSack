@@ -1028,3 +1028,36 @@ Banco: `E:\Dev\scratchpad\utilities-qa-5b-20261226`, copia del de la 5A: `utilit
 - La bomba y los recolectores no trabajan sin su dueño conectado: en el banco hace falta el bot dentro.
 - Un anillo de dos tanques iguales no prueba nada al cortar: lo que va vuelve en el mismo tick. Hace falta una válvula en la vuelta.
 - Comparar ticks solo entre arranques iguales: recién arrancado, el mismo mundo cuesta 1 ms más.
+
+## Fase 5C: enlaces y señales (2026-12-26)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-5c-20261226`, copia del de la 5B: `utilities-qa-5c` y `-a` (Paper 26.1.2), `-b` y `-cliente` (26.3). Pasos en
+`scripts/qa5c.js`, `cortes5c.js`, `carga5c.js` y `cliente5c.js`; `siembra.js` pone también escenas en el Nether.
+
+| Paso | Resultado |
+|---|---|
+| `mina`: cofre, tanques de agua y experiencia y batería en el Nether surten máquinas del mundo principal | PASS: 6 de 6; todo exacto |
+| `parar`: se descarga un lado y luego el otro | PASS: 6 de 6; motivo correcto, nada se pierde y sigue solo |
+| `puente`: sentido, los cuatro botones, marcas y redstone | PASS: 13 de 13 |
+| `inalambrico`: tres receptores, uno a 600 bloques, soltar | PASS: 11 de 11. 60 objetos en tandas de 16: 28, 16 y 16 |
+| `amigo`: menú, lista y medidor de alguien de confianza | PASS: ninguna coordenada en 81 textos |
+| `mundos`: quitar un mundo de la lista con `/rpgu reload` y devolverlo | PASS |
+| `senales`: 200 cables con bloque de redstone, palanca, repetidor y detector; una máquina y una válvula al final | PASS: 15 de 15; como mucho 1,3 s hasta ver el modelo |
+| `medidor` y `/rpgu admin network inspect` con un puente | PASS |
+| `cortes5c`: 25 `docker kill` con los dos mundos trabajando, diez de ellos con la energía a medio pasar | PASS: exactos en mB, puntos, objetos y RE |
+| Repetido de la 5B: `liquidos`, `xp`, `universal`, `valvula` y `menus`, y cinco cortes con la fábrica entera | PASS: 26 de 26 y 5 exactos |
+| Actualizar desde el mundo de la 5B y desde la 1.0.0 vendida (Paper 26.3) | PASS: 1 271 y 5 764 dispositivos, 16 y 12 591 casillas, 62 y 37 depósitos idénticos |
+| Carga: 100 enlaces pasando objetos, agua y energía (1 200 piezas) y 1 007 cables de señales, 40 s | PASS justo: 4,45 ms de media; la misma zona vacía, 2,46 (+1,98; tope 2). Recién arrancado, 4,49 y luego 4,13 |
+| Lo mismo quieto | 4,30 ms; casi todo es enseñar 2 200 modelos. En JFR, las señales gastan 0,15 ms por tick con los 1 007 apagados, el peor caso (tope 0,1): es el juego mirando la redstone |
+| Partir y unir la red de 1 007 cables, y poner y quitar un transmisor, diez veces | PASS: el peor tick, 8,0 ms, 3,7 sobre la media (tope 5) |
+
+- Encontrado y arreglado: una caída duplicaba la energía recién pasada por un enlace, porque se guardaba un lado sin el otro; los turnos de una red
+  volvían a empezar al cargar cualquier chunk con tuberías (era de la 5A); y la cola del planificador miraba todos los dispositivos en cada tick.
+- Sabido, de la 5A: si un cofre que ya usaban las tuberías se cambia por otro con `/fill` o WorldEdit y el servidor se cae antes del siguiente
+  autoguardado, lo movido en ese rato puede perderse o duplicarse. Romperlo y ponerlo a mano no tiene ese problema.
+
+### Trampas nuevas
+
+- `L.sql` copia la base entera y bloquea a los bots: varias seguidas los desconectan. Tras `guarda()` se copia una sola vez.
+- Remontar la escena de cortes con `/fill` deja apuntados los cofres viejos: hay que hacer `save-all flush` antes de cortar.
+- El detector necesita su bloque (`target`) y elegir qué cuenta; de fábrica cuenta jugadores.
