@@ -1,0 +1,73 @@
+# RPGRoll YAML
+
+Editor de contenido para RPGRoll y todos sus módulos: ítems, mobs, hechizos, misiones, muebles, mazmorras…
+Entiende cada archivo por la carpeta en la que está, tanto en el servidor (`plugins/RPGRoll-Items/packs/…`)
+como en el repositorio (`items/src/main/resources/packs/…`).
+
+## Qué hace
+
+- **Autocompletado**: las claves que lee cada archivo, sus valores, ids de otros contenidos, materiales, sonidos,
+  modelos, colores (`&`) y placeholders (`%`). Los materiales también se encuentran por su nombre en español.
+- **Selector visual** (`Ctrl+Alt+I`, o la paleta de arriba a la derecha): con el cursor en un material, un modelo o
+  un ítem, abre una cuadrícula con dibujos y el modelo elegido en 3D. Se arrastra para girarlo, la rueda acerca,
+  `Enter` o doble clic lo escribe en el archivo.
+- **Vista previa**: un dibujo pequeño delante de cada material y modelo, y uno grande al pasar el ratón.
+- **Colores**: cada cosa con el suyo (clave, id, referencia, número, opción…) y los textos con `&`, MiniMessage y
+  degradados como se ven en el juego.
+- **Avisos** mientras escribes: claves mal escritas, valores que no existen, referencias a contenido que no está, ids
+  repetidos y modelos que faltan, con el arreglo a un clic (`Ctrl+.`).
+- **Formato** (`Shift+Alt+F`): sangría y espacios. No cambia nunca los datos ni los comentarios; si el archivo tiene
+  un error de YAML no lo toca y avisa.
+- **Contenido nuevo** (`+` en el panel de RPGRoll): eliges qué, el nombre y la carpeta, y parte de una plantilla que ya
+  funciona o de una copia de algo que ya tienes.
+- **Ejemplo completo** de cada tipo de archivo, con todas sus opciones comentadas.
+- **Revisar todo**: pasa los avisos por todas las carpetas abiertas a la vez.
+- Ir a la definición (`F12`) y ver dónde se usa algo (`Shift+F12`).
+
+## Los dibujos
+
+Los de RPGRoll salen de los modelos de las carpetas abiertas (`assets/<nombre>/items`, `.bbmodel`). Los de Minecraft y
+los nombres en español se leen del Minecraft que tengas instalado (1.21.4 o posterior); no van dentro de la extensión porque son de
+Mojang. Si no lo encuentra, pon la ruta del `.jar` en `rpgroll.minecraftJar`.
+
+Las cabezas (`skull-texture`) se bajan de `textures.minecraft.net`. Se desactiva con `rpgroll.downloadHeads`.
+
+## Ajustes
+
+| Ajuste | Qué hace |
+| --- | --- |
+| `rpgroll.validate` | Avisos |
+| `rpgroll.gameColors` | Textos con el color del juego |
+| `rpgroll.inlineIcons` | Dibujo delante de cada material o modelo |
+| `rpgroll.minecraftJar` | `.jar` del cliente de Minecraft |
+| `rpgroll.downloadHeads` | Bajar la textura de las cabezas |
+
+Si un archivo está fuera de su carpeta, pon en la primera línea qué es: `# rpgroll: items/packs`.
+
+## Otros editores
+
+El servidor es LSP normal y funciona en cualquier editor que lo admita. Tiene todo menos el selector y el panel.
+
+```
+node dist/server.cjs --stdio
+```
+
+- **JetBrains** (con el plugin LSP4IJ): *Settings › Languages & Frameworks › Language Servers › +*, ese comando y
+  el patrón `*.yml`.
+- **Neovim** (0.11 o posterior):
+  ```lua
+  vim.lsp.config("rpgroll", { cmd = { "node", "/ruta/dist/server.cjs", "--stdio" }, filetypes = { "yaml" }, root_markers = { "plugins", ".git" } })
+  vim.lsp.enable("rpgroll")
+  ```
+
+## Desarrollo
+
+```
+npm install
+npm run schema   # vuelve a sacar claves y valores del código Java y del contenido (necesita JDK 25)
+npm test
+npm run package  # crea el .vsix
+```
+
+`data/schema.json` se genera: no se edita a mano. Hay que repetir `npm run schema` cuando un módulo cambia lo que lee
+de sus YAML. Lo que el código no dice se corrige en `schema/overrides.json`.

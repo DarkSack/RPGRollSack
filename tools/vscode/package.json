@@ -1,0 +1,452 @@
+{
+  "name": "rpgroll-yaml",
+  "displayName": "RPGRoll YAML",
+  "description": "Autocompletado, validación, colores, formato y asistentes para el contenido YAML de RPGRoll y todos sus módulos.",
+  "version": "0.1.0",
+  "publisher": "darksack",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "scripts": {
+    "schema": "node schema/build-schema.mjs",
+    "build": "node esbuild.mjs",
+    "check": "tsc --noEmit",
+    "test": "npm run build && node --test test/",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vscode-languageclient": "^12.0.0",
+    "vscode-languageserver": "^11.0.2",
+    "vscode-languageserver-textdocument": "^1.0.16",
+    "yaml": "^2.9.1"
+  },
+  "main": "./dist/extension.cjs",
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Snippets"
+  ],
+  "keywords": [
+    "rpgroll",
+    "minecraft",
+    "yaml",
+    "paper",
+    "bukkit"
+  ],
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DarkSack/RPGRoll.git",
+    "directory": "tools/vscode"
+  },
+  "activationEvents": [
+    "onLanguage:yaml",
+    "workspaceContains:**/RPGRoll*/**/*.yml"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rpgroll",
+        "aliases": [
+          "RPGRoll YAML"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./media/file.svg",
+          "dark": "./media/file.svg"
+        },
+        "filenamePatterns": [
+          "**/plugins/RPGRoll/**/*.yml",
+          "**/plugins/RPGRoll-*/**/*.yml"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rpgroll",
+        "scopeName": "source.rpgroll",
+        "path": "./syntaxes/rpgroll.tmLanguage.json"
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "rpgKey",
+        "superType": "property",
+        "description": "Clave que lee el plugin"
+      },
+      {
+        "id": "rpgFreeKey",
+        "superType": "variable",
+        "description": "Clave libre: un id, un nivel…"
+      },
+      {
+        "id": "rpgUnknownKey",
+        "superType": "property",
+        "description": "Clave que no se lee"
+      },
+      {
+        "id": "rpgId",
+        "superType": "class",
+        "description": "Id de este contenido"
+      },
+      {
+        "id": "rpgRef",
+        "superType": "type",
+        "description": "Id de otro contenido"
+      },
+      {
+        "id": "rpgType",
+        "superType": "function",
+        "description": "Tipo de una acción, objetivo…"
+      },
+      {
+        "id": "rpgEnum",
+        "superType": "enumMember",
+        "description": "Material, sonido u opción"
+      },
+      {
+        "id": "rpgNumber",
+        "superType": "number",
+        "description": "Número"
+      },
+      {
+        "id": "rpgBoolean",
+        "superType": "keyword",
+        "description": "true o false"
+      },
+      {
+        "id": "rpgDuration",
+        "superType": "number",
+        "description": "Duración"
+      },
+      {
+        "id": "rpgText",
+        "superType": "string",
+        "description": "Texto"
+      },
+      {
+        "id": "rpgPlaceholder",
+        "superType": "macro",
+        "description": "Placeholder"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "rpgroll",
+        "scopes": {
+          "rpgKey": [
+            "support.type.property-name"
+          ],
+          "rpgFreeKey": [
+            "variable.other"
+          ],
+          "rpgUnknownKey": [
+            "invalid.illegal"
+          ],
+          "rpgId": [
+            "entity.name.type"
+          ],
+          "rpgRef": [
+            "entity.name.class"
+          ],
+          "rpgType": [
+            "entity.name.function"
+          ],
+          "rpgEnum": [
+            "constant.other"
+          ],
+          "rpgNumber": [
+            "constant.numeric"
+          ],
+          "rpgBoolean": [
+            "constant.language"
+          ],
+          "rpgDuration": [
+            "constant.numeric"
+          ],
+          "rpgText": [
+            "string"
+          ],
+          "rpgPlaceholder": [
+            "variable.parameter"
+          ]
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[rpgroll]": {
+        "editor.defaultFormatter": "darksack.rpgroll-yaml",
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.detectIndentation": false,
+        "editor.semanticHighlighting.enabled": true,
+        "editor.quickSuggestions": {
+          "strings": "on",
+          "other": "on",
+          "comments": "off"
+        },
+        "editor.wordBasedSuggestions": "off",
+        "editor.autoIndent": "keep"
+      },
+      "editor.semanticTokenColorCustomizations": {
+        "rules": {
+          "rpgKey:rpgroll": "#7CB7FF",
+          "rpgFreeKey:rpgroll": "#C3A6FF",
+          "rpgUnknownKey:rpgroll": {
+            "foreground": "#FF7B72",
+            "underline": true
+          },
+          "rpgId:rpgroll": {
+            "foreground": "#FFD166",
+            "bold": true
+          },
+          "rpgRef:rpgroll": "#4FD6BE",
+          "rpgType:rpgroll": {
+            "foreground": "#FF9E64",
+            "bold": true
+          },
+          "rpgEnum:rpgroll": "#E6B673",
+          "rpgNumber:rpgroll": "#B5E08A",
+          "rpgBoolean:rpgroll": "#FF79C6",
+          "rpgDuration:rpgroll": "#8BE0C5",
+          "rpgText:rpgroll": "#C9D1D9",
+          "rpgPlaceholder:rpgroll": {
+            "foreground": "#F78FB3",
+            "italic": true
+          }
+        },
+        "[*Light*]": {
+          "rules": {
+            "rpgKey:rpgroll": "#0B5CAD",
+            "rpgFreeKey:rpgroll": "#6F42C1",
+            "rpgUnknownKey:rpgroll": {
+              "foreground": "#C62828",
+              "underline": true
+            },
+            "rpgId:rpgroll": {
+              "foreground": "#9A6700",
+              "bold": true
+            },
+            "rpgRef:rpgroll": "#00796B",
+            "rpgType:rpgroll": {
+              "foreground": "#B9480E",
+              "bold": true
+            },
+            "rpgEnum:rpgroll": "#8A5A00",
+            "rpgNumber:rpgroll": "#3B7A1E",
+            "rpgBoolean:rpgroll": "#B0237A",
+            "rpgDuration:rpgroll": "#17705A",
+            "rpgText:rpgroll": "#3B4148",
+            "rpgPlaceholder:rpgroll": {
+              "foreground": "#B02A5B",
+              "italic": true
+            }
+          }
+        }
+      }
+    },
+    "configuration": {
+      "title": "RPGRoll",
+      "properties": {
+        "rpgroll.validate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Avisar de claves mal escritas, valores que no existen y referencias rotas."
+        },
+        "rpgroll.gameColors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Pintar los textos con & y MiniMessage del color que se ve en el juego."
+        },
+        "rpgroll.inlineIcons": {
+          "type": "boolean",
+          "default": true,
+          "description": "Dibujar delante de cada material o modelo cómo se ve."
+        },
+        "rpgroll.minecraftJar": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Archivo `.jar` del cliente de Minecraft (1.21.4 o posterior) del que salen los dibujos de los ítems. Vacío: se usa el más nuevo que tengas instalado."
+        },
+        "rpgroll.downloadHeads": {
+          "type": "boolean",
+          "default": true,
+          "description": "Bajar de textures.minecraft.net la textura de las cabezas (skull-texture) para poder enseñarlas."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "rpgroll.new",
+        "title": "Nuevo contenido…",
+        "category": "RPGRoll",
+        "icon": "$(add)"
+      },
+      {
+        "command": "rpgroll.newItem",
+        "title": "Nuevo ítem…",
+        "category": "RPGRoll"
+      },
+      {
+        "command": "rpgroll.duplicate",
+        "title": "Duplicar…",
+        "category": "RPGRoll",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "rpgroll.pick",
+        "title": "Elegir ítem o modelo…",
+        "category": "RPGRoll",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "rpgroll.view3d",
+        "title": "Ver modelos en 3D",
+        "category": "RPGRoll",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "rpgroll.reference",
+        "title": "Ver ejemplo completo",
+        "category": "RPGRoll",
+        "icon": "$(book)"
+      },
+      {
+        "command": "rpgroll.validateAll",
+        "title": "Revisar todo el contenido",
+        "category": "RPGRoll",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "rpgroll.format",
+        "title": "Formatear este archivo",
+        "category": "RPGRoll"
+      },
+      {
+        "command": "rpgroll.refresh",
+        "title": "Actualizar",
+        "category": "RPGRoll",
+        "icon": "$(refresh)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "rpgroll.pick",
+        "key": "ctrl+alt+i",
+        "mac": "cmd+alt+i",
+        "when": "editorTextFocus && editorLangId == rpgroll"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "rpgroll",
+          "title": "RPGRoll",
+          "icon": "media/file.svg"
+        }
+      ]
+    },
+    "views": {
+      "rpgroll": [
+        {
+          "id": "rpgroll.content",
+          "name": "Contenido"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "rpgroll.content",
+        "contents": "Abre la carpeta plugins de tu servidor, o la de un módulo de RPGRoll, para ver aquí su contenido.\n[Abrir carpeta](command:vscode.openFolder)\n[Nuevo contenido](command:rpgroll.new)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "rpgroll.new",
+          "when": "view == rpgroll.content",
+          "group": "navigation@1"
+        },
+        {
+          "command": "rpgroll.validateAll",
+          "when": "view == rpgroll.content",
+          "group": "navigation@2"
+        },
+        {
+          "command": "rpgroll.view3d",
+          "when": "view == rpgroll.content",
+          "group": "navigation@3"
+        },
+        {
+          "command": "rpgroll.refresh",
+          "when": "view == rpgroll.content",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "rpgroll.new",
+          "when": "view == rpgroll.content && viewItem == type",
+          "group": "inline@2"
+        },
+        {
+          "command": "rpgroll.reference",
+          "when": "view == rpgroll.content && viewItem == type",
+          "group": "inline@1"
+        },
+        {
+          "command": "rpgroll.duplicate",
+          "when": "view == rpgroll.content && viewItem == item",
+          "group": "inline"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "rpgroll.pick",
+          "when": "editorLangId == rpgroll",
+          "group": "1_modification@1"
+        },
+        {
+          "command": "rpgroll.reference",
+          "when": "editorLangId == rpgroll",
+          "group": "navigation@9"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "rpgroll.pick",
+          "when": "editorLangId == rpgroll",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "rpgroll.duplicate",
+          "when": "false"
+        },
+        {
+          "command": "rpgroll.refresh",
+          "when": "false"
+        },
+        {
+          "command": "rpgroll.pick",
+          "when": "editorLangId == rpgroll"
+        },
+        {
+          "command": "rpgroll.format",
+          "when": "editorLangId == rpgroll"
+        }
+      ]
+    }
+  }
+}
