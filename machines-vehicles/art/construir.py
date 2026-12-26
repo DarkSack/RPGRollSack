@@ -71,10 +71,9 @@ def modules(m, im):
     d = strip(m, im)
     digger(m, d, 58, 18, RED, CYAN, (109, 74, 158))
     for slot, color, x in ((11, RED, 62), (13, CYAN, 88), (15, (109, 74, 158), 112)):
-        cx, cy = m.center(slot)
-        d.line([(x, 34), (x, 36), (cx, 36), (cx, cy - 9)], fill=color, width=1)
         sx, sy = m.slot_xy(slot)
         d.rectangle([sx - 1, sy - 1, sx + 18, sy + 18], outline=color)
+        d.line([(x, 31), (x, sy - 1), (min(max(x, sx - 1), sx + 18), sy - 1)], fill=color)
 
 
 def icons():

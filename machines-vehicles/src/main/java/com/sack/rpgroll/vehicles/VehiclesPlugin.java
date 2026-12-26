@@ -4,7 +4,6 @@ import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.MenuSkin;
-import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.utilities.api.ExpansionTexts;
@@ -91,7 +90,6 @@ public final class VehiclesPlugin extends JavaPlugin {
         BiPredicate<Player, Vehicle> access = (p, v) -> v.owner.equals(p.getUniqueId()) || api.trusts(v.owner, p.getUniqueId()) || p.hasPermission("rpgvehicles.admin");
         Menus menus = new Menus(this, service, items, catalog, texts, access);
         var events = getServer().getPluginManager();
-        events.registerEvents(new GUIListener(this), this);
         events.registerEvents(service.digger(), this);
         events.registerEvents(new VehicleListener(this, service, items, catalog, menus, texts, getConfig().getInt("limits.per-player", 2),
                 getConfig().getInt("limits.per-chunk", 4), Set.copyOf(getConfig().getStringList("disabled-worlds"))), this);

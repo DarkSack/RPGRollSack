@@ -70,10 +70,9 @@ public final class Digger implements Listener {
             }
             if (v.progress < 1 || broken >= allowed) {
                 v.progress = Math.min(v.progress, 1);
-                if (age % 2 == 0) crack(v, b, (float) v.progress);
+                if (age % 4 == 2) crack(v, b, (float) v.progress);
                 return broken;
             }
-            crack(v, b, 0);
             if (!breakBlock(v, b, pilot, hard)) {
                 stop(v);
                 v.retryAt = age + 10;
@@ -199,6 +198,6 @@ public final class Digger implements Listener {
     private static void crack(Vehicle v, Block b, float progress) {
         if (v.body == null) return;
         Location l = b.getLocation();
-        for (Player p : l.getNearbyPlayers(32)) p.sendBlockDamage(l, Math.min(1, progress), v.body.root().getEntityId());
+        for (Player p : b.getWorld().getPlayersSeeingChunk(b.getX() >> 4, b.getZ() >> 4)) p.sendBlockDamage(l, Math.min(1, progress), v.body.root().getEntityId());
     }
 }

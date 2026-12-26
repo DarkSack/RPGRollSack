@@ -358,9 +358,9 @@ public final class RpguAdminCommands {
             for (int i = 0; i < amount; i++) {
                 give(target, extra.get()); // uno a uno: cada ítem trae su propia identidad (la batería, su reserva)
             }
-            String key = "item." + id + ".name";
-            String raw = lang.raw(key);
-            name = key.equals(raw) ? lang.raw("material." + id + ".name") : raw; // los materiales van en material.*
+            // La batería va en item.*, los materiales en material.* y los de una expansión en device.*
+            name = java.util.stream.Stream.of("item." + id + ".name", "material." + id + ".name").filter(k -> !k.equals(lang.raw(k)))
+                    .findFirst().map(lang::raw).orElseGet(() -> UtilitiesItems.typeName(lang, id));
         } else {
             give(target, items.create(type.get(), amount));
             name = UtilitiesItems.typeName(lang, id);
