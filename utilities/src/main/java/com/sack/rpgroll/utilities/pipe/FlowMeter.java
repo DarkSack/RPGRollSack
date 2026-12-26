@@ -69,7 +69,8 @@ public final class FlowMeter implements Listener {
         if (d == null) return;
         boolean closed = d.type instanceof SwitchType && !SwitchType.open(d);
         boolean signal = d.type instanceof SignalType;
-        if (!closed && !signal && grids.stream().allMatch(g -> g.graph().networksOf(pos).isEmpty())) return;
+        if (!closed && !signal && grids.stream().allMatch(g -> g.graph().networksOf(pos).isEmpty())
+                && Crossings.touching(grids, pos).isEmpty()) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (!p.hasPermission(PERM)) lang.send(p, "pipe.no_permission");

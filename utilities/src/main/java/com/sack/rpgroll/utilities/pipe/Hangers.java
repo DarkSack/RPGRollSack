@@ -177,6 +177,18 @@ final class Hangers {
         return seen;
     }
 
+    /** Los puentes de esa red con una máquina o un tanque pegado detrás, y cuál. */
+    List<Map.Entry<Step, Device>> behind(EnergyGraph.Network n) {
+        List<Map.Entry<Step, Device>> all = new ArrayList<>();
+        for (Device b : grid.crossings()) {
+            if (!(b.type instanceof BridgeType) || !n.cables().contains(b.pos)) continue;
+            BlockPos back = b.pos.neighbour(Faces.opposite(Front.face(b)));
+            Device d = grid.at(back);
+            if (d != null && !Pipes.pipe(d, carry) && grid.behind(b.pos, back)) all.add(Map.entry(new Step(b, null, n), d));
+        }
+        return all;
+    }
+
     /** Las redes vecinas; de una de conductos, siempre las de sus válvulas. */
     Set<EnergyGraph.Network> next(EnergyGraph.Network n) {
         update();

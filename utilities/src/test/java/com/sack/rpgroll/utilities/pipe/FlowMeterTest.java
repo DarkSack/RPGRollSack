@@ -100,6 +100,17 @@ class FlowMeterTest {
         assertEquals(List.of(d), opened);
     }
 
+    /** Un cofre nuestro pegado detrás de un puente no toca ninguna red, pero el puente sí se ve. */
+    @Test void whatIsRightBehindABridgeOpensItToo() {
+        Device box = put(new Box(9), 0);
+        Device bridge = device(BRIDGE, 1, 0, 0);
+        com.sack.rpgroll.utilities.world.Front.set(bridge, 2);
+        index.put(bridge);
+        items.activate(bridge);
+        click(box, true);
+        assertEquals(List.of(box), opened);
+    }
+
     @Test void everyTextExists() {
         for (String l : List.of("es", "en", "pt_BR")) {
             YamlConfiguration y = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + l + ".yml"));

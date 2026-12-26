@@ -106,4 +106,26 @@ class BridgeFluidTest extends FluidLine {
         push(from);
         assertEquals(250, in(to));
     }
+
+    /** Sin conducto detrás, el tanque también cuenta como quien da. */
+    @Test void theMeterKnowsWhatATankBehindGives() {
+        Device from = source(pump(), "water", 0);
+        Device bridge = bridge(1, 0, EAST);
+        put(FLUIDS, 2, 0);
+        Device to = put(machine("water"), 2, 1);
+        put(machine("lava"), 2, -1);
+        FluidRoutes water = routes.getFirst();
+        assertEquals(List.of(FluidRoutes.Why.READY, FluidRoutes.Why.UNUSED), whys(water, to));
+        assertEquals(List.of(bridge), List.copyOf(Crossings.touching(List.of(grid, xp), from.pos)));
+        Crossing.toggle(bridge, Carry.FLUID);
+        assertEquals(List.of(FluidRoutes.Why.NOTHING, FluidRoutes.Why.NOTHING), whys(water, to));
+        Crossing.toggle(bridge, Carry.FLUID);
+        face(from, EAST, Faces.Mode.IN);
+        assertEquals(List.of(FluidRoutes.Why.NOTHING, FluidRoutes.Why.NOTHING), whys(water, to));
+    }
+
+    /** El de {@code first} y después el de los demás. */
+    private static List<FluidRoutes.Why> whys(FluidRoutes r, Device first) {
+        return r.view(at(2, 0, 0)).tanks().stream().sorted(java.util.Comparator.comparing(h -> h.device() != first)).map(FluidRoutes.Hanging::why).toList();
+    }
 }

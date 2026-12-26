@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.world.Front;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -213,17 +214,26 @@ public final class FluidRoutes {
     /** Quién da algo que llega ahora a esa red, también desde el otro lado de una válvula, un puente o un enlace, y qué. */
     private Map<Device, Set<String>> offers(EnergyGraph.Network to) {
         Map<Device, Set<String>> out = new LinkedHashMap<>();
-        for (EnergyGraph.Network n : nets.sources(to, v -> true, s -> true)) for (Hangers.Hanging h : nets.net(n)) {
-            if (!h.touches(Faces.Mode.OUT)) continue;
-            for (int i = 0; i < h.device().fluids.size(); i++) {
-                String f = h.device().fluids.role(i) == FluidRole.INPUT ? null : h.device().fluids.fluid(i);
-                if (f == null || Experience.FLUID.equals(f) != (carry == Carry.EXPERIENCE)) continue;
-                if (nets.sources(to, v -> valves.lets(v, f), s -> crossings.lets(s.by(), s.to(), carry)).contains(n)) {
-                    out.computeIfAbsent(h.device(), k -> new LinkedHashSet<>()).add(f);
-                }
+        for (EnergyGraph.Network n : nets.sources(to, v -> true, s -> true)) {
+            for (Hangers.Hanging h : nets.net(n)) if (h.touches(Faces.Mode.OUT)) offers(h.device(), n, to, out);
+            for (var b : nets.behind(n)) { // pegado detrás de un puente, sin tubería
+                Device d = b.getValue();
+                Device bridge = b.getKey().by();
+                if (crossings.lets(bridge, null, carry) && Faces.mode(d, Front.face(bridge)) == Faces.Mode.OUT) offers(d, n, to, out);
             }
         }
         return out;
+    }
+
+    /** Apunta lo que da {@code d} desde la red {@code n} y llega a {@code to}. */
+    private void offers(Device d, EnergyGraph.Network n, EnergyGraph.Network to, Map<Device, Set<String>> out) {
+        for (int i = 0; i < d.fluids.size(); i++) {
+            String f = d.fluids.role(i) == FluidRole.INPUT ? null : d.fluids.fluid(i);
+            if (f == null || Experience.FLUID.equals(f) != (carry == Carry.EXPERIENCE)) continue;
+            if (nets.sources(to, v -> valves.lets(v, f), s -> crossings.lets(s.by(), s.to(), carry)).contains(n)) {
+                out.computeIfAbsent(d, k -> new LinkedHashSet<>()).add(f);
+            }
+        }
     }
 
     private Why why(Hangers.Hanging h, Map<Device, Set<String>> offers) {

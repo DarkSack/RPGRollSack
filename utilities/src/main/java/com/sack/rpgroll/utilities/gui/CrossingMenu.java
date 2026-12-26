@@ -166,6 +166,21 @@ public final class CrossingMenu extends InventoryGUI implements DeviceGui {
         return out;
     }
 
+    /** Para el medidor: cómo está, a cuántos envía o cuántos le envían, sin decir dónde están, y lo que pasó. */
+    static List<Component> summary(LangManager lang, Crossings crossings, Device d) {
+        List<Component> out = new ArrayList<>();
+        if (d.type instanceof LinkType t && t.receives(d)) {
+            out.add(lang.component("menu.receiver.senders", "count", crossings.senders(d).size()));
+        } else {
+            out.add(lang.component("menu.crossing.why." + crossings.why(d).id()));
+            if (d.type instanceof LinkType) {
+                out.add(lang.component("menu.crossing.receivers", "count", Links.of(d).size(), "max", Links.MAX));
+            }
+        }
+        out.addAll(moved(lang, crossings, d));
+        return out;
+    }
+
     private void state() {
         setItem(STATE, new ItemBuilder(Material.COMPARATOR).setName(lang.component("menu.crossing.why." + tools.crossings().why(device).id()))
                 .setLore(moved(lang, tools.crossings(), device)).build());

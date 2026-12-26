@@ -1,5 +1,13 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.device.BlockPos;
+import com.sack.rpgroll.utilities.energy.EnergyGraph;
+import com.sack.rpgroll.utilities.machine.Faces;
+import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.world.Front;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.machine.Filter;
@@ -124,5 +132,24 @@ public final class Crossings {
             }
         }
         return senders.getOrDefault(to, List.of());
+    }
+
+    /** Los puentes y extremos de las redes de esa posición, una vez cada uno; un puente, también desde lo que tiene detrás. */
+    public static Set<Device> touching(Collection<DeviceGrid> grids, BlockPos p) {
+        Set<Device> out = new LinkedHashSet<>();
+        for (DeviceGrid g : grids) {
+            Set<EnergyGraph.Network> nets = new HashSet<>(g.graph().networksOf(p));
+            for (Device d : g.crossings()) {
+                if (nets.contains(g.graph().networkOf(d.pos).orElse(null)) || d.type instanceof BridgeType && behind(g, d, p, nets)) out.add(d);
+            }
+        }
+        return out;
+    }
+
+    private static boolean behind(DeviceGrid g, Device bridge, BlockPos p, Set<EnergyGraph.Network> nets) {
+        BlockPos back = bridge.pos.neighbour(Faces.opposite(Front.face(bridge)));
+        Device t = g.at(back);
+        if (t == null || !g.behind(bridge.pos, back)) return false;
+        return t == g.at(p) || Pipes.pipe(t) && g.graph().networksOf(back).stream().anyMatch(nets::contains);
     }
 }
