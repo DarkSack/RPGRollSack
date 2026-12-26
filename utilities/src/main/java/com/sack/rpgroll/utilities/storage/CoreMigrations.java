@@ -2,7 +2,7 @@ package com.sack.rpgroll.utilities.storage;
 
 import java.util.List;
 
-/** Tablas del núcleo: dispositivos, su inventario y sus fluidos, confianza, diario de entregas, auditoría y entidades recogidas. */
+/** Tablas del núcleo: dispositivos, su inventario y sus fluidos, confianza, diario de entregas, auditoría, entidades recogidas y cofres. */
 public final class CoreMigrations implements ModuleMigrations {
 
     @Override
@@ -37,6 +37,12 @@ public final class CoreMigrations implements ModuleMigrations {
                         + " fluid " + t + " NOT NULL, amount BIGINT NOT NULL, PRIMARY KEY(device_id, tank),"
                         + " FOREIGN KEY(device_id) REFERENCES u_device(id) ON DELETE CASCADE)"),
                 // v3 (fase 4D-2): lo que un recolector cogió del suelo, por si una caída lo devuelve al mundo
-                List.of("CREATE TABLE IF NOT EXISTS u_absorbed(entity " + t + " PRIMARY KEY, absorbed_at BIGINT NOT NULL)"));
+                List.of("CREATE TABLE IF NOT EXISTS u_absorbed(entity " + t + " PRIMARY KEY, absorbed_at BIGINT NOT NULL)"),
+                // v4 (fase 5A): lo que las tuberías mueven en los cofres del juego, para ponerlos al día tras una caída
+                List.of("CREATE TABLE IF NOT EXISTS u_chest(id " + t + " PRIMARY KEY, world " + t
+                                + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, gone_at BIGINT)",
+                        "CREATE TABLE IF NOT EXISTS u_chest_move(chest " + t + " NOT NULL, seq BIGINT NOT NULL, item_hash " + t
+                                + " NOT NULL, item " + d.blob() + " NOT NULL, amount INTEGER NOT NULL, at BIGINT NOT NULL,"
+                                + " PRIMARY KEY(chest, seq, item_hash))"));
     }
 }

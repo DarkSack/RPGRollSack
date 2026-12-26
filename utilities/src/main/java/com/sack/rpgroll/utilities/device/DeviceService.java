@@ -4,6 +4,7 @@ import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.event.DeviceBreakEvent;
 import com.sack.rpgroll.utilities.audit.AuditLog;
+import com.sack.rpgroll.utilities.chest.ChestLedger;
 import com.sack.rpgroll.utilities.journal.BreakPayload;
 import com.sack.rpgroll.utilities.journal.Journal;
 import com.sack.rpgroll.utilities.journal.JournalEntry;
@@ -71,6 +72,7 @@ public final class DeviceService {
     private BiConsumer<Player, String> notifier = (p, key) -> { };
     private Consumer<Device> activated = d -> { };
     private Consumer<Device> deactivated = d -> { };
+    private ChestMoves chests = ChestMoves.NONE;
     private Runnable afterImmediateSave = () -> { };
     private Presence presence = new Presence() { };
     /**
@@ -175,6 +177,31 @@ public final class DeviceService {
     public void moved(Device a, Device b) {
         linked.add(a);
         linked.add(b);
+    }
+
+    /** Lo movido en los cofres del juego, que se guarda en la misma transacción que las máquinas. Solo hilo principal. */
+    public interface ChestMoves {
+        ChestMoves NONE = new ChestMoves() {
+            @Override public boolean pending() { return false; }
+            @Override public List<ChestLedger.Row> take() { return List.of(); }
+            @Override public void saved(List<ChestLedger.Row> rows) { }
+            @Override public void failed(List<ChestLedger.Row> rows) { }
+        };
+
+        boolean pending();
+        /** Lo pendiente, también lo que falló antes. */
+        List<ChestLedger.Row> take();
+        void saved(List<ChestLedger.Row> rows);
+        void failed(List<ChestLedger.Row> rows);
+    }
+
+    public void chests(ChestMoves moves) {
+        this.chests = moves;
+    }
+
+    /** Hilo principal: guarda ya los de {@link #moved} con lo de los cofres. */
+    public void flushMoves() {
+        saveImmediately(takeLinked());
     }
 
     /** Hilo principal: el volcado periódico ya lleva todo lo sucio en un lote. */
@@ -738,12 +765,12 @@ public final class DeviceService {
     }
 
     /**
-     * Hilo principal, cada segundo: guarda ya los que recogieron algo del mundo, con los de {@link #moved}. Lo recogido no
-     * espera al volcado: una caída lo perdería.
+     * Hilo principal, cada segundo: guarda ya los que recogieron algo del mundo o de un cofre, con los de {@link #moved}. Lo
+     * recogido no espera al volcado: una caída lo perdería.
      */
     public void saveAbsorbed() {
         List<Device> pending = index.all().stream().filter(d -> d.absorbing() && !d.busy).toList();
-        if (pending.isEmpty()) return;
+        if (pending.isEmpty() && !chests.pending()) return;
         linked.addAll(pending);
         saveImmediately(takeLinked());
     }
@@ -893,13 +920,18 @@ public final class DeviceService {
     }
 
     private void saveImmediately(List<DeviceRow> rows) {
-        save(rows);
+        save(withPairs(rows));
         afterImmediateSave.run();
     }
 
     /** Hilo principal: reintenta lo que quedó sin guardar (para el volcado periódico). */
     public CompletableFuture<Void> flushUnsaved() {
-        return save(List.of());
+        return save(withPairs(List.of()));
+    }
+
+    /** {@link #save} lleva siempre lo de los cofres: si hay algo, van también las máquinas con las que se movió. */
+    private List<DeviceRow> withPairs(List<DeviceRow> rows) {
+        return chests.pending() ? Stream.concat(rows.stream(), takeLinked().stream()).toList() : rows;
     }
 
     /**
@@ -923,13 +955,21 @@ public final class DeviceService {
                             r.fluids() != null ? r.fluids() : old.fluids(),
                             Stream.concat(old.absorbed().stream(), r.absorbed().stream()).toList()));
         });
-        if (batch.isEmpty()) {
+        List<ChestLedger.Row> moves = chests.pending() ? chests.take() : List.of();
+        if (batch.isEmpty() && moves.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
         long seq = ++saveSeq;
         CompletableFuture<Void> done = new CompletableFuture<>();
-        repo.saveBatch(List.copyOf(batch.values())).whenComplete((failed, ex) -> main.execute(() -> {
+        List<DeviceRow> all = List.copyOf(batch.values());
+        (moves.isEmpty() ? repo.saveBatch(all) : repo.saveBatch(all, moves)).whenComplete((failed, ex) -> main.execute(() -> {
             Throwable first = null;
+            List<ChestLedger.Row> lost = moves.stream().filter(r -> ex != null || failed.containsKey(r.chest())).toList();
+            if (!lost.isEmpty()) {
+                first = ex != null ? ex : failed.get(lost.getFirst().chest());
+                chests.failed(lost);
+            }
+            if (lost.size() < moves.size()) chests.saved(moves.stream().filter(r -> !lost.contains(r)).toList());
             for (var e : batch.entrySet()) {
                 UUID id = e.getKey();
                 Throwable cause = ex != null ? ex : failed.get(id);

@@ -1751,4 +1751,95 @@ class DeviceServiceTest {
         service.evict(d.id, pos, d.owner, type);
         assertEquals(List.of("se va", "red-"), seen);
     }
+
+    /** Los cofres del juego: lo pendiente y las respuestas, en orden. */
+    private static final class Chests implements DeviceService.ChestMoves {
+        final java.util.ArrayDeque<List<com.sack.rpgroll.utilities.chest.ChestLedger.Row>> next = new java.util.ArrayDeque<>();
+        final List<String> heard = new java.util.ArrayList<>();
+        @Override public boolean pending() { return !next.isEmpty(); }
+        @Override public List<com.sack.rpgroll.utilities.chest.ChestLedger.Row> take() { return next.isEmpty() ? List.of() : next.poll(); }
+        @Override public void saved(List<com.sack.rpgroll.utilities.chest.ChestLedger.Row> rows) { heard.add("saved " + rows.size()); }
+        @Override public void failed(List<com.sack.rpgroll.utilities.chest.ChestLedger.Row> rows) { heard.add("failed " + rows.size()); }
+    }
+
+    private static final UUID CHEST = UUID.randomUUID();
+
+    private static List<com.sack.rpgroll.utilities.chest.ChestLedger.Row> chestRows(long seq) {
+        return List.of(new com.sack.rpgroll.utilities.chest.ChestLedger.Row(CHEST, new BlockPos("w", 9, 64, 3), seq, Map.of("iron", -1)));
+    }
+
+    private int storedMoves() {
+        return db.submit(c -> {
+            try (var st = c.createStatement(); var rs = st.executeQuery("SELECT COUNT(*) FROM u_chest_move")) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }).join();
+    }
+
+    @Test void everySaveOfAPairCarriesTheChests() {
+        DeviceRepository seen = spy(repo);
+        service = spied(this, seen);
+        Chests chests = new Chests();
+        service.chests(chests);
+        Device a = placed(DeviceState.OFF, stacks.of("iron", 5));
+        Device b = partner();
+        List<Runnable> ways = List.of(() -> service.saveNow(b), service::saveAbsorbed, service::flushMoves, service::flushUnsaved,
+                () -> new com.sack.rpgroll.utilities.scheduler.Flusher(index, service).flush());
+        for (int i = 0; i < ways.size(); i++) {
+            move(service, a, b);
+            chests.next.add(chestRows(i + 1));
+            ways.get(i).run();
+            verify(seen, times(i + 1)).saveBatch(argThat(rows -> rows.size() == 2), argThat(rows -> rows.size() == 1));
+            settle();
+            assertEquals(i + 1, storedMoves(), "camino " + i);
+        }
+        assertEquals(java.util.Collections.nCopies(5, "saved 1"), chests.heard);
+        assertEquals(5, repo.loadById(b.id).join().orElseThrow().inventory().values().stream()
+                .mapToInt(x -> stacks.fromBytes(x).getAmount()).sum());
+    }
+
+    @Test void aChestMoveIsSavedEvenIfNoMachineChanged() {
+        Chests chests = new Chests();
+        service.chests(chests);
+        chests.next.add(chestRows(1));
+        service.saveAbsorbed();
+        settle();
+        assertEquals(1, storedMoves());
+        service.saveAbsorbed(); // nada nuevo
+        settle();
+        assertEquals(List.of("saved 1"), chests.heard);
+    }
+
+    @Test void unloadAndBreakCarryTheChests() {
+        Chests chests = new Chests();
+        service.chests(chests);
+        Device b = partner(stacks.of("gold", 2));
+        Device a = placed(DeviceState.OFF);
+        move(service, b, a);
+        chests.next.add(chestRows(1));
+        service.breakDevice(b, null);
+        settle();
+        assertEquals(1, storedMoves());
+        chests.next.add(chestRows(2));
+        service.onChunkUnload(chunk);
+        settle();
+        assertEquals(2, storedMoves());
+    }
+
+    @Test void aFailedSaveTellsTheChests() {
+        DeviceRepository bad = spy(repo);
+        doReturn(java.util.concurrent.CompletableFuture.failedFuture(new RuntimeException("db caída")))
+                .doReturn(java.util.concurrent.CompletableFuture.completedFuture(Map.of(CHEST, new RuntimeException("solo el cofre"))))
+                .doCallRealMethod().when(bad).saveBatch(any(), any());
+        service = spied(this, bad);
+        Chests chests = new Chests();
+        service.chests(chests);
+        for (int i = 0; i < 3; i++) {
+            chests.next.add(chestRows(1));
+            service.saveAbsorbed();
+            settle();
+        }
+        assertEquals(List.of("failed 1", "failed 1", "saved 1"), chests.heard);
+    }
 }

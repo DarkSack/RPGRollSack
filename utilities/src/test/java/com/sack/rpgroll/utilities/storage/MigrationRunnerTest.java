@@ -57,7 +57,7 @@ class MigrationRunnerTest {
 
     @Test void secondModuleMigratesIndependently() throws Exception {
         try (Database db = open(module("x", List.of(X1)))) {
-            assertEquals(3, count(db, "SELECT version FROM u_schema WHERE module='core'")); // v3: u_absorbed
+            assertEquals(4, count(db, "SELECT version FROM u_schema WHERE module='core'")); // v4: u_chest y u_chest_move
             assertEquals(1, count(db, "SELECT version FROM u_schema WHERE module='x'"));
         }
     }
