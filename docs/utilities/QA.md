@@ -1050,9 +1050,11 @@ Banco: `E:\Dev\scratchpad\utilities-qa-5c-20261226`, copia del de la 5B: `utilit
 | Carga: 100 enlaces pasando objetos, agua y energía (1 200 piezas) y 1 007 cables de señales, 40 s | PASS justo: 4,45 ms de media; la misma zona vacía, 2,46 (+1,98; tope 2). Recién arrancado, 4,49 y luego 4,13 |
 | Lo mismo quieto | 4,30 ms; casi todo es enseñar 2 200 modelos. En JFR, las señales gastan 0,15 ms por tick con los 1 007 apagados, el peor caso (tope 0,1): es el juego mirando la redstone |
 | Partir y unir la red de 1 007 cables, y poner y quitar un transmisor, diez veces | PASS: el peor tick, 8,0 ms, 3,7 sobre la media (tope 5) |
+| Cliente Java 26.3 en `-cliente` (`cliente5c.js`) | PASS: las cinco piezas por todos sus lados, de día y de noche; lo que trabaja y la señal encendida brillan, lo parado y lo apagado no; los menús de puente, transmisor, receptores, receptor y los dos del conector, dibujados y alineados |
 
 - Encontrado y arreglado: una caída duplicaba la energía recién pasada por un enlace, porque se guardaba un lado sin el otro; los turnos de una red
   volvían a empezar al cargar cualquier chunk con tuberías (era de la 5A); y la cola del planificador miraba todos los dispositivos en cada tick.
+- Sabido: el transmisor y el receptor inalámbricos enseñan vacío el hueco del botón enviar o recibir, que solo tiene el conector.
 - Sabido, de la 5A: si un cofre que ya usaban las tuberías se cambia por otro con `/fill` o WorldEdit y el servidor se cae antes del siguiente
   autoguardado, lo movido en ese rato puede perderse o duplicarse. Romperlo y ponerlo a mano no tiene ese problema.
 
@@ -1060,4 +1062,5 @@ Banco: `E:\Dev\scratchpad\utilities-qa-5c-20261226`, copia del de la 5B: `utilit
 
 - `L.sql` copia la base entera y bloquea a los bots: varias seguidas los desconectan. Tras `guarda()` se copia una sola vez.
 - Remontar la escena de cortes con `/fill` deja apuntados los cofres viejos: hay que hacer `save-all flush` antes de cortar.
+- Cubos morados en el cliente: `public-url` de SackResourcePack apuntaba al puerto del banco anterior; solo se lee al arrancar.
 - El detector necesita su bloque (`target`) y elegir qué cuenta; de fábrica cuenta jugadores.
