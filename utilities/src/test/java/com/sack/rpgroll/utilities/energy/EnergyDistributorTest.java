@@ -35,7 +35,7 @@ class EnergyDistributorTest {
         Node p = producer("p", 100, 100);
         Node low = consumer("low", 0, 1000, 80, 1);
         Node high = consumer("high", 0, 1000, 80, 5);
-        Result r = EnergyDistributor.distribute(List.of(p), List.of(low, high), List.of(), 1000, 1, 0, 0);
+        Result r = EnergyDistributor.distribute(List.of(p), List.of(low, high), List.of(), List.of(), 1000, 1, 0, 0);
         assertEquals(80, high.stored);
         assertEquals(20, low.stored);
         assertEquals(100, r.moved());
@@ -50,7 +50,7 @@ class EnergyDistributorTest {
         int off = 0;
         for (int i = 0; i < 3; i++) {
             Node p = producer("p", 10, 10);
-            off = EnergyDistributor.distribute(List.of(p), List.of(a, b, c), List.of(), 1000, 1, 0, off).nextRrOffset();
+            off = EnergyDistributor.distribute(List.of(p), List.of(a, b, c), List.of(), List.of(), 1000, 1, 0, off).nextRrOffset();
         }
         assertEquals(10, a.stored);
         assertEquals(10, b.stored);
@@ -77,7 +77,7 @@ class EnergyDistributorTest {
             for (List<Node> l : List.of(ps, cs, ss)) for (Node x : l) initial.put(x, x.stored);
             long before = 0;
             for (List<Node> l : List.of(ps, cs, ss)) for (Node x : l) before += x.stored;
-            Result r = EnergyDistributor.distribute(ps, cs, ss, 1 + rnd.nextInt(300), elapsed, rnd.nextInt(60), rnd.nextInt(10));
+            Result r = EnergyDistributor.distribute(ps, cs, List.of(), ss, 1 + rnd.nextInt(300), elapsed, rnd.nextInt(60), rnd.nextInt(10));
             long after = 0;
             for (List<Node> l : List.of(ps, cs, ss)) {
                 for (Node x : l) {
@@ -94,7 +94,7 @@ class EnergyDistributorTest {
     void throughputCapsTheCycle() {
         Node p = producer("p", 1000, 1000);
         Node c = consumer("c", 0, 5000, 1000, 1);
-        Result r = EnergyDistributor.distribute(List.of(p), List.of(c), List.of(), 10, 3, 0, 0);
+        Result r = EnergyDistributor.distribute(List.of(p), List.of(c), List.of(), List.of(), 10, 3, 0, 0);
         assertEquals(30, r.moved());
         assertEquals(30, c.stored);
     }
@@ -104,12 +104,12 @@ class EnergyDistributorTest {
         Node p = producer("p", 50, 50);
         Node c = consumer("c", 0, 1000, 20, 1);
         Node s = storage("s", 0, 1000, 100);
-        EnergyDistributor.distribute(List.of(p), List.of(c), List.of(s), 1000, 1, 0, 0);
+        EnergyDistributor.distribute(List.of(p), List.of(c), List.of(), List.of(s), 1000, 1, 0, 0);
         assertEquals(20, c.stored);
         assertEquals(30, s.stored);
 
         Node c2 = consumer("c2", 0, 1000, 40, 1);
-        Result r = EnergyDistributor.distribute(List.of(), List.of(c2), List.of(s), 1000, 1, 0, 0);
+        Result r = EnergyDistributor.distribute(List.of(), List.of(c2), List.of(), List.of(s), 1000, 1, 0, 0);
         assertEquals(30, c2.stored);
         assertEquals(0, s.stored);
         assertEquals(30, r.moved());
@@ -119,7 +119,7 @@ class EnergyDistributorTest {
     void lossIsTakenOnTheReceivingSide() {
         Node p = producer("p", 100, 100);
         Node c = consumer("c", 0, 1000, 1000, 1);
-        Result r = EnergyDistributor.distribute(List.of(p), List.of(c), List.of(), 1000, 1, 10, 0);
+        Result r = EnergyDistributor.distribute(List.of(p), List.of(c), List.of(), List.of(), 1000, 1, 10, 0);
         assertEquals(100, r.moved());
         assertEquals(10, r.lost());
         assertEquals(90, c.stored);
@@ -133,7 +133,7 @@ class EnergyDistributorTest {
         Node p = Node.fresh("p", max, spec(EnergyRole.PRODUCER, max, 0, max, 0), elapsed);
         Node c = Node.fresh("c", max, spec(EnergyRole.CONSUMER, max, max, 0, 1), elapsed);
         Node c2 = Node.fresh("c2", 0, spec(EnergyRole.CONSUMER, max, max, 0, 1), elapsed);
-        Result r = EnergyDistributor.distribute(List.of(p), List.of(c, c2), List.of(), max, elapsed, 7, 0);
+        Result r = EnergyDistributor.distribute(List.of(p), List.of(c, c2), List.of(), List.of(), max, elapsed, 7, 0);
         assertTrue(r.moved() >= 0 && r.lost() >= 0);
         assertEquals(max, c.stored);
         assertTrue(c2.stored > 0);
@@ -146,15 +146,15 @@ class EnergyDistributorTest {
         Node p = Node.fresh("p", 1000, spec(EnergyRole.PRODUCER, 1000, 0, 30, 0), 1);
         Node c1 = consumer("c1", 0, 1000, 1000, 1);
         Node c2 = consumer("c2", 0, 1000, 1000, 1);
-        Result a = EnergyDistributor.distribute(List.of(p), List.of(c1), List.of(), 20, 1, 0, 0);
-        Result b = EnergyDistributor.distribute(List.of(p), List.of(c2), List.of(), 1000, 1, 0, 0);
+        Result a = EnergyDistributor.distribute(List.of(p), List.of(c1), List.of(), List.of(), 20, 1, 0, 0);
+        Result b = EnergyDistributor.distribute(List.of(p), List.of(c2), List.of(), List.of(), 1000, 1, 0, 0);
         assertEquals(30, a.moved() + b.moved());
         assertEquals(0, p.outBudget);
 
         Node q = producer("q", 1000, 1000);
         Node c = Node.fresh("c", 0, spec(EnergyRole.CONSUMER, 1000, 25, 0, 1), 1);
-        long m1 = EnergyDistributor.distribute(List.of(q), List.of(c), List.of(), 15, 1, 0, 0).moved();
-        long m2 = EnergyDistributor.distribute(List.of(q), List.of(c), List.of(), 1000, 1, 0, 0).moved();
+        long m1 = EnergyDistributor.distribute(List.of(q), List.of(c), List.of(), List.of(), 15, 1, 0, 0).moved();
+        long m2 = EnergyDistributor.distribute(List.of(q), List.of(c), List.of(), List.of(), 1000, 1, 0, 0).moved();
         assertEquals(25, m1 + m2);
         assertEquals(25, c.stored);
         assertEquals(0, c.inBudget);
@@ -164,10 +164,29 @@ class EnergyDistributorTest {
     void fullLossDeliversNothingButConserves() {
         Node p = producer("p", 100, 100);
         Node c = consumer("c", 0, 1000, 1000, 1);
-        Result r = EnergyDistributor.distribute(List.of(p), List.of(c), List.of(), 1000, 1, 100, 0);
+        Result r = EnergyDistributor.distribute(List.of(p), List.of(c), List.of(), List.of(), 1000, 1, 100, 0);
         assertEquals(0, r.moved());
         assertEquals(0, r.lost());
         assertEquals(100, p.stored);
         assertEquals(0, c.stored);
+    }
+
+    /** Los enlaces cobran después de las máquinas y antes de llenar baterías; las baterías también les dan. */
+    @Test
+    void lateOnesGoBetweenConsumersAndStorages() {
+        Node p = producer("p", 100, 100);
+        Node k = consumer("k", 0, 1000, 80, 0);
+        Node link = consumer("link", 0, 1000, 1000, 0);
+        Node s = storage("s", 0, 1000, 1000);
+        Result r = EnergyDistributor.distribute(List.of(p), List.of(k), List.of(link), List.of(s), 1000, 1, 0, 0);
+        assertEquals(List.of(80L, 20L, 0L), List.of(k.stored, link.stored, s.stored));
+        assertEquals(100, r.moved());
+
+        s.stored = 50;
+        s.inBudget = s.outBudget = 1000;
+        link.inBudget = 1000;
+        Node more = producer("more", 30, 30);
+        EnergyDistributor.distribute(List.of(more), List.of(), List.of(link), List.of(s), 1000, 1, 0, 0);
+        assertEquals(List.of(100L, 0L), List.of(link.stored, s.stored)); // 30 del generador y 50 de la batería
     }
 }
