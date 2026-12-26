@@ -32,14 +32,16 @@ final class VehiclesCommand implements TabExecutor {
     private final Catalog catalog;
     private final LangManager lang;
     private final boolean debug;
+    private final Runnable reload;
 
-    VehiclesCommand(UtilitiesApi api, VehicleService service, VehicleItems items, Catalog catalog, LangManager lang, boolean debug) {
+    VehiclesCommand(UtilitiesApi api, VehicleService service, VehicleItems items, Catalog catalog, LangManager lang, boolean debug, Runnable reload) {
         this.api = api;
         this.service = service;
         this.items = items;
         this.catalog = catalog;
         this.lang = lang;
         this.debug = debug;
+        this.reload = reload;
     }
 
     @Override public boolean onCommand(CommandSender s, Command command, String label, String[] a) {
@@ -47,6 +49,12 @@ final class VehiclesCommand implements TabExecutor {
         if (sub.equals("load") && debug && s.hasPermission(ADMIN)) return load(s, a);
         if (sub.equals("recover") && s.hasPermission(ADMIN) && a.length == 2 && s instanceof Player p) {
             recover(p, a[1]);
+            return true;
+        }
+        if (sub.equals("reload") && s.hasPermission(ADMIN)) {
+            reload.run();
+            lang.send(s, "command.reloaded", "vehicles", catalog.vehicles().size(), "modules", catalog.modules().size());
+            catalog.problems().forEach(p -> lang.send(s, "command.problem", "problem", p));
             return true;
         }
         if (!sub.equals("list")) {
@@ -59,7 +67,7 @@ final class VehiclesCommand implements TabExecutor {
         for (Vehicle v : own) {
             lang.send(s, v.world == null ? "command.stored" : "command.out", "name", UtilitiesItems.typeName(lang, v.def.id()),
                     "id", v.id.toString().substring(0, 8), "world", String.valueOf(v.world), "x", (int) v.x, "y", (int) v.y, "z", (int) v.z,
-                    "percent", v.energy * 100 / v.def.battery());
+                    "percent", v.energy * 100 / v.battery());
         }
         return true;
     }
@@ -103,9 +111,10 @@ final class VehiclesCommand implements TabExecutor {
         for (Vehicle v : List.copyOf(service.all())) if (v.auto) service.discard(v);
         if (a[1].equals("off") || !(s instanceof Player p)) return true;
         for (int i = 0; i < Integer.parseInt(a[2]); i++) {
-            Vehicle v = new Vehicle(UUID.randomUUID(), catalog.vehicles().values().iterator().next(), a[1].equals("dig") ? p.getUniqueId() : new UUID(0, 0), catalog, Stacks.BUKKIT);
+            var def = a.length > 3 && a[3].equals("all") ? List.copyOf(catalog.vehicles().values()).get(i % catalog.vehicles().size()) : catalog.vehicles().get(a.length > 3 ? a[3] : "light_drill");
+            Vehicle v = new Vehicle(UUID.randomUUID(), def, a[1].equals("dig") ? p.getUniqueId() : new UUID(0, 0), catalog, Stacks.BUKKIT);
             v.auto = true;
-            service.place(v, p.getWorld(), Math.round(p.getX()) + (i % 20 - 10) * 3, p.getY(), Math.round(p.getZ()) + 4 + i / 20 * 4, 0);
+            service.place(v, p.getWorld(), Math.round(p.getX()) + (i % 20 - 10) * (a.length > 4 ? Integer.parseInt(a[4]) : 3), p.getY(), Math.round(p.getZ()) + 4 + i / 20 * 4, 0); // load dig|park <n> [vehículo | all] [separación]
         }
         return true;
     }
@@ -121,7 +130,7 @@ final class VehiclesCommand implements TabExecutor {
         boolean admin = s.hasPermission(ADMIN);
         if (a.length <= 1) {
             out.add("list");
-            if (admin) out.add("recover");
+            if (admin) out.addAll(List.of("recover", "reload"));
         } else if (admin && a.length == 2 && a[0].equals("recover")) {
             service.all().stream().filter(v -> v.world == null).map(v -> v.id.toString().substring(0, 8)).forEach(out::add);
         } else if (admin && a.length == 2 && a[0].equals("list")) {

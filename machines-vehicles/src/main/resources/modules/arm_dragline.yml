@@ -1,0 +1,10 @@
+# cable = la pluma no baja: el cubo cuelga y se arrastra
+slot: front
+size: large
+tier: 3
+kind: dragline
+work: {type: arm, boom: 8, stick: 8, cable: true}
+stats: {}
+parts:
+  - {model: "rpgroll_vehicles:arm_dragline_boom", at: [0, 0, 4.0], spin: boom, scale: 4}
+  - {model: "rpgroll_vehicles:arm_dragline_stick", at: [0, 0, 4.0], spin: stick, scale: 4}

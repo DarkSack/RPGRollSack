@@ -1,0 +1,9 @@
+slot: rear
+size: medium
+tier: 2
+kind: arm
+work: {type: arm, boom: 2.8, stick: 2.2}
+stats: {}
+parts:
+  - {model: "rpgroll_vehicles:arm_backhoe_boom", at: [0, 0, 1.4], spin: boom, scale: 2}
+  - {model: "rpgroll_vehicles:arm_backhoe_stick", at: [0, 0, 1.1], spin: stick, scale: 2}

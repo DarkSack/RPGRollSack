@@ -1,0 +1,9 @@
+# width y height = lo que saca de una vez alrededor de donde miras
+slot: tool
+size: small
+tier: 1
+kind: head
+work: {type: head, width: 1, height: 1}
+stats: {hardness: 3, rate: 6}
+parts:
+  - {model: "rpgroll_vehicles:bucket_precise", at: [0, 0, 0.35], spin: bucket}

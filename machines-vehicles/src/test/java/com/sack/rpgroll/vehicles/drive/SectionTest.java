@@ -12,18 +12,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class SectionTest {
     private static Set<Cell> all(double x, double z, float yaw) {
         Set<Cell> out = new HashSet<>();
-        Section.layers(x, 64, z, yaw, 1.05, 2.4, 2, 2).forEach(out::addAll);
+        Section.layers(x, 64, z, yaw, 1.05, 2.4, 2).forEach(out::addAll);
         return out;
     }
 
-    @Test void centredOnABlockEdgeItDigsTwoByTwo() {
-        List<List<Cell>> layers = Section.layers(0, 64, 0, 0, 1.05, 1.1, 2, 2);
+    @Test void centredOnABlockEdgeItIsTwoWide() {
+        List<List<Cell>> layers = Section.layers(0, 64, 0, 0, 1.05, 1.1, 2);
         assertEquals(1, layers.size());
-        assertEquals(Set.of(new Cell(-1, 64, 1), new Cell(0, 64, 1), new Cell(-1, 65, 1), new Cell(0, 65, 1)), new HashSet<>(layers.getFirst()));
+        assertEquals(Set.of(new Cell(-1, 64, 1), new Cell(0, 64, 1)), new HashSet<>(layers.getFirst()));
     }
 
     @Test void theNearestLayerComesFirst() {
-        List<List<Cell>> layers = Section.layers(0, 64, 0, 0, 1.05, 2.4, 2, 2);
+        List<List<Cell>> layers = Section.layers(0, 64, 0, 0, 1.05, 2.4, 2);
         assertEquals(1, layers.getFirst().getFirst().z());
         assertEquals(2, layers.getLast().getFirst().z());
     }

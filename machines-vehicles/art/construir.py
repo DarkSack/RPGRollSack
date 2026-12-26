@@ -20,11 +20,14 @@ OUT = HERE.parent / 'src' / 'main' / 'resources' / 'resourcepack' / 'assets' / N
 YELLOW, CYAN, BLACK, RED = (216, 148, 26), (18, 200, 232), (24, 24, 27), (255, 106, 24)
 VIOLET, GREEN = (109, 74, 158), (90, 220, 120)
 
+# Las tres filas de ModulesMenu.SLOTS: color y casillas
+SLOTS = [(RED, range(11, 16)), (CYAN, range(20, 25)), (GREEN, range(29, 34))]
+
 # id: (familia, filas, contenido, {casilla: icono}, huecos), como MENUS_JUGADOR
 MENUS = {
-    'panel': ('forja', 3, [], {}, [10, 12, 13, 15, 16]),
+    'panel': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16]),
     'cargo': ('forja', 6, list(range(45)), {45: 'volver'}, [49]),
-    'modules': ('forja', 3, [10, 12, 14, 16], {18: 'volver'}, [22]),
+    'modules': ('forja', 5, [s for row in SLOTS for s in row[1]], {36: 'volver'}, [40]),
 }
 
 
@@ -70,15 +73,16 @@ def cargo(m, im):
 
 
 def modules(m, im):
-    """Cada módulo con su color, unido por un cable a su ranura."""
+    """Arriba la máquina con cada parte de un color; debajo, una fila por color: herramientas y chasis, máquina, y luces y accesorios."""
     d = strip(m, im)
     digger(m, d, 58, 18, RED, CYAN, VIOLET, GREEN)
-    # x, y: de qué pieza sale el cable; el del nitro pasa por detrás de la rueda
-    for slot, color, x, y in ((10, RED, 62, 31), (12, CYAN, 78, 35), (14, GREEN, 104, 30), (16, VIOLET, 117, 30)):
-        sx, sy = m.slot_xy(slot)
-        d.rectangle([sx - 1, sy - 1, sx + 18, sy + 18], outline=color)
-        to = min(max(x, sx + 2), sx + 15)
-        d.line([(x, y), (x, 33), (to, 33), (to, sy - 1)], fill=color)
+    for color, slots in SLOTS:
+        x0, y0 = m.slot_xy(slots[0])
+        d.rectangle([x0 - 30, y0 + 6, x0 - 6, y0 + 11], fill=color, outline=m.OUT)
+        d.line([(x0 - 5, y0 + 8), (x0 - 2, y0 + 8)], fill=color)
+        for slot in slots:
+            sx, sy = m.slot_xy(slot)
+            d.rectangle([sx - 1, sy - 1, sx + 18, sy + 18], outline=color)
 
 
 def icons():
@@ -136,17 +140,42 @@ def icons():
     d.rectangle([0, 0, 15, 15], fill=(34, 37, 42))
     for i in range(-15, 16, 5):
         d.line([(i, 15), (i + 15, 0)], fill=(58, 62, 69))
-    d = new('empty_front')
-    d.polygon([(2, 3), (14, 8), (2, 13)], outline=dim)
-    d = new('empty_motion')
-    d.ellipse([2, 2, 13, 13], outline=dim)
-    d.ellipse([6, 6, 9, 9], outline=dim)
-    d = new('empty_boost')  # botella
-    d.rectangle([5, 4, 10, 14], outline=dim)
-    d.rectangle([7, 1, 8, 4], outline=dim)
-    d = new('empty_storage')
-    d.rectangle([2, 4, 13, 13], outline=dim)
-    d.line([(2, 7), (13, 7)], fill=dim)
+    for name, beam_, lamp in (('lights_on', (255, 217, 92), white), ('lights_off', None, off), ('lights_auto', (255, 217, 92), white)):  # un faro
+        d = new(name)
+        d.polygon([(1, 5), (5, 3), (8, 3), (8, 12), (5, 12), (1, 10)], fill=steel, outline=ink)
+        d.rectangle([8, 3, 9, 12], fill=lamp, outline=ink)
+        if beam_:
+            for y0, y1 in ((4, 2), (7, 7), (11, 13)):
+                d.line([(11, y0), (15, y1)], fill=beam_)
+        if name == 'lights_auto':  # con una luna
+            d.ellipse([9, 8, 15, 14], fill=(150, 190, 255), outline=ink)
+            d.ellipse([11, 7, 16, 12], fill=(0, 0, 0, 0))
+    for name, c, dot in (('scan', CYAN, RED), ('scan_none', dim, dim)):  # un radar
+        d = new(name)
+        d.ellipse([0, 0, 15, 15], fill=(20, 34, 40), outline=c)
+        d.ellipse([4, 4, 11, 11], outline=c)
+        d.line([(8, 8), (13, 3)], fill=c)
+        d.rectangle([4, 9, 5, 10], fill=dot)
+    # Las ranuras vacías: la silueta de lo que va dentro
+    def shape(name, *lines):
+        q = new('empty_' + name)
+        for kind, *points in lines:
+            getattr(q, kind)(points if kind != 'polygon' else points[0], outline=dim) if kind in ('rectangle', 'ellipse', 'polygon') else q.line(points, fill=dim)
+    shape('front', ('polygon', [(2, 3), (14, 8), (2, 13)]))
+    shape('rear', ('polygon', [(14, 3), (2, 8), (14, 13)]))
+    shape('tool', ('polygon', [(2, 3), (13, 3), (11, 12), (4, 12)]), ('line', 5, 12, 5, 14), ('line', 8, 12, 8, 14), ('line', 11, 12, 11, 14))
+    shape('motion', ('ellipse', 2, 2, 13, 13), ('ellipse', 6, 6, 9, 9))
+    shape('chassis', ('rectangle', 1, 6, 14, 9), ('line', 4, 4, 4, 11), ('line', 11, 4, 11, 11))
+    shape('engine', ('rectangle', 2, 6, 13, 13), ('rectangle', 4, 2, 6, 6), ('rectangle', 9, 2, 11, 6))
+    shape('battery', ('rectangle', 2, 4, 13, 13), ('line', 4, 2, 6, 2), ('line', 9, 2, 11, 2), ('line', 6, 8, 9, 8))
+    shape('boost', ('rectangle', 5, 4, 10, 14), ('rectangle', 7, 1, 8, 4))
+    shape('cooling', ('line', 8, 1, 8, 14), ('line', 1, 8, 14, 8), ('line', 3, 3, 12, 12), ('line', 12, 3, 3, 12))
+    shape('storage', ('rectangle', 2, 4, 13, 13), ('line', 2, 7, 13, 7))
+    shape('lights_front', ('ellipse', 1, 4, 8, 11), ('line', 10, 5, 14, 3), ('line', 10, 8, 14, 8), ('line', 10, 10, 14, 12))
+    shape('lights_rear', ('rectangle', 3, 3, 12, 12), ('line', 3, 6, 12, 6), ('line', 3, 9, 12, 9))
+    shape('top', ('line', 8, 6, 8, 14), ('ellipse', 3, 1, 12, 7), ('line', 5, 14, 11, 14))
+    shape('side', ('polygon', [(3, 2), (12, 2), (12, 9), (8, 14), (3, 9)]))
+    shape('accessory', ('rectangle', 3, 5, 12, 13), ('rectangle', 6, 2, 9, 5), ('line', 7, 8, 8, 10))
     return out
 
 
@@ -194,8 +223,9 @@ def menus(maquinas, preview):
         sheet.alpha_composite(im.resize((im.width * 2, im.height * 2), Image.NEAREST), (6 + n * (m.W * 2 + 12), 6))
     drawn = icons()
     # En la vista previa, cada icono en su casilla
-    shown = [(0, 10, 'energy'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (1, 49, 'help'), (2, 22, 'help'),
-             (2, 10, 'empty_front'), (2, 12, 'empty_motion'), (2, 14, 'empty_boost'), (2, 16, 'empty_storage')] + [(1, i, 'closed') for i in range(27, 45)]
+    shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (1, 49, 'help'), (2, 40, 'help')]
+    names = ('front', 'tool', 'rear', 'motion', 'chassis', 'engine', 'battery', 'boost', 'cooling', 'storage', 'lights_front', 'lights_rear', 'top', 'side', 'accessory')
+    shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)]
     for n, slot, name in shown:
         x, y = m.slot_xy(slot)
         sheet.alpha_composite(drawn[name].resize((32, 32), Image.NEAREST), (6 + n * (m.W * 2 + 12) + (x + 1) * 2, 6 + (y + 1) * 2))

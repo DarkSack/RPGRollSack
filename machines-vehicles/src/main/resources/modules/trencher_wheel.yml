@@ -1,0 +1,8 @@
+slot: rear
+size: medium
+tier: 3
+kind: trencher
+work: {type: dig, width: 2, height: 2, from: -2}
+stats: {hardness: 5, rate: 16, work-speed: 0.35, dig-energy: 1.3}
+parts:
+  - {model: "rpgroll_vehicles:trencher_wheel", at: [0, -0.4, 1.1], spin: wheel, radius: 1.4, scale: 2}

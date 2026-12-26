@@ -1,0 +1,7 @@
+# ram = daño a los monstruos que atropella
+slot: chassis
+size: small
+tier: 1
+stats: {ram: 6}
+parts:
+  - {model: "rpgroll_vehicles:bullbar", at: [0, 0, 0]}

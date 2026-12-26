@@ -1,0 +1,6 @@
+slot: engine
+size: small
+tier: 4
+stats: {speed: 1.3, acceleration: 1.5, dig-rate: 1.3, drive-energy: 0.6}
+parts:
+  - {model: "rpgroll_vehicles:engine_quantum", at: [0, 0, 0]}

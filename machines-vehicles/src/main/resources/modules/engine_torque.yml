@@ -1,0 +1,6 @@
+slot: engine
+size: small
+tier: 3
+stats: {speed: 0.95, acceleration: 1.4, dig-rate: 1.25, dig-energy: 1.1}
+parts:
+  - {model: "rpgroll_vehicles:engine_torque", at: [0, 0, 0]}

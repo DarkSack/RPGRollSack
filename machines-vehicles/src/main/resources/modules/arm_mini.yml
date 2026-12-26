@@ -1,0 +1,10 @@
+# boom y stick = largo de los dos tramos, en bloques. Lo que lleva en la punta va en la ranura tool
+slot: front
+size: small
+tier: 1
+kind: arm
+work: {type: arm, boom: 2.4, stick: 1.9}
+stats: {}
+parts:
+  - {model: "rpgroll_vehicles:arm_mini_boom", at: [0, 0, 1.2], spin: boom, scale: 2}
+  - {model: "rpgroll_vehicles:arm_mini_stick", at: [0, 0, 0.95], spin: stick, scale: 2}

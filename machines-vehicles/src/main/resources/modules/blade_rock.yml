@@ -1,0 +1,8 @@
+slot: front
+size: medium
+tier: 3
+kind: blade
+work: {type: dig, width: 4, height: 3, only: [GRASS_BLOCK, DIRT, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, DIRT_PATH, FARMLAND, MUD, CLAY, GRAVEL, SAND, RED_SAND, SOUL_SAND, SOUL_SOIL, SNOW, SNOW_BLOCK, STONE, COBBLESTONE, ANDESITE, DIORITE, GRANITE, TUFF, CALCITE, DEEPSLATE, COBBLED_DEEPSLATE, SANDSTONE, RED_SANDSTONE, NETHERRACK, BASALT, BLACKSTONE, "#coal_ores", "#iron_ores", "#copper_ores", "#gold_ores"]}
+stats: {hardness: 5, rate: 18, work-speed: 0.45, dig-energy: 1.2}
+parts:
+  - {model: "rpgroll_vehicles:blade_rock", at: [0, 0, 0], scale: 2}

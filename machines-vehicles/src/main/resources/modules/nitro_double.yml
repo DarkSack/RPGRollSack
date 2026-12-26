@@ -1,0 +1,6 @@
+slot: boost
+size: small
+tier: 3
+stats: {speed: 2.3, acceleration: 3, drain: 140}
+parts:
+  - {model: "rpgroll_vehicles:nitro_double_pair", at: [0, 0, 0]}

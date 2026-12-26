@@ -1,0 +1,7 @@
+slot: top
+size: small
+tier: 3
+stats: {scan: 20, scan-energy: 6000, scan-detail: 2}
+parts:
+  - {model: "rpgroll_vehicles:scanner_mast", at: [0, 0.1875, 0]}
+  - {model: "rpgroll_vehicles:scanner_industrial", at: [0, 0.4375, 0], spin: radar}

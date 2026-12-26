@@ -2,28 +2,278 @@ plugin:
   prefix: "&8[&6Veículos&8] &r"
 device:
   light_drill:
-    name: "Perfuratriz leve"
+    name: "Perfuradora leve"
+    lore: "&7Escava à frente um túnel de dois por dois."
+  bulldozer:
+    name: "Trator de esteira"
+    lore: "&7Leva a terra, as plantas e as árvores que tem à frente."
+  hydraulic_excavator:
+    name: "Escavadeira hidráulica"
+    lore: "&7Gira e escava onde você olha, sem se mover."
+  mini_excavator:
+    name: "Miniescavadeira"
+    lore: "&7Escava bloco a bloco onde você olha. Cabe em quase todo lugar."
+  front_loader:
+    name: "Pá-carregadeira"
+    lore: "&7Recolhe terra, cascalho e areia e os leva no porão."
+  backhoe_loader:
+    name: "Retroescavadeira"
+    lore: "&7Pá na frente e braço atrás: olhe para trás para usar o braço."
+  motor_grader:
+    name: "Motoniveladora"
+    lore: "&7Tira o que sobressai e tapa os buracos com a terra que leva."
+  compactor:
+    name: "Compactador"
+    lore: "&7Compacta a terra e o cascalho por onde passa."
+  vibratory_roller:
+    name: "Rolo vibratório"
+    lore: "&7Compacta cinco blocos de largura de uma vez."
+  trencher:
+    name: "Valetadeira"
+    lore: "&7Abre atrás uma vala reta de três blocos de fundo."
+  dragline:
+    name: "Dragline"
+    lore: "&7Tira material de muito longe e de muito fundo."
+  wheeled_excavator:
+    name: "Escavadeira de rodas"
+    lore: "&7Trabalha como a hidráulica e viaja bem mais rápido."
+  crawler_excavator:
+    name: "Escavadeira de esteiras"
+    lore: "&7Escavação pesada: rocha dura e terreno difícil."
   drill_light:
     name: "Broca leve"
-    lore: "&7Quebra até a dureza da ardósia profunda."
+    lore: "&7Chega até a ardósia profunda."
   drill_industrial:
     name: "Broca industrial"
-    lore: "&7Duas vezes mais rápida e minera minérios de ardósia profunda."
+    lore: "&7Também escava os minérios de ardósia profunda."
+  drill_precision:
+    name: "Broca de precisão"
+    lore: "&7Tira cada bloco inteiro, sem quebrar."
+  drill_heavy:
+    name: "Broca pesada"
+    lore: "&7Aguenta a obsidiana."
+  drill_crystal:
+    name: "Broca de cristal"
+    lore: "&7Tira mais minério de cada veio."
+  blade_dozer:
+    name: "Lâmina de empuxo"
+    lore: "&7Leva terra, plantas e troncos."
+  blade_rock:
+    name: "Lâmina para rocha"
+    lore: "&7Leva terra e pedra."
+  blade_grader:
+    name: "Lâmina niveladora"
+    lore: "&7Tira saliências e tapa buracos."
+  bucket_loader:
+    name: "Caçamba carregadeira"
+    lore: "&7Recolhe terra, cascalho e areia."
+  bucket_loader_rock:
+    name: "Caçamba para rocha"
+    lore: "&7Recolhe pedra também."
+  roller_padfoot:
+    name: "Tambor pé de carneiro"
+    lore: "&7Compacta a terra e o cascalho."
+  roller_vibratory:
+    name: "Tambor vibratório"
+    lore: "&7Compacta mais largo e mais rápido."
+  arm_mini:
+    name: "Braço pequeno"
+    lore: "&7Para máquinas pequenas."
+  arm_standard:
+    name: "Braço hidráulico"
+    lore: "&7O braço de série das escavadeiras."
+  arm_long:
+    name: "Braço longo"
+    lore: "&7Chega mais longe e trabalha um pouco mais devagar."
+  arm_heavy:
+    name: "Braço pesado"
+    lore: "&7O mais rápido escavando. Só em máquinas grandes."
+  arm_dragline:
+    name: "Lança treliçada"
+    lore: "&7Pendura a caçamba em um cabo."
+  arm_backhoe:
+    name: "Braço traseiro"
+    lore: "&7Trabalha para trás."
+  trencher_chain:
+    name: "Corrente valetadeira"
+    lore: "&7Abre uma vala estreita e funda."
+  trencher_wheel:
+    name: "Roda valetadeira"
+    lore: "&7Abre uma vala larga e corta rocha."
+  bucket_precise:
+    name: "Caçamba de precisão"
+    lore: "&7Tira só o bloco que você olha."
+  bucket_standard:
+    name: "Caçamba"
+    lore: "&7A de uso geral."
+  bucket_wide:
+    name: "Caçamba de limpeza"
+    lore: "&7Larga e plana, para terra solta."
+  bucket_rock:
+    name: "Caçamba para rocha"
+    lore: "&7Reforçada, para pedra dura."
+  hammer:
+    name: "Martelo hidráulico"
+    lore: "&7Quebra o mais duro, bloco a bloco."
+  auger:
+    name: "Trado"
+    lore: "&7Abre um poço reto para baixo."
+  grapple:
+    name: "Garra florestal"
+    lore: "&7Agarra troncos e folhas."
+  bucket_dragline:
+    name: "Caçamba de dragline"
+    lore: "&7Enorme. Só para a lança treliçada."
   wheels_light:
     name: "Rodas"
-    lore: "&7As mais rápidas."
+    lore: "&7As mais rápidas das básicas."
+  wheels_offroad:
+    name: "Rodas todo-terreno"
+    lore: "&7Sobem degraus e têm mais aderência."
+  wheels_heavy:
+    name: "Rodas de mineração"
+    lore: "&7Grandes, rápidas e gastam mais."
   tracks_light:
     name: "Esteiras"
     lore: "&7Mais lentas, mas giram no lugar."
-  crate_small:
-    name: "Caixote"
-    lore: "&79 pilhas a mais no compartimento."
-  crate_large:
-    name: "Contêiner"
-    lore: "&718 pilhas a mais no compartimento."
+  tracks_rubber:
+    name: "Esteiras de borracha"
+    lore: "&7Quase tão rápidas quanto as rodas."
+  tracks_heavy:
+    name: "Esteiras reforçadas"
+    lore: "&7Sobem quase tudo e dão firmeza ao escavar."
+  engine_electric:
+    name: "Motor elétrico"
+    lore: "&7Gasta menos."
+  engine_diesel:
+    name: "Motor a diesel"
+    lore: "&7Queima o carvão do porão para carregar a bateria."
+  engine_torque:
+    name: "Motor de alto torque"
+    lore: "&7Mais força para escavar."
+  engine_turbo:
+    name: "Motor turbo"
+    lore: "&7Bem mais rápido, bem mais gasto."
+  engine_quantum:
+    name: "Motor quântico"
+    lore: "&7Melhor em tudo."
+  battery_lithium:
+    name: "Bateria de lítio"
+    lore: "&7Mais autonomia."
+  battery_industrial:
+    name: "Bateria industrial"
+    lore: "&7Para um dia inteiro de trabalho."
+  battery_advanced:
+    name: "Bateria avançada"
+    lore: "&7Para máquinas pesadas."
+  battery_quantum:
+    name: "Bateria quântica"
+    lore: "&7Quase não acaba."
   nitro:
     name: "Nitro"
-    lore: "&7Quase o dobro da velocidade enquanto você segura Ctrl. Gasta muita energia."
+    lore: "&7Segure Ctrl para usar."
+  nitro_double:
+    name: "Nitro duplo"
+    lore: "&7Segure Ctrl. Quatro garrafas."
+  ion_thruster:
+    name: "Propulsor iônico"
+    lore: "&7Segure Ctrl e se agarre."
+  radiator:
+    name: "Radiador"
+    lore: "&7Tira um pouco de calor."
+  cooling_fans:
+    name: "Ventiladores"
+    lore: "&7Tiram bastante calor."
+  cooling_liquid:
+    name: "Circuito líquido"
+    lore: "&7Para trabalhar sem parar."
+  cooling_cryo:
+    name: "Refrigeração criogênica"
+    lore: "&7A máquina nem chega a esquentar."
+  crate_small:
+    name: "Caixote"
+    lore: "&7Mais espaço no porão."
+  crate_large:
+    name: "Contêiner"
+    lore: "&7Bem mais espaço no porão."
+  crate_double:
+    name: "Contêiner duplo"
+    lore: "&7O maior."
+  headlights_halogen:
+    name: "Faróis halógenos"
+    lore: "&7Iluminam de perto."
+  headlights_led:
+    name: "Faróis LED"
+    lore: "&7Iluminam mais longe."
+  headlights_projector:
+    name: "Projetores"
+    lore: "&7Um túnel inteiro de luz."
+  taillights:
+    name: "Luzes traseiras"
+    lore: "&7Brilham mais ao frear e em marcha à ré."
+  taillights_led:
+    name: "Luzes traseiras LED"
+    lore: "&7Mais luz, e avisam em marcha à ré."
+  light_tower:
+    name: "Torre de luz"
+    lore: "&7Ilumina tudo em volta."
+  beacon:
+    name: "Giroflex"
+    lore: "&7Para que vejam você chegando."
+  solar_roof:
+    name: "Painel solar"
+    lore: "&7Carrega de dia, mesmo estacionada."
+  scanner_basic:
+    name: "Scanner básico"
+    lore: "&7Diz para que lado há minério. Usado pelo painel."
+  scanner_industrial:
+    name: "Scanner industrial"
+    lore: "&7Diz também qual minério e se está acima ou abaixo."
+  scanner_advanced:
+    name: "Scanner avançado"
+    lore: "&7Diz ainda a que distância está, mais ou menos."
+  armor_light:
+    name: "Blindagem leve"
+    lore: "&7Protege o piloto."
+  armor_heavy:
+    name: "Blindagem pesada"
+    lore: "&7Protege muito e pesa."
+  side_tanks:
+    name: "Tanques laterais"
+    lore: "&7Mais energia nas laterais."
+  side_lamps:
+    name: "Holofotes laterais"
+    lore: "&7Iluminam as laterais."
+  suspension:
+    name: "Suspensão"
+    lore: "&7Sobe degraus mais altos."
+  bullbar:
+    name: "Para-choque reforçado"
+    lore: "&7Afasta e fere os monstros."
+  chassis_reinforced:
+    name: "Chassi reforçado"
+    lore: "&7Aguenta mais pancadas."
+  counterweight:
+    name: "Contrapeso"
+    lore: "&7Escava mais firme e anda mais devagar."
+  smelter:
+    name: "Forno de bordo"
+    lore: "&7Funde o minério ao entrar no porão."
+  trash_filter:
+    name: "Filtro de entulho"
+    lore: "&7Descarta pedra e terra em vez de guardar."
+  torch_layer:
+    name: "Colocador de tochas"
+    lore: "&7Deixa para trás tochas do porão."
+  life_support:
+    name: "Suporte de vida"
+    lore: "&7Você respira debaixo d'água e não se queima."
+  night_visor:
+    name: "Visor noturno"
+    lore: "&7Você enxerga no escuro."
+  lubricator:
+    name: "Lubrificador"
+    lore: "&7Escavar gasta e esquenta menos."
   vehicle_dock:
     name: "Doca de veículos"
 item:
@@ -31,12 +281,25 @@ item:
   energy: "&7Energia: &e{stored} / {capacity} RE"
   cargo: "&7Carga: &f{used} &7pilhas"
   place: "&eClique com o direito no chão para colocar."
-  slot: "&7Espaço: &f{slot}"
+  slot: "&7Encaixe: &f{slot} &8· &7{size}"
+  area: "&7Abrange: &f{width}×{height}"
+  arm: "&7Comprimento: &f{reach} blocos"
 slot:
   front: "frontal"
+  rear: "traseira"
+  tool: "cabeçote do braço"
+  engine: "motor"
+  battery: "bateria"
   motion: "movimento"
   boost: "impulso"
+  cooling: "refrigeração"
   storage: "armazém"
+  lights_front: "luzes dianteiras"
+  lights_rear: "luzes traseiras"
+  top: "teto"
+  side: "laterais"
+  chassis: "chassi"
+  accessory: "acessório"
 place:
   out: "&cEsse veículo já está fora: {world} {x} {y} {z}."
   unknown: "&cEsse tipo de veículo não existe mais neste servidor."
@@ -51,28 +314,34 @@ pickup:
   hint: "&7Agache e bata para recolher."
   owner: "&cSó o dono pode recolher."
 drive:
-  hint: "&7W A S D dirige · Espaço liga ou desliga a broca · F abre o painel · Shift sai"
+  hint: "&7W A S D dirige · Espaço liga ou desliga a ferramenta · F abre o painel · Shift desce"
   hint_boost: "&7Segure Ctrl para usar o nitro."
-  outside: "&cSuba no veículo para ligar a broca."
+  outside: "&cEntre no veículo para ligar a ferramenta."
   busy: "&cJá tem alguém dentro."
   denied: "&cEsse veículo não é seu."
   hud: "&e⚡ {energy} %  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
+  hint_arm: "&7O braço trabalha onde você olha."
+  heat: " &6♨ {heat}"
 status:
   idle: ""
-  "on": "&abroca ligada"
+  "on": "&aferramenta ligada"
   boost: "&6nitro"
-  digging: "&aperfurando"
+  digging: "&atrabalhando"
   stuck: "&cemperrada"
   no_energy: "&csem energia"
   full: "&ccompartimento cheio"
   protected: "&cárea protegida"
+  aim: "&eolhe para um bloco ao alcance"
+  filling: "&apreenchendo"
+  compacting: "&acompactando"
+  hot: "&cesfriando"
 module:
-  slot: "&cEsse módulo vai em outro espaço."
   no_slot: "&cEste veículo não tem esse espaço."
   size: "&cÉ grande demais para este veículo."
   required: "&cNão pode ficar sem ele: clique em outro para trocar."
   cargo: "&cEsvazie antes parte da carga."
   moving: "&cPare o veículo antes de trocar módulos."
+  kind: "&cEsta máquina não aceita esse tipo de ferramenta."
 menu:
   gone: "&cO veículo não está mais ao seu alcance."
   inventory_full: "&cSeu inventário está cheio."
@@ -81,7 +350,7 @@ menu:
     title: "&8{vehicle}"
   energy:
     name: "&eEnergia: &f{percent} %"
-    lore: "&7{stored} / {capacity} RE"
+    lore: "&7{stored} / {capacity} RE &8· &7Calor: &f{heat}/100"
   cargo:
     title: "&8Carga"
     closed: "&8Fechado: coloque um armazém maior"
@@ -95,6 +364,7 @@ menu:
     empty: "&7Sem módulo: &f{slot}"
     name: "&eMódulos"
     lore: "&7Clique para trocar."
+    none: "&8Esta máquina não tem encaixe: {slot}"
   modules_help:
     name: "&eMódulos"
     lore: "&7Clique em um módulo do seu inventário para colocá-lo."
@@ -105,15 +375,88 @@ menu:
     name: "&eVirar com A e D"
     lore: "&7Clique para virar com o olhar."
   drill_on:
-    name: "&eBroca: &aligada"
+    name: "&eFerramenta: &aligada"
     lore: "&7Clique ou Espaço para desligar."
   drill_off:
-    name: "&eBroca: &cdesligada"
+    name: "&eFerramenta: &cdesligada"
     lore: "&7Clique ou Espaço para ligar."
+  lights_auto:
+    name: "&eLuzes: &fautomáticas"
+    lore: "&7À noite e debaixo da terra. Clique: sempre ligadas."
+  lights_on:
+    name: "&eLuzes: &aligadas"
+    lore: "&7Clique para desligar."
+  lights_off:
+    name: "&eLuzes: &cdesligadas"
+    lore: "&7Clique para que liguem sozinhas."
+  scan:
+    name: "&eEscanear"
+    lore: "&7Procura minério por perto. Gasta {cost} RE."
+  scan_none:
+    name: "&7Sem scanner"
+    lore: "&7Coloque um no teto."
 command:
   description: "Seus veículos"
-  usage: "&cUso: &f/veiculos [lista | recuperar <id>]"
+  usage: "&cUso: &f/rpgvehicles [list | recover <id> | reload]"
   none: "&7Nenhum veículo."
   out: "&e{name} &8({id}) &7em &f{world} {x} {y} {z} &8· &a{percent} %"
   stored: "&e{name} &8({id}) &7guardado como item &8· &a{percent} %"
   recovered: "&aAqui está o item. Quem o colocar passa a ser o dono."
+  reloaded: "&aRecarregado: {vehicles} máquinas e {modules} módulos."
+  problem: "&cIgnorado {problem}"
+stat:
+  hardness: "&8▸ &7Dureza máxima: &f{value}"
+  rate: "&8▸ &7Blocos por segundo: &f{value}"
+  reach: "&8▸ &7Alcance extra: &f{value}"
+  slots: "&8▸ &7Pilhas extras: &f{value}"
+  battery: "&8▸ &7Energia extra: &f{value}"
+  solar: "&8▸ &7RE por tick ao sol: &f{value}"
+  burn: "&8▸ &7RE por peça de combustível: &f{value}"
+  cooling: "&8▸ &7Calor retirado por segundo: &f{value}"
+  light: "&8▸ &7Luz: &f{value}"
+  beam: "&8▸ &7Alcance da luz: &f{value}"
+  drain: "&8▸ &7RE por tick em uso: &f{value}"
+  scan: "&8▸ &7Raio: &f{value}"
+  scan-energy: "&8▸ &7RE por pulso: &f{value}"
+  scan-detail: "&8▸ &7Detalhe: &f{value}"
+  torches: "&8▸ &7Blocos entre tochas: &f{value}"
+  smelt: "&8▸ &7RE por peça fundida: &f{value}"
+  ram: "&8▸ &7Dano ao atropelar: &f{value}"
+  step: "&8▸ &7Degrau extra: &f{value}"
+  fortune: "&8▸ &7Fortuna: &f{value}"
+  speed: "&8▸ &7Velocidade: &f{value}"
+  acceleration: "&8▸ &7Aceleração: &f{value}"
+  turn: "&8▸ &7Giro: &f{value}"
+  work-speed: "&8▸ &7Velocidade trabalhando: &f{value}"
+  drive-energy: "&8▸ &7Gasto ao dirigir: &f{value}"
+  dig-rate: "&8▸ &7Rapidez ao trabalhar: &f{value}"
+  dig-energy: "&8▸ &7Gasto ao trabalhar: &f{value}"
+  heat: "&8▸ &7Calor ao escavar: &f{value}"
+  armor: "&8▸ &7Dano bloqueado: &f{value}"
+  in-place: "&8▸ &7Gira no lugar"
+  silk: "&8▸ &7Toque suave"
+  trash: "&8▸ &7Descarta o entulho"
+  beep: "&8▸ &7Avisa em marcha à ré"
+size:
+  small: "pequeno"
+  medium: "médio"
+  large: "grande"
+scan:
+  none: "&cEste veículo não tem scanner."
+  wait: "&eO scanner ainda está recarregando."
+  energy: "&cNão há energia para escanear."
+  nothing: "&7Nada em {radius} blocos."
+  title: "&eO scanner detecta:"
+  ore: "minério"
+  hit: "&7• &f{what}&7: {where}{height}{away}"
+  above: ", acima"
+  below: ", abaixo"
+  away: ", a uns {blocks} blocos"
+  way_0: "à frente"
+  way_1: "à frente à direita"
+  way_2: "à direita"
+  way_3: "atrás à direita"
+  way_4: "atrás"
+  way_5: "atrás à esquerda"
+  way_6: "à esquerda"
+  way_7: "à frente à esquerda"

@@ -1,0 +1,7 @@
+# light = nivel de luz (0 a 15); beam = hasta cuántos bloques alumbra; drain = RE por tick encendidas. El modelo encendido es el mismo con _on
+slot: lights_front
+size: small
+tier: 1
+stats: {light: 12, beam: 10, drain: 1}
+parts:
+  - {model: "rpgroll_vehicles:headlights_halogen", at: [0, 0, 0], spin: light}

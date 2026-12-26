@@ -1,12 +1,26 @@
-# Perforadora ligera. Medidas en bloques, velocidades en bloques por segundo y giro en grados por segundo.
+# Perforadora ligera. Medidas en bloques, velocidades en bloques por segundo y giro en grados por segundo
 tier: 1
 drive: {forward: 6.0, reverse: 2.5, acceleration: 4.0, turn: 90, energy: 4}
 size: {width: 1.44, height: 1.85, length: 2.34, seat: 0.42}
-# start = de dónde sale el taladro; reach = hasta dónde llega
+# start = de dónde sale la herramienta; reach = hasta dónde llega
 tunnel: {width: 2, height: 2, start: 1.05, reach: 2.4}
 battery: 200000
 storage: 18
-slots: {front: small, motion: small, boost: small, storage: small}
-default-modules: {front: drill_light, motion: wheels_light}
+cooling: 4
+slots:
+  front: {size: small, at: [0, 0.8, 0.97], scale: 1, accepts: [drill]}
+  motion: {size: small, at: [0, 0, 0], scale: 1, axles: [0.625, -0.625]}
+  engine: {size: small, at: [0, 1.05, -0.75], scale: 1}
+  battery: {size: small, at: [0, 1.25, -0.78], scale: 0.9}
+  boost: {size: small, at: [0, 0.9375, -0.6875], scale: 1}
+  cooling: {size: small, at: [0, 1.04, -1.04], scale: 0.9, yaw: 180}
+  storage: {size: small, at: [0, 0.875, -1.28125], scale: 1}
+  lights_front: {size: small, at: [0, 1, 1], scale: 1}
+  lights_rear: {size: small, at: [0, 0.62, -1.02], scale: 1, yaw: 180}
+  top: {size: small, at: [0, 1.72, -0.1], scale: 1}
+  side: {size: small, at: [0, 0.95, -0.1], scale: 1.37143}
+  chassis: {size: small, at: [0, 0.55, 0], scale: 1.37143}
+  accessory: {size: small, at: [0.3168, 1.72, -0.2], scale: 0.8}
+default-modules: {front: drill_light, motion: wheels_light, lights_front: headlights_halogen, lights_rear: taillights}
 body:
-  - {model: "rpgroll_vehicles:body_light", at: [0, 1.0, 0]}
+  - {model: "rpgroll_vehicles:body_light", at: [0, 1.0, 0], scale: 1}

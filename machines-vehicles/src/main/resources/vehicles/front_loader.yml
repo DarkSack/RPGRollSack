@@ -1,0 +1,23 @@
+tier: 2
+drive: {forward: 7.0, reverse: 5.0, acceleration: 4.0, turn: 80, energy: 8}
+size: {width: 2.3, height: 2.9, length: 3.6, seat: 1.12}
+battery: 400000
+storage: 27
+cooling: 15
+slots:
+  front: {size: medium, at: [0, 0, 1.85], scale: 1.1, accepts: [blade, loader, roller]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.5, axles: [1.15, -1.15]}
+  engine: {size: small, at: [0, 2, -1.35], scale: 1.4}
+  battery: {size: small, at: [0, 2, -1.3], scale: 1.26}
+  boost: {size: small, at: [0, 1.7, -1.3], scale: 1.4}
+  cooling: {size: small, at: [0, 1.99695, -1.87], scale: 1.26, yaw: 180}
+  storage: {size: medium, at: [0, 2.2, -1.45], scale: 1.4}
+  lights_front: {size: small, at: [0, 1.6, 1], scale: 1.4}
+  lights_rear: {size: small, at: [0, 1.5, -1.85], scale: 1.4, yaw: 180}
+  top: {size: small, at: [0, 2.78, -0.1], scale: 1.4}
+  side: {size: small, at: [0, 1.35, 0], scale: 1.90476}
+  chassis: {size: small, at: [0, 0.9, 0], scale: 1.90476}
+  accessory: {size: small, at: [0.44, 2.78, -0.2], scale: 1.12}
+default-modules: {front: bucket_loader, motion: wheels_offroad, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_loader", at: [0, 1.25, 0], scale: 2}

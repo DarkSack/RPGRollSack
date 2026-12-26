@@ -1,0 +1,10 @@
+# convert = en qué se convierte cada bloque del suelo que pisa
+slot: front
+size: medium
+tier: 1
+kind: roller
+work: {type: convert, width: 3, convert: {GRASS_BLOCK: DIRT_PATH, DIRT: DIRT_PATH, COARSE_DIRT: DIRT_PATH, ROOTED_DIRT: DIRT_PATH, MUD: PACKED_MUD, GRAVEL: COBBLESTONE}}
+stats: {rate: 14, work-speed: 0.7}
+parts:
+  - {model: "rpgroll_vehicles:roller_padfoot", at: [0, 0.875, 0.2], spin: wheel, radius: 0.875, scale: 2}
+  - {model: "rpgroll_vehicles:roller_yoke", at: [0, 0.875, 0.2], scale: 2}

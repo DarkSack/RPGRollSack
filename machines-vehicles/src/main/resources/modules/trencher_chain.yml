@@ -1,0 +1,9 @@
+# from = desde qué altura pica: -3 es una zanja de tres bloques de hondo
+slot: rear
+size: medium
+tier: 2
+kind: trencher
+work: {type: dig, width: 1, height: 3, from: -3}
+stats: {hardness: 3, rate: 10, work-speed: 0.35}
+parts:
+  - {model: "rpgroll_vehicles:trencher_chain", at: [0, 0, 0], spin: chain, scale: 3}

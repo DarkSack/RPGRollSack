@@ -3,7 +3,10 @@ package com.sack.rpgroll.vehicles;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sack.rpgroll.vehicles.def.Catalog;
+import com.sack.rpgroll.vehicles.def.ModuleDef;
 import com.sack.rpgroll.vehicles.def.Part;
+import com.sack.rpgroll.vehicles.def.SlotType;
+import com.sack.rpgroll.vehicles.def.Stats;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -40,14 +43,16 @@ class ResourcesTest {
     @Test void everyModelHasItsFiles() throws IOException {
         Catalog c = catalog();
         Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible", "menus/energy", "menus/cargo", "menus/modules", "menus/look_on",
-                "menus/look_off", "menus/drill_on", "menus/drill_off"));
-        models.addAll(List.of("menus/help", "menus/closed", "menus/empty_front", "menus/empty_motion", "menus/empty_boost", "menus/empty_storage"));
-        models.addAll(c.vehicles().keySet());
-        models.addAll(c.modules().keySet());
+                "menus/look_off", "menus/drill_on"));
+        models.addAll(List.of("menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none"));
+        for (SlotType t : SlotType.values()) models.add("menus/empty_" + t.key());
+        c.vehicles().values().forEach(v -> models.add(v.item().split(":")[1]));
+        c.modules().values().forEach(m -> models.add(m.item().split(":")[1]));
         c.vehicles().values().forEach(v -> v.body().forEach(p -> models.add(p.model().split(":")[1])));
         c.modules().values().forEach(m -> m.parts().forEach(p -> {
             models.add(p.model().split(":")[1]);
-            if (p.spin() == Part.Spin.TRACK) models.add(p.model().split(":")[1] + "_on");
+            if (List.of(Part.Spin.TRACK, Part.Spin.CHAIN, Part.Spin.LIGHT, Part.Spin.BRAKE).contains(p.spin())) models.add(p.model().split(":")[1] + "_on");
+            if (p.spin() == Part.Spin.BRAKE) models.add(p.model().split(":")[1] + "_brake");
         }));
         for (String id : models) {
             JsonObject item = JsonParser.parseString(Files.readString(PACK.resolve("items/" + id + ".json"))).getAsJsonObject();
@@ -64,7 +69,7 @@ class ResourcesTest {
         Set<String> es = keys("es");
         assertEquals(es, keys("en"));
         assertEquals(es, keys("pt_BR"));
-        Pattern literal = Pattern.compile("(?:lang|menus\\.lang\\(\\)|texts)\\.(?:raw|component)\\(\"([a-z_.]+)\"[,)]|lang\\.send\\(\\w+, \"([a-z_.]+)\"[,)]|return \"(place\\.[a-z_]+)\"|status = \"([a-z_]+)\"");
+        Pattern literal = Pattern.compile("(?:lang|menus\\.lang\\(\\)|texts)\\.(?:raw|component)\\(\"([a-z_.]+)\"[,)]|lang\\.send\\(\\w+, \"([a-z_.]+)\"[,)]|return \"((?:place|scan)\\.[a-z_]+)\"|status = \"([a-z_]+)\"");
         Pattern icon = Pattern.compile("icon\\(Material\\.\\w+, \"\\w+\", \"([a-z_]+)\"");
         try (var files = Files.walk(Path.of("src/main/java"))) {
             for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
@@ -79,9 +84,13 @@ class ResourcesTest {
             }
         }
         Catalog c = catalog();
-        c.vehicles().keySet().forEach(id -> assertTrue(es.contains("device." + id + ".name"), id));
+        c.vehicles().keySet().forEach(id -> assertTrue(es.contains("device." + id + ".name") && es.contains("device." + id + ".lore"), id));
+        for (SlotType t : SlotType.values()) assertTrue(es.contains("slot." + t.key()), t.key());
+        for (ModuleDef.Size z : ModuleDef.Size.values()) assertTrue(es.contains("size." + z.name().toLowerCase()), z.name());
+        Stats.KEYS.keySet().forEach(k -> assertTrue(es.contains("stat." + k), k));
+        for (int i = 0; i < 8; i++) assertTrue(es.contains("scan.way_" + i));
         c.modules().keySet().forEach(id -> assertTrue(es.contains("device." + id + ".name") && es.contains("device." + id + ".lore"), id));
-        for (String s : List.of("slot", "no_slot", "size")) assertTrue(es.contains("module." + s), s);
+        for (String s : List.of("kind", "no_slot", "size")) assertTrue(es.contains("module." + s), s);
     }
 
     @Test void everythingHasARecipe() {

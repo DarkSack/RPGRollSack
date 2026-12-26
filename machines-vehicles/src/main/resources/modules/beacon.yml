@@ -1,0 +1,7 @@
+slot: top
+size: small
+tier: 1
+stats: {light: 8, drain: 1}
+parts:
+  - {model: "rpgroll_vehicles:beacon_base", at: [0, 0.0625, 0]}
+  - {model: "rpgroll_vehicles:beacon_lamp", at: [0, 0.21875, 0], spin: radar}

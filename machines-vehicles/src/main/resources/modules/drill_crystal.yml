@@ -1,0 +1,9 @@
+# fortune = más mineral de cada mena
+slot: front
+size: small
+tier: 4
+kind: drill
+work: {type: dig}
+stats: {hardness: 50, rate: 12, dig-energy: 2, fortune: 2, reach: 0.6}
+parts:
+  - {model: "rpgroll_vehicles:drill_crystal", at: [0, 0, 0.8125], spin: drill}

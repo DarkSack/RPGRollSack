@@ -1,0 +1,8 @@
+slot: tool
+size: medium
+tier: 3
+kind: head
+work: {type: head, width: 3, height: 2}
+stats: {hardness: 5, rate: 16, dig-energy: 1.2}
+parts:
+  - {model: "rpgroll_vehicles:bucket_rock", at: [0, 0, 0.35], spin: bucket, scale: 2}

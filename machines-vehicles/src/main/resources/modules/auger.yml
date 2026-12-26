@@ -1,0 +1,9 @@
+# un pozo recto de seis bloques
+slot: tool
+size: medium
+tier: 2
+kind: head
+work: {type: head, width: 1, height: 6}
+stats: {hardness: 3, rate: 10}
+parts:
+  - {model: "rpgroll_vehicles:auger", at: [0, 0, 0.35], spin: bucket, scale: 2}

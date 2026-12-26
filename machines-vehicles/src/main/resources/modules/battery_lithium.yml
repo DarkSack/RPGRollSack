@@ -1,0 +1,7 @@
+# battery = RE de más. Al quitarla se pierde la carga que ya no quepa
+slot: battery
+size: small
+tier: 1
+stats: {battery: 200000}
+parts:
+  - {model: "rpgroll_vehicles:battery_lithium", at: [0, 0, 0]}

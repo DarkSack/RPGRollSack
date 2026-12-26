@@ -1,0 +1,7 @@
+# cooling = calor que quita por segundo. Picar calienta tanto como bloques por segundo saque la herramienta
+slot: cooling
+size: small
+tier: 1
+stats: {cooling: 4}
+parts:
+  - {model: "rpgroll_vehicles:radiator", at: [0, 0, 0]}

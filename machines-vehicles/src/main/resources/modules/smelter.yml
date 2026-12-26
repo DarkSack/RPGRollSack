@@ -1,0 +1,8 @@
+# smelt = RE por pieza; items = lo que funde al entrar en la bodega
+slot: accessory
+size: small
+tier: 3
+stats: {smelt: 400}
+items: [RAW_IRON, RAW_GOLD, RAW_COPPER, ANCIENT_DEBRIS, SAND, RED_SAND, CLAY_BALL]
+parts:
+  - {model: "rpgroll_vehicles:smelter", at: [0, 0, 0]}

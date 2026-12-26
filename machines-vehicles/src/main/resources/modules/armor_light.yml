@@ -1,0 +1,7 @@
+# armor = parte del daño que no le llega al piloto (0.25 = una cuarta parte)
+slot: side
+size: small
+tier: 2
+stats: {armor: 0.25}
+parts:
+  - {model: "rpgroll_vehicles:armor_light", at: [0, 0, 0]}

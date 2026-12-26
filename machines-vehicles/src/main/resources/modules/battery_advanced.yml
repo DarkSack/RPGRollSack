@@ -1,0 +1,6 @@
+slot: battery
+size: small
+tier: 3
+stats: {battery: 2000000}
+parts:
+  - {model: "rpgroll_vehicles:battery_advanced", at: [0, 0, 0]}

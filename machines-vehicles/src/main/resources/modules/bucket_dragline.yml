@@ -1,0 +1,8 @@
+slot: tool
+size: large
+tier: 3
+kind: dragline
+work: {type: head, width: 4, height: 2, only: [GRASS_BLOCK, DIRT, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, DIRT_PATH, FARMLAND, MUD, CLAY, GRAVEL, SAND, RED_SAND, SOUL_SAND, SOUL_SOIL, SNOW, SNOW_BLOCK, STONE, COBBLESTONE, ANDESITE, DIORITE, GRANITE, DEEPSLATE, TUFF, SANDSTONE, RED_SANDSTONE, "#coal_ores", "#iron_ores", "#copper_ores"]}
+stats: {hardness: 3, rate: 22}
+parts:
+  - {model: "rpgroll_vehicles:bucket_dragline", at: [0, 0, 0.35], spin: bucket, scale: 2}

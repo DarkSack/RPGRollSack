@@ -1,0 +1,8 @@
+# burn = RE por pieza; items = lo que quema de la bodega
+slot: engine
+size: small
+tier: 2
+stats: {acceleration: 1.2, burn: 32000, heat: 1.1}
+items: [COAL, CHARCOAL]
+parts:
+  - {model: "rpgroll_vehicles:engine_diesel", at: [0, 0, 0]}

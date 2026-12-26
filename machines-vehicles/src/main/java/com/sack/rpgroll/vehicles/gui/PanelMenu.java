@@ -7,17 +7,20 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-/** El panel: energía, bodega, módulos, cómo gira y el taladro. */
+/** El panel: energía, luces, bodega, módulos, escáner, cómo gira y la herramienta. */
 public final class PanelMenu extends VehicleMenu {
-    static final int ENERGY = 10, CARGO = 12, MODULES = 13, LOOK = 15, DRILL = 16;
+    static final int ENERGY = 10, LIGHTS = 11, CARGO = 12, MODULES = 13, SCAN = 14, LOOK = 15, DRILL = 16;
 
     public PanelMenu(Player player, Vehicle v, Menus menus) {
         super(player, v, menus, "panel", 27);
     }
 
     @Override void paint() {
-        setItem(ENERGY, icon(Material.REDSTONE, "energy", "energy", "stored", UtilitiesItems.number(v.energy), "capacity", UtilitiesItems.number(v.def.battery()),
-                "percent", v.energy * 100 / v.def.battery()));
+        setItem(ENERGY, icon(Material.REDSTONE, "energy", "energy", "stored", UtilitiesItems.number(v.energy), "capacity", UtilitiesItems.number(v.battery()),
+                "percent", v.energy * 100 / v.battery(), "heat", Math.round(v.heat)));
+        setItem(LIGHTS, v.option(Vehicle.LIGHTS_ON) ? icon(Material.GLOWSTONE_DUST, "lights_on", "lights_on") : v.option(Vehicle.LIGHTS_OFF) ? icon(Material.GUNPOWDER, "lights_off", "lights_off")
+                : icon(Material.DAYLIGHT_DETECTOR, "lights_auto", "lights_auto"));
+        setItem(SCAN, v.stats().has("scan") ? icon(Material.ECHO_SHARD, "scan", "scan", "cost", UtilitiesItems.number((long) v.stats().sum("scan-energy"))) : icon(Material.GRAY_DYE, "scan_none", "scan_none"));
         setItem(CARGO, icon(Material.CHEST, "cargo", "cargo", "used", v.cargoUsed(), "size", v.cargo().size()));
         setItem(MODULES, icon(Material.SMITHING_TABLE, "modules", "modules"));
         setItem(LOOK, v.option(Vehicle.LOOK) ? icon(Material.ENDER_EYE, "look_on", "look_on") : icon(Material.COMPASS, "look_off", "look_off"));
@@ -35,6 +38,22 @@ public final class PanelMenu extends VehicleMenu {
                 }
                 menus.service().toggleDrill(v);
                 paint();
+            }
+            case LIGHTS -> { // solas, siempre, nunca
+                int now = v.options & (Vehicle.LIGHTS_ON | Vehicle.LIGHTS_OFF);
+                v.options = v.options & ~(Vehicle.LIGHTS_ON | Vehicle.LIGHTS_OFF) | (now == 0 ? Vehicle.LIGHTS_ON : now == Vehicle.LIGHTS_ON ? Vehicle.LIGHTS_OFF : 0);
+                menus.service().changed(v);
+                player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
+                paint();
+            }
+            case SCAN -> {
+                String no = menus.service().scanner().start(v, player, org.bukkit.Bukkit.getCurrentTick());
+                if (no != null) {
+                    lang.send(player, no);
+                    return;
+                }
+                menus.service().changed(v);
+                close();
             }
             case LOOK -> {
                 v.options ^= Vehicle.LOOK;

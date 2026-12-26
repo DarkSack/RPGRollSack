@@ -1,0 +1,23 @@
+tier: 1
+drive: {forward: 4.0, reverse: 4.0, acceleration: 3.0, turn: 70, energy: 6}
+size: {width: 2.1, height: 2.7, length: 3.2, seat: 0.92}
+battery: 250000
+storage: 9
+cooling: 10
+slots:
+  front: {size: medium, at: [0, 0, 1.05], scale: 0.95, accepts: [roller, blade]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.35, accepts: [wheels], axles: [-0.9]}
+  engine: {size: small, at: [0, 1.8, -1.15], scale: 1.3}
+  battery: {size: small, at: [0, 1.8, -1.1], scale: 1.17}
+  boost: {size: small, at: [0, 1.5, -1.1], scale: 1.3}
+  cooling: {size: small, at: [0, 1.77887, -1.64], scale: 1.17, yaw: 180}
+  storage: {size: medium, at: [0, 1.95, -1.2], scale: 1.3}
+  lights_front: {size: small, at: [0, 1.75, 0.75], scale: 1.3}
+  lights_rear: {size: small, at: [0, 1.3, -1.62], scale: 1.3, yaw: 180}
+  top: {size: small, at: [0, 2.6, 0.1], scale: 1.3}
+  side: {size: small, at: [0, 1.2, -0.8], scale: 1.80952}
+  chassis: {size: small, at: [0, 0.8, 0], scale: 1.80952}
+  accessory: {size: small, at: [0.418, 2.6, 0], scale: 1.04}
+default-modules: {front: roller_padfoot, motion: wheels_light, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_compactor", at: [0, 1.25, 0], scale: 2}

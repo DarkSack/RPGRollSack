@@ -1,0 +1,9 @@
+# silk = saca cada bloque entero, como Toque de seda
+slot: front
+size: small
+tier: 2
+kind: drill
+work: {type: dig}
+stats: {hardness: 5, rate: 4, dig-energy: 1.6, silk: 1}
+parts:
+  - {model: "rpgroll_vehicles:drill_precision", at: [0, 0, 0.625], spin: drill}

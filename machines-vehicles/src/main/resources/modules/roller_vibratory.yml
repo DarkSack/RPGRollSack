@@ -1,0 +1,9 @@
+slot: front
+size: medium
+tier: 2
+kind: roller
+work: {type: convert, width: 5, convert: {GRASS_BLOCK: DIRT_PATH, DIRT: DIRT_PATH, COARSE_DIRT: DIRT_PATH, ROOTED_DIRT: DIRT_PATH, MUD: PACKED_MUD, GRAVEL: COBBLESTONE}}
+stats: {rate: 30, work-speed: 0.8}
+parts:
+  - {model: "rpgroll_vehicles:roller_vibratory", at: [0, 0.875, 0.2], spin: wheel, radius: 0.875, scale: 2}
+  - {model: "rpgroll_vehicles:roller_yoke", at: [0, 0.875, 0.2], scale: 2}

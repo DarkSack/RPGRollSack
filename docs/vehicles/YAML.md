@@ -1,0 +1,81 @@
+# Editar y crear máquinas y módulos
+
+Todo está en `plugins/RPGRoll-Vehicles/`: una máquina por archivo en `vehicles/` y un módulo por archivo en `modules/`. El nombre del archivo
+es su id (`a-z`, `0-9` y `_`).
+
+- **Cambiar algo:** edita el archivo y usa `/rpgvehicles reload`. Baja a quien esté conduciendo; las máquinas puestas siguen en su sitio con
+  sus módulos, su energía y su bodega.
+- **Quitar algo:** `enabled: false`. No borres el archivo: los que trae el plugin se vuelven a crear al arrancar.
+- **Si un archivo está mal,** se omite solo ese, y la recarga y la consola dicen cuál y por qué.
+- **Para que se pueda fabricar,** añade su receta en `recipes.yml`. Sin receta se da con `/rpgu give <jugador> <id>`.
+
+## Un módulo nuevo
+
+```yaml
+# modules/mi_motor.yml
+slot: engine            # la ranura donde va
+size: small             # small, medium o large: cabe en ranuras de su tamaño o mayores
+tier: 2                 # 1 a 5
+name: {es: Motor de carreras, en: Racing engine}   # o un solo texto para todos los idiomas
+lore: Corre mucho y gasta más
+item: "rpgroll_vehicles:engine_turbo"              # modelo del ítem; sin esto, rpgroll_vehicles:<id>
+stats: {speed: 1.5, drive-energy: 2}
+parts:                                             # lo que se ve en la máquina; puede faltar
+  - {model: "rpgroll_vehicles:engine_turbo", at: [0, 0, 0]}
+```
+
+Ranuras: `front`, `rear`, `tool` (cabezal del brazo), `engine`, `battery`, `motion`, `boost`, `cooling`, `storage`, `lights_front`,
+`lights_rear`, `top`, `side`, `chassis`, `accessory`.
+
+### stats
+
+| Se suman | Qué es |
+|---|---|
+| `hardness`, `rate` | Dureza máxima y bloques por segundo. Solo en la herramienta |
+| `reach`, `step` | Bloques de más de alcance y de escalón |
+| `slots`, `battery` | Pilas de bodega y RE de más |
+| `cooling` | Calor que quita por segundo |
+| `solar`, `burn`, `smelt` | RE por tick al sol; RE por pieza que quema; RE que cuesta fundir una pieza (las piezas, en `items`) |
+| `light`, `beam`, `drain` | Fuerza de la luz (0 a 15), hasta dónde llega y RE por tick en uso |
+| `scan`, `scan-energy`, `scan-detail` | Radio (hasta 32), RE por pulso y detalle: 1 dirección, 2 qué mineral y altura, 3 distancia |
+| `torches`, `ram`, `fortune` | Bloques entre antorchas, daño al embestir y nivel de fortuna |
+
+| Se multiplican (1 = igual) | |
+|---|---|
+| `speed`, `acceleration`, `turn`, `drive-energy` | Conducir |
+| `work-speed` | Velocidad con la herramienta encendida |
+| `dig-rate`, `dig-energy`, `heat` | Rapidez, gasto y calor al trabajar |
+
+`armor` es la parte del daño que para (0.3 = 30 %, tope 80 % entre todos). `in-place`, `silk`, `trash` y `beep` se activan con 1. Los números de
+un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_vision: 1}` da pociones al piloto.
+
+### work: lo que hace una herramienta
+
+| `type` | Ranura | Qué hace | Opciones |
+|---|---|---|---|
+| `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill` |
+| `arm` | `front`, `rear` | Un brazo que apunta donde se mira; necesita un cabezal | `boom`, `stick` (largos en bloques), `cable` |
+| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only` |
+| `convert` | `front`, `rear` | Cambia el suelo que pisa | `width`, `convert: {DIRT: DIRT_PATH}` |
+
+`only` es la lista de lo que toca: nombres de bloque o etiquetas del juego con `#`, como `"#minecraft:logs"`. Sin ella, todo lo que pueda romper. `fill: true`
+tapa además los huecos del suelo con lo de `only` que lleve en la bodega.
+
+## Una máquina nueva
+
+Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloques por segundo y el giro en grados por segundo.
+
+- `drive: {forward, reverse, acceleration, turn, energy}` — `energy` son RE por tick al andar.
+- `size: {width, height, length, seat}` — lo que choca, y la altura del asiento.
+- `tunnel: {width, height, start, reach}` — lo que abre por defecto y desde dónde. Puede faltar.
+- `battery`, `storage` (pilas), `cooling` (calor que quita sin módulos; 100 de calor la para).
+- `turret: true` — la cabina gira con el brazo, menos el tren de rodaje y las piezas con `fixed: true`.
+- `slots` — cada ranura con `size`, `at: [x, y, z]`, `scale`, `yaw`, y `accepts` si solo admite ciertos `kind`. En `motion`, `axles` son los ejes.
+  Una ranura que no pongas no existe en esa máquina. `motion` es obligatoria.
+- `default-modules` — con lo que sale de fábrica. Obligatorio para `motion` y para cada herramienta.
+- `body` — las piezas de la carrocería.
+
+`spin` mueve una pieza: `wheel`, `drill`, `track`, `chain`, `fan`, `radar`, `boom`, `stick`, `bucket`, `light` y `brake`. `track`, `chain`, `light` y
+`brake` usan también el modelo `<modelo>_on`, y `brake` el `<modelo>_brake`.
+
+Un modelo propio va en el paquete de recursos del servidor; aquí se pone su nombre, como `"mipaquete:mi_pieza"`.

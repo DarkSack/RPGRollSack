@@ -25,7 +25,7 @@ public final class DriveMath {
     /** Grados que gira este tick para mirar hacia {@code to}; marcha atrás no invierte el giro. */
     public static double turnTo(double speed, float yaw, float to, double degrees, boolean inPlace) {
         double most = Math.abs(turn(speed, 1, degrees, inPlace));
-        double off = ((to - yaw) % 360 + 540) % 360 - 180;
+        double off = ArmMath.off(yaw, to);
         return Math.clamp(off * .35, -most, most);
     }
 }

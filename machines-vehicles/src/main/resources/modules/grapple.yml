@@ -1,0 +1,8 @@
+slot: tool
+size: medium
+tier: 2
+kind: head
+work: {type: head, width: 3, height: 4, only: ["#logs", "#leaves", VINE, BAMBOO]}
+stats: {hardness: 3, rate: 16}
+parts:
+  - {model: "rpgroll_vehicles:grapple", at: [0, 0, 0.35], spin: bucket, scale: 2}

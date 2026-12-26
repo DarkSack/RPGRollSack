@@ -96,7 +96,8 @@ final class VehicleListener implements Listener {
         Location hit = e.getInteractionPoint() == null ? on.getLocation() : e.getInteractionPoint();
         Block floor = e.getBlockFace() == BlockFace.UP ? on : on.getRelative(e.getBlockFace()).getRelative(BlockFace.DOWN);
         // En el borde entre bloques y mirando recto: así el túnel sale de dos justos
-        double x = Math.round(hit.getX()), z = Math.round(hit.getZ()), y = floor.getY() + 1;
+        boolean odd = def.tunnelWidth() % 2 == 1; // un ancho impar se centra en el bloque
+        double x = odd ? Math.floor(hit.getX()) + .5 : Math.round(hit.getX()), z = odd ? Math.floor(hit.getZ()) + .5 : Math.round(hit.getZ()), y = floor.getY() + 1;
         float yaw = Math.round(p.getYaw() / 90) * 90;
         World w = p.getWorld();
         if (v == null) {
@@ -145,7 +146,7 @@ final class VehicleListener implements Listener {
         List<Block> out = new ArrayList<>();
         int r = (int) Math.ceil(def.length() / 2);
         for (int dx = -r; dx < r; dx++) for (int dz = -r; dz < r; dz++) for (int dy = 0; dy < Math.ceil(def.height()); dy++) {
-            out.add(w.getBlockAt((int) x + dx, (int) y + dy, (int) z + dz));
+            out.add(w.getBlockAt((int) Math.floor(x) + dx, (int) y + dy, (int) Math.floor(z) + dz));
         }
         return out;
     }
@@ -164,6 +165,7 @@ final class VehicleListener implements Listener {
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
+            if (v.armSlot() != null) lang.send(p, "drive.hint_arm");
             if (v.module(SlotType.BOOST) != null) lang.send(p, "drive.hint_boost");
         } else if (v.body.pilot() != p) {
             lang.send(p, "drive.busy");
@@ -247,6 +249,14 @@ final class VehicleListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
         if (!(e instanceof MachineBreakEvent) && service.ridden(e.getPlayer()) != null) e.setCancelled(true);
+    }
+
+    /** El blindaje protege a quien va dentro. */
+    @EventHandler(ignoreCancelled = true)
+    public void onHurt(org.bukkit.event.entity.EntityDamageEvent e) {
+        Vehicle v = e.getEntity() instanceof Player p ? service.ridden(p) : null;
+        double armor = v == null ? 0 : Math.min(.8, v.stats().sum("armor"));
+        if (armor > 0) e.setDamage(e.getDamage() * (1 - armor));
     }
 
     // --- El piloto se va ---

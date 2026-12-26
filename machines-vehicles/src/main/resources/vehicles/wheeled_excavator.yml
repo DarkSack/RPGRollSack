@@ -1,0 +1,27 @@
+tier: 2
+drive: {forward: 8.0, reverse: 5.0, acceleration: 5.0, turn: 80, energy: 9}
+size: {width: 2.3, height: 3.1, length: 3.3, seat: 1.52}
+battery: 500000
+storage: 27
+cooling: 11
+# todo gira hacia donde trabaja el brazo menos el tren de rodaje y lo que lleve fixed: true
+turret: true
+slots:
+  front: {size: medium, at: [0.72, 1.6, 0.75], scale: 1, accepts: [arm]}
+  tool: {size: medium, at: [0, 0, 0], scale: 1, accepts: [head]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.35, axles: [1.05, -1.05]}
+  engine: {size: small, at: [0, 2.45, -1], scale: 1.4}
+  battery: {size: small, at: [0, 2.35, -1.3], scale: 1.26}
+  boost: {size: small, at: [0, 2.05, -1.3], scale: 1.4}
+  cooling: {size: small, at: [0, 2.29695, -1.74], scale: 1.26, yaw: 180}
+  storage: {size: medium, at: [0, 2.45, -1.45], scale: 1.4}
+  lights_front: {size: small, at: [0, 1.55, 0.95], scale: 1.4}
+  lights_rear: {size: small, at: [0, 1.8, -1.72], scale: 1.4, yaw: 180}
+  top: {size: small, at: [0, 3.13, 0.12], scale: 1.4}
+  side: {size: small, at: [0, 1.85, -0.75], scale: 2.19048}
+  chassis: {size: small, at: [0, 0.8, 0], scale: 2.19048}
+  accessory: {size: small, at: [0.506, 3.13, 0.02], scale: 1.12}
+default-modules: {front: arm_standard, tool: bucket_standard, motion: wheels_offroad, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:carriage_long", at: [0, 0.95, 0], scale: 2, fixed: true}
+  - {model: "rpgroll_vehicles:body_wheeled", at: [0, 2.0, 0], scale: 2}

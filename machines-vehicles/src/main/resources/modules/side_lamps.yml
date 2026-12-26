@@ -1,0 +1,6 @@
+slot: side
+size: small
+tier: 2
+stats: {light: 13, drain: 2}
+parts:
+  - {model: "rpgroll_vehicles:side_lamps", at: [0, 0, 0], spin: light}

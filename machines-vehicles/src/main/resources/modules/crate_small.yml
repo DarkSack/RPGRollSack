@@ -4,4 +4,4 @@ size: small
 tier: 1
 stats: {slots: 9}
 parts:
-  - {model: "rpgroll_vehicles:crate_small", at: [0, 0.875, -1.28125]}
+  - {model: "rpgroll_vehicles:crate_small", at: [0, 0, 0]}

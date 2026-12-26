@@ -1,0 +1,7 @@
+# heat = multiplica lo que calienta picar
+slot: accessory
+size: small
+tier: 2
+stats: {heat: 0.7, dig-energy: 0.85}
+parts:
+  - {model: "rpgroll_vehicles:lubricator", at: [0, 0, 0]}

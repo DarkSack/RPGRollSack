@@ -1,11 +1,14 @@
 package com.sack.rpgroll.vehicles.vehicle;
 
+import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.utilities.device.ChunkKey;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.vehicles.def.Catalog;
+import com.sack.rpgroll.vehicles.def.ModuleDef;
 import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.VehicleDef;
+import com.sack.rpgroll.vehicles.def.Work;
 import com.sack.rpgroll.vehicles.drive.Mover;
 import com.sack.rpgroll.vehicles.store.ChunkDug;
 import com.sack.rpgroll.vehicles.store.DugLog;
@@ -46,6 +49,10 @@ public final class VehicleService {
     private final UtilitiesApi api;
     private final Logger log;
     private final Digger digger;
+    private final Groundwork groundwork = new Groundwork(this);
+    private final Lamps lamps = new Lamps();
+    private final Extras extras = new Extras(this);
+    private final Scanner scanner;
     private final VehicleStore store;
     private final DugLog dugLog;
     private final int perVehicle, perServer;
@@ -56,13 +63,14 @@ public final class VehicleService {
     private final Set<ChunkKey> settled = new HashSet<>();
     private List<Vehicle> out = new ArrayList<>();
     private int age, turn;
+    private boolean urgent;
 
     // Para la prueba de carga
     private final long[] cost = new long[1200];
     private int costs;
 
     public VehicleService(UtilitiesApi api, Catalog catalog, VehicleStore.Loaded loaded, Set<Material> deny, int perVehicle, int perServer,
-            BiConsumer<Player, Vehicle> hud, Logger log) {
+            BiConsumer<Player, Vehicle> hud, LangManager lang, Logger log) {
         this.api = api;
         this.log = log;
         this.perVehicle = perVehicle;
@@ -70,8 +78,13 @@ public final class VehicleService {
         this.hud = hud;
         this.dugLog = loaded.dug();
         this.digger = new Digger(this, deny);
+        this.scanner = new Scanner(lang);
         this.store = new VehicleStore(api.storage(), dugLog, this::snapshot);
-        for (VehicleRow r : loaded.vehicles()) {
+        read(loaded.vehicles(), catalog);
+    }
+
+    private void read(List<VehicleRow> rows, Catalog catalog) {
+        for (VehicleRow r : rows) {
             VehicleDef def = catalog.vehicles().get(r.type());
             if (def == null) {
                 unknown.put(r.id(), r);
@@ -83,7 +96,18 @@ public final class VehicleService {
         relist();
     }
 
+    /** Vuelve a montar todos con lo que digan ahora los archivos. Quien fuera dentro se baja. */
+    public void reload(Catalog catalog) {
+        removeBodies();
+        List<VehicleRow> rows = new ArrayList<>(unknown.values());
+        for (Vehicle v : vehicles.values()) if (!v.auto) rows.add(v.row());
+        vehicles.clear();
+        unknown.clear();
+        read(rows, catalog);
+    }
+
     public Digger digger() { return digger; }
+    public Scanner scanner() { return scanner; }
     public VehicleStore store() { return store; }
     public Collection<Vehicle> all() { return Collections.unmodifiableCollection(vehicles.values()); }
     public Vehicle byId(UUID id) { return vehicles.get(id); }
@@ -123,6 +147,7 @@ public final class VehicleService {
     /** Lo quita del mundo; con todo dentro, pasa a su ítem. */
     public void pickUp(Vehicle v) {
         digger.stop(v);
+        lamps.off(v);
         if (v.body != null) v.body.remove();
         v.body = null;
         v.world = null;
@@ -134,9 +159,16 @@ public final class VehicleService {
     public void discard(Vehicle v) {
         if (!v.auto) throw new IllegalStateException("solo los de prueba");
         digger.stop(v);
+        lamps.off(v);
         if (v.body != null) v.body.remove();
         vehicles.remove(v.id);
         relist();
+    }
+
+    /** Un bloque pasó de su bodega al mundo: se guarda enseguida, para que un corte no lo deje en los dos sitios. */
+    void placed(Vehicle v) {
+        changed(v);
+        urgent = true;
     }
 
     public void changed(Vehicle v) {
@@ -163,6 +195,7 @@ public final class VehicleService {
     public void removeBodies() {
         for (Vehicle v : out) {
             digger.stop(v);
+            lamps.off(v);
             if (v.body != null) v.body.remove();
             v.body = null;
         }
@@ -185,8 +218,12 @@ public final class VehicleService {
                 v.awake = false;
             }
         }
+        scanner.tick();
         cost[costs++ % cost.length] = System.nanoTime() - t;
-        if (age % SAVE_EVERY == 0 && store.pending()) api.storage().flush();
+        if (age % SAVE_EVERY == 0 && store.pending() || urgent && age % 4 == 0) {
+            urgent = false;
+            api.storage().flush();
+        }
         if (age % PURGE_EVERY == 0) {
             store.purge(System.currentTimeMillis(), WORLD_SAVED, Bukkit.getWorlds().stream().filter(World::isAutoSave).map(World::getName).toList())
                     .whenComplete((ok, e) -> { if (e != null) log.warning("No se pudo limpiar mv_dug: " + e.getMessage()); });
@@ -205,39 +242,65 @@ public final class VehicleService {
         World w = v.body.root().getWorld();
         Player pilot = v.auto ? Bukkit.getPlayer(v.owner) : v.body.pilot();
         if (pilot == null) v.drill = false;
+        cool(w, v, phase);
         if (pilot == null && !v.awake) {
             if (phase % 20 == 0 && !Mover.supported(w, v)) v.awake = true; // le quitaron el suelo
+            if (phase % 100 == 0) extras.sun(w, v, 100);
             return 0;
         }
         v.awake = true;
         Input in = pilot == null || v.auto ? null : pilot.getCurrentInput();
         int throttle = v.auto ? pilot == null ? 0 : 1 : in == null ? 0 : (in.isForward() ? 1 : 0) - (in.isBackward() ? 1 : 0);
         int steer = in == null ? 0 : (in.isRight() ? 1 : 0) - (in.isLeft() ? 1 : 0);
-        boolean on = v.auto || v.drill;
-        if (throttle != 0 && v.energy < v.def.driveEnergy()) throttle = 0;
-        long nitro = (long) v.stat(SlotType.BOOST, "energy", 0);
+        SlotType tool = v.working(pilot == null || v.auto ? v.yaw : pilot.getYaw());
+        Work work = tool == null ? null : v.module(tool).work();
+        boolean on = pilot != null && work != null && (v.auto || v.drill);
+        long drive = v.driveEnergy();
+        if (throttle != 0 && v.energy < drive || throttle > 0 && on && v.behind) throttle = 0;
+        v.behind = false;
+        long nitro = (long) v.stat(SlotType.BOOST, "drain", 0);
         boolean before = v.boost;
-        v.boost = in != null && in.isSprint() && throttle > 0 && v.module(SlotType.BOOST) != null && v.energy >= v.def.driveEnergy() + nitro;
+        v.boost = in != null && in.isSprint() && throttle > 0 && v.module(SlotType.BOOST) != null && v.energy >= drive + nitro;
         double ox = v.x, oy = v.y, oz = v.z;
         long energy = v.energy;
         float yaw = v.yaw;
-        double moved = Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null ? pilot.getYaw() : Float.NaN);
-        if (throttle != 0) v.energy -= v.def.driveEnergy();
+        double was = Math.abs(v.speed);
+        // Nivelando, el escalón se quita: no se sube
+        double moved = Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null ? pilot.getYaw() : Float.NaN, on && work.fill() ? 0 : 1 + v.stats().sum("step"));
+        if (throttle != 0) v.energy -= drive;
         if (v.boost && moved > .02) { // contra una pared no gasta
             v.energy -= nitro;
             flames(w, v, !before);
         }
+        v.braking = pilot != null && (v.speed < 0 || Math.abs(v.speed) < was - .02);
+        lights(w, v, pilot, phase);
         int broken = 0;
-        if (on && pilot != null && throttle >= 0) { // marcha atrás no pica
-            broken = digger.dig(w, v, pilot, phase, allowed);
-        } else {
+        boolean arm = on && work.type() == Work.Type.ARM;
+        if (arm) digger.aim(w, v, pilot); else v.aim = null;
+        if (!on || !arm && work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 && throttle < 0) { // marcha atrás no pica
             digger.stop(v);
-            v.status = v.energy < v.def.driveEnergy() ? "no_energy" : on ? "on" : v.boost ? "boost" : "idle";
+            v.status = v.energy < drive ? "no_energy" : on ? "on" : v.boost ? "boost" : "idle";
+        } else if (v.overheated) {
+            digger.stop(v);
+            v.status = "hot";
+        } else {
+            if (arm && !v.body.aimed()) {
+                digger.stop(v);
+                v.status = v.aim == null ? "aim" : "on";
+            } else if (work.type() != Work.Type.CONVERT) {
+                broken = digger.dig(w, v, pilot, tool, phase, allowed);
+            } else {
+                v.status = "on";
+            }
+            if (v.status.equals("on") && (work.fill() || work.type() == Work.Type.CONVERT)) broken += groundwork.work(w, v, pilot, tool, phase, allowed - broken);
+            if (arm && v.aim != null && phase % 3 == 0) outline(w, v, pilot);
         }
         v.body.follow(Mover.slope(w, v));
-        v.body.animate(moved, on && (v.status.equals("digging") || v.status.equals("on")));
+        v.body.animate(moved, on && WORKING.contains(v.status), pilot != null);
+        if (pilot != null && !v.auto) extras.tick(w, v, pilot, phase, moved);
         if (v.auto) {
-            v.energy = v.def.battery();
+            v.energy = v.battery();
+            v.heat = 0;
             if (v.cargoUsed() >= v.cargo().size() - 2) for (int i = 0; i < v.cargo().size(); i++) v.cargo().extract(i, 99, false);
         }
         if (ox != v.x || oy != v.y || oz != v.z || yaw != v.yaw || energy != v.energy) {
@@ -255,7 +318,62 @@ public final class VehicleService {
         return broken;
     }
 
-    /** Enciende o apaga el taladro. */
+    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting");
+
+    /** Se enfría siempre, también aparcado. */
+    private static void cool(World w, Vehicle v, int phase) {
+        if (v.heat <= 0) return;
+        if (v.heat >= 100) v.overheated = true;
+        v.heat = Math.clamp(v.heat - v.cooling() / 20, 0, 100);
+        if (v.heat <= Vehicle.COOLED) v.overheated = false;
+        if (v.heat >= Vehicle.WARM && phase % 8 == 0) w.spawnParticle(Particle.SMOKE, v.x, v.y + v.def.height() * .8, v.z, 4, .3, .2, .3, .02);
+    }
+
+    /** Solas se encienden de noche y bajo tierra; el panel las deja fijas. Sin nadie dentro, apagadas. */
+    private void lights(World w, Vehicle v, Player pilot, int phase) {
+        double drain = 0;
+        boolean any = false;
+        for (ModuleDef m : v.fitted()) {
+            if (m.stat("light", 0) <= 0) continue;
+            any = true;
+            drain += m.stat("drain", 0);
+        }
+        boolean on = v.lit;
+        if (pilot == null || !any || v.option(Vehicle.LIGHTS_OFF) || v.energy < drain) on = false;
+        else if (v.option(Vehicle.LIGHTS_ON)) on = true;
+        else if (phase % 10 == 0) {
+            Block b = w.getBlockAt((int) Math.floor(v.x), Math.clamp((int) Math.floor(v.y + v.def.height() + .5), w.getMinHeight(), w.getMaxHeight() - 1), (int) Math.floor(v.z));
+            on = b.getLightFromSky() < 8 || !w.isDayTime();
+        }
+        if (on) v.energy -= (long) drain;
+        if (on != v.lit) w.playSound(v.body.root().getLocation(), Sound.BLOCK_LEVER_CLICK, .4f, 1.6f);
+        v.lit = on;
+        if (!on) lamps.off(v);
+        else if (phase % 2 == 0) lamps.update(w, v, phase % 20 == 0);
+    }
+
+    /** Las esquinas de lo que va a sacar el cucharón, solo para el piloto. */
+    private static void outline(World w, Vehicle v, Player pilot) {
+        ModuleDef head = v.module(SlotType.TOOL);
+        List<Block> cells = head == null ? List.of() : Digger.volume(w, v, head.work());
+        if (cells.isEmpty()) return;
+        int x0 = Integer.MAX_VALUE, y0 = x0, z0 = x0, x1 = Integer.MIN_VALUE, y1 = x1, z1 = x1;
+        for (Block b : cells) {
+            x0 = Math.min(x0, b.getX());
+            y0 = Math.min(y0, b.getY());
+            z0 = Math.min(z0, b.getZ());
+            x1 = Math.max(x1, b.getX() + 1);
+            y1 = Math.max(y1, b.getY() + 1);
+            z1 = Math.max(z1, b.getZ() + 1);
+        }
+        for (int i = 0; i < 8; i++) {
+            pilot.spawnParticle(Particle.DUST, (i & 1) == 0 ? x0 : x1, (i & 2) == 0 ? y0 : y1, (i & 4) == 0 ? z0 : z1, 1, 0, 0, 0, 0, MARK);
+        }
+    }
+
+    private static final Particle.DustOptions MARK = new Particle.DustOptions(org.bukkit.Color.fromRGB(255, 200, 40), .9f);
+
+    /** Enciende o apaga la herramienta. */
     public void toggleDrill(Vehicle v) {
         v.drill = !v.drill;
         v.body.root().getWorld().playSound(v.body.root().getLocation(), Sound.BLOCK_LEVER_CLICK, .7f, v.drill ? 1.2f : .8f);

@@ -1,0 +1,23 @@
+tier: 2
+drive: {forward: 4.0, reverse: 3.0, acceleration: 3.0, turn: 60, energy: 10}
+size: {width: 2.5, height: 2.9, length: 3.5, seat: 1.02}
+battery: 400000
+storage: 27
+cooling: 17
+slots:
+  front: {size: medium, at: [0, 0, 1.75], scale: 1.2, accepts: [blade, loader, roller]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.5, accepts: [tracks]}
+  engine: {size: small, at: [0, 1.95, 1.2], scale: 1.5}
+  battery: {size: small, at: [0, 1.95, -1.4], scale: 1.35}
+  boost: {size: small, at: [0, 1.65, -1.4], scale: 1.5}
+  cooling: {size: small, at: [0, 1.71439, -1.77], scale: 1.35, yaw: 180}
+  storage: {size: medium, at: [0, 2.2, -1.45], scale: 1.5}
+  lights_front: {size: small, at: [0, 1.75, 1.55], scale: 1.5}
+  lights_rear: {size: small, at: [0, 1.2, -1.75], scale: 1.5, yaw: 180}
+  top: {size: small, at: [0, 2.72, -0.12], scale: 1.5}
+  side: {size: small, at: [0, 1.5, 0.8], scale: 2.38095}
+  chassis: {size: small, at: [0, 0.95, 0], scale: 2.38095}
+  accessory: {size: small, at: [0.55, 2.72, -0.22], scale: 1.2}
+default-modules: {front: blade_dozer, motion: tracks_light, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_bulldozer", at: [0, 1.25, 0], scale: 2}

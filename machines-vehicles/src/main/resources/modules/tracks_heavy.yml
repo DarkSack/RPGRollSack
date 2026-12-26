@@ -1,0 +1,7 @@
+slot: motion
+size: medium
+tier: 3
+kind: tracks
+stats: {speed: 0.7, acceleration: 1.5, dig-rate: 1.15, step: 1, in-place: 1}
+parts:
+  - {model: "rpgroll_vehicles:tracks_heavy", at: [0, 0.375, 0], spin: track}

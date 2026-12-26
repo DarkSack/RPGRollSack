@@ -1,0 +1,9 @@
+# only = lo único que se lleva: nombres de bloque y #etiquetas del juego
+slot: front
+size: medium
+tier: 2
+kind: blade
+work: {type: dig, width: 4, height: 3, only: [GRASS_BLOCK, DIRT, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, DIRT_PATH, FARMLAND, MUD, CLAY, GRAVEL, SAND, RED_SAND, SOUL_SAND, SOUL_SOIL, SNOW, SNOW_BLOCK, SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN, DEAD_BUSH, VINE, SUGAR_CANE, CACTUS, BAMBOO, PUMPKIN, MELON, SWEET_BERRY_BUSH, "#flowers", "#saplings", "#leaves", "#logs"]}
+stats: {hardness: 3, rate: 16, work-speed: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:blade_dozer", at: [0, 0, 0], scale: 2}

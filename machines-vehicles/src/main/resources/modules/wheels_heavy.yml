@@ -1,0 +1,7 @@
+slot: motion
+size: medium
+tier: 3
+kind: wheels
+stats: {speed: 1.15, acceleration: 1.1, drive-energy: 1.2, step: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:wheels_heavy", at: [0, 0.47, 0], spin: wheel, radius: 0.47}

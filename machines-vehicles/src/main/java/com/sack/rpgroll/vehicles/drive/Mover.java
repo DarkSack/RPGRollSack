@@ -11,15 +11,27 @@ import org.bukkit.util.Vector;
 public final class Mover {
     private Mover() {}
 
-    /** @param look hacia dónde mira el piloto si gira con la mirada; NaN = con A y D. Devuelve lo que avanzó, con signo. */
-    public static double drive(World w, Vehicle v, int throttle, int steer, float look) {
+    /**
+     * @param look  hacia dónde mira el piloto si gira con la mirada; NaN = con A y D
+     * @param climb el escalón más alto que sube, en bloques
+     * @return lo que avanzó, con signo
+     */
+    public static double drive(World w, Vehicle v, int throttle, int steer, float look, double climb) {
         v.speed = DriveMath.speed(v.speed, throttle, v.maxSpeed(), v.def.reverse(), v.acceleration());
         double turn = Float.isNaN(look) ? DriveMath.turn(v.speed, steer, v.turn(), v.turnsInPlace())
                 : DriveMath.turnTo(v.speed, v.yaw, look, v.turn(), v.turnsInPlace());
-        v.yaw = (float) ((v.yaw + turn) % 360);
+        if (turn != 0) { // si al girar se clava en una pared, no gira; si ya estaba clavado, que pueda salir
+            float before = v.yaw;
+            v.yaw = (float) ((v.yaw + turn) % 360);
+            if (!free(w, v, v.x, v.y, v.z)) {
+                float after = v.yaw;
+                v.yaw = before;
+                if (!free(w, v, v.x, v.y, v.z)) v.yaw = after;
+            }
+        }
         double rad = Math.toRadians(v.yaw), step = v.speed / 20, dx = -Math.sin(rad) * step, dz = Math.cos(rad) * step;
         double ox = v.x, oz = v.z;
-        if (step != 0 && !go(w, v, dx, dz) && !go(w, v, dx, 0) && !go(w, v, 0, dz)) v.speed = 0;
+        if (step != 0 && !go(w, v, dx, dz, climb) && !go(w, v, dx, 0, climb) && !go(w, v, 0, dz, climb)) v.speed = 0;
         if (supported(w, v)) {
             v.fall = 0;
         } else {
@@ -35,9 +47,9 @@ public final class Mover {
         return !free(w, v, v.x, v.y - .05, v.z);
     }
 
-    private static boolean go(World w, Vehicle v, double dx, double dz) {
+    private static boolean go(World w, Vehicle v, double dx, double dz, double climb) {
         if (Math.abs(dx) + Math.abs(dz) < 1e-6) return false;
-        for (double up = 0; up <= 1; up += .5) {
+        for (double up = 0; up <= climb; up += .5) {
             if (up > 0 && (v.fall != 0 || !free(w, v, v.x, v.y + up, v.z))) return false;
             if (free(w, v, v.x + dx, v.y + up, v.z + dz)) {
                 v.x += dx;

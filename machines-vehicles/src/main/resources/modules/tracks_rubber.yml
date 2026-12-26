@@ -1,0 +1,7 @@
+slot: motion
+size: small
+tier: 2
+kind: tracks
+stats: {speed: 0.95, acceleration: 1.1, turn: 1.2, in-place: 1}
+parts:
+  - {model: "rpgroll_vehicles:tracks_rubber", at: [0, 0.34375, 0], spin: track}

@@ -1,0 +1,73 @@
+# Las 57 máquinas: mapa por entregas
+
+Fecha: 2026-12-26 · Pide: Sack · Estado: **entrega 1 programada**; las demás, propuesta sin aprobar.
+
+Cada máquina y cada módulo es un YAML (`docs/vehicles/YAML.md`). Lo caro no es una máquina, sino una **forma de trabajar** nueva: con ella hecha,
+las máquinas que la comparten solo necesitan su YAML, sus modelos y sus recetas. Por eso el orden va por formas de trabajar.
+
+## Entrega 1 — Movimiento de tierras (12) · hecha
+
+Formas nuevas: quitar por delante o por detrás, rellenar, brazo con cabezales, compactar. Aplanadora, excavadora hidráulica, miniexcavadora, cargadora
+frontal, retroexcavadora, motoniveladora, compactadora, rodillo vibratorio, zanjadora, dragalina, excavadora de ruedas y de orugas.
+
+## Entrega 2 — Forestal y demolición (9)
+
+Casi todo existe ya: brazo, cabezales y listas `only`. Falta **talar**: cortar el árbol entero desde abajo y replantar.
+
+- Forestal: taladora industrial, procesadora forestal, trituradora de madera, desbrozadora, excavadora forestal, autocargador, arrastrador.
+- Infraestructura: máquina de demolición, cortadora de concreto.
+
+## Entrega 3 — Transporte (10)
+
+Formas nuevas: **volcar** (soltar la bodega donde se apunta o en un cofre), **líquidos** (depósito que llena y vacía con la red de fluidos de
+Utilities), **remolque** (enganchar otro vehículo) y **contenedores** (coger un cofre con lo de dentro).
+
+- Volcar: camión minero, dumper articulado, vehículo minero de carga, transportador subterráneo.
+- Líquidos: camión cisterna.
+- Remolque: tractor industrial, transportador de carga.
+- Contenedores: carretilla elevadora, manipulador telescópico.
+- Vías: tren minero. Es lo más distinto de todo; va el último y con su prototipo.
+
+## Entrega 4 — Elevación (8)
+
+Reutiliza el brazo y los contenedores. Forma nueva: **izar** (mover bloques o contenedores colgados, con un solo dueño en cada momento para no duplicar).
+
+- Grúa móvil, grúa de orugas, brazo articulado, manipulador industrial, cabrestante, plataforma elevadora.
+- Fijas: grúa torre y grúa pórtico. No se conducen: son un puesto de mando.
+
+## Entrega 5 — Infraestructura (8)
+
+Forma nueva: **colocar** (poner bloques de la bodega siguiendo un ancho y una altura).
+
+- Pavimentadora, máquina de colocación de bloques, máquina de colocación de tuberías, niveladora láser, bomba de concreto, mezcladora de concreto,
+  perforadora de pilotes, zanjadora industrial.
+
+## Entrega 6 — Procesamiento (10)
+
+Forma nueva: **procesar** (recetas de entrada y salida con energía, aparcada). Antes hay que decidir una cosa: Utilities ya tiene máquinas fijas que
+trituran, lavan, separan y funden. La propuesta es que estas usen **las mismas recetas** en versión móvil, y no otras paralelas.
+
+- Trituradora de mandíbula, trituradora de impacto, molino industrial, criba vibratoria, lavadora, separadora magnética, separadora centrífuga, fundidora
+  móvil, planta de refinación, clasificadora automática.
+
+## Sistemas
+
+| Sistema | Hoy | Cuándo |
+|---|---|---|
+| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 78 módulos | Entrega 1 |
+| Mejoras internas: motor, batería, almacén, refrigeración | Hecho | Entrega 1 |
+| Energía y combustible | RE, placa solar y motor diésel con carbón | Combustibles líquidos, con la cisterna (3) |
+| Operador | Hecho: un jugador | Copiloto, si se pide |
+| Progresión tecnológica | Niveles 1 a 5 y recetas en las mesas de Utilities | Ajustar con las entregas |
+| Estaciones de fabricación | Las mesas de Utilities | Una mesa propia, si hace falta |
+| Estaciones de servicio | El muelle: recarga y vacía | Reparación, con el desgaste |
+| Desgaste, mantenimiento y reparación | No | Entre la 2 y la 3 |
+| Garajes | No; una máquina recogida es un ítem | Con el remolque (3) |
+| Remolques | No | Entrega 3 |
+| Automatización sin operador | No | La última: es lo que más puede cargar el servidor |
+
+## Lo que decide Sack
+
+1. El orden de las entregas.
+2. Si el procesamiento comparte recetas con Utilities.
+3. Si los túneles grandes (plan `2026-12-26-vehiculos-v2-tuneles.md`) van antes o después de la entrega 2.

@@ -1,0 +1,8 @@
+slot: front
+size: small
+tier: 3
+kind: drill
+work: {type: dig}
+stats: {hardness: 50, rate: 14, dig-energy: 1.5, reach: 0.6}
+parts:
+  - {model: "rpgroll_vehicles:drill_heavy", at: [0, 0, 0.875], spin: drill}

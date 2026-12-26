@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /** El muelle: recarga el vehículo parado al lado, vacía su bodega y pasa lo que saca a las máquinas y tuberías pegadas. */
 final class DockType implements DeviceType {
     static final String ID = "vehicle_dock";
-    /** Del centro del muelle al del vehículo. */
+    /** Del centro del muelle al del vehículo; con uno largo, algo más. */
     private static final double REACH = 4;
 
     private final UtilitiesApi api;
@@ -45,7 +45,7 @@ final class DockType implements DeviceType {
     }
 
     private void serve(DeviceView d, Vehicle v, long elapsed) {
-        long give = Math.min(Math.min(EnergySpec.stored(d), v.def.battery() - v.energy), energy.maxIn() * 2 * elapsed);
+        long give = Math.min(Math.min(EnergySpec.stored(d), v.battery() - v.energy), energy.maxIn() * 2 * elapsed);
         boolean any = false;
         if (give > 0) {
             EnergySpec.setStored(d, EnergySpec.stored(d) - give);
@@ -69,11 +69,12 @@ final class DockType implements DeviceType {
     private Vehicle parked(DeviceView d) {
         Location at = d.location();
         Vehicle best = null;
-        double near = REACH * REACH;
+        double near = Double.MAX_VALUE;
         for (Vehicle v : service.get().all()) {
             if (v.world == null || v.speed != 0 || v.auto || !v.world.equals(at.getWorld().getName())) continue;
             double dist = Math.pow(at.getBlockX() + .5 - v.x, 2) + Math.pow(at.getBlockY() - v.y, 2) + Math.pow(at.getBlockZ() + .5 - v.z, 2);
-            if (dist <= near && (v.owner.equals(d.owner()) || api.trusts(v.owner, d.owner()))) {
+            double reach = Math.max(REACH, 2.8 + v.def.length() / 2);
+            if (dist <= Math.min(near, reach * reach) && (v.owner.equals(d.owner()) || api.trusts(v.owner, d.owner()))) {
                 near = dist;
                 best = v;
             }

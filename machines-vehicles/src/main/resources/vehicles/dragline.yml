@@ -1,0 +1,27 @@
+tier: 3
+drive: {forward: 2.0, reverse: 1.5, acceleration: 1.5, turn: 30, energy: 20}
+size: {width: 3.6, height: 4.4, length: 4.6, seat: 2.02}
+battery: 1500000
+storage: 45
+cooling: 27
+# todo gira hacia donde trabaja el brazo menos el tren de rodaje y lo que lleve fixed: true
+turret: true
+slots:
+  front: {size: large, at: [0.9, 1.9, 1.4], scale: 1, accepts: [dragline]}
+  tool: {size: large, at: [0, 0, 0], scale: 1.2, accepts: [dragline]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.85, accepts: [tracks]}
+  engine: {size: small, at: [0, 4, -1.4], scale: 1.9}
+  battery: {size: small, at: [0, 3.95, -1.6], scale: 1.71}
+  boost: {size: small, at: [0, 3.65, -1.6], scale: 1.9}
+  cooling: {size: small, at: [0, 2.77893, -2.64], scale: 1.71, yaw: 180}
+  storage: {size: medium, at: [0, 4.2, -1.7], scale: 1.9}
+  lights_front: {size: small, at: [0, 2, 1.9], scale: 1.9}
+  lights_rear: {size: small, at: [0, 2.2, -2.62], scale: 1.9, yaw: 180}
+  top: {size: small, at: [0, 4.45, 1], scale: 1.9}
+  side: {size: small, at: [0, 2.6, -0.8], scale: 2.85714}
+  chassis: {size: small, at: [0, 1.2, 0], scale: 2.85714}
+  accessory: {size: small, at: [0.66, 4.45, 0.9], scale: 1.52}
+default-modules: {front: arm_dragline, tool: bucket_dragline, motion: tracks_heavy, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:carriage", at: [0, 1.2, 0], scale: 1.5, fixed: true}
+  - {model: "rpgroll_vehicles:body_dragline", at: [0, 2.6, 0], scale: 2}

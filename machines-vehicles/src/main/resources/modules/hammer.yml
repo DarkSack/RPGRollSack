@@ -1,0 +1,8 @@
+slot: tool
+size: medium
+tier: 3
+kind: head
+work: {type: head, width: 1, height: 1}
+stats: {hardness: 50, rate: 22, dig-energy: 1.4}
+parts:
+  - {model: "rpgroll_vehicles:hammer", at: [0, 0, 0.35], spin: bucket, scale: 2}

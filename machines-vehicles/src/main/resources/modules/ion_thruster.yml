@@ -1,0 +1,6 @@
+slot: boost
+size: small
+tier: 4
+stats: {speed: 3, acceleration: 4, drain: 260}
+parts:
+  - {model: "rpgroll_vehicles:ion_thruster_pair", at: [0, 0, 0]}

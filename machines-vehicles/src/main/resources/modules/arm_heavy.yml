@@ -1,0 +1,9 @@
+slot: front
+size: large
+tier: 3
+kind: arm
+work: {type: arm, boom: 4.2, stick: 3.2}
+stats: {dig-rate: 1.35, drive-energy: 1.1}
+parts:
+  - {model: "rpgroll_vehicles:arm_heavy_boom", at: [0, 0, 2.1], spin: boom, scale: 2}
+  - {model: "rpgroll_vehicles:arm_heavy_stick", at: [0, 0, 1.6], spin: stick, scale: 2}

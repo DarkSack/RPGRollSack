@@ -1,0 +1,7 @@
+# solar = RE por tick de día y a cielo abierto, también aparcado
+slot: top
+size: small
+tier: 2
+stats: {solar: 20}
+parts:
+  - {model: "rpgroll_vehicles:solar_roof", at: [0, 0, 0]}

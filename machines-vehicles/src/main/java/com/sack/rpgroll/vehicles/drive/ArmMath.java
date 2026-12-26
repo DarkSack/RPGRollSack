@@ -1,0 +1,40 @@
+package com.sack.rpgroll.vehicles.drive;
+
+/** Un brazo de dos tramos en su plano: r hacia delante y h hacia arriba, desde el pie de la pluma. Ángulos en radianes, hacia arriba. */
+public final class ArmMath {
+    /** Dónde queda el codo y la punta, el ángulo de cada tramo y cuánto mide el segundo. */
+    public record Pose(double boom, double stick, double elbowR, double elbowH, double tipR, double tipH, double stickLength) {}
+
+    private static final double CRANE = Math.toRadians(42);
+
+    private ArmMath() {}
+
+    /** Lleva la punta a (r, h), o lo más cerca que llegue, con el codo hacia arriba. */
+    public static Pose reach(double boom, double stick, double r, double h) {
+        double d = Math.hypot(r, h), most = boom + stick - .02, least = Math.abs(boom - stick) + .02;
+        double k = d < 1e-6 ? 0 : Math.clamp(d, least, most) / d;
+        double tr = d < 1e-6 ? least : r * k, th = h * k;
+        d = Math.hypot(tr, th);
+        double a = Math.atan2(th, tr) + Math.acos(Math.clamp((boom * boom + d * d - stick * stick) / (2 * boom * d), -1, 1));
+        double er = boom * Math.cos(a), eh = boom * Math.sin(a);
+        return new Pose(a, Math.atan2(th - eh, tr - er), er, eh, tr, th, stick);
+    }
+
+    /** Una pluma quieta con el cubo colgado de un cable que se estira. */
+    public static Pose cable(double boom, double r, double h) {
+        double er = boom * Math.cos(CRANE), eh = boom * Math.sin(CRANE);
+        return new Pose(CRANE, Math.atan2(h - eh, r - er), er, eh, r, h, Math.max(.1, Math.hypot(r - er, h - eh)));
+    }
+
+    /**
+     * Hacia dónde tiene que girar una torreta con el brazo a {@code side} bloques de su centro para que el brazo apunte a {@code yaw}.
+     */
+    public static double turret(double yaw, double side, double distance) {
+        return yaw + Math.toDegrees(Math.asin(Math.clamp(side / Math.max(distance, 1e-6), -1, 1)));
+    }
+
+    /** Lo que falta para llegar de un ángulo a otro, por el lado corto. */
+    public static double off(double from, double to) {
+        return ((to - from) % 360 + 540) % 360 - 180;
+    }
+}

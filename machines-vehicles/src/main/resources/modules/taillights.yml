@@ -1,0 +1,7 @@
+# Con spin: brake hay un tercer modelo, _brake, al frenar y marcha atrás
+slot: lights_rear
+size: small
+tier: 1
+stats: {light: 6}
+parts:
+  - {model: "rpgroll_vehicles:taillights", at: [0, 0, 0], spin: brake}

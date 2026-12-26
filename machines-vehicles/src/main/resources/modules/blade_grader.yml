@@ -1,0 +1,9 @@
+# fill = quita lo que sobresale y tapa los huecos con lo que lleva en la bodega
+slot: front
+size: medium
+tier: 2
+kind: blade
+work: {type: dig, width: 5, height: 2, fill: true, only: [GRASS_BLOCK, DIRT, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, DIRT_PATH, FARMLAND, MUD, CLAY, GRAVEL, SAND, RED_SAND, SOUL_SAND, SOUL_SOIL, SNOW, SNOW_BLOCK]}
+stats: {hardness: 1, rate: 14, work-speed: 0.6}
+parts:
+  - {model: "rpgroll_vehicles:blade_grader", at: [0, 0, 0], scale: 2}

@@ -1,0 +1,6 @@
+slot: engine
+size: small
+tier: 3
+stats: {speed: 1.35, acceleration: 1.3, drive-energy: 1.6}
+parts:
+  - {model: "rpgroll_vehicles:engine_turbo", at: [0, 0, 0]}

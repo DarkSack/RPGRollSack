@@ -1,0 +1,6 @@
+slot: cooling
+size: small
+tier: 3
+stats: {cooling: 15}
+parts:
+  - {model: "rpgroll_vehicles:cooling_liquid", at: [0, 0, 0]}

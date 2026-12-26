@@ -1,0 +1,8 @@
+# scan = radio en bloques; scan-energy = RE por pulso; scan-detail: 1 = hacia dónde, 2 = además qué mena y si está arriba o abajo, 3 = además a cuánto
+slot: top
+size: small
+tier: 2
+stats: {scan: 12, scan-energy: 2000, scan-detail: 1}
+parts:
+  - {model: "rpgroll_vehicles:scanner_mast", at: [0, 0.1875, 0]}
+  - {model: "rpgroll_vehicles:scanner_basic", at: [0, 0.4375, 0], spin: radar}

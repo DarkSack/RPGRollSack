@@ -1,0 +1,6 @@
+slot: chassis
+size: small
+tier: 3
+stats: {armor: 0.2, ram: 4}
+parts:
+  - {model: "rpgroll_vehicles:chassis_reinforced", at: [0, 0, 0]}

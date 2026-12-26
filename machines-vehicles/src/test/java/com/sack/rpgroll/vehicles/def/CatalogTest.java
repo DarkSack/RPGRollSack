@@ -27,18 +27,57 @@ class CatalogTest {
         assertEquals(18, v.storage());
         assertEquals(6, v.forward());
         assertEquals(3, c.modules().get("drill_light").stat("hardness", 0));
-        assertEquals(7, c.modules().size());
+        assertEquals(13, c.vehicles().size());
         assertFalse(SlotType.BOOST.required() || v.defaults().containsKey(SlotType.BOOST));
-        c.modules().values().forEach(m -> assertEquals(Optional.empty(), c.incompatible(v, m.slot(), m), m.id()));
+        // Todo módulo va en alguna máquina y toda máquina sale con luces delante y detrás
+        c.modules().values().forEach(m -> assertTrue(c.vehicles().values().stream().anyMatch(x -> Catalog.incompatible(x, m).isEmpty()), m.id()));
+        c.vehicles().values().forEach(x -> assertTrue(x.defaults().keySet().containsAll(List.of(SlotType.LIGHTS_FRONT, SlotType.LIGHTS_REAR)), x.id()));
     }
 
     @Test void aModuleThatDoesNotFitSaysWhy() {
         Catalog c = stock();
         VehicleDef v = c.vehicles().get("light_drill");
-        ModuleDef drill = c.modules().get("drill_light");
-        assertEquals(Optional.of("slot"), c.incompatible(v, SlotType.MOTION, drill));
-        ModuleDef big = new ModuleDef("x", SlotType.FRONT, ModuleDef.Size.LARGE, 1, List.of(), java.util.Map.of());
-        assertEquals(Optional.of("size"), c.incompatible(v, SlotType.FRONT, big));
+        assertEquals(Optional.of("kind"), Catalog.incompatible(v, c.modules().get("blade_dozer")));
+        assertEquals(Optional.of("no_slot"), Catalog.incompatible(v, c.modules().get("bucket_precise")));
+        assertEquals(Optional.of("size"), Catalog.incompatible(c.vehicles().get("mini_excavator"), c.modules().get("arm_standard")));
+        assertEquals(Optional.empty(), Catalog.incompatible(c.vehicles().get("hydraulic_excavator"), c.modules().get("hammer")));
+    }
+
+    /** Las de más abajo no se quedan sin aire: con lo de serie, ninguna se calienta sola. */
+    @Test void noMachineOverheatsAsItComes() {
+        Catalog c = stock();
+        c.vehicles().values().forEach(v -> {
+            Stats s = Stats.of(v.defaults().values().stream().map(c.modules()::get).toList());
+            v.defaults().forEach((slot, id) -> {
+                ModuleDef m = c.modules().get(id);
+                if (m.work() == null || m.work().type() == Work.Type.CONVERT || m.work().type() == Work.Type.ARM) return;
+                assertTrue(m.stat("rate", 0) * s.mul("dig-rate") <= v.cooling() + s.sum("cooling"), v.id() + " con " + id);
+            });
+        });
+    }
+
+    @Test void statsAddUpAndTheBoostStaysApart() {
+        Catalog c = stock();
+        Stats s = Stats.of(java.util.stream.Stream.of("tracks_heavy", "engine_torque", "battery_lithium", "side_tanks", "nitro").map(c.modules()::get).toList());
+        assertEquals(500_000, s.sum("battery"));
+        assertEquals(1.15 * 1.25, s.mul("dig-rate"), 1e-9);
+        assertEquals(.7 * .95, s.mul("speed"), 1e-9);
+        assertEquals(0, s.sum("drain"));
+        assertTrue(s.has("in-place"));
+    }
+
+    @Test void aModuleOfYourOwnNeedsNoTranslationAndATypoIsTold() throws IOException {
+        Path v = Files.createDirectories(dir.resolve("vehicles")), m = Files.createDirectories(dir.resolve("modules"));
+        Files.writeString(m.resolve("my_engine.yml"), "slot: engine\ntier: 1\nname: {es: Mi motor, en: My engine}\nlore: Corre\nstats: {speed: 1.5}\n");
+        Files.writeString(m.resolve("typo.yml"), "slot: engine\ntier: 1\nstats: {sped: 1.5}\n");
+        Files.writeString(m.resolve("off.yml"), "enabled: false\n");
+        Catalog c = Catalog.load(v, m);
+        assertEquals(java.util.Set.of("my_engine"), c.modules().keySet());
+        assertEquals("My engine", c.text("my_engine.name", "en"));
+        assertEquals("Mi motor", c.text("my_engine.name", "pt_BR"));
+        assertEquals("Corre", c.text("my_engine.lore", "en"));
+        assertEquals(1, c.problems().size());
+        assertTrue(c.problems().getFirst().contains("sped"), c.problems().toString());
     }
 
     @Test void aBrokenFileIsSkippedAndTheRestStay() throws IOException {

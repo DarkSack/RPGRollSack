@@ -2,28 +2,278 @@ plugin:
   prefix: "&8[&6Vehicles&8] &r"
 device:
   light_drill:
-    name: "Light Drill"
+    name: "Light drill"
+    lore: "&7Digs a two by two tunnel ahead."
+  bulldozer:
+    name: "Bulldozer"
+    lore: "&7Clears the dirt, plants and trees ahead of it."
+  hydraulic_excavator:
+    name: "Hydraulic excavator"
+    lore: "&7Turns and digs where you look, without moving."
+  mini_excavator:
+    name: "Mini excavator"
+    lore: "&7Digs one block at a time where you look. Fits almost anywhere."
+  front_loader:
+    name: "Front loader"
+    lore: "&7Scoops up dirt, gravel and sand and carries them in its hold."
+  backhoe_loader:
+    name: "Backhoe loader"
+    lore: "&7Loader in front, arm behind: look back to use the arm."
+  motor_grader:
+    name: "Motor grader"
+    lore: "&7Shaves off bumps and fills holes with the dirt it carries."
+  compactor:
+    name: "Compactor"
+    lore: "&7Compacts the dirt and gravel under it."
+  vibratory_roller:
+    name: "Vibratory roller"
+    lore: "&7Compacts five blocks wide in one pass."
+  trencher:
+    name: "Trencher"
+    lore: "&7Cuts a straight trench three blocks deep behind it."
+  dragline:
+    name: "Dragline"
+    lore: "&7Pulls material from very far away and very deep down."
+  wheeled_excavator:
+    name: "Wheeled excavator"
+    lore: "&7Works like the hydraulic one and travels much faster."
+  crawler_excavator:
+    name: "Crawler excavator"
+    lore: "&7Heavy digging: hard rock and rough ground."
   drill_light:
-    name: "Light Drill Head"
-    lore: "&7Breaks blocks up to the hardness of deepslate."
+    name: "Light drill bit"
+    lore: "&7Gets through deepslate."
   drill_industrial:
-    name: "Industrial Drill Head"
-    lore: "&7Twice as fast, and mines deepslate ores."
+    name: "Industrial drill bit"
+    lore: "&7Also digs deepslate ores."
+  drill_precision:
+    name: "Precision drill bit"
+    lore: "&7Takes every block out whole."
+  drill_heavy:
+    name: "Heavy drill bit"
+    lore: "&7Handles obsidian."
+  drill_crystal:
+    name: "Crystal drill bit"
+    lore: "&7Gets more out of every ore."
+  blade_dozer:
+    name: "Dozer blade"
+    lore: "&7Clears dirt, plants and logs."
+  blade_rock:
+    name: "Rock blade"
+    lore: "&7Clears dirt and stone."
+  blade_grader:
+    name: "Grading blade"
+    lore: "&7Shaves bumps and fills holes."
+  bucket_loader:
+    name: "Loader bucket"
+    lore: "&7Scoops dirt, gravel and sand."
+  bucket_loader_rock:
+    name: "Rock loader bucket"
+    lore: "&7Scoops stone too."
+  roller_padfoot:
+    name: "Padfoot drum"
+    lore: "&7Compacts dirt and gravel."
+  roller_vibratory:
+    name: "Vibratory drum"
+    lore: "&7Compacts wider and faster."
+  arm_mini:
+    name: "Small arm"
+    lore: "&7For small machines."
+  arm_standard:
+    name: "Hydraulic arm"
+    lore: "&7The standard excavator arm."
+  arm_long:
+    name: "Long arm"
+    lore: "&7Reaches further and works a little slower."
+  arm_heavy:
+    name: "Heavy arm"
+    lore: "&7The fastest digger. Large machines only."
+  arm_dragline:
+    name: "Lattice boom"
+    lore: "&7Hangs the bucket from a cable."
+  arm_backhoe:
+    name: "Rear arm"
+    lore: "&7Works behind the machine."
+  trencher_chain:
+    name: "Trenching chain"
+    lore: "&7Cuts a narrow, deep trench."
+  trencher_wheel:
+    name: "Trenching wheel"
+    lore: "&7Cuts a wide trench through rock."
+  bucket_precise:
+    name: "Precision bucket"
+    lore: "&7Takes only the block you look at."
+  bucket_standard:
+    name: "Bucket"
+    lore: "&7The all-round one."
+  bucket_wide:
+    name: "Grading bucket"
+    lore: "&7Wide and flat, for loose ground."
+  bucket_rock:
+    name: "Rock bucket"
+    lore: "&7Reinforced, for hard stone."
+  hammer:
+    name: "Hydraulic hammer"
+    lore: "&7Breaks the hardest blocks, one by one."
+  auger:
+    name: "Auger"
+    lore: "&7Bores a straight shaft down."
+  grapple:
+    name: "Timber grapple"
+    lore: "&7Grabs logs and leaves."
+  bucket_dragline:
+    name: "Dragline bucket"
+    lore: "&7Huge. Only for the lattice boom."
   wheels_light:
     name: "Wheels"
-    lore: "&7The fastest."
+    lore: "&7The fastest basic option."
+  wheels_offroad:
+    name: "Off-road wheels"
+    lore: "&7Climb steps and grip better."
+  wheels_heavy:
+    name: "Mining wheels"
+    lore: "&7Big, fast and hungrier."
   tracks_light:
     name: "Tracks"
     lore: "&7Slower, but they turn on the spot."
-  crate_small:
-    name: "Crate"
-    lore: "&79 more stacks of cargo."
-  crate_large:
-    name: "Container"
-    lore: "&718 more stacks of cargo."
+  tracks_rubber:
+    name: "Rubber tracks"
+    lore: "&7Almost as fast as wheels."
+  tracks_heavy:
+    name: "Heavy tracks"
+    lore: "&7Climb almost anything and steady the digging."
+  engine_electric:
+    name: "Electric motor"
+    lore: "&7Uses less energy."
+  engine_diesel:
+    name: "Diesel engine"
+    lore: "&7Burns coal from the hold to charge the battery."
+  engine_torque:
+    name: "High-torque engine"
+    lore: "&7More digging power."
+  engine_turbo:
+    name: "Turbo engine"
+    lore: "&7Much faster, much hungrier."
+  engine_quantum:
+    name: "Quantum engine"
+    lore: "&7Better at everything."
+  battery_lithium:
+    name: "Lithium battery"
+    lore: "&7More range."
+  battery_industrial:
+    name: "Industrial battery"
+    lore: "&7For a full day of work."
+  battery_advanced:
+    name: "Advanced battery"
+    lore: "&7For heavy machines."
+  battery_quantum:
+    name: "Quantum battery"
+    lore: "&7Almost never runs out."
   nitro:
     name: "Nitro"
-    lore: "&7Almost twice as fast while you hold Ctrl. Uses a lot of energy."
+    lore: "&7Hold Ctrl to use it."
+  nitro_double:
+    name: "Double nitro"
+    lore: "&7Hold Ctrl. Four bottles."
+  ion_thruster:
+    name: "Ion thruster"
+    lore: "&7Hold Ctrl and hang on."
+  radiator:
+    name: "Radiator"
+    lore: "&7Removes some heat."
+  cooling_fans:
+    name: "Cooling fans"
+    lore: "&7Remove a good amount of heat."
+  cooling_liquid:
+    name: "Liquid cooling"
+    lore: "&7For working non-stop."
+  cooling_cryo:
+    name: "Cryogenic cooling"
+    lore: "&7The machine never gets hot."
+  crate_small:
+    name: "Crate"
+    lore: "&7More room in the hold."
+  crate_large:
+    name: "Container"
+    lore: "&7Much more room in the hold."
+  crate_double:
+    name: "Double container"
+    lore: "&7The biggest one."
+  headlights_halogen:
+    name: "Halogen headlights"
+    lore: "&7Light up what is close."
+  headlights_led:
+    name: "LED headlights"
+    lore: "&7Light up further away."
+  headlights_projector:
+    name: "Projector headlights"
+    lore: "&7A whole tunnel of light."
+  taillights:
+    name: "Tail lights"
+    lore: "&7Brighter when braking and reversing."
+  taillights_led:
+    name: "LED tail lights"
+    lore: "&7More light, and they beep in reverse."
+  light_tower:
+    name: "Light tower"
+    lore: "&7Lights up everything around."
+  beacon:
+    name: "Beacon"
+    lore: "&7So they see you coming."
+  solar_roof:
+    name: "Solar panel"
+    lore: "&7Charges by day, even when parked."
+  scanner_basic:
+    name: "Basic scanner"
+    lore: "&7Tells you which way the ore is. Used from the panel."
+  scanner_industrial:
+    name: "Industrial scanner"
+    lore: "&7Also tells which ore and whether it is above or below."
+  scanner_advanced:
+    name: "Advanced scanner"
+    lore: "&7Also tells roughly how far it is."
+  armor_light:
+    name: "Light armor"
+    lore: "&7Protects the driver."
+  armor_heavy:
+    name: "Heavy armor"
+    lore: "&7Protects a lot, and is heavy."
+  side_tanks:
+    name: "Side tanks"
+    lore: "&7More energy on the sides."
+  side_lamps:
+    name: "Side lamps"
+    lore: "&7Light up the sides."
+  suspension:
+    name: "Suspension"
+    lore: "&7Climbs taller steps."
+  bullbar:
+    name: "Bull bar"
+    lore: "&7Shoves and hurts monsters."
+  chassis_reinforced:
+    name: "Reinforced chassis"
+    lore: "&7Takes more punishment."
+  counterweight:
+    name: "Counterweight"
+    lore: "&7Digs steadier and drives slower."
+  smelter:
+    name: "Onboard smelter"
+    lore: "&7Smelts ore on its way into the hold."
+  trash_filter:
+    name: "Rubble filter"
+    lore: "&7Throws away stone and dirt instead of keeping them."
+  torch_layer:
+    name: "Torch layer"
+    lore: "&7Leaves torches from the hold behind it."
+  life_support:
+    name: "Life support"
+    lore: "&7You breathe underwater and do not burn."
+  night_visor:
+    name: "Night visor"
+    lore: "&7You see in the dark."
+  lubricator:
+    name: "Lubricator"
+    lore: "&7Digging costs less and heats less."
   vehicle_dock:
     name: "Vehicle Dock"
 item:
@@ -31,12 +281,25 @@ item:
   energy: "&7Energy: &e{stored} / {capacity} RE"
   cargo: "&7Cargo: &f{used} &7stacks"
   place: "&eRight-click the ground to place it."
-  slot: "&7Slot: &f{slot}"
+  slot: "&7Slot: &f{slot} &8· &7{size}"
+  area: "&7Covers: &f{width}×{height}"
+  arm: "&7Length: &f{reach} blocks"
 slot:
   front: "front"
-  motion: "motion"
+  rear: "rear"
+  tool: "arm attachment"
+  engine: "engine"
+  battery: "battery"
+  motion: "drivetrain"
   boost: "boost"
+  cooling: "cooling"
   storage: "storage"
+  lights_front: "front lights"
+  lights_rear: "rear lights"
+  top: "roof"
+  side: "sides"
+  chassis: "chassis"
+  accessory: "accessory"
 place:
   out: "&cThat vehicle is already out: {world} {x} {y} {z}."
   unknown: "&cThat kind of vehicle no longer exists on this server."
@@ -51,28 +314,34 @@ pickup:
   hint: "&7Sneak and hit it to pick it up."
   owner: "&cOnly its owner can pick it up."
 drive:
-  hint: "&7W A S D drives · Space turns the drill on or off · F opens the panel · Shift gets out"
+  hint: "&7W A S D drives · Space turns the tool on or off · F opens the panel · Shift gets out"
   hint_boost: "&7Hold Ctrl to use the nitro."
-  outside: "&cGet in the vehicle to turn the drill on."
+  outside: "&cGet in to turn the tool on."
   busy: "&cSomeone is already inside."
   denied: "&cThat vehicle is not yours."
   hud: "&e⚡ {energy}%  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
+  hint_arm: "&7The arm works where you look."
+  heat: " &6♨ {heat}"
 status:
   idle: ""
-  "on": "&adrill on"
+  "on": "&atool on"
   boost: "&6nitro"
-  digging: "&adrilling"
+  digging: "&aworking"
   stuck: "&cstuck"
   no_energy: "&cno energy"
   full: "&ccargo full"
   protected: "&cprotected area"
+  aim: "&elook at a block within reach"
+  filling: "&afilling"
+  compacting: "&acompacting"
+  hot: "&ccooling down"
 module:
-  slot: "&cThat module goes in another slot."
   no_slot: "&cThis vehicle does not have that slot."
   size: "&cIt is too big for this vehicle."
   required: "&cIt cannot go without one: click another to swap it."
   cargo: "&cEmpty some of the cargo first."
   moving: "&cStop the vehicle before changing modules."
+  kind: "&cThis machine does not take that kind of tool."
 menu:
   gone: "&cThe vehicle is no longer within reach."
   inventory_full: "&cYour inventory is full."
@@ -81,7 +350,7 @@ menu:
     title: "&8{vehicle}"
   energy:
     name: "&eEnergy: &f{percent}%"
-    lore: "&7{stored} / {capacity} RE"
+    lore: "&7{stored} / {capacity} RE &8· &7Heat: &f{heat}/100"
   cargo:
     title: "&8Cargo"
     closed: "&8Closed: fit a bigger storage module"
@@ -95,6 +364,7 @@ menu:
     empty: "&7No module: &f{slot}"
     name: "&eModules"
     lore: "&7Click to change them."
+    none: "&8This machine has no slot: {slot}"
   modules_help:
     name: "&eModules"
     lore: "&7Click a module in your inventory to fit it."
@@ -105,15 +375,88 @@ menu:
     name: "&eSteer with A and D"
     lore: "&7Click to steer by looking."
   drill_on:
-    name: "&eDrill: &aon"
-    lore: "&7Click or press Space to turn it off."
+    name: "&eTool: &aon"
+    lore: "&7Click or Space to turn it off."
   drill_off:
-    name: "&eDrill: &coff"
-    lore: "&7Click or press Space to turn it on."
+    name: "&eTool: &coff"
+    lore: "&7Click or Space to turn it on."
+  lights_auto:
+    name: "&eLights: &fautomatic"
+    lore: "&7At night and underground. Click: always on."
+  lights_on:
+    name: "&eLights: &aon"
+    lore: "&7Click to turn them off."
+  lights_off:
+    name: "&eLights: &coff"
+    lore: "&7Click to make them automatic."
+  scan:
+    name: "&eScan"
+    lore: "&7Looks for nearby ore. Costs {cost} RE."
+  scan_none:
+    name: "&7No scanner"
+    lore: "&7Fit one on the roof."
 command:
   description: "Your vehicles"
-  usage: "&cUsage: &f/vehicles [list | recover <id>]"
+  usage: "&cUsage: &f/rpgvehicles [list | recover <id> | reload]"
   none: "&7No vehicles."
   out: "&e{name} &8({id}) &7at &f{world} {x} {y} {z} &8· &a{percent}%"
   stored: "&e{name} &8({id}) &7stored as an item &8· &a{percent}%"
   recovered: "&aHere is its item. Whoever places it becomes its owner."
+  reloaded: "&aReloaded: {vehicles} machines and {modules} modules."
+  problem: "&cSkipped {problem}"
+stat:
+  hardness: "&8▸ &7Max hardness: &f{value}"
+  rate: "&8▸ &7Blocks per second: &f{value}"
+  reach: "&8▸ &7Extra reach: &f{value}"
+  slots: "&8▸ &7Extra stacks: &f{value}"
+  battery: "&8▸ &7Extra energy: &f{value}"
+  solar: "&8▸ &7RE per tick in sunlight: &f{value}"
+  burn: "&8▸ &7RE per piece of fuel: &f{value}"
+  cooling: "&8▸ &7Heat removed per second: &f{value}"
+  light: "&8▸ &7Light: &f{value}"
+  beam: "&8▸ &7Light range: &f{value}"
+  drain: "&8▸ &7RE per tick in use: &f{value}"
+  scan: "&8▸ &7Radius: &f{value}"
+  scan-energy: "&8▸ &7RE per pulse: &f{value}"
+  scan-detail: "&8▸ &7Detail: &f{value}"
+  torches: "&8▸ &7Blocks between torches: &f{value}"
+  smelt: "&8▸ &7RE per item smelted: &f{value}"
+  ram: "&8▸ &7Ramming damage: &f{value}"
+  step: "&8▸ &7Extra step height: &f{value}"
+  fortune: "&8▸ &7Fortune: &f{value}"
+  speed: "&8▸ &7Speed: &f{value}"
+  acceleration: "&8▸ &7Acceleration: &f{value}"
+  turn: "&8▸ &7Turning: &f{value}"
+  work-speed: "&8▸ &7Speed while working: &f{value}"
+  drive-energy: "&8▸ &7Driving cost: &f{value}"
+  dig-rate: "&8▸ &7Working rate: &f{value}"
+  dig-energy: "&8▸ &7Working cost: &f{value}"
+  heat: "&8▸ &7Digging heat: &f{value}"
+  armor: "&8▸ &7Damage blocked: &f{value}"
+  in-place: "&8▸ &7Turns on the spot"
+  silk: "&8▸ &7Silk touch"
+  trash: "&8▸ &7Discards rubble"
+  beep: "&8▸ &7Beeps in reverse"
+size:
+  small: "small"
+  medium: "medium"
+  large: "large"
+scan:
+  none: "&cThis vehicle has no scanner."
+  wait: "&eThe scanner is still recharging."
+  energy: "&cNot enough energy to scan."
+  nothing: "&7Nothing within {radius} blocks."
+  title: "&eThe scanner picks up:"
+  ore: "ore"
+  hit: "&7• &f{what}&7: {where}{height}{away}"
+  above: ", above"
+  below: ", below"
+  away: ", about {blocks} blocks away"
+  way_0: "ahead"
+  way_1: "ahead to the right"
+  way_2: "to the right"
+  way_3: "behind to the right"
+  way_4: "behind"
+  way_5: "behind to the left"
+  way_6: "to the left"
+  way_7: "ahead to the left"

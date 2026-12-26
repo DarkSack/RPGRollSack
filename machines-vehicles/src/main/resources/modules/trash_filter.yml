@@ -1,0 +1,8 @@
+# trash = lo que haya en items se tira en vez de guardarse
+slot: accessory
+size: small
+tier: 1
+stats: {trash: 1}
+items: [COBBLESTONE, COBBLED_DEEPSLATE, DIRT, GRAVEL, ANDESITE, DIORITE, GRANITE, TUFF, NETHERRACK]
+parts:
+  - {model: "rpgroll_vehicles:trash_filter", at: [0, 0, 0]}

@@ -1,0 +1,6 @@
+slot: chassis
+size: small
+tier: 2
+stats: {dig-rate: 1.15, speed: 0.95}
+parts:
+  - {model: "rpgroll_vehicles:counterweight", at: [0, 0, 0]}

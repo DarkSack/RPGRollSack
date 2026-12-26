@@ -1,0 +1,6 @@
+slot: lights_front
+size: small
+tier: 2
+stats: {light: 14, beam: 18, drain: 1}
+parts:
+  - {model: "rpgroll_vehicles:headlights_led", at: [0, 0, 0], spin: light}

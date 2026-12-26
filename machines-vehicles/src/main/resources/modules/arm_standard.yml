@@ -1,0 +1,9 @@
+slot: front
+size: medium
+tier: 2
+kind: arm
+work: {type: arm, boom: 3.6, stick: 2.8}
+stats: {}
+parts:
+  - {model: "rpgroll_vehicles:arm_standard_boom", at: [0, 0, 1.8], spin: boom, scale: 2}
+  - {model: "rpgroll_vehicles:arm_standard_stick", at: [0, 0, 1.4], spin: stick, scale: 2}

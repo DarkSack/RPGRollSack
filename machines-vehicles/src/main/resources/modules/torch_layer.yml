@@ -1,0 +1,7 @@
+# torches = cada cuántos bloques deja una antorcha de la bodega, si está oscuro
+slot: accessory
+size: small
+tier: 2
+stats: {torches: 8}
+parts:
+  - {model: "rpgroll_vehicles:torch_layer", at: [0, 0, 0]}

@@ -1,0 +1,8 @@
+slot: cooling
+size: small
+tier: 2
+stats: {cooling: 8}
+parts:
+  - {model: "rpgroll_vehicles:cooling_fans", at: [0, 0, 0]}
+  - {model: "rpgroll_vehicles:fan_blades", at: [0.21875, 0, 0.07], spin: fan}
+  - {model: "rpgroll_vehicles:fan_blades", at: [-0.21875, 0, 0.07], spin: fan}

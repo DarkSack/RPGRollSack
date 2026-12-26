@@ -1,0 +1,7 @@
+slot: accessory
+size: small
+tier: 2
+stats: {}
+effects: {night_vision: 1}
+parts:
+  - {model: "rpgroll_vehicles:night_visor", at: [0, 0, 0]}

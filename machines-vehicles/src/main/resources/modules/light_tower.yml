@@ -1,0 +1,6 @@
+slot: top
+size: small
+tier: 2
+stats: {light: 15, drain: 3}
+parts:
+  - {model: "rpgroll_vehicles:light_tower", at: [0, 0.4375, 0], spin: light}

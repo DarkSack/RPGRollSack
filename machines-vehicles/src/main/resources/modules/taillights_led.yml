@@ -1,0 +1,7 @@
+# beep = avisa al ir marcha atrás
+slot: lights_rear
+size: small
+tier: 2
+stats: {light: 10, beep: 1}
+parts:
+  - {model: "rpgroll_vehicles:taillights_led", at: [0, 0, 0], spin: brake}

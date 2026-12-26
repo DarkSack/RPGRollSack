@@ -2,7 +2,10 @@ package com.sack.rpgroll.vehicles.vehicle;
 
 import com.sack.rpgroll.vehicles.def.ModuleDef;
 import com.sack.rpgroll.vehicles.def.Part;
+import com.sack.rpgroll.vehicles.def.SlotDef;
 import com.sack.rpgroll.vehicles.def.SlotType;
+import com.sack.rpgroll.vehicles.def.Work;
+import com.sack.rpgroll.vehicles.drive.ArmMath;
 import io.papermc.paper.entity.TeleportFlag;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -32,14 +35,21 @@ public final class VehicleBody {
     /** Ticks que el cliente reparte cada movimiento. */
     private static final int SMOOTH = 2;
 
-    private record Piece(ItemDisplay entity, Part part) {}
+    /** @param slot dónde va montada; null = la propia carrocería */
+    private record Piece(ItemDisplay entity, Part part, SlotDef slot, double x, double y, double z, float scale, boolean turns) {}
 
     private final Vehicle v;
     private final Entity root;
     private final List<Piece> pieces = new ArrayList<>();
     private double seenY;
-    private float pitch, wheel, drill;
+    private float pitch, drill, radar;
+    private double rolled;
     private int age;
+    /** El brazo: hacia dónde mira respecto al vehículo, en grados, y dónde tiene la punta en su plano. */
+    private double swing, armR, armH, curl;
+    private boolean aimed, armMoved = true;
+    private ArmMath.Pose arm;
+    private String lamps = "", brakes = "";
 
     VehicleBody(Vehicle v, World w) {
         this.v = v;
@@ -83,26 +93,149 @@ public final class VehicleBody {
     public void dress() {
         pieces.forEach(p -> p.entity().remove());
         pieces.clear();
-        v.def.body().forEach(this::add);
-        for (SlotType slot : SlotType.values()) {
-            ModuleDef m = v.module(slot);
-            if (m != null) m.parts().forEach(this::add);
+        lamps = brakes = "";
+        bend();
+        v.def.body().forEach(p -> add(p, null, p.x(), p.y(), p.z(), 1, v.def.turret() && !p.fixed()));
+        for (SlotType type : SlotType.values()) {
+            ModuleDef m = v.module(type);
+            SlotDef at = v.def.slots().get(type);
+            if (m == null || at == null) continue;
+            boolean turns = v.def.turret() && type != SlotType.MOTION;
+            for (Part p : m.parts()) {
+                if (p.spin() == Part.Spin.WHEEL && !at.axles().isEmpty()) {
+                    for (double axle : at.axles()) add(p, at, p.x() * at.scale(), p.y() * at.scale(), axle + p.z() * at.scale(), at.scale(), turns);
+                } else {
+                    add(p, at, p.x() * at.scale(), p.y() * at.scale(), p.z() * at.scale(), at.scale(), turns);
+                }
+            }
         }
     }
 
-    private void add(Part part) {
+    private void add(Part part, SlotDef slot, double x, double y, double z, double scale, boolean turns) {
         ItemDisplay e = root.getWorld().spawn(root.getLocation(), ItemDisplay.class, d -> {
             tag(d);
             d.setItemStack(model(part.model()));
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             d.setTeleportDuration(SMOOTH);
-            d.setTransformation(new Transformation(new Vector3f((float) part.x(), (float) (part.y() - v.def.seat()), (float) part.z()),
-                    flip(), new Vector3f(1), new Quaternionf()));
             d.setViewRange(1.5f);
             d.setRotation(v.yaw, pitch);
         });
+        Piece p = new Piece(e, part, slot, x, y, z, (float) (scale * part.scale()), turns);
+        e.setTransformation(pose(p));
         root.addPassenger(e);
-        pieces.add(new Piece(e, part));
+        pieces.add(p);
+    }
+
+    /** Dónde y cómo va una pieza ahora mismo, respecto a la raíz. */
+    private Transformation pose(Piece p) {
+        Vector3f at = new Vector3f((float) p.x(), (float) p.y(), (float) p.z()), size = new Vector3f(p.scale());
+        Quaternionf q = new Quaternionf();
+        SlotDef slot = p.slot();
+        Part.Spin spin = p.part().spin();
+        if (spin.arm() && arm != null) {
+            slot = v.def.slots().get(v.armSlot());
+            if (!v.def.turret()) q.rotateY(-rad(swing));
+            Vector3f joint = switch (spin) {
+                case STICK -> new Vector3f(0, (float) arm.elbowH(), (float) arm.elbowR());
+                case BUCKET -> new Vector3f(0, (float) arm.tipH(), (float) arm.tipR());
+                default -> new Vector3f();
+            };
+            q.transform(joint);
+            q.rotateX((float) -switch (spin) {
+                case BOOM -> arm.boom();
+                case STICK -> arm.stick();
+                default -> arm.stick() - .9 + curl;
+            });
+            Work w = v.module(v.armSlot()).work();
+            if (spin == Part.Spin.STICK && w.cable()) { // el cable se estira
+                float stretch = (float) (arm.stickLength() / (w.stick() * slot.scale()));
+                size.z *= stretch;
+                at.z *= stretch;
+            }
+            q.transform(at).add(joint);
+        } else if (slot != null && slot.yaw() != 0) {
+            q.rotateY(-rad(slot.yaw()));
+            q.transform(at);
+        }
+        if (slot != null) at.add((float) slot.x(), (float) slot.y(), (float) slot.z());
+        if (p.turns()) {
+            Quaternionf house = new Quaternionf().rotateY(-rad(swing));
+            house.transform(at);
+            q.premul(house);
+        }
+        switch (spin) {
+            case WHEEL -> q.rotateX((float) (rolled / (p.part().radius() * p.scale()) % (Math.PI * 2)));
+            case DRILL -> q.rotateZ(drill);
+            case FAN -> q.rotateZ(radar * 3);
+            case RADAR -> q.rotateY(radar);
+            default -> { }
+        }
+        return new Transformation(at.sub(0, (float) v.def.seat(), 0), q.mul(flip()), size, new Quaternionf());
+    }
+
+    private static float rad(double degrees) {
+        return (float) Math.toRadians(degrees);
+    }
+
+    /** Recalcula los ángulos del brazo para donde tiene la punta. */
+    private void bend() {
+        SlotType at = v.armSlot();
+        if (at == null) {
+            arm = null;
+            return;
+        }
+        Work w = v.module(at).work();
+        double k = v.def.slots().get(at).scale(), boom = w.boom() * k, stick = w.stick() * k;
+        if (arm == null) {
+            armR = .6 * boom + .25 * stick;
+            armH = w.cable() ? 0 : .15 * boom;
+            swing = v.def.turret() ? 0 : v.def.slots().get(at).yaw();
+        }
+        arm = w.cable() ? ArmMath.cable(boom, armR, armH) : ArmMath.reach(boom, stick, armR, armH);
+        armMoved = true;
+    }
+
+    /** Si la punta ya está donde apunta el piloto. */
+    boolean aimed() { return aimed; }
+
+    /** Lleva el brazo hacia {@code v.aim}, o lo pliega. */
+    private void swing(boolean digging) {
+        SlotType type = v.armSlot();
+        if (type == null) {
+            if (arm != null) arm = null;
+            aimed = false;
+            return;
+        }
+        if (arm == null) bend();
+        SlotDef slot = v.def.slots().get(type);
+        Work w = v.module(type).work();
+        double boom = w.boom() * slot.scale(), stick = w.stick() * slot.scale();
+        double rest = v.def.turret() ? 0 : slot.yaw(), to = rest, r = .6 * boom + .25 * stick, h = w.cable() ? 0 : .15 * boom;
+        if (v.aim != null) {
+            double dx = v.aim.getX() + .5 - v.x, dz = v.aim.getZ() + .5 - v.z;
+            h = v.aim.getY() + .8 - v.y - slot.y();
+            if (v.def.turret()) {
+                double far = Math.hypot(dx, dz);
+                to = ArmMath.turret(Math.toDegrees(Math.atan2(-dx, dz)), slot.x(), far) - v.yaw;
+                r = Math.sqrt(Math.max(.01, far * far - slot.x() * slot.x())) - slot.z();
+            } else {
+                double y = Math.toRadians(v.yaw);
+                dx -= slot.x() * Math.cos(y) - slot.z() * Math.sin(y);
+                dz -= slot.x() * Math.sin(y) + slot.z() * Math.cos(y);
+                r = Math.hypot(dx, dz);
+                double side = ArmMath.off(rest, Math.toDegrees(Math.atan2(-dx, dz)) - v.yaw);
+                to = rest + Math.clamp(side, -85, 85);
+            }
+        }
+        double turn = ArmMath.off(swing, to), nr = armR + (r - armR) * .2, nh = armH + (h - armH) * .2, ns = swing + Math.clamp(turn, -6, 6);
+        aimed = v.aim != null && Math.abs(turn) < 12 && Math.abs(r - nr) + Math.abs(h - nh) < 1.5;
+        double nc = digging ? .5 * Math.sin(age * .35) : 0;
+        if (Math.abs(ns - swing) + Math.abs(nr - armR) + Math.abs(nh - armH) + Math.abs(nc - curl) < .01) return;
+        swing = ns;
+        armR = nr;
+        armH = nh;
+        curl = nc;
+        bend();
     }
 
     private static ItemStack model(String key) {
@@ -137,27 +270,43 @@ public final class VehicleBody {
         return seenY == v.y;
     }
 
-    void animate(double moved, boolean drilling) {
+    /**
+     * @param working la herramienta está en marcha
+     * @param live    hay alguien a los mandos
+     */
+    void animate(double moved, boolean working, boolean live) {
         age++;
-        boolean roll = Math.abs(moved) > .002 && age % 2 == 0, bore = drilling && age % 4 == 0;
-        if (!roll && !bore) return;
-        float full = (float) Math.PI * 2;
-        if (roll) wheel = (float) ((wheel + moved * 2 / .35) % full);
-        if (bore) drill = (drill + 2.2f) % full;
+        rolled += moved;
+        swing(working && v.status.equals("digging"));
+        boolean roll = Math.abs(moved) > .002 && age % 2 == 0, slow = age % 4 == 0;
+        if (working && slow) drill = (drill + 2.2f) % (float) (Math.PI * 2);
+        if (live && slow) radar = (radar + .35f) % (float) (Math.PI * 2);
+        String on = v.lit ? "_on" : "", brake = v.braking ? "_brake" : on;
+        boolean lampsChanged = !on.equals(lamps), brakesChanged = !brake.equals(brakes), bent = armMoved && age % 2 == 0;
+        lamps = on;
+        brakes = brake;
         for (Piece p : pieces) {
-            switch (p.part().spin()) {
-                case WHEEL -> { if (roll) spin(p.entity(), new Quaternionf().rotateX(wheel), 2); }
-                case DRILL -> { if (bore) spin(p.entity(), new Quaternionf().rotateZ(drill), 4); }
-                case TRACK -> { if (roll) p.entity().setItemStack(model(p.part().model() + (age % 4 == 0 ? "" : "_on"))); }
-                case NONE -> { }
+            Part.Spin spin = p.part().spin();
+            switch (spin) {
+                case TRACK -> { if (roll) show(p, age % 4 == 0 ? "" : "_on"); }
+                case CHAIN -> { if (working && age % 2 == 0) show(p, age % 4 == 0 ? "" : "_on"); }
+                case LIGHT -> { if (lampsChanged) show(p, on); }
+                case BRAKE -> { if (brakesChanged) show(p, brake); }
+                default -> { }
             }
+            if (bent && (p.turns() || spin.arm()) || roll && spin == Part.Spin.WHEEL) glide(p, 2);
+            else if (slow && (working && spin == Part.Spin.DRILL || live && (spin == Part.Spin.FAN || spin == Part.Spin.RADAR))) glide(p, 4);
         }
+        if (bent) armMoved = false;
     }
 
-    private static void spin(ItemDisplay d, Quaternionf r, int ticks) {
-        Transformation t = d.getTransformation();
-        d.setInterpolationDelay(0);
-        d.setInterpolationDuration(ticks);
-        d.setTransformation(new Transformation(t.getTranslation(), r.mul(flip()), t.getScale(), new Quaternionf()));
+    private static void show(Piece p, String suffix) {
+        p.entity().setItemStack(model(p.part().model() + suffix));
+    }
+
+    private void glide(Piece p, int ticks) {
+        p.entity().setInterpolationDelay(0);
+        p.entity().setInterpolationDuration(ticks);
+        p.entity().setTransformation(pose(p));
     }
 }

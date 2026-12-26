@@ -1,0 +1,6 @@
+slot: chassis
+size: small
+tier: 2
+stats: {step: 1, speed: 1.05}
+parts:
+  - {model: "rpgroll_vehicles:suspension", at: [0, 0, 0]}

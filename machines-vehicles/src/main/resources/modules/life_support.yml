@@ -1,0 +1,8 @@
+# effects = efectos de poción para el piloto, con su nivel
+slot: accessory
+size: small
+tier: 3
+stats: {drive-energy: 1.1}
+effects: {water_breathing: 1, fire_resistance: 1}
+parts:
+  - {model: "rpgroll_vehicles:life_support", at: [0, 0, 0]}

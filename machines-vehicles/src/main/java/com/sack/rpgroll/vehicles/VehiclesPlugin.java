@@ -32,12 +32,26 @@ import java.util.function.BiPredicate;
 /** RPGRoll-Vehicles: vehículos que se conducen y pican, sobre la energía, las máquinas y la base de datos de RPGRoll-Utilities. */
 public final class VehiclesPlugin extends JavaPlugin {
     private static final String BASE = "RPGRoll-Utilities";
-    private static final List<String> VEHICLES = List.of("light_drill");
-    private static final List<String> MODULES = List.of("drill_light", "drill_industrial", "wheels_light", "tracks_light", "crate_small", "crate_large", "nitro");
-
+    /** Los textos de lang/, y por delante el nombre y la descripción que traiga el archivo de un vehículo o de un módulo. */
     private static final class Texts extends LangManager implements ExpansionTexts {
-        private Texts(Plugin plugin) {
+        private static final java.util.regex.Pattern OWN = java.util.regex.Pattern.compile("device\\.([a-z0-9_]+\\.(?:name|lore))");
+        private final Catalog catalog;
+        private String locale = "es";
+
+        private Texts(Plugin plugin, Catalog catalog) {
             super(plugin, List.of("es", "en", "pt_BR"), "es");
+            this.catalog = catalog;
+        }
+
+        @Override public void reload(String locale) {
+            this.locale = locale;
+            super.reload(locale);
+        }
+
+        @Override public String raw(String key, Object... pairs) {
+            var own = OWN.matcher(key);
+            String text = own.matches() ? catalog.text(own.group(1), locale) : null;
+            return text != null ? text : super.raw(key, pairs);
         }
     }
 
@@ -58,26 +72,24 @@ public final class VehiclesPlugin extends JavaPlugin {
             return;
         }
         saveDefaultConfig();
-        VEHICLES.forEach(id -> copy("vehicles/" + id + ".yml"));
-        MODULES.forEach(id -> copy("modules/" + id + ".yml"));
-        Catalog catalog = Catalog.load(getDataFolder().toPath().resolve("vehicles"), getDataFolder().toPath().resolve("modules"));
+        copyFiles();
+        Catalog catalog = files();
         catalog.problems().forEach(p -> getLogger().warning("Se omite " + p));
 
         boolean pack = ModuleAssetSync.registerEmbeddedPack(this);
         if (pack) getLogger().info("✔ Modelos registrados en SackResourcePack (aplica con /srp publish).");
         MenuSkin.register(VehicleMenu.MODULE, MenuSkin.of(getConfig().getString("menus.pack", ""), "rpgroll_vehicles:menus", pack));
 
-        Texts texts = new Texts(this);
+        Texts texts = new Texts(this, catalog);
         api.registerTexts(this, texts);
         VehicleItems items = new VehicleItems(texts, catalog);
         try {
-            catalog.vehicles().values().forEach(v -> api.registerItem(this, v.id(), () -> items.fresh(v)));
-            catalog.modules().values().forEach(m -> api.registerItem(this, m.id(), () -> items.module(m)));
+            register(catalog, items);
             // Las tablas y los vehículos se leen antes de seguir: sin ellos no se sabe qué ítem es una copia.
             service = api.registerMigrations(new VehicleMigrations())
                     .thenCompose(ok -> VehicleStore.load(api.storage(), System::currentTimeMillis))
                     .thenApply(l -> new VehicleService(api, catalog, l, deny(), getConfig().getInt("digging.per-vehicle", 2),
-                            getConfig().getInt("digging.per-server", 8), (p, v) -> hud(texts, p, v), getLogger())).join();
+                            getConfig().getInt("digging.per-server", 8), (p, v) -> hud(texts, p, v), texts, getLogger())).join();
         } catch (RuntimeException e) {
             getLogger().log(java.util.logging.Level.SEVERE, "No se pudieron cargar los vehículos; " + getName() + " se desactiva.", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -95,7 +107,11 @@ public final class VehiclesPlugin extends JavaPlugin {
                 getConfig().getInt("limits.per-chunk", 4), Set.copyOf(getConfig().getStringList("disabled-worlds"))), this);
         getServer().getScheduler().runTaskTimer(this, service::tick, 1, 1);
         getServer().getScheduler().runTaskTimer(this, menus::refresh, 10, 10);
-        VehiclesCommand command = new VehiclesCommand(api, service, items, catalog, texts, getConfig().getBoolean("debug"));
+        VehiclesCommand command = new VehiclesCommand(api, service, items, catalog, texts, getConfig().getBoolean("debug"), () -> {
+            catalog.become(files());
+            register(catalog, items);
+            service.reload(catalog);
+        });
         BrigadierCommands.register(this, "rpgvehicles", texts.raw("command.description"), List.of("vehicles"), command, command, "rpgvehicles.use");
         for (World w : getServer().getWorlds()) for (Chunk c : w.getLoadedChunks()) if (service.unsettled(c)) service.settle(c);
         getLogger().info(catalog.vehicles().size() + " vehículos y " + catalog.modules().size() + " módulos; " + service.all().size() + " guardados.");
@@ -109,8 +125,36 @@ public final class VehiclesPlugin extends JavaPlugin {
         api.storage().companion(this, null);
     }
 
-    private void copy(String file) {
-        if (!new File(getDataFolder(), file).exists()) saveResource(file, false);
+    /** Saca del jar los archivos de vehicles/ y modules/ que falten; lo que ya esté en la carpeta no se toca. */
+    private void copyFiles() {
+        try (java.util.jar.JarFile jar = new java.util.jar.JarFile(getFile())) {
+            jar.stream().map(java.util.zip.ZipEntry::getName).filter(n -> n.endsWith(".yml") && (n.startsWith("vehicles/") || n.startsWith("modules/")))
+                    .filter(n -> !new File(getDataFolder(), n).exists()).toList().forEach(n -> saveResource(n, false));
+        } catch (java.io.IOException e) {
+            getLogger().log(java.util.logging.Level.SEVERE, "No se pudieron copiar los archivos del jar", e);
+        }
+    }
+
+    private Catalog files() {
+        return Catalog.load(getDataFolder().toPath().resolve("vehicles"), getDataFolder().toPath().resolve("modules"));
+    }
+
+    private final Set<String> registered = new java.util.HashSet<>();
+
+    /** Da de alta en Utilities los que aún no lo estén. Se busca por su id cada vez: así una recarga cambia también el ítem. */
+    private void register(Catalog catalog, VehicleItems items) {
+        java.util.stream.Stream.concat(catalog.vehicles().keySet().stream(), catalog.modules().keySet().stream()).filter(registered::add).forEach(id -> {
+            try {
+                api.registerItem(this, id, () -> made(catalog, items, id));
+            } catch (IllegalArgumentException e) { // un archivo de más no puede dejar sin vehículos al servidor
+                getLogger().warning(id + ".yml no se podrá fabricar ni dar: " + e.getMessage());
+            }
+        });
+    }
+
+    private static org.bukkit.inventory.ItemStack made(Catalog catalog, VehicleItems items, String id) {
+        if (catalog.vehicles().containsKey(id)) return items.fresh(catalog.vehicles().get(id));
+        return catalog.modules().containsKey(id) ? items.module(catalog.modules().get(id)) : org.bukkit.inventory.ItemStack.empty();
     }
 
     private Set<Material> deny() {
@@ -124,8 +168,8 @@ public final class VehiclesPlugin extends JavaPlugin {
     }
 
     private static void hud(LangManager lang, Player p, Vehicle v) {
-        p.sendActionBar(lang.component("drive.hud", "energy", v.energy * 100 / v.def.battery(), "used", v.cargoUsed(), "size", v.cargo().size(),
-                "speed", String.format(java.util.Locale.ROOT, "%.1f", Math.abs(v.speed)), "y", (int) Math.floor(v.y), "status", lang.raw("status." + v.status)));
+        p.sendActionBar(lang.component("drive.hud", "energy", v.energy * 100 / v.battery(), "used", v.cargoUsed(), "size", v.cargo().size(),
+                "speed", String.format(java.util.Locale.ROOT, "%.1f", Math.abs(v.speed)), "y", (int) Math.floor(v.y), "status", lang.raw("status." + v.status) + (v.heat < 50 ? "" : lang.raw("drive.heat", "heat", Math.round(v.heat)))));
     }
 
     /** 1.1 o más: la que deja guardar a las expansiones junto con los dispositivos. */

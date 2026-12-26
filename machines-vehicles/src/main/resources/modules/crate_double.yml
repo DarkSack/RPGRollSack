@@ -1,0 +1,6 @@
+slot: storage
+size: medium
+tier: 3
+stats: {slots: 27, speed: 0.95}
+parts:
+  - {model: "rpgroll_vehicles:crate_double", at: [0, 0, 0]}

@@ -1,0 +1,573 @@
+"""Carrocerías, herramientas y módulos de las máquinas. Medidas a tamaño real (16 = un bloque), frente = +z.
+
+Cada pieza se dibuja alrededor de su punto de montaje (0, 0, 0); las carrocerías, desde el suelo. Lo que no cabe en los tres bloques de un
+modelo se exporta a la mitad (k = 2) y su YAML lo enseña con scale: 2.
+"""
+import copy
+import math
+
+from mcmodel import *
+from mcmodel.geom import rot
+from piezas import *
+
+RAW = {}
+
+
+def raw(ident, parts, pivot=(0, 0, 0), k=1, density=2):
+    move_parts(parts, [-v for v in pivot])
+    RAW[ident] = (parts, k, density)
+
+
+def paint(parts, color):
+    """Cambia la pintura amarilla por otra."""
+    for p in parts:
+        if p.mat in ('body', 'body2'):
+            p.mat += '_' + color
+    return parts
+
+
+def ram(p0, p1, r=1.1):
+    """Un cilindro hidráulico entre dos puntos del plano yz (x igual)."""
+    (x, y0, z0), (_, y1, z1) = p0, p1
+    L, a = math.hypot(y1 - y0, z1 - z0), -math.degrees(math.atan2(y1 - y0, z1 - z0))
+    at = lambda t: (x, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t)
+    return [box('cyl', at(.32), (r * 2, r * 2, L * .62), 'frame', r=(a, 0, 0)), box('rod', at(.72), (r * 1.1, r * 1.1, L * .56), 'bright', r=(a, 0, 0))]
+
+
+def beam(x, y0, z0, y1, z1, w, h, mat='body'):
+    L, a = math.hypot(y1 - y0, z1 - z0), -math.degrees(math.atan2(y1 - y0, z1 - z0))
+    return box('beam', (x, (y0 + y1) / 2, (z0 + z1) / 2), (w, h, L), mat, r=(a, 0, 0))
+
+
+def grill_side(x, y, z, h, d, n=4):
+    return both([box('vent', (x, y, z), (.8, h, d), 'black')] + [box('slat', (x + .3, y - h / 2 + h * (i + .5) / n, z), (.8, h / n * .4, d - 1), 'steel') for i in range(n)])
+
+
+def handrail(x, y, z0, z1):
+    return both([box('rail', (x, y + 5, (z0 + z1) / 2), (.8, .8, abs(z1 - z0)), 'yellow')] + [box('post', (x, y + 2.5, z), (.8, 5, .8), 'yellow') for z in (z0, z1)])
+
+
+# ------------------------------------------------------------------ carrocerías
+
+def bulldozer():
+    p = bevel('chassis', (0, 13, 0), (22, 9, 50), 'frame', edge=.8) + bevel('hood', (0, 24, 13), (20, 14, 26), 'body', edge=1.2)
+    p += grille(0, 23, 26.3, 15, 10, 6) + grill_side(10.1, 24, 14, 8, 14) + cab(-2, 17, 23, 25, 20, lamps=0)
+    p += bevel('tank', (0, 24, -20), (24, 13, 15), 'body', edge=1) + hazard(18.5, -27.8, 11, 2)
+    p += both([box('fender', (14, 18.3, -2), (9, 1.6, 40), 'body'), beam(20.8, 8, -8, 6, 32, 3, 5, 'body2')]) + both(ram((7, 24, 24), (7, 10, 32)))
+    p += [box('ripper', (0, 12, -29), (16, 5, 5), 'frame')] + both([box('tooth', (5, 5, -31), (2, 12, 2.6), 'steel', r=(-12, 0, 0))])
+    return p + handrail(11, 30.5, -13, -26)
+
+
+def house(color, w=36, y=19, cabw=17, cabh=26, back=-28, front=14, cabz=2, tall=16):
+    """La casa giratoria de una excavadora: el motor detrás, la cabina en el centro y la pluma a un lado."""
+    p = bevel('deck', (0, y + 2, (front + back) / 2), (w, 5, front - back), 'frame', edge=.7)
+    p += bevel('counter', (0, y + 4 + tall * .45, back + 5), (w + 1, tall, 11), 'body', edge=1.6) + hazard(y + 7, back - .7, w / 2 - 3, 2.4)
+    p += bevel('engine', (0, y + 4 + tall * .42, back + 17), (w - 2, tall - 2, 16), 'body', edge=1) + grill_side(w / 2 - .8, y + 5 + tall * .42, back + 17, tall - 8, 11)
+    p += cab(cabz, y + 3, cabw, cabh, 18, lamps=0)
+    p += [box('tool', (-w / 2 + 4.5, y + 8, 4), (8, 8, 16), 'body')] + [box('mount', (w / 2 - 6.5 + s * 3.4, y + 7, 11), (1.6, 9, 8), 'frame') for s in (-1, 1)]
+    return paint(p, color) if color else p
+
+
+def carriage(L=30):
+    p = bevel('frame', (0, 0, 0), (22, 7, L), 'frame', edge=.8) + tube('ring', (0, 4.6, 0), 3, 12, 'steel', axis='y', round=True)
+    return p + both([box('arm', (8, -1, z), (12, 5, 6), 'frame') for z in (-L * .34, L * .34)])
+
+
+def mini():
+    p = bevel('deck', (0, 12.5, -2), (21, 4, 25), 'frame', edge=.6) + bevel('counter', (0, 19, -11), (21, 10, 7), 'body', edge=1.6)
+    p += [box('seat', (0, 16, -4), (9, 3, 8), 'black'), box('backrest', (0, 21, -7.6), (9, 9, 1.6), 'black')] + hazard(16.2, -14.8, 9, 1.6)
+    for sx in (-1, 1):
+        p += [box('pillar', (sx * 9, 25.5, z), (1.4, 23, 1.4), 'frame') for z in (-8, 7.5)] + [box('lever', (sx * 5, 19, 5), (.8, 6, .8), 'steel'), box('knob', (sx * 5, 22.3, 5), (1.6, 1.4, 1.6), 'black')]
+        p.append(box('mount', (6.7 + sx * 2.2, 14.5, 8.5), (1.2, 6, 6), 'frame'))
+    return paint(p + bevel('roof', (0, 38, -.3), (21, 2, 19), 'body', edge=.6), 'blue')
+
+
+def loader():
+    p = bevel('rear', (0, 15, -14), (18, 8, 34), 'frame', edge=.8) + bevel('engine', (0, 25, -19), (20, 14, 22), 'body', edge=1.4)
+    p += grille(0, 25, -30.4, 14, 9, 6) + grill_side(10.1, 25, -19, 8, 14) + cab(-1, 18, 20, 25, 19, lamps=0)
+    p += bevel('nose', (0, 16, 15), (15, 10, 20), 'frame', edge=.8) + tube('pivot', (0, 14, 4), 12, 3, 'steel', axis='y', round=True)
+    p += both([beam(9.6, 26, 9, 9, 33, 2.6, 5), box('link', (9.6, 24, 12), (2, 8, 3), 'body2')] + ram((6, 20, 10), (6, 12, 32)))
+    p += both([box('fender', (14, 23.5, z), (9, 1.4, 17), 'body') for z in (18.4, -18.4)])
+    return p + hazard(12, -31.2, 8, 2)
+
+
+def backhoe():
+    p = bevel('chassis', (0, 13, 0), (15, 7, 50), 'frame', edge=.8) + bevel('hood', (0, 22, 15), (15, 12, 22), 'body', edge=1.2)
+    p += grille(0, 21, 26.3, 11, 8, 5) + cab(-4, 17, 21, 26, 21, lamps=0) + both([beam(9.4, 24, 6, 9, 32, 2.4, 4.6)] + ram((9.4, 17, 4), (9.4, 13, 26), 1))
+    p += bevel('back', (0, 15, -21), (22, 14, 7), 'body', edge=.8) + both([box('leg', (13, 11, -21), (3, 14, 3), 'frame', r=(0, 0, 14)), box('pad', (15, 3, -21), (7, 1.6, 6), 'steel')])
+    p += both([box('fender', (13.5, 23, -15.5), (8, 1.4, 17), 'body')])
+    return paint(p, 'white')
+
+
+def grader():
+    p = bevel('rear', (0, 14, -20), (17, 7, 34), 'frame', edge=.8) + bevel('engine', (0, 24, -24), (18, 13, 25), 'body', edge=1.3) + grille(0, 24, -37.2, 12, 8, 5)
+    p += grill_side(9.1, 24, -25, 7, 15) + cab(-1, 18, 19, 25, 18, lamps=0)
+    p += [beam(0, 27, 6, 24, 34, 8, 7), box('head', (0, 18, 33), (12, 15, 7), 'body2'), box('axle', (0, 7.5, 27), (22, 3, 4), 'frame'), box('kingpin', (0, 11, 27), (4, 8, 4), 'frame')]
+    p += tube('circle', (0, 11, 11), 2, 9, 'steel', axis='y', round=True) + both(ram((5, 24, 14), (7, 11, 12), .9) + [beam(4, 11, 14, 17, 31, 2, 2.4, 'body2')])
+    return p + hazard(12, -37.6, 8, 2)
+
+
+def yoked(color, y, wide):
+    """Un rodillo: motor detrás, puesto en el centro y el bastidor del tambor delante."""
+    p = bevel('rear', (0, y - 2, -14), (20, 7, 26), 'frame', edge=.8) + bevel('engine', (0, y + 7, -18), (wide, 13, 18), 'body', edge=1.4)
+    p += grille(0, y + 7, -27.4, 13, 8, 5) + [box('deck', (0, y + 2.4, 0), (20, 2, 20), 'frame')]
+    p += [box('seat', (0, y + 7, -3), (9, 3, 8), 'black'), box('backrest', (0, y + 12, -6.6), (9, 9, 1.6), 'black'), box('dash', (0, y + 8, 7.5), (12, 9, 2.6), 'body')]
+    for sx in (-1, 1):
+        p += [box('pillar', (sx * 9, y + 14, z), (1.4, 24, 1.4), 'frame') for z in (-7.5, 7.5)]
+    p += bevel('roof', (0, y + 27, 0), (22, 2.4, 20), 'body', edge=.7)
+    return paint(p + bevel('neck', (0, y, 11), (10, 6, 9), 'frame', edge=.6), color)
+
+
+def trencher_body():
+    p = bevel('chassis', (0, 13, 0), (17, 7, 42), 'frame', edge=.8) + bevel('hood', (0, 20, 14), (17, 10, 17), 'body', edge=1.2) + grille(0, 19, 23, 12, 6, 4)
+    p += [box('seat', (0, 17.5, -4), (9, 3, 8), 'black'), box('backrest', (0, 23, -7.6), (9, 9, 1.6), 'black'), box('dash', (0, 22, 4.6), (11, 6, 2), 'body')]
+    for sx in (-1, 1):
+        p += [box('pillar', (sx * 8.4, 27, z), (1.4, 24, 1.4), 'frame') for z in (-9, 5)]
+    p += bevel('roof', (0, 39.4, -2), (20, 2.2, 18), 'body', edge=.6) + bevel('drive', (0, 14, -20), (14, 10, 6), 'body2', edge=.8)
+    return paint(p, 'orange')
+
+
+def dragline():
+    y = 27
+    p = bevel('deck', (0, y, -9), (46, 5, 62), 'frame', edge=1) + bevel('hall', (0, y + 16, -17), (44, 28, 44), 'body', edge=1.4)
+    p += grill_side(22.1, y + 16, -22, 16, 22, 6) + hazard(y + 4.5, -39.6, 20, 3) + bevel('hatch', (0, y + 31, -20), (26, 3, 24), 'frame', edge=.6)
+    p += cab(6, y + 9, 19, 26, 18, lamps=0) + [box('stand', (0, y + 6, 6), (19, 8, 18), 'body')]
+    p += both([beam(14, y + 30, -4, y + 40, 12, 2.4, 2.4, 'frame'), beam(14, y + 40, 12, y + 4, 21, 2.4, 2.4, 'frame')]) + [box('gantry', (0, y + 40, 12), (30, 2, 2), 'frame')]
+    p += [box('foot', (14.4 + s * 4, y + 4, 22), (2, 9, 9), 'frame') for s in (-1, 1)]
+    return paint(p, 'blue')
+
+
+# ------------------------------------------------------------------ herramientas
+
+def dozer_blade(w, h, mat='body', teeth=False):
+    p = [box('low', (0, h * .17, 9.5), (w, h * .4, 2), mat, r=(-20, 0, 0)), box('mid', (0, h * .5, 8), (w, h * .42, 2), mat), box('high', (0, h * .83, 9), (w, h * .4, 2), mat, r=(18, 0, 0)),
+         box('edge', (0, 1, 11), (w + .4, 2, 1.6), 'bright', r=(-30, 0, 0))]
+    p += both([box('cheek', (w / 2 - .6, h * .5, 9.4), (1.4, h * .94, 4), 'frame'), box('rib', (w * .24, h * .5, 6.4), (2.4, h * .8, 2), 'frame'), box('push', (w * .24, h * .32, 2.6), (3, 4, 7), 'frame')])
+    if teeth:
+        p += [box('tooth', (-w / 2 + (i + .5) * w / 9, 1.2, 12.6), (2.4, 1.8, 4), 'bright') for i in range(9)]
+    return p
+
+
+def loader_bucket(w, mat='body', teeth=True):
+    p = [box('floor', (0, 2, 11), (w, 1.8, 15), mat, r=(-4, 0, 0)), box('back', (0, 9, 3.6), (w, 15, 1.8), mat, r=(12, 0, 0)), box('lip', (0, 1.3, 19), (w + .6, 1.4, 2.6), 'bright')]
+    p += both([box('cheek', (w / 2, 6.5, 9.6), (1.6, 10, 13), mat, r=(-22, 0, 0)), box('ear', (9.5, 9, 1), (2.6, 7, 5), 'frame')])
+    if teeth:
+        p += [box('tooth', (-w / 2 + (i + .5) * w / 7, 1.3, 21.4), (1.8, 1.4, 3.6), 'steel') for i in range(7)]
+    return p
+
+
+def drum(length, r, pads):
+    # dieciséis lados: con los ocho de tube, a este tamaño se ve cuadrado
+    p = [box('drum', (0, 0, 0), (length - i * .02, 2 * r, 2 * r * math.tan(math.pi / 16)), 'steel', r=(i * 22.5, 0, 0)) for i in range(8)] + both(tube('rim', (length / 2, 0, 0), 1, r * .72, 'frame', axis='x', round=True))
+    if pads:
+        for i in range(5):
+            for j in range(10):
+                a = math.radians(j * 36 + (i % 2) * 18)
+                p.append(box('pad', (-length / 2 + (i + .5) * length / 5, (r + .8) * math.cos(a), (r + .8) * math.sin(a)), (4, 2.4, 3.2), 'body2', r=(math.degrees(a), 0, 0)))
+    else:  # unas marcas para que se vea girar
+        p += [box('seam', (0, r * math.cos(a), r * math.sin(a)), (length - 1, .5, 1.4), 'frame', r=(math.degrees(a), 0, 0)) for a in (0, math.pi / 2, math.pi, -math.pi / 2)]
+    return p
+
+
+def yoke(length=40, r=14):
+    p = both([box('side', (length / 2 + 2, 1, -4), (2.6, 6, 24), 'body'), box('hub', (length / 2 + 2, 0, 0), (3.4, 7, 7), 'frame')])
+    return p + [box('cross', (0, 2, -r - 4), (length + 7, 7, 4), 'body')] + hazard(2, r + 6, length / 2, 2) + [box('bumper', (0, 2, r + 5), (length + 7, 4, 2), 'body')] + both([box('front', (length / 2 + 2, 1.6, r - 2), (2.6, 4.6, 15), 'body')])
+
+
+def boom(L, w, heavy=False):
+    """La pluma, centrada en su mitad y algo acodada hacia arriba."""
+    h = w * 1.35
+    p = [beam(0, 0, -L / 2, h * .9, -L * .05, w, h), beam(0, h * .9, -L * .1, 0, L / 2, w, h * .8), box('knee', (0, h * .8, -L * .07), (w + .4, h * .95, h), 'body2')]
+    p += [box('pin', (0, 0, s * L / 2), (w + 2.4, 3, 3), 'steel') for s in (-1, 1)] + both(ram((w / 2 + 1, -h * .7, -L * .42), (w / 2 + 1, h * .25, L * .02)))
+    p += ram((0, h * 1.6, -L * .1), (0, h * .9, L * .44))
+    return p + ([box('plate', (0, h * .45, L * .22), (w + 1, h * .5, L * .2), 'frame')] if heavy else [])
+
+
+def stick(L, w):
+    p = [box('stick', (0, 0, 0), (w, w * 1.25, L), 'body'), box('heel', (0, w * .7, -L * .36), (w, w, L * .2), 'body2')]
+    p += [box('pin', (0, 0, s * L / 2), (w + 2, 2.4, 2.4), 'steel') for s in (-1, 1)]
+    return p + ram((0, w * 1.1, -L * .3), (0, w * .8, L * .42), .9)
+
+
+def lattice(L, w=9):
+    p = [q for x in (-1, 1) for y in (-1, 1) for q in [box('chord', (x * w / 2, y * w / 2, 0), (1.4, 1.4, L), 'body')]]
+    n = int(L / w)
+    for i in range(n):
+        z, s = -L / 2 + (i + .5) * L / n, 1 if i % 2 else -1
+        p += both([box('lace', (w / 2, 0, z), (.8, .8, w * 1.4), 'body2', r=(45 * s, 0, 0))]) + [box('lace', (0, y * w / 2, z), (.8, .8, w * 1.4), 'body2', r=(0, 45 * s, 0)) for y in (-1, 1)]
+    return p + tube('sheave', (0, 1, L / 2), 3, 4, 'steel', axis='x', round=True)
+
+
+def bucket(w, L, mat='frame', teeth=5):
+    """Colgado de (0, 0, 0): se abre hacia el conductor y los dientes quedan en la punta."""
+    p = [box('back', (0, L * .36, L * .5), (w, 1.6, L * .9), mat, r=(10, 0, 0)), box('floor', (0, 0, L * .96), (w, L * .74, 1.6), mat, r=(12, 0, 0)), box('ear', (0, L * .22, 0), (w * .5, L * .4, 3), 'steel')]
+    p += both([box('cheek', (w / 2, 0, L * .52), (1.2, L * .66, L * .84), mat)])
+    return p + [box('tooth', (-w / 2 + (i + .5) * w / teeth, -L * .44, L * .9), (w / teeth * .55, L * .3, 1.6), 'bright', r=(12, 0, 0)) for i in range(teeth)]
+
+
+def hammer():
+    p = bevel('case', (0, 0, 8), (8, 8, 16), 'body', edge=1) + tube('neck', (0, 0, 17), 4, 3, 'frame', axis='z', round=True) + tube('chisel', (0, 0, 24), 11, 1.7, 'bright', axis='z', round=True)
+    return p + [box('tip', (0, 0, 30), (1.4, 1.4, 3), 'steel', r=(0, 0, 45)), box('band', (0, 0, 4), (8.6, 8.6, 2), 'frame'), box('band', (0, 0, 13), (8.6, 8.6, 2), 'yellow')]
+
+
+def auger():
+    p = bevel('motor', (0, 0, 4), (7, 7, 8), 'body', edge=1) + tube('shaft', (0, 0, 20), 26, 1.2, 'steel', axis='z', round=True)
+    for i in range(22):
+        a = i * 40
+        p.append(box('flight', (2.6 * math.cos(math.radians(a)), 2.6 * math.sin(math.radians(a)), 9 + i), (5.4, 3.4, .9), 'bright', r=(0, 0, a)))
+    return p + [box('tip', (0, 0, 33), (1.4, 1.4, 3), 'hot', r=(0, 0, 45))]
+
+
+def grapple():
+    p = bevel('head', (0, 0, 4), (7, 7, 7), 'body', edge=.8) + tube('rotor', (0, 0, 8.6), 2.4, 3, 'steel', axis='z', round=True)
+    for x in (-3, 0, 3):
+        for s in (-1, 1):
+            p += [box('claw', (x, s * 5, 13), (1.5, 2, 10), 'frame', r=(-s * 38, 0, 0)), box('claw', (x, s * 6.6, 20), (1.5, 1.8, 8), 'frame', r=(s * 22, 0, 0)), box('claw', (x, s * 3.4, 24.6), (1.5, 1.5, 6), 'bright', r=(s * 58, 0, 0))]
+    return p
+
+
+def trench_chain(moved):
+    """Una espada con cadena, hacia abajo y hacia atrás."""
+    L, a = 62, 48
+    p = [box('bar', (0, 0, L / 2), (4, 9, L), 'frame')] + tube('nose', (0, 0, L), 4.4, 5, 'steel', axis='x', round=True) + tube('heel', (0, 0, 0), 5, 5.4, 'body2', axis='x', round=True)
+    n, off = 13, (L / 13 / 2 if moved else 0)
+    for i in range(n):
+        z = i * L / n + off
+        for s in (-1, 1):
+            p.append(box('link', (0, s * 5.4, z if s < 0 else L - z), (6.4, 1.4, 3), 'black'))
+            p.append(box('pick', ((i % 3 - 1) * 2.6, s * 7.2, z if s < 0 else L - z), (1.8, 2.8, 1.6), 'bright'))
+    rotate_parts(p, rot(x=a), (0, 0, 0))
+    return p + bevel('mount', (0, 0, -1), (13, 11, 8), 'body', edge=.8)
+
+
+def trench_wheel():
+    p = tube('disc', (0, 0, 0), 7, 18, 'frame', axis='x', round=True) + tube('hub', (0, 0, 0), 9, 7, 'body2', axis='x', round=True)
+    for i in range(12):
+        a = math.radians(i * 30)
+        p.append(box('scoop', (0, 19.6 * math.cos(a), 19.6 * math.sin(a)), (10, 5, 3), 'bright' if i % 2 else 'yellow', r=(math.degrees(a) + 20, 0, 0)))
+    return p
+
+
+# ------------------------------------------------------------------ ruedas y orugas
+
+def offroad():
+    p = [q for x in (10, -10) for q in wheel(x, 0, 7, 6)]
+    for sx in (-1, 1):
+        for i in range(12):
+            a = math.radians(i * 30 + 15)
+            p.append(box('lug', (sx * 10, 7 + 7.3 * math.cos(a), 7.3 * math.sin(a)), (6.6, 1.6, 1.5), 'black', r=(i * 30 + 15, 14 * sx, 0)))
+    return p
+
+
+def rubber_tracks(moved):
+    p = tracks(10.8, -19, 18, 11, 6)
+    for q in p:
+        if q.name == 'link':
+            q.mat = 'rubber'
+            if moved and abs(q.m[1][1] - 1) < 1e-6:
+                q.move((0, 0, 1.6))
+        elif q.name == 'road':
+            q.mat = 'bright'
+    return p
+
+
+def heavy_tracks(moved):
+    p = tracks(12.2, -21, 21, 12, 8)
+    for q in p:
+        if q.name == 'link' and moved and abs(q.m[1][1] - 1) < 1e-6:
+            q.move((0, 0, 1.6))
+        if q.name == 'link':
+            q.mat = 'steel'
+    return p + both([box('skirt', (16.4, 8.4, 0), (1, 4, 27), 'body')] + [box('bolt', (17, 8.4, z), (.6, 1.4, 1.4), 'bright') for z in (-11, -4, 4, 11)])
+
+
+# ------------------------------------------------------------------ módulos
+
+def stacks(n, mat='steel', glow=None, h=8):
+    p = []
+    for i in range(n):
+        x = 4 if n == 2 else -4 + 8 * i / max(1, n - 1)
+        for sx in ((1, -1) if n == 2 and i == 0 else (1,) if n != 2 else ()):
+            p += tube('pipe', (x * sx, h / 2, 0), h, 1.2, mat, axis='y', round=True) + tube('cap', (x * sx, h, 0), 1.4, 1.6, glow or 'copper', axis='y', round=True)
+    return p + bevel('base', (0, .6, 0), (12, 2, 6), 'frame', edge=.4)
+
+
+def engine(kind):
+    if kind == 'electric':
+        p = bevel('case', (0, 2, 0), (12, 4, 7), 'body2', edge=.6) + [box('fin', (-4.5 + 1.5 * i, 4.4, 0), (.7, 1.6, 6), 'bright') for i in range(7)] + [box('gauge', (0, 2, 3.8), (6, 1.4, .5), 'cell')]
+    elif kind == 'diesel':
+        p = stacks(2, 'steel', 'black', 10)
+    elif kind == 'torque':
+        p = stacks(3, 'copper', 'steel', 7) + [box('block', (0, 2.6, 0), (13, 3, 5), 'body2')]
+    elif kind == 'turbo':
+        p = stacks(2, 'bright', 'hot', 6) + tube('turbine', (0, 3.4, 0), 7, 2.6, 'steel', axis='x', round=True) + tube('fan', (0, 3.4, 0), 7.4, 1.2, 'hot', axis='x', round=True)
+    else:
+        p = bevel('case', (0, 1.4, 0), (12, 3, 8), 'frame', edge=.6) + tube('core', (0, 4.6, 0), 8, 2.6, 'violet', axis='x', round=True) + both(tube('ring', (3.4, 4.6, 0), 1.2, 3.2, 'bright', axis='x', round=True))
+    return p
+
+
+def battery(cells, mat, case='frame'):
+    p = bevel('case', (0, 0, 0), (13, 6, 8), case, edge=.6)
+    for i in range(cells):
+        x = -5 + 10 * (i + .5) / cells
+        p += [box('cell', (x, .4, 4), (8 / cells, 3.6, .7), mat), box('cell', (x, 3.1, 0), (8 / cells, .6, 5), mat)]
+    return p + both([box('handle', (6.8, 1, 0), (.8, 2, 4), 'steel'), box('pole', (4, 3.6, -3), (1.2, 1.4, 1.2), 'copper')])
+
+
+def bottles(n, mat, tip, x=8.8, r=1.8):
+    p = []
+    for i in range(n):
+        y = 0 if n == 1 else -2 + 4 * i
+        p += tube('bottle', (x, y, 0), 10, r, mat, axis='z', round=True) + tube('neck', (x, y, 5.6), 1.6, 1, 'copper', axis='z', round=True)
+        p += [q for z in (-3.6, 3.6) for q in tube('strap', (x, y, z), 1.2, r + .3, 'frame', axis='z', round=True)]
+        p += tube('nozzle', (x, y, -5.8), 2, r - .3, 'steel', axis='z', round=True) + tube('fire', (x, y, -6.6), .8, r - .8, tip, axis='z', round=True)
+    return both(p + [box('arm', (x - 1.8, 0, 0), (2, 1.4, 3), 'frame')])
+
+
+def thruster(x=8.8):
+    p = tube('body', (x, 0, 0), 9, 2.4, 'bright', axis='z', round=True) + tube('bell', (x, 0, -6), 3.4, 3, 'frame', axis='z', round=True) + tube('glow', (x, 0, -7.8), .8, 2.2, 'violet', axis='z', round=True)
+    return both(p + [q for z in (-2.6, 0, 2.6) for q in tube('coil', (x, 0, z), 1, 2.8, 'violet', axis='z', round=True)] + [box('arm', (x - 2.2, 0, 0), (2.4, 1.4, 3), 'frame')])
+
+
+def cooler(kind):
+    p = [box('frame', (0, 0, 0), (14, 9, 1.6), 'frame')]
+    if kind == 'radiator':
+        p += [box('fin', (-5.8 + 1.45 * i, 0, 1), (.7, 7.4, .8), 'bright') for i in range(9)]
+    elif kind == 'fans':
+        p += both(tube('shroud', (3.5, 0, .9), 1.2, 3.4, 'steel', axis='z', round=True) + tube('hole', (3.5, 0, 1.1), 1.2, 2.8, 'black', axis='z', round=True))
+    elif kind == 'liquid':
+        p += [box('panel', (0, 0, .9), (12, 7, .8), 'steel')] + [box('tube', (0, -2.7 + 1.8 * i, 1.6), (11, .9, .9), 'cell') for i in range(4)] + both([box('hose', (6.2, 0, 1.4), (1.2, 7.4, 1.2), 'copper')])
+    else:
+        p += [box('panel', (0, 0, .9), (12.6, 7.6, 1), 'bright')] + tube('tank', (0, 1, 2.6), 11, 2.2, 'cell', axis='x', round=True) + [box('frost', (-4.8 + 2.4 * i, -3, 2), (1.6, 1.4, 1.2), 'bright', r=(0, 0, 45)) for i in range(5)]
+    return p
+
+
+def fan_blades():
+    return tube('hub', (0, 0, 0), .8, .8, 'yellow', axis='z', round=True) + [box('blade', (1.6 * math.cos(a), 1.6 * math.sin(a), 0), (2, 1, .4), 'bright', r=(18, 0, math.degrees(a))) for a in (0, math.pi / 2, math.pi, -math.pi / 2)]
+
+
+def lamps(kind, lit, x=5):
+    """Dos faros, a los lados."""
+    glass = 'lamp' if lit else 'dull'
+    if kind == 'halogen':
+        p = bevel('case', (x, 0, 0), (4.4, 4.4, 2.2), 'black', edge=.8) + bevel('rim', (x, 0, .9), (4.8, 4.8, .8), 'steel', edge=.9) + bevel('glass', (x, 0, 1.3), (3.6, 3.6, .8), glass, edge=.7)
+    elif kind == 'led':
+        p = [box('case', (x, 0, 0), (6, 2.6, 2), 'black')] + [box('led', (x - 2 + 1.35 * i, 0, 1.1), (1, 1.6, .5), 'white' if lit else 'dull') for i in range(4)] + [box('brow', (x, 1.6, .5), (6.4, .7, 2.4), 'steel')]
+    else:
+        p = bevel('case', (x, 0, 0), (5.6, 5.6, 4), 'frame', edge=1) + bevel('rim', (x, 0, 1.9), (6.2, 6.2, .8), 'yellow', edge=1.1) + bevel('glass', (x, 0, 2.3), (4.8, 4.8, .8), 'white' if lit else 'dull', edge=.9)
+        p += [box('guard', (x, 0, 2.9), (.5, 5.6, .5), 'steel'), box('foot', (x, -3.2, 0), (2, 1.4, 2), 'frame')]
+    return both(p)
+
+
+def tail(kind, state, x=5):
+    red = {'': 'red_off', '_on': 'red_dim', '_brake': 'red_on'}[state]
+    amber, clear = 'yellow' if state != '_brake' else 'lamp', 'lamp' if state == '_brake' else 'dull'
+    if kind == 'led':
+        p = [box('case', (x, 0, 0), (3, 6, 1.4), 'black')] + [box('led', (x, -2.2 + 1.45 * i, .8), (2.2, 1, .5), (red, red, red, clear)[i]) for i in range(4)]
+    else:
+        p = [box('case', (x, 0, 0), (5, 2.8, 1.4), 'black'), box('red', (x - .9, 0, .8), (2.4, 2, .5), red), box('amber', (x + 1.4, .5, .8), (1.4, 1, .5), amber), box('clear', (x + 1.4, -.6, .8), (1.4, .9, .5), clear)]
+    return both(p)
+
+
+def tower(lit):
+    p = tube('mast', (0, -1.5, 0), 11, .9, 'steel', axis='y', round=True) + bevel('base', (0, -6.4, 0), (6, 1.2, 6), 'frame', edge=.3) + [box('bar', (0, 4, 0), (13, 1.2, 1.2), 'frame')]
+    for x in (-4.6, 0, 4.6):
+        p += [box('case', (x, 5.2, .4), (3.6, 3, 1.6), 'black'), box('glass', (x, 5.2, 1.4), (2.9, 2.3, .5), 'white' if lit else 'dull'), box('glass', (x, 5.2, -.6), (2.9, 2.3, .5), 'white' if lit else 'dull')]
+    return p
+
+
+def dish(kind):
+    if kind == 'basic':
+        return [box('dish', (0, 0, .6), (8, 5, 1.2), 'frame', r=(-14, 0, 0)), box('face', (0, .1, 1.3), (6.6, 3.7, .7), 'cell', r=(-14, 0, 0))]
+    if kind == 'industrial':
+        return [box('bar', (0, 0, 0), (13, 2.4, 2.4), 'frame'), box('face', (0, 0, 1.4), (12, 1.6, .6), 'cell'), box('back', (0, 0, -1.4), (5, 1.8, .8), 'yellow')]
+    return tube('dish', (0, .6, .6), 1.4, 4.6, 'bright', axis='z', round=True) + tube('face', (0, .6, 1.2), .9, 3.6, 'violet', axis='z', round=True) + [box('horn', (0, .6, 3.4), (.8, .8, 4), 'steel'), box('tip', (0, .6, 5.4), (1.4, 1.4, 1), 'violet')]
+
+
+def solar():
+    p = [box('frame', (0, 1.4, 0), (17, 1, 13), 'steel', r=(6, 0, 0))] + [box('cell', (-6 + 4 * i, 2, -3.9 + 3.9 * j), (3.5, .6, 3.4), 'solar', r=(6, 0, 0)) for i in range(4) for j in range(3)]
+    return p + both([box('leg', (6, .5, 0), (1, 1.6, 6), 'frame')])
+
+
+def side(kind, lit=False, x=8.6):
+    if kind == 'tanks':
+        p = tube('tank', (x + 1.4, 0, 0), 14, 2.3, 'body2', axis='z', round=True) + [q for z in (-4.5, 4.5) for q in tube('strap', (x + 1.4, 0, z), 1.2, 2.6, 'frame', axis='z', round=True)] + [box('gauge', (x + 3.6, 0, 0), (.6, 1.6, 5), 'cell')]
+    elif kind == 'lamps':
+        p = [q for z in (-4.5, 4.5) for q in [box('case', (x + .4, 0, z), (1.6, 3, 5), 'black'), box('glass', (x + 1.4, 0, z), (.5, 2.2, 4), 'lamp' if lit else 'dull')]]
+    else:
+        thick, h, mat = (1, 6, 'steel') if kind == 'light' else (2, 8, 'frame')
+        p = [box('plate', (x + thick / 2, 0, z), (thick, h, 7.4), mat, r=(0, 0, 6)) for z in (-7.8, 0, 7.8)] + [box('bolt', (x + thick + .2, y, z), (.7, .9, .9), 'bright') for z in (-10, -5.6, -2.2, 2.2, 5.6, 10) for y in (-h * .3, h * .3)]
+        if kind == 'heavy':
+            p += [box('stripe', (x + 2.2, 0, z), (.5, 1.4, 6), 'yellow', r=(0, 0, 6)) for z in (-7.8, 0, 7.8)]
+    return both(p)
+
+
+def chassis(kind, x=7.4):
+    if kind == 'suspension':
+        p = [q for z in (-5, 5) for q in tube('rod', (x, 0, z), 7, .7, 'bright', axis='y', round=True) + [box('coil', (x, -2.4 + 1.6 * i, z), (2.6, .7, 2.6), 'hot' if i % 2 else 'yellow') for i in range(4)]]
+    elif kind == 'bullbar':
+        p = [box('rail', (x + 1, y, 0), (1.2, 1.2, 20), 'steel') for y in (-1.6, 1.6)] + [box('spike', (x + 2.4, 0, z), (2.4, 1.2, 1.2), 'bright', r=(0, 0, 45)) for z in (-8, -4, 0, 4, 8)]
+    elif kind == 'reinforced':
+        p = [box('beam', (x + .6, 0, 0), (1.8, 4, 22), 'steel')] + [box('gusset', (x + 1.6, 0, z), (1, 3, 2.4), 'yellow') for z in (-9, -3, 3, 9)]
+    else:
+        p = [box('weight', (x + .8, 0, z), (2.6, 5, 4.4), 'black') for z in (-5, 0, 5)] + [box('mark', (x + 2.2, 0, z), (.4, 1.4, 2.4), 'yellow') for z in (-5, 0, 5)]
+    return both(p)
+
+
+def gadget(kind):
+    p = bevel('case', (0, 2.6, 0), (7, 5, 7), 'body2' if kind in ('smelter', 'trash_filter') else 'frame', edge=.6)
+    if kind == 'smelter':
+        p += [box('mouth', (0, 2.4, 3.5), (4, 2.4, .6), 'hot')] + tube('flue', (2, 6.4, -2), 3, .9, 'steel', axis='y', round=True)
+    elif kind == 'trash_filter':
+        p += [box('grid', (-2 + 1.3 * i, 5.3, 0), (.5, .6, 5.6), 'steel') for i in range(4)] + [box('chute', (0, 1.6, -4), (3.4, 2, 2), 'black')]
+    elif kind == 'torch_layer':
+        p += [box('stick', (x, 6.4, 0), (.9, 3, .9), 'copper') for x in (-2, 0, 2)] + [box('flame', (x, 8.3, 0), (1.2, 1.2, 1.2), 'lamp') for x in (-2, 0, 2)]
+    elif kind == 'life_support':
+        p += tube('tank', (0, 6.2, 0), 7, 1.7, 'white_paint', axis='x', round=True) + [box('cross', (0, 2.8, 3.6), (3, 1, .5), 'red_on'), box('cross', (0, 2.8, 3.6), (1, 3, .5), 'red_on')]
+    elif kind == 'night_visor':
+        p += both(tube('lens', (1.8, 3, 4), 2, 1.5, 'black', axis='z', round=True) + tube('eye', (1.8, 3, 5), .6, 1.1, 'green', axis='z', round=True))
+    else:
+        p += tube('can', (0, 6.4, 0), 3.4, 2, 'yellow', axis='y', round=True) + tube('spout', (0, 8.6, 0), 1.6, .7, 'steel', axis='y', round=True) + [box('drop', (0, 2.8, 3.6), (1.6, 1.6, .5), 'yellow', r=(0, 0, 45))]
+    return p
+
+
+# ------------------------------------------------------------------ lo que se exporta
+
+for ident, parts, pivot in (('body_bulldozer', bulldozer(), 20), ('body_excavator', house('orange'), 30.4), ('body_loader', loader(), 20), ('body_backhoe', backhoe(), 20),
+                            ('body_grader', grader(), 20), ('body_compactor', yoked('green', 15, 22), 20), ('body_roller', yoked('red', 17, 24), 20),
+                            ('body_trencher', trencher_body(), 20), ('body_dragline', dragline(), 41.6), ('body_wheeled', house('white', y=21), 32),
+                            ('body_crawler', house('red', w=48, y=27, cabw=20, cabh=30, back=-37, front=19, cabz=3, tall=21), 40)):
+    raw(ident, parts, (0, pivot, 0), 2)
+raw('body_mini', mini(), (0, 22.4, 0), 2)
+raw('carriage', carriage(), density=1)
+raw('carriage_long', carriage(46), k=2)
+
+raw('drill_heavy', drill(0, 0, 0, 9.6, 22, groove='frame', ring_mat='red_on', steps=8), (0, 0, 14))
+raw('drill_crystal', drill(0, 0, 0, 8, 22, mat='violet', groove='frame', ring_mat='violet', steps=8), (0, 0, 13))
+raw('drill_precision', drill(0, 0, 0, 4, 16, mat='cell', groove='bright', ring_mat='cell', steps=6), (0, 0, 10))
+raw('blade_dozer', dozer_blade(56, 22), k=2)
+raw('blade_rock', dozer_blade(56, 24, 'frame', True), k=2)
+raw('blade_grader', dozer_blade(66, 11), k=2)
+raw('bucket_loader', loader_bucket(42), k=2)
+raw('bucket_loader_rock', loader_bucket(42, 'frame'), k=2)
+raw('roller_padfoot', drum(38, 13, True), k=2)
+raw('roller_vibratory', drum(40, 14, False), k=2)
+raw('roller_yoke', yoke(), k=2)
+for ident, b, s, w in (('arm_mini', 2.4, 1.9, 4), ('arm_standard', 3.6, 2.8, 6.4), ('arm_long', 4.8, 3.8, 5.6), ('arm_heavy', 4.2, 3.2, 9), ('arm_backhoe', 2.8, 2.2, 5)):
+    raw(ident + '_boom', boom(b * 16, w, ident == 'arm_heavy'), k=2)
+    raw(ident + '_stick', stick(s * 16, w * .82), k=2)
+raw('arm_dragline_boom', lattice(128), k=4)
+raw('arm_dragline_stick', both([box('cable', (2, 0, 0), (.9, .9, 128), 'black')]), k=4, density=1)
+raw('trencher_chain', trench_chain(False), k=3)
+raw('trencher_chain_on', trench_chain(True), k=3)
+raw('trencher_wheel', trench_wheel(), k=2)
+raw('bucket_precise', bucket(9, 11, teeth=3), (0, 0, 5.6))
+raw('bucket_standard', bucket(17, 14), (0, 0, 5.6), 2)
+raw('bucket_wide', bucket(30, 11, 'body', 0 or 1), (0, 0, 5.6), 2)
+raw('bucket_rock', bucket(22, 17, 'body2', 5), (0, 0, 5.6), 2)
+raw('bucket_dragline', bucket(26, 22, 'body2', 6), (0, 0, 5.6), 2)
+raw('hammer', hammer(), (0, 0, 5.6), 2)
+raw('auger', auger(), (0, 0, 5.6), 2)
+raw('grapple', grapple(), (0, 0, 5.6), 2)
+
+raw('wheels_offroad', offroad(), (0, 7, 0))
+raw('wheels_heavy', [q for x in (10.2, -10.2) for q in wheel(x, 0, 7.5, 7)], (0, 7.5, 0))
+raw('tracks_rubber', rubber_tracks(False), (0, 5.5, 0))
+raw('tracks_rubber_on', rubber_tracks(True), (0, 5.5, 0))
+raw('tracks_heavy', heavy_tracks(False), (0, 6, 0))
+raw('tracks_heavy_on', heavy_tracks(True), (0, 6, 0))
+
+for kind in ('electric', 'diesel', 'torque', 'turbo', 'quantum'):
+    raw('engine_' + kind, engine(kind))
+for ident, cells, mat, case in (('lithium', 2, 'green', 'frame'), ('industrial', 3, 'yellow', 'body'), ('advanced', 4, 'cell', 'steel'), ('quantum', 5, 'violet', 'frame')):
+    raw('battery_' + ident, battery(cells, mat, case))
+raw('nitro_double_pair', bottles(2, 'hot', 'hot'))
+raw('nitro_double', bottles(2, 'hot', 'hot', 2.4))
+raw('ion_thruster_pair', thruster())
+raw('ion_thruster', thruster(3.2))
+for ident, kind in (('radiator', 'radiator'), ('cooling_fans', 'fans'), ('cooling_liquid', 'liquid'), ('cooling_cryo', 'cryo')):
+    raw(ident, cooler(kind))
+raw('fan_blades', fan_blades())
+raw('crate_double', crate(0, 0, 19, 12, 12), (0, 6, 0))
+for kind in ('halogen', 'led', 'projector'):
+    raw('headlights_' + kind, lamps(kind, False))
+    raw(f'headlights_{kind}_on', lamps(kind, True))
+for state in ('', '_on', '_brake'):
+    raw('taillights' + state, tail('halogen', state))
+    raw('taillights_led' + state, tail('led', state))
+raw('light_tower', tower(False))
+raw('light_tower_on', tower(True))
+raw('beacon_base', bevel('base', (0, 0, 0), (5, 2, 5), 'frame', edge=.4))
+raw('beacon_lamp', tube('dome', (0, 0, 0), 3.4, 2, 'amber_on', axis='y', round=True) + [box('mirror', (0, 0, 1.3), (2.6, 2.6, 1.8), 'white')])
+raw('beacon', bevel('base', (0, -2, 0), (5, 2, 5), 'frame', edge=.4) + tube('dome', (0, .8, 0), 3.4, 2, 'amber_on', axis='y', round=True))
+raw('solar_roof', solar())
+raw('scanner_mast', tube('mast', (0, 0, 0), 6, .8, 'steel', axis='y') + bevel('base', (0, -2.4, 0), (5, 1.2, 5), 'frame', edge=.3))
+for kind in ('basic', 'industrial', 'advanced'):
+    raw('scanner_' + kind, dish(kind))
+raw('armor_light', side('light'))
+raw('armor_heavy', side('heavy'))
+raw('side_tanks', side('tanks'))
+raw('side_lamps', side('lamps'))
+raw('side_lamps_on', side('lamps', True))
+for ident, kind in (('suspension', 'suspension'), ('bullbar', 'bullbar'), ('chassis_reinforced', 'reinforced'), ('counterweight', 'counterweight')):
+    raw(ident, chassis(kind))
+for kind in ('smelter', 'trash_filter', 'torch_layer', 'life_support', 'night_visor', 'lubricator'):
+    raw(kind, gadget(kind))
+
+
+# ------------------------------------------------------------------ máquinas enteras, montadas con sus YAML
+
+def arm_pose(work, k, cable):
+    b, s = work['boom'] * k, work['stick'] * k
+    r, h = .6 * b + .25 * s, 0 if cable else .15 * b
+    if cable:
+        a = math.radians(42)
+        er, eh = b * math.cos(a), b * math.sin(a)
+        return a, math.atan2(h - eh, r - er), er, eh, r, h, math.hypot(r - er, h - eh) / s
+    d = math.hypot(r, h)
+    a = math.atan2(h, r) + math.acos(max(-1, min(1, (b * b + d * d - s * s) / (2 * b * d))))
+    er, eh = b * math.cos(a), b * math.sin(a)
+    return a, math.atan2(h - eh, r - er), er, eh, r, h, 1
+
+
+def assemble(vehicle, modules, extra=None):
+    """Las piezas de un vehículo con sus módulos de serie (y los de {@code extra}), en unidades reales: lo mismo que hace VehicleBody."""
+    out = []
+    fitted = {**vehicle['default-modules'], **(extra or {})}
+    arm = next((s for s in ('front', 'rear') if s in fitted and modules[fitted[s]].get('work', {}).get('type') == 'arm'), None)
+    pose = None
+    if arm:
+        work = modules[fitted[arm]]['work']
+        pose = arm_pose(work, vehicle['slots'][arm].get('scale', 1), work.get('cable'))
+
+    def put(part, at, k, yaw=0, axle=0, joint=None):
+        parts, export, _ = RAW[part['model'].split(':')[1]]
+        parts = copy.deepcopy(parts)
+        offset = [v * k * 16 for v in part.get('at', (0, 0, 0))]
+        scale_parts(parts, k * part.get('scale', 1) / export, (0, 0, 0))
+        move_parts(parts, offset)
+        if joint:
+            angle, y, z, stretch = joint
+            if stretch != 1:
+                for q in parts:
+                    q.frm[2], q.to[2], q.origin[2] = (v * stretch for v in (q.frm[2], q.to[2], q.origin[2]))
+            rotate_parts(parts, rot(x=-math.degrees(angle)), (0, 0, 0))
+            move_parts(parts, (0, y * 16, z * 16))
+        if yaw:
+            rotate_parts(parts, rot(y=-yaw), (0, 0, 0))
+        out.extend(move_parts(parts, (at[0] * 16, at[1] * 16, (at[2] + axle) * 16)))
+
+    for part in vehicle['body']:
+        put({**part, 'at': (0, 0, 0)}, part['at'], 1)
+    for slot, module in fitted.items():
+        s = vehicle['slots'][slot]
+        for part in modules[module].get('parts') or ():
+            k, spin = s.get('scale', 1), part.get('spin')
+            if spin in ('boom', 'stick', 'bucket') and pose:
+                a = vehicle['slots'][arm]
+                joint = {'boom': (pose[0], 0, 0, 1), 'stick': (pose[1], pose[3], pose[2], pose[6]), 'bucket': (pose[1] - .9, pose[5], pose[4], 1)}[spin]
+                put(part, a['at'], k, a.get('yaw', 0), joint=joint)
+            else:
+                for axle in (s.get('axles') or [0]) if spin == 'wheel' else [0]:
+                    put(part, s['at'], k, s.get('yaw', 0), axle)
+    return out

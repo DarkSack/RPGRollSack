@@ -1,0 +1,8 @@
+slot: tool
+size: small
+tier: 2
+kind: head
+work: {type: head, width: 2, height: 2}
+stats: {hardness: 3, rate: 10}
+parts:
+  - {model: "rpgroll_vehicles:bucket_standard", at: [0, 0, 0.35], spin: bucket, scale: 2}

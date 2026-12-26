@@ -1,0 +1,6 @@
+slot: side
+size: small
+tier: 2
+stats: {battery: 300000}
+parts:
+  - {model: "rpgroll_vehicles:side_tanks", at: [0, 0, 0]}
