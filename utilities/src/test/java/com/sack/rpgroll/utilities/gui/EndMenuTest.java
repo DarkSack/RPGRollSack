@@ -1,5 +1,11 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.pipe.Valves;
+import com.sack.rpgroll.utilities.pipe.ValveType;
+import com.sack.rpgroll.utilities.pipe.FluidRoutes;
+import com.sack.rpgroll.utilities.pipe.ConduitType;
+import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.fluid.TankType;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.utilities.block.BlockLook;
 import com.sack.rpgroll.utilities.block.TestBlocks;
@@ -230,7 +236,7 @@ class EndMenuTest extends MachineMenuFixture {
             }
         }
         stats.record(first, 5);
-        NetMenu m = new NetMenu(player, tube, lang, grid, work, stats, id -> stacks.of("PAPER#" + id, 1));
+        NetMenu m = new NetMenu(player, tube, lang, net(grid));
         m.open();
         assertEquals(List.of("menu.end.why.empty", "menu.end.moved count 5", "menu.pipe_network.at x 0 y 0 z -1"), lores.get(top[0]));
         assertEquals("PAPER#extractor", stacks.kind(top[44]));
@@ -248,6 +254,41 @@ class EndMenuTest extends MachineMenuFixture {
         assertNull(top[0]);
     }
 
+    private NetMenu.Tools net(DeviceGrid grid, FluidRoutes... liquids) {
+        return new NetMenu.Tools(grid, work, stats, List.of(liquids), valves, id -> stacks.of("PAPER#" + id, 1), fluidIcons);
+    }
+
+    private final Valves valves = new Valves(new com.sack.rpgroll.utilities.world.FakeWorld(), () -> now);
+
+    @Test void aLiquidNetworkShowsItsTanksAndItsValves() {
+        DeviceGrid items = new DeviceGrid(Pipes::part, Pipes::closed);
+        DeviceGrid grid = new DeviceGrid(d -> Pipes.part(d, Carry.FLUID, () -> fluids), Pipes::closed, Pipes::apart);
+        FluidRoutes routes = new FluidRoutes(Carry.FLUID, grid, (a, b) -> true, (a, b) -> { }, () -> now, valves);
+        ConduitType conduit = new ConduitType(TestBlocks.def("conduit_fluid", "{type: conduit, tier: 2, carries: [fluid]}"),
+                com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS, () -> BlockLook.of("conduit_fluid"));
+        TankType tank = new TankType(TestBlocks.def("tank_basic", "{type: tank, tier: 1, capacity: 8000}"), () -> BlockLook.of("tank_basic"),
+                () -> fluids, () -> items(), d -> { });
+        Device tube = at(conduit, 1, 0);
+        Device from = at(tank, 0, 0);
+        Device to = at(tank, 1, -1);
+        Device valve = at(new ValveType(TestBlocks.def("valve", "{type: valve, tier: 2}"), () -> BlockLook.of("valve"), valves), 2, 0);
+        List.of(tube, from, to, valve).forEach(grid::activate);
+        from.fluids.fill("water", 4_000, false);
+        while (com.sack.rpgroll.utilities.machine.Faces.mode(from, 2) != com.sack.rpgroll.utilities.machine.Faces.Mode.OUT) com.sack.rpgroll.utilities.machine.Faces.cycle(from, 2);
+        assertEquals(250, routes.send(from, 2, "water", 250));
+        NetMenu m = new NetMenu(player, tube, lang, net(items, routes));
+        m.open();
+        assertEquals(List.of("menu.fluid.tank fluid Agua amount 4,000 capacity 8,000", "menu.pipe_network.flow given 250 received 0",
+                "menu.pipe_network.why.gives", "menu.pipe_network.at x 0 y 0 z 0"), lores.get(top[0]));
+        assertEquals(List.of("menu.fluid.tank fluid Agua amount 250 capacity 8,000", "menu.pipe_network.flow given 0 received 250",
+                "menu.pipe_network.why.ready", "menu.pipe_network.at x 1 y 0 z -1"), lores.get(top[1]));
+        assertEquals(List.of("menu.valve.why.open", "menu.valve.moved amount 0", "menu.pipe_network.at x 2 y 0 z 0"), lores.get(top[2]));
+        assertEquals(List.of("menu.pipe_network.liquid kind pipe.kind.fluid pieces 1 tanks 2 valves 1"), lores.get(top[49]));
+        assertNull(top[3]);
+    }
+
+    private com.sack.rpgroll.utilities.recipe.RecipeItems items() { return items; }
+
     private Device at(com.sack.rpgroll.utilities.api.DeviceType t, int x, int z) {
         return new Device(UUID.randomUUID(), t, new BlockPos("w", x, 0, z), player.getUniqueId(), "PUBLIC",
                 com.sack.rpgroll.utilities.api.DeviceState.OFF, new HashMap<>(), new DeviceInventory(t.inventorySize(), stacks));
@@ -262,10 +303,11 @@ class EndMenuTest extends MachineMenuFixture {
                     "balanced_hint", "priority", "priority_high", "priority_normal", "priority_low", "priority_hint", "card", "card_hint",
                     "front_hint", "part_name", "part_enchantments", "part_wear", "checked", "ignored", "amount_none", "amount_keep",
                     "amount_limit", "amount_both", "no_mark", "no_mark_card", "amount_hint", "amount_fast", "moved")) assertNotNull(y.getString("menu.end." + k), l + " " + k);
-            for (String k : List.of("title", "info", "pipes", "ends", "machines", "end", "at", "previous", "next")) {
+            for (String k : List.of("title", "info", "pipes", "ends", "machines", "end", "at", "previous", "next", "flow", "liquid",
+                    "why.gives", "why.ready", "why.full", "why.unused", "why.closed", "why.fixed", "why.no_permission", "why.nothing")) {
                 assertNotNull(y.getString("menu.pipe_network." + k), l + " " + k);
             }
-            for (String k : List.of("pipe.no_permission", "pipe.closed", "pipe.network", "item.flow_meter.name", "device.switch.open",
+            for (String k : List.of("pipe.no_permission", "pipe.closed", "pipe.network", "pipe.liquid", "pipe.kind.fluid", "pipe.kind.experience", "item.flow_meter.name", "device.switch.open",
                     "device.switch.closed", "material.filter_advanced.name")) assertNotNull(y.getString(k), l + " " + k);
         }
     }

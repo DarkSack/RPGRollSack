@@ -127,15 +127,17 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
             repaint();
             return;
         }
-        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
-            return;
-        }
-        Runnable back = () -> new FluidDeviceMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
         if (raw == TANK) {
             if (fluids.click(event, player, device, 0)) {
                 repaint();
             }
-        } else if (raw == FIXED && device.type instanceof TankType t) {
+            return;
+        }
+        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
+            return;
+        }
+        Runnable back = () -> new FluidDeviceMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
+        if (raw == FIXED && device.type instanceof TankType t) {
             t.fix(device, event.getClick() == ClickType.LEFT ? 1 : -1);
             repaint();
         } else if (raw == FACES) {

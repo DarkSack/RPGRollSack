@@ -28,7 +28,7 @@ class FluidIconsTest extends MachineMenuFixture {
     @Test void nameShowsAmountAndCapacity() {
         tanks.fill("water", 4_000, false);
         assertEquals("menu.fluid.tank fluid Agua amount 4,000 capacity 8,000", names.get(fluidIcons.tank(tanks, 0, "menu.fluid.hint")));
-        FluidIcons english = new FluidIcons(lang, () -> fluids, () -> items, stacks, () -> "en");
+        FluidIcons english = new FluidIcons(lang, () -> fluids, () -> items, stacks, () -> "en", new Emptying(() -> 0, (who, d, what) -> { }));
         assertEquals("menu.fluid.tank fluid Water amount 4,000 capacity 8,000", names.get(english.tank(tanks, 0, "menu.fluid.hint")));
     }
 

@@ -39,14 +39,17 @@ import java.util.function.Supplier;
  *
  * @param fluids   los de fluids.yml; se piden en cada uso, como {@code items} y {@code language}
  * @param language el idioma del servidor, para el nombre de los fluidos
+ * @param emptying lo que se tira
  */
 public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Supplier<RecipeItems> items, Stacks stacks,
-                         Supplier<String> language) {
+                         Supplier<String> language, Emptying emptying) {
     private static final String NAMESPACE = "rpgroll_utilities";
 
     /** El depósito de un dispositivo, con lo que hace un clic en él. */
     public ItemStack tank(Device d, int tank) {
-        return tank(d.fluids, tank, experience(d, tank) ? "menu.fluid.xp_hint" : "menu.fluid.hint");
+        if (experience(d, tank)) return tank(d.fluids, tank, "menu.fluid.xp_hint");
+        return d.fluids.amount(tank) == 0 ? tank(d.fluids, tank, "menu.fluid.hint")
+                : tank(d.fluids, tank, "menu.fluid.hint", "menu.fluid.empty_hint");
     }
 
     /** Si lo que se mete y se saca con un clic es la experiencia del jugador, y no cubos. */
@@ -56,13 +59,18 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
                 : held.equals(Experience.FLUID);
     }
 
-    /** «Agua: 4,000 / 8,000 mB», del color del fluido. */
-    ItemStack tank(FluidHandler f, int tank, String hint) {
+    /** «Agua: 4,000 / 8,000 mB». */
+    Component contents(FluidHandler f, int tank) {
         String id = f.fluid(tank);
-        ItemStack icon = new ItemBuilder(Material.PAPER).setName(lang.component("menu.fluid.tank",
-                "fluid", id == null ? lang.raw("menu.fluid.empty") : name(id),
-                "amount", UtilitiesItems.number(f.amount(tank)), "capacity", UtilitiesItems.number(f.capacity(tank))))
-                .setLore(List.of(lang.component(hint))).build();
+        return lang.component("menu.fluid.tank", "fluid", id == null ? lang.raw("menu.fluid.empty") : name(id),
+                "amount", UtilitiesItems.number(f.amount(tank)), "capacity", UtilitiesItems.number(f.capacity(tank)));
+    }
+
+    /** Un depósito, del color de su fluido. */
+    ItemStack tank(FluidHandler f, int tank, String... hints) {
+        String id = f.fluid(tank);
+        ItemStack icon = new ItemBuilder(Material.PAPER).setName(contents(f, tank))
+                .setLore(java.util.Arrays.stream(hints).map(h -> (Component) lang.component(h)).toList()).build();
         return paint(icon, id);
     }
 
@@ -126,7 +134,7 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
 
     /**
      * Un clic sencillo con un cubo en el cursor o, con experiencia, uno con el cursor vacío: izquierdo mete, derecho saca y
-     * con Mayús, todo. Dice si pasó algo. El evento ya viene cancelado y el menú, validado.
+     * con Mayús, todo. Mayús y derecho con el cursor vacío, dos veces, tira lo que no es experiencia. Dice si pasó algo. El evento ya viene cancelado y el menú, validado.
      */
     boolean click(InventoryClickEvent event, Player player, Device device, int tank) {
         ClickType c = event.getClick();
@@ -138,7 +146,14 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
             device.markDirty();
             return true;
         }
-        if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) {
+        if (c == ClickType.SHIFT_RIGHT && stacks.empty(event.getCursor()) && device.fluids.amount(tank) > 0) {
+            String what = name(device.fluids.fluid(tank));
+            String amount = UtilitiesItems.number(device.fluids.amount(tank));
+            boolean thrown = emptying.click(player, device, tank);
+            lang.send(player, thrown ? "menu.fluid.emptied" : "menu.fluid.empty_ask", "fluid", what, "amount", amount);
+            return thrown;
+        }
+        if (c != ClickType.LEFT && c != ClickType.RIGHT) {
             return false;
         }
         Buckets.Click after = Buckets.click(device, tank, event.getCursor(), fluids.get(), items.get());

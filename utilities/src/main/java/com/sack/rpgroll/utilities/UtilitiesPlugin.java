@@ -123,6 +123,7 @@ import com.sack.rpgroll.utilities.gui.EndMenu;
 import com.sack.rpgroll.utilities.gui.NetMenu;
 import com.sack.rpgroll.utilities.gui.DeviceMenu;
 import com.sack.rpgroll.utilities.gui.FluidDeviceMenu;
+import com.sack.rpgroll.utilities.gui.Emptying;
 import com.sack.rpgroll.utilities.gui.FluidIcons;
 import com.sack.rpgroll.utilities.gui.MachineMenu;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
@@ -410,10 +411,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 });
         Valves valves = new Valves(front, front::now);
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT);
+        List<FluidRoutes> liquids = List.of(
+                new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves),
+                new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves));
         ItemPusher pusher = new ItemPusher(index, mutual, devices::moved,
-                new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer(), List.of(
-                        new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves),
-                        new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves))), routes::send);
+                new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer(), liquids), routes::send);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);
@@ -457,7 +459,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             default -> energyType(d, energyConfig, look, itemEnergy, battery::withCharge, energy::refreshRole,
                     () -> fluidsConfig, () -> recipeItems);
         };
-        fluidIcons = new FluidIcons(lang, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, this::locale);
+        fluidIcons = new FluidIcons(lang, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, this::locale, new Emptying(front::now,
+                (who, d, what) -> audit.record(who.getName(), "device.tank.emptied", d.id.toString(), what)));
         // recipeLoader y recipeItems se leen al abrir el menú: se crean más abajo, con los materiales.
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
                 (p, d) -> {
@@ -491,9 +494,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var meter = new com.sack.rpgroll.utilities.energy.EnergyMeter(lang, energy, index);
         admin.extraItem(com.sack.rpgroll.utilities.energy.EnergyMeter.ID, meter::create);
         getServer().getPluginManager().registerEvents(meter, this);
-        FlowMeter flow = new FlowMeter(lang, grids.get(Carry.ITEM), index, (p, d) -> new NetMenu(p, d, lang, grids.get(Carry.ITEM), ends, pipeStats, this::stationIcon).open());
+        FlowMeter flow = new FlowMeter(lang, grids.values(), index, (p, d) -> new NetMenu(p, d, lang, new NetMenu.Tools(
+                grids.get(Carry.ITEM), ends, pipeStats, liquids, valves, this::stationIcon, fluidIcons)).open());
         admin.extraItem(FlowMeter.ID, flow::create);
-        admin.pipes(grids.get(Carry.ITEM), pipeStats);
+        admin.pipes(grids.get(Carry.ITEM), pipeStats, liquids);
         getServer().getPluginManager().registerEvents(flow, this);
         MaterialsConfig materialsConfig = MaterialsConfig.load(
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "materials.yml")), Material::isBlock,

@@ -13,6 +13,7 @@ import com.sack.rpgroll.utilities.device.DeviceService;
 import com.sack.rpgroll.utilities.energy.EnergyService;
 import com.sack.rpgroll.utilities.math.SafeMath;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.pipe.FluidRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
@@ -224,10 +225,13 @@ public final class RpguAdminCommands {
         this.energy = energy;
     }
 
-    /** Las redes de tuberías, para {@code admin network inspect}. */
-    public void pipes(DeviceGrid pipes, PipeStats stats) {
+    private List<FluidRoutes> liquids = List.of();
+
+    /** Las redes de tuberías y de conductos, para {@code admin network inspect}. */
+    public void pipes(DeviceGrid pipes, PipeStats stats, List<FluidRoutes> liquids) {
         this.pipes = pipes;
         this.pipeStats = stats;
+        this.liquids = liquids;
     }
 
     private void admin(CommandSender s, String[] a) {
@@ -295,8 +299,16 @@ public final class RpguAdminCommands {
             lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "machines", tubes.machines(),
                     "moved", tubes.ends().stream().mapToInt(pipeStats::lastMinute).sum());
         }
+        boolean wet = false;
+        for (FluidRoutes r : pos == null ? List.<FluidRoutes>of() : liquids) {
+            FluidRoutes.View v = r.view(pos);
+            if (v == null) continue;
+            wet = true;
+            lang.send(s, "pipe.liquid", "kind", lang.raw("pipe.kind." + r.carry().id()), "pieces", v.pieces(), "tanks", v.tanks().size(),
+                    "valves", v.valves().size(), "moved", UtilitiesItems.number(v.tanks().stream().mapToLong(t -> r.received(t.device())).sum()));
+        }
         if (nets.isEmpty()) {
-            if (tubes != null) return;
+            if (tubes != null || wet) return;
             lang.send(s, "energy.admin.network.none");
             return;
         }

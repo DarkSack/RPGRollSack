@@ -1,17 +1,22 @@
 package com.sack.rpgroll.utilities.pipe;
 
 import com.sack.rpgroll.utilities.api.FluidRole;
+import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.energy.EnergyGraph;
 import com.sack.rpgroll.utilities.fluid.Experience;
+import com.sack.rpgroll.utilities.fluid.TankType;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,6 +44,8 @@ public final class FluidRoutes {
     private final BiConsumer<Device, Device> moved;
     private final LongSupplier now;
     private final Valves valves;
+    private final PipeStats given;
+    private final PipeStats received;
     /** Las caras que no encontraron sitio; un cambio en las redes las despierta. */
     private final Map<Source, Wait> waits = new HashMap<>();
     /** El último al que le tocó: de los que lo gastan y de los que lo guardan, según la red de la que sale. */
@@ -60,6 +67,8 @@ public final class FluidRoutes {
         this.moved = moved;
         this.now = now;
         this.valves = valves;
+        this.given = new PipeStats(now);
+        this.received = new PipeStats(now);
     }
 
     /** Reparte hasta {@code max} por las redes que toca esa cara y devuelve cuánto entró. No lo quita del origen. */
@@ -158,6 +167,8 @@ public final class FluidRoutes {
                 from.markDirty();
                 to.markDirty();
                 moved.accept(from, to);
+                given.record(from, (int) in);
+                received.record(to, (int) in);
             }
         }
         return max - left;
@@ -167,6 +178,83 @@ public final class FluidRoutes {
     private boolean open(Device from, Hangers.Hanging h) {
         Device to = h.device();
         return to != from && ItemPusher.ready(to) && h.admits() && mutual.test(from, to);
+    }
+
+    /** Por qué un depósito está como está en su red. */
+    public enum Why {
+        GIVES, READY, FULL, UNUSED, CLOSED, FIXED, NO_PERMISSION, NOTHING;
+
+        public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
+    }
+
+    public record Hanging(Device device, Why why) {}
+
+    /** Lo que se ve de una red: sus tramos, lo que cuelga de ella y las válvulas que la separan de otras. */
+    public record View(int pieces, List<Hanging> tanks, List<Device> valves) {}
+
+    public Carry carry() { return carry; }
+
+    public DeviceGrid grid() { return grid; }
+
+    /** Los mB que dio y que recibió en el último minuto por estas redes. */
+    public int given(Device d) { return given.lastMinute(d); }
+
+    public int received(Device d) { return received.lastMinute(d); }
+
+    /** Las redes que tocan esa posición, juntas; null si no hay ninguna. */
+    public View view(BlockPos p) {
+        Collection<EnergyGraph.Network> all = grid.graph().networksOf(p);
+        if (all.isEmpty()) return null;
+        int pieces = 0;
+        Map<Device, Why> tanks = new LinkedHashMap<>();
+        Set<Device> between = new LinkedHashSet<>();
+        for (EnergyGraph.Network n : all) {
+            if (nets.apart(n) != null) between.add(nets.apart(n)); else pieces += n.cables().size();
+            for (EnergyGraph.Network m : nets.next(n)) if (nets.apart(m) != null) between.add(nets.apart(m));
+            Map<Device, Set<String>> offers = offers(n);
+            for (Hangers.Hanging h : nets.net(n).all()) tanks.merge(h.device(), why(h, offers), (a, b) -> a == Why.READY ? a : b);
+        }
+        return new View(pieces, tanks.entrySet().stream().map(e -> new Hanging(e.getKey(), e.getValue())).toList(), List.copyOf(between));
+    }
+
+    /** Quién da algo que llega ahora a esa red, también desde el otro lado de una válvula, y qué. */
+    private Map<Device, Set<String>> offers(EnergyGraph.Network to) {
+        Map<Device, Set<String>> out = new LinkedHashMap<>();
+        Set<EnergyGraph.Network> near = new LinkedHashSet<>(List.of(to));
+        List<EnergyGraph.Network> queue = new ArrayList<>(near);
+        for (int i = 0; i < queue.size(); i++) for (EnergyGraph.Network m : nets.next(queue.get(i))) if (near.add(m)) queue.add(m);
+        Hangers.Net target = nets.net(to);
+        for (EnergyGraph.Network n : queue) for (Hangers.Hanging h : nets.net(n).all()) {
+            if (!h.touches(Faces.Mode.OUT)) continue;
+            for (int i = 0; i < h.device().fluids.size(); i++) {
+                String f = h.device().fluids.role(i) == FluidRole.INPUT ? null : h.device().fluids.fluid(i);
+                if (f == null || Experience.FLUID.equals(f) != (carry == Carry.EXPERIENCE)) continue;
+                if (n == to || reach(n, f).legs().stream().anyMatch(l -> l.net() == target)) {
+                    out.computeIfAbsent(h.device(), k -> new LinkedHashSet<>()).add(f);
+                }
+            }
+        }
+        return out;
+    }
+
+    private Why why(Hangers.Hanging h, Map<Device, Set<String>> offers) {
+        Device d = h.device();
+        boolean takes = false;
+        for (int i = 0; i < d.fluids.size(); i++) takes |= d.fluids.role(i) != FluidRole.OUTPUT && d.fluids.capacity(i) > 0;
+        if (!takes || !h.admits()) return h.touches(Faces.Mode.OUT) ? Why.GIVES : takes ? Why.CLOSED : Why.NOTHING;
+        Set<String> fluids = new LinkedHashSet<>();
+        boolean refused = false;
+        for (Map.Entry<Device, Set<String>> e : offers.entrySet()) {
+            if (e.getKey() == d) continue;
+            if (mutual.test(e.getKey(), d)) fluids.addAll(e.getValue()); else refused = true;
+        }
+        if (fluids.isEmpty()) return refused ? Why.NO_PERMISSION : Why.NOTHING;
+        boolean full = false;
+        for (String f : fluids) {
+            if (d.fluids.fill(f, 1, true) > 0 && (!(d.type instanceof WorkMachine m) || m.pipeFluid(d, f))) return Why.READY;
+            for (int i = 0; i < d.fluids.size(); i++) full |= f.equals(d.fluids.fluid(i)) && d.fluids.amount(i) >= d.fluids.capacity(i);
+        }
+        return full ? Why.FULL : d.type instanceof TankType t && t.fixed(d) != null ? Why.FIXED : Why.UNUSED;
     }
 
     /** Un tanque: recibe y da lo mismo. */

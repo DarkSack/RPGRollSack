@@ -146,6 +146,9 @@ menu:
     fixed: "&bLíquido: &f{fluid}"
     any: "cualquiera"
     fixed_hint: "&7Clic: admitir solo ese. Derecho: el anterior."
+    empty_hint: "&7Mayús y clic derecho con el cursor vacío: tirar lo que tiene."
+    empty_ask: "&eRepítelo antes de cinco segundos para tirar &f{amount} mB&e de {fluid}. No se recupera."
+    emptied: "&eTiraste &f{amount} mB&e de {fluid}."
   pattern:
     title: "Receta del fabricador"
     nothing: "&7Ninguna receta"
@@ -213,7 +216,7 @@ menu:
       locked: "&cSu cofre tiene llave o botín sin abrir"
       waiting: "&eEl cofre está en un chunk sin cargar"
   pipe_network:
-    title: "Red de tuberías"
+    title: "Red de tuberías y conductos"
     info: "&eEsta red"
     pipes: "&7Tuberías: &f{count}"
     ends: "&7Extractores, insertadores y nodos: &f{count}"
@@ -222,6 +225,17 @@ menu:
     at: "&7En &f{x} {y} {z}"
     previous: "&ePágina anterior"
     next: "&ePágina siguiente"
+    flow: "&7Último minuto: dio &f{given}&7 y recibió &f{received} &7mB"
+    liquid: "&7{kind}: &f{pieces}&7 tramos, &f{tanks}&7 depósitos y &f{valves}&7 válvulas"
+    why:
+      gives: "&aDa a la red"
+      ready: "&aListo para recibir"
+      full: "&eEstá lleno"
+      unused: "&eNo usa lo que hay en la red"
+      closed: "&eSu cara no está en entrada"
+      fixed: "&eEstá fijado a otro líquido"
+      no_permission: "&cLos dueños no pueden usar lo del otro"
+      nothing: "&eNada le da a esta red"
   valve:
     open: "&aAbierta"
     closed: "&cCerrada"
@@ -454,6 +468,10 @@ pipe:
   no_permission: "&cNo tienes permiso para usar el medidor de flujo."
   closed: "&eEse interruptor está cerrado: no une ninguna red."
   network: "&6Tuberías: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7ítems"
+  liquid: "&6{kind}: &f{pieces}&7 tramos, depósitos &f{tanks}&7, válvulas &f{valves}&7, último minuto &f{moved} &7mB"
+  kind:
+    fluid: "Líquidos"
+    experience: "Experiencia"
 energy:
   meter:
     network: "&6Red {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, paso &f{throughput} RE/t"

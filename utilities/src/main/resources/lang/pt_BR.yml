@@ -146,6 +146,9 @@ menu:
     fixed: "&bLíquido: &f{fluid}"
     any: "qualquer um"
     fixed_hint: "&7Clique: aceitar só esse. Direito: o anterior."
+    empty_hint: "&7Shift e clique direito com o cursor vazio: jogar fora o que tem."
+    empty_ask: "&eRepita em até cinco segundos para jogar fora &f{amount} mB&e de {fluid}. Não dá para recuperar."
+    emptied: "&eVocê jogou fora &f{amount} mB&e de {fluid}."
   pattern:
     title: "Receita do fabricador"
     nothing: "&7Nenhuma receita"
@@ -213,7 +216,7 @@ menu:
       locked: "&cSeu baú está trancado ou tem saque fechado"
       waiting: "&eO baú está em um chunk não carregado"
   pipe_network:
-    title: "Rede de tubos"
+    title: "Rede de tubos e condutos"
     info: "&eEsta rede"
     pipes: "&7Tubos: &f{count}"
     ends: "&7Extratores, insersores e nós: &f{count}"
@@ -222,6 +225,17 @@ menu:
     at: "&7Em &f{x} {y} {z}"
     previous: "&ePágina anterior"
     next: "&ePróxima página"
+    flow: "&7Último minuto: deu &f{given}&7 e recebeu &f{received} &7mB"
+    liquid: "&7{kind}: &f{pieces}&7 trechos, &f{tanks}&7 depósitos e &f{valves}&7 válvulas"
+    why:
+      gives: "&aDá para a rede"
+      ready: "&aPronto para receber"
+      full: "&eEstá cheio"
+      unused: "&eNão usa o que há na rede"
+      closed: "&eSua face não está em entrada"
+      fixed: "&eEstá fixado em outro líquido"
+      no_permission: "&cOs donos não podem usar o que é do outro"
+      nothing: "&eNada dá para esta rede"
   valve:
     open: "&aAberta"
     closed: "&cFechada"
@@ -454,6 +468,10 @@ pipe:
   no_permission: "&cVocê não tem permissão para usar o medidor de fluxo."
   closed: "&eEsse interruptor está fechado: não une nenhuma rede."
   network: "&6Tubos: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7itens"
+  liquid: "&6{kind}: &f{pieces}&7 trechos, depósitos &f{tanks}&7, válvulas &f{valves}&7, último minuto &f{moved} &7mB"
+  kind:
+    fluid: "Líquidos"
+    experience: "Experiência"
 energy:
   meter:
     network: "&6Rede {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, passagem &f{throughput} RE/t"

@@ -146,6 +146,9 @@ menu:
     fixed: "&bLiquid: &f{fluid}"
     any: "any"
     fixed_hint: "&7Click: take only that one. Right-click: the previous one."
+    empty_hint: "&7Shift + right-click with an empty cursor: throw away its contents."
+    empty_ask: "&eDo it again within five seconds to throw away &f{amount} mB&e of {fluid}. It cannot be recovered."
+    emptied: "&eYou threw away &f{amount} mB&e of {fluid}."
   pattern:
     title: "Crafter recipe"
     nothing: "&7No recipe"
@@ -213,7 +216,7 @@ menu:
       locked: "&cIts chest is locked or has unopened loot"
       waiting: "&eThe chest is in an unloaded chunk"
   pipe_network:
-    title: "Pipe network"
+    title: "Pipe and conduit network"
     info: "&eThis network"
     pipes: "&7Pipes: &f{count}"
     ends: "&7Extractors, inserters and nodes: &f{count}"
@@ -222,6 +225,17 @@ menu:
     at: "&7At &f{x} {y} {z}"
     previous: "&ePrevious page"
     next: "&eNext page"
+    flow: "&7Last minute: gave &f{given}&7 and received &f{received} &7mB"
+    liquid: "&7{kind}: &f{pieces}&7 pieces, &f{tanks}&7 tanks and &f{valves}&7 valves"
+    why:
+      gives: "&aGives to the network"
+      ready: "&aReady to receive"
+      full: "&eIt is full"
+      unused: "&eIt does not use what is in the network"
+      closed: "&eIts side is not set to input"
+      fixed: "&eIt is fixed to another liquid"
+      no_permission: "&cThe owners cannot use each other's devices"
+      nothing: "&eNothing gives to this network"
   valve:
     open: "&aOpen"
     closed: "&cClosed"
@@ -454,6 +468,10 @@ pipe:
   no_permission: "&cYou do not have permission to use the flow meter."
   closed: "&eThat switch is closed: it joins no network."
   network: "&6Pipes: &f{pipes}&7, ends &f{ends}&7, machines &f{machines}&7, last minute &f{moved} &7items"
+  liquid: "&6{kind}: &f{pieces}&7 pieces, tanks &f{tanks}&7, valves &f{valves}&7, last minute &f{moved} &7mB"
+  kind:
+    fluid: "Liquids"
+    experience: "Experience"
 energy:
   meter:
     network: "&6Network {id}: &f{nodes} &7devices, charge &f{stored} / {capacity} RE&7, moved &f{moved} RE&7, throughput &f{throughput} RE/t"

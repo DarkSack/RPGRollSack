@@ -7,6 +7,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceRow.FluidAmount;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.pipe.FluidRoutes.Why;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -202,6 +203,36 @@ class FluidRoutesTest extends FluidLine {
         Device to = put(machine("water"), 1, -1);
         push(from);
         assertEquals(250, in(to));
+    }
+
+    private Why why(Device d) {
+        return routes.get(0).view(at(1, 0, 0)).tanks().stream().filter(t -> t.device() == d).findFirst().orElseThrow().why();
+    }
+
+    @Test void theMeterSaysWhyEachOneIsAsItIs() {
+        Device from = source(pump(), "water", 0);
+        row(FLUIDS, 6, 0);
+        Device ready = put(machine("water"), 1, -1);
+        Device full = put(machine("water"), 2, -1);
+        load(full, "water", 1_000);
+        Device unused = put(machine("lava"), 3, -1);
+        Device closed = put(machine("water"), 4, -1);
+        face(closed, SOUTH, Faces.Mode.OFF);
+        Device fixed = put(BIG, 5, -1);
+        fixed.data(com.sack.rpgroll.utilities.fluid.TankType.FIXED, "lava");
+        Device other = device(machine("water"), at(6, 0, -1), new UUID(0, 9));
+        other.access = "PUBLIC";
+        put(other);
+        push(from);
+        assertEquals(List.of(Why.GIVES, Why.READY, Why.FULL, Why.UNUSED, Why.CLOSED, Why.FIXED, Why.NO_PERMISSION),
+                java.util.stream.Stream.of(from, ready, full, unused, closed, fixed, other).map(this::why).toList());
+        FluidRoutes r = routes.get(0);
+        assertEquals(List.of(6, 7, 0), List.of(r.view(at(1, 0, 0)).pieces(), r.view(at(1, 0, 0)).tanks().size(), r.view(at(1, 0, 0)).valves().size()));
+        assertEquals(List.of(250, 0, 0, 250), List.of(r.given(from), r.received(from), r.given(ready), r.received(ready)));
+        load(from, "water", 0);
+        assertEquals(Why.NOTHING, why(ready));
+        assertNull(r.view(at(9, 9, 9)));
+        assertNull(routes.get(1).view(at(1, 0, 0)));   // por el de fluidos no va la experiencia
     }
 
     @Test void aMachineSaysWhatItWantsFromAConduit() {

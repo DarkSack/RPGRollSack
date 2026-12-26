@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.fluid.TankType;
 import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.block.BlockLook;
@@ -106,6 +107,55 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
         }
     }
 
+    @Test void twoShiftRightClicksThrowTheContentsAway() {
+        putTank();
+        device.fluids.fill("steam", 750, false);       // no llena un cubo ni lo tiene
+        FluidDeviceMenu menu = menu();
+        assertEquals(List.of("menu.fluid.hint", "menu.fluid.empty_hint"), lores.get(top[TANK]));
+        click(menu, TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        assertEquals(750, device.fluids.amount(0));
+        verify(lang).send(player, "menu.fluid.empty_ask", "fluid", "Vapor", "amount", "750");
+        ticks += 101;                                  // tarde: vuelve a preguntar
+        click(menu, TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        assertEquals(750, device.fluids.amount(0));
+        click(menu, TANK, ClickType.SHIFT_RIGHT, stacks.of("BUCKET", 1)); // con algo en el cursor, nada
+        assertEquals(750, device.fluids.amount(0));
+        ticks += 100;
+        device.dirty = false;
+        click(menu, TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        assertEquals(0, device.fluids.amount(0));
+        assertTrue(device.dirty);
+        assertEquals(List.of("steam 750"), emptied);
+        device.fluids.fill("steam", 10, false);
+        click(menu, TANK, ClickType.SHIFT_RIGHT, stacks.air()); // y otra vez desde el principio
+        assertEquals(10, device.fluids.amount(0));
+    }
+
+    @Test void theSecondClickCountsOnlyOnTheSameTank() {
+        putTank();
+        device.fluids.fill("water", 750, false);
+        click(menu(), TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        Device before = device;
+        putTank();
+        device.fluids.fill("water", 750, false);
+        click(menu(), TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        assertEquals(750, before.fluids.amount(0) & device.fluids.amount(0));
+        allowed = false;
+        click(menu(), TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        assertEquals(750, device.fluids.amount(0));
+    }
+
+    @Test void ifWhatIsInsideChangesItAsksAgain() {
+        putTank();
+        device.fluids.fill("water", 750, false);
+        FluidDeviceMenu menu = menu();
+        click(menu, TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        device.fluids.drain(0, 750, false);
+        device.fluids.fill("lava", 750, false);
+        click(menu, TANK, ClickType.SHIFT_RIGHT, stacks.air());
+        assertEquals(750, device.fluids.amount(0));
+    }
+
     @Test void simpleClicksWorkInThePlayersInventory() {
         put(tankType());
         ownInventoryKeepsSimpleClicks(menu());
@@ -204,6 +254,6 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
         device.fluids.fill("lava", 500, false);
         menu.refreshEnergy();
         assertEquals("menu.fluid.tank fluid Lava amount 1,500 capacity 4,000", names.get(top[tank]));
-        assertEquals(List.of("menu.fluid.hint"), lores.get(top[tank]));
+        assertEquals(List.of("menu.fluid.hint", "menu.fluid.empty_hint"), lores.get(top[tank]));
     }
 }

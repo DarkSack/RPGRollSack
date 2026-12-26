@@ -178,6 +178,15 @@ class ValveTest extends FluidLine {
         assertEquals(0, in(tank));
     }
 
+    @Test void theMeterShowsItAndWhatArrivesThroughIt() {
+        FluidRoutes r = routes.get(0);
+        assertEquals(List.of(valve), r.view(at(1, 0, 0)).valves());
+        assertEquals(FluidRoutes.Why.READY, r.view(at(3, 0, 0)).tanks().get(0).why());
+        ValveType.toggle(valve);
+        assertEquals(FluidRoutes.Why.NOTHING, r.view(at(3, 0, 0)).tanks().get(0).why());
+        assertEquals(List.of(valve), r.view(valve.pos).valves()); // y desde ella misma
+    }
+
     @Test void itIsAPieceThatStacks() {
         assertTrue(type.plainDrop());
         assertEquals(LimitGroup.CABLE, type.limitGroup());
