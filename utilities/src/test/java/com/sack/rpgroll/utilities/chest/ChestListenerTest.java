@@ -31,8 +31,9 @@ import static org.mockito.Mockito.*;
 
 class ChestListenerTest {
     final ChestStore store = mock(ChestStore.class);
+    final ChestWatch watch = mock(ChestWatch.class);
     final LangManager lang = mock(LangManager.class);
-    final ChestListener listener = new ChestListener(store, lang);
+    final ChestListener listener = new ChestListener(store, lang, watch);
     final World world = mock(World.class);
 
     @BeforeEach void setUp() {
@@ -102,6 +103,30 @@ class ChestListenerTest {
         verify(store).onGone(at(7));
     }
 
+    @Test void whoDrawsTheArmsHearsOfWhatChanges() {
+        Block placed = block(1);
+        var place = mock(org.bukkit.event.block.BlockPlaceEvent.class);
+        when(place.getBlockPlaced()).thenReturn(placed);
+        listener.onPlace(place);
+        verify(watch).changed(placed);
+        Block broken = block(2);
+        BlockBreakEvent e = mock(BlockBreakEvent.class);
+        when(e.getBlock()).thenReturn(broken);
+        listener.onBreak(e);
+        verify(watch).changed(broken);
+        Block blown = block(3);
+        EntityExplodeEvent boom = mock(EntityExplodeEvent.class);
+        when(boom.blockList()).thenReturn(List.of(blown));
+        listener.onEntityExplode(boom);
+        verify(watch).changed(blown);
+        Chunk c = mock(Chunk.class);
+        when(c.getWorld()).thenReturn(world);
+        ChunkLoadEvent in = mock(ChunkLoadEvent.class);
+        when(in.getChunk()).thenReturn(c);
+        listener.onLoad(in);
+        verify(watch).loaded(new ChunkKey("w", 0, 0));
+    }
+
     /** Un pistón rompe las shulkers que empuja. */
     @Test void aPistonEndsIt() {
         Block b = block(5);
@@ -115,13 +140,19 @@ class ChestListenerTest {
         Block b = block(5);
         ItemContainer c = mock(ItemContainer.class);
         when(c.anchor()).thenReturn(b);
-        var boxes = new CustomChestListener(store);
+        Block top = block(6);
+        when(c.cells()).thenReturn(List.of(b, top));
+        var boxes = new CustomChestListener(store, watch);
         boxes.onChange(new ItemContainerEvent(c, ItemContainerEvent.Change.APPEARED));
         verify(store).onBox(at(5));
+        verify(watch).changed(b);
+        verify(watch).changed(top);
         boxes.onChange(new ItemContainerEvent(c, ItemContainerEvent.Change.UNLOADED));
+        verifyNoMoreInteractions(watch);          // sigue ahí: su brazo no se quita
         verify(store).onBoxUnload(at(5));
         boxes.onChange(new ItemContainerEvent(c, ItemContainerEvent.Change.REMOVED));
         verify(store).onGone(at(5));
+        verify(watch, times(2)).changed(b);
         verifyNoMoreInteractions(store);
     }
 
@@ -129,11 +160,11 @@ class ChestListenerTest {
     @Test void onlyWhatReallyHappens() {
         for (var m : ChestListener.class.getDeclaredMethods()) {
             EventHandler h = m.getAnnotation(EventHandler.class);
-            if (h == null || !List.of("onBreak", "onEntityExplode", "onBlockExplode", "onEntityChange", "onPiston").contains(m.getName())) continue;
+            if (h == null || !List.of("onBreak", "onEntityExplode", "onBlockExplode", "onEntityChange", "onPiston", "onPlace").contains(m.getName())) continue;
             assertTrue(h.ignoreCancelled(), m.getName());
             assertEquals(org.bukkit.event.EventPriority.MONITOR, h.priority(), m.getName());
         }
-        assertEquals(5, Arrays.stream(ChestListener.class.getDeclaredMethods()).filter(m -> m.isAnnotationPresent(EventHandler.class)
+        assertEquals(6, Arrays.stream(ChestListener.class.getDeclaredMethods()).filter(m -> m.isAnnotationPresent(EventHandler.class)
                 && m.getAnnotation(EventHandler.class).priority() == org.bukkit.event.EventPriority.MONITOR && m.getAnnotation(EventHandler.class).ignoreCancelled()).count());
     }
 

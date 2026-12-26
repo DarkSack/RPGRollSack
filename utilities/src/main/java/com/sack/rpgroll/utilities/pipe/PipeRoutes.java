@@ -137,7 +137,7 @@ public final class PipeRoutes {
     /** Lo que ya se sabe que no puede ser destino es null. */
     private Target target(Device from, Hangers.Hanging h) {
         Device d = h.device();
-        if (d == from || !ItemPusher.ready(d)) return null;
+        if (d == from || d.type instanceof IndexerType || !ItemPusher.ready(d)) return null;
         if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
         return h.admits() ? new Machine(d) : null;
     }

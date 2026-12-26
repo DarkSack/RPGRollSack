@@ -8,8 +8,10 @@ import org.bukkit.event.Listener;
 /** Avisa a {@link ChestStore} de los contenedores de otros plugins. Aparte: con una Lib anterior a la 1.1.19 no se registra. */
 public final class CustomChestListener implements Listener {
     private final ChestStore store;
+    private final ChestWatch watch;
 
-    public CustomChestListener(ChestStore store) {
+    public CustomChestListener(ChestStore store, ChestWatch watch) {
+        this.watch = watch;
         this.store = store;
     }
 
@@ -21,5 +23,6 @@ public final class CustomChestListener implements Listener {
             case UNLOADED -> store.onBoxUnload(anchor);
             case REMOVED -> store.onGone(anchor);
         }
+        if (e.change() != ItemContainerEvent.Change.UNLOADED) e.container().cells().forEach(watch::changed);
     }
 }

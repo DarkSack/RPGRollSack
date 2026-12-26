@@ -71,6 +71,7 @@ import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FlowMeter;
 import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.pipe.ChestArms;
 import com.sack.rpgroll.utilities.pipe.Crossing;
 import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.ConduitType;
@@ -81,6 +82,8 @@ import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
 import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.pipe.Links;
+import com.sack.rpgroll.utilities.pipe.IndexerType;
+import com.sack.rpgroll.utilities.pipe.NetChests;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.pipe.SignalType;
 import com.sack.rpgroll.utilities.pipe.Signals;
@@ -226,6 +229,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private ChestStore chests;
     private EndWork ends;
     private boolean pipeFx;
+    private int indexerMax;
+    private NetChests netChests;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
@@ -357,7 +362,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             energy.onDeactivate(d);
             networks.forEach(g -> g.deactivate(d));
         });
-        CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig);
+        CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig, BukkitChestWorld::isChest);
+        ChestArms chestArms = new ChestArms(index, arms::refresh, () -> {
+            if (netChests != null) netChests.forget(); // las redes se montan después
+        }, BukkitChestWorld::isChest);
         energy.onChange(arms::refresh); // también al cargar el chunk: es una activación
         networks.forEach(g -> g.onChange(arms::refresh));
         scheduler.addSystemTask("pipes", 10, now -> networks.forEach(DeviceGrid::recheck));
@@ -410,7 +418,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             getLogger().log(Level.WARNING, "No se pudo limpiar u_absorbed; se reintenta en diez minutos.", ex);
             return null;
         }));
-        chests(devices, audit);
+        chests(devices, audit, chestArms);
         devices.registerJournalHandlers(journal);
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
         BiPredicate<Device, Device> mutual = (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
@@ -433,6 +441,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         energy.crossings(links::receivers, d -> crossings.lets(d, Carry.ENERGY), (from, to, n) -> crossings.passed(from, to, Carry.ENERGY, n));
         energy.onMoved(d -> devices.moved(d, d));
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
+        netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, () -> indexerMax, front::now);
         List<FluidRoutes> liquids = List.of(
                 new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),
                 new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves, crossings));
@@ -476,6 +485,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "link" -> new LinkType(d, energyConfig, look, crossings::works);
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
             case "signal" -> new SignalType(d, look);
+            case "indexer" -> new IndexerType(d, look);
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
                 grids.get(Carry.ITEM).activate(x);
@@ -1047,6 +1057,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Lee {@code menus.pack} y lo registra, y si hay destellos; también para el recargo de la config. */
     public void registerMenuSkin() {
         pipeFx = getConfig().getBoolean("effects.pipes", true);
+        indexerMax = Math.clamp(getConfig().getInt("indexer.max-chests", 512), 1, 4_096);
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
                 MenuSkin.of(getConfig().getString("menus.pack", ""), JAR_MENUS, embeddedPack));
     }
@@ -1246,7 +1257,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     /** Los cofres del juego que usan las tuberías, con lo que una caída pudo dejar distinto. */
-    private void chests(DeviceService devices, AuditLog audit) {
+    private void chests(DeviceService devices, AuditLog audit, ChestArms arms) {
         ChestRepository repo = new ChestRepository(database);
         java.util.Set<com.sack.rpgroll.utilities.device.ChunkKey> known = null;
         try {
@@ -1256,9 +1267,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
         chests = new ChestStore(new BukkitChestWorld(), repo, Stacks.BUKKIT, main, devices::flushMoves, audit, System::currentTimeMillis, known);
         devices.chests(chests);
-        getServer().getPluginManager().registerEvents(new ChestListener(chests, lang), this);
+        getServer().getPluginManager().registerEvents(new ChestListener(chests, lang, arms), this);
         if (BukkitChestWorld.CUSTOM_CHESTS) {
-            getServer().getPluginManager().registerEvents(new com.sack.rpgroll.utilities.chest.CustomChestListener(chests), this);
+            getServer().getPluginManager().registerEvents(new com.sack.rpgroll.utilities.chest.CustomChestListener(chests, arms), this);
         }
         for (var w : Bukkit.getWorlds()) for (var c : w.getLoadedChunks()) chests.onChunk(ChestListener.key(c), false);
         long keep = Math.max(5, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))

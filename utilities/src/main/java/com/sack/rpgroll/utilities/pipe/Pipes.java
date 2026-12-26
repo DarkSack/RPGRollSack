@@ -41,6 +41,9 @@ public final class Pipes {
         return d.type instanceof PipeType || d.type instanceof SwitchType || d.type instanceof ConduitType || d.type instanceof Crossing || apart(d);
     }
 
+    /** Si une a la red de un indexador los cofres que toca. */
+    public static boolean reachesChests(Device d) { return !(d.type instanceof Crossing) && pipe(d, Carry.ITEM); }
+
     /** Lo que separa dos redes: una válvula. */
     public static boolean apart(Device d) { return d.type instanceof ValveType; }
 
@@ -54,7 +57,7 @@ public final class Pipes {
     /** Lo que tiene inventario, un depósito para algo de eso o energía. */
     private static boolean uses(Device d, Carry c, Supplier<FluidsConfig> fluids) {
         return switch (c) {
-            case ITEM -> d.type.inventorySize() > 0;
+            case ITEM -> d.type.inventorySize() > 0 || d.type instanceof IndexerType;
             case ENERGY -> d.type.energy() != null;
             case EXPERIENCE -> d.type.usesFluid(d, Experience.FLUID);
             case FLUID -> !d.type.tanks().isEmpty() && fluids.get().fluids().keySet().stream()

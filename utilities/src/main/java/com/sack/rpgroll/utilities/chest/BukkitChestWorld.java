@@ -77,6 +77,12 @@ public final class BukkitChestWorld implements ChestWorld {
         return CUSTOM != null && !OURS.contains(b.getType()) && CUSTOM.is(b);
     }
 
+    /** Lo mismo sin cargar su chunk: si no lo está, no. */
+    public static boolean isChest(BlockPos p) {
+        World w = Bukkit.getWorld(p.world());
+        return w != null && w.isChunkLoaded(p.x() >> 4, p.z() >> 4) && isChest(w.getBlockAt(p.x(), p.y(), p.z()));
+    }
+
     /** Si es un contenedor de los que usan las tuberías. */
     public static boolean isChest(Block b) {
         return container(b) != null || custom(b);

@@ -32,7 +32,7 @@ public final class BlockFile {
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
             "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
             "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve",
-            "link", "bridge", "signal");
+            "link", "bridge", "signal", "indexer");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -119,7 +119,7 @@ public final class BlockFile {
                             (int) number(y, "interval", 20L, 1, 1_200, "interval"),
                             number(y, "energy", 200L, 0, energy.applyAsLong(tier.intValue()), "energy"));
                 }
-                case "frame", "pipe", "switch", "inserter", "valve", "bridge", "signal" -> { }
+                case "frame", "pipe", "switch", "inserter", "valve", "bridge", "signal", "indexer" -> { }
                 case "link" -> {
                     check(LinkType.Role.of(y.get("role")) != null, "role");
                     check("world".equals(y.get("reach")) || "dimensional".equals(y.get("reach")), "reach");

@@ -1,6 +1,8 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.LimitGroup;
+import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceDisplays;
@@ -50,6 +52,56 @@ class PipesTest {
         put(Box.battery(), -1, 0, 0);
         put(new FrameType(TestBlocks.def("casing", "{type: frame, tier: 1}"), () -> BlockLook.of("casing")), 0, 1, 0);
         assertEquals(List.of(true, true, false, false, false, false), arms(tube));
+    }
+
+    /** Hacia un cofre, solo lo que lo une: una tubería, un conducto universal o un interruptor. */
+    @Test void whatCarriesItemsReachesForAChest() {
+        BlockPos chest = at(1, 0, 0);
+        when(displays.flags(any(), anyList())).thenReturn(true);
+        List<Integer> asked = new java.util.ArrayList<>();
+        CableDisplays arms = new CableDisplays(index, displays, Runnable::run, Logger.getAnonymousLogger(), () -> CONFIG, p -> {
+            asked.add(p.x());
+            return p.equals(chest);
+        });
+        SwitchType sw = new SwitchType(TestBlocks.def("s", "{type: switch, tier: 1}"), () -> BlockLook.of("s"), new com.sack.rpgroll.utilities.world.FakeWorld(), d -> { });
+        for (var t : List.of(PIPE, UNIVERSAL, sw)) {
+            Device tube = put(t, 0, 0, 0);
+            arms.refresh(tube.pos);
+            verify(displays).flags(tube, List.of(false, false, true, false, false, false));
+        }
+        asked.clear();
+        for (var t : List.of(FLUIDS, XP, TestBlocks.cable(1), SIGNAL)) {
+            Device other = put(t, 0, 0, 0);
+            arms.refresh(other.pos);
+            verify(displays).flags(other, List.of(false, false, false, false, false, false));
+        }
+        assertEquals(List.of(), asked, "a los demás ni se les pregunta por el mundo");
+    }
+
+    @Test void theIndexerHangsFromThePipes() {
+        assertEquals("X..X", "" + (Pipes.arm(device(PIPE, 0, 0, 0), device(INDEXER, 1, 0, 0), 2, () -> CONFIG) ? 'X' : '.')
+                + (Pipes.arm(device(FLUIDS, 0, 0, 0), device(INDEXER, 1, 0, 0), 2, () -> CONFIG) ? 'X' : '.')
+                + (Pipes.arm(device(XP, 0, 0, 0), device(INDEXER, 1, 0, 0), 2, () -> CONFIG) ? 'X' : '.')
+                + (Pipes.arm(device(UNIVERSAL, 0, 0, 0), device(INDEXER, 1, 0, 0), 2, () -> CONFIG) ? 'X' : '.'));
+        assertEquals(LimitGroup.TRANSPORT, INDEXER.limitGroup());
+        assertEquals(0, INDEXER.inventorySize());
+        assertNull(INDEXER.energy());
+    }
+
+    /** Encendido mientras alguien lo mira; el que se guardó encendido se apaga solo. */
+    @Test void theIndexerIsLitWhileSomeoneLooks() {
+        Device d = device(INDEXER, 0, 0, 0);
+        INDEXER.watch(d, true);
+        INDEXER.watch(d, true);
+        INDEXER.watch(d, false);
+        INDEXER.tick(d, 20);
+        assertEquals(DeviceState.ON, d.state);
+        INDEXER.watch(d, false);
+        assertEquals(DeviceState.OFF, d.state);
+        Device saved = device(INDEXER, 1, 0, 0);
+        saved.state = DeviceState.ON;
+        INDEXER.tick(saved, 20);
+        assertEquals(DeviceState.OFF, saved.state);
     }
 
     @Test void aCableStillReachesOnlyForEnergy() {

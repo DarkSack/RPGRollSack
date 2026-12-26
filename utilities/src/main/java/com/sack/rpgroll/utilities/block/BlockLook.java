@@ -28,6 +28,7 @@ public record BlockLook(String model, String modelOn, String menu, String whole)
             case "valve" -> of("valve");
             case "bridge" -> of("network_bridge");
             case "signal" -> of("signal_cable");
+            case "indexer" -> of("indexer");
             case "link" -> of("wireless_transmitter");
             case "conduit" -> of("conduit_fluid");
             case "switch" -> of("transport_switch");
