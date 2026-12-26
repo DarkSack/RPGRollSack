@@ -136,7 +136,7 @@ si los dueños pueden usarla. Si un receptor cambia de dueño, el enlace deja de
 
 Se coloca y se une como los demás cables, solo con otros de señales. La red está encendida si alguna de sus piezas recibe redstone del juego:
 una palanca, un repetidor, un bloque de redstone o el detector industrial. Encendida, todo lo de Utilities que toca un cable lo cuenta
-como señal: máquinas, extremos, interruptor, válvula, enlaces y puente. No hay límite de distancia ni niveles: encendida o apagada.
+como señal, si ya mira la redstone: las máquinas con ese botón, extremos, interruptor, válvula, enlaces y puente. No hay límite de distancia ni niveles: encendida o apagada.
 
 La respuesta tarda medio segundo como mucho. Sin menú; el medidor, con un clic, dice si está encendida y desde dónde le llega.
 
