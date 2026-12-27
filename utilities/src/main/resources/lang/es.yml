@@ -217,7 +217,9 @@ menu:
       waiting: "&eEl cofre está en un chunk sin cargar"
   indexer:
     total: "&7Hay &f{count}"
-    in: "&7En &f{count} &7cofres"
+    in: "&7Cofres: &f{count}"
+    search: "&eBuscar un objeto"
+    prompt: "&eEscribe el nombre o el id de lo que buscas."
     far: "&eLejos, sin cargar: &f{count} &7(visto {ago}&7)"
     far_chests: "&eSin cargar: &f{count}"
     take_hint: "&7Clic: una pila. Clic derecho: uno."

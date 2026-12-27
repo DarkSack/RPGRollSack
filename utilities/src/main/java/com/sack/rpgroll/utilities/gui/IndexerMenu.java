@@ -166,7 +166,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
             search.add(lang.component("menu.table.search_current", "query", Component.text(query)));
         }
         search.add(lang.component("menu.table.search_hint"));
-        setItem(SEARCH, new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.table.search")).setLore(search).build());
+        setItem(SEARCH, new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.indexer.search")).setLore(search).build());
         setItem(ORDER, new ItemBuilder(order == Order.AMOUNT ? Material.HOPPER : Material.NAME_TAG)
                 .setName(lang.component(order == Order.AMOUNT ? "menu.indexer.by_amount" : "menu.indexer.by_name"))
                 .setLore(List.of(lang.component("menu.filter.mode_hint"))).build());
@@ -245,7 +245,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
             case SEARCH -> {
                 if (click == ClickType.LEFT) {
                     close();
-                    tools.prompts().promptKey(player, "menu.table.prompt", text -> { // en el hilo principal
+                    tools.prompts().promptKey(player, "menu.indexer.prompt", text -> { // en el hilo principal
                         search(text.trim());
                         reopen();
                     });

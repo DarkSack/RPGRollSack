@@ -220,6 +220,21 @@ class FarChestsTest extends FarFixture {
         assertEquals(List.of("5 STONE 0"), lines(guest));
     }
 
+    /** Al sacar se vio que ya no estaba unido. */
+    @Test void aForgottenOneLeavesTheMenu() {
+        look(indexer);
+        unload(far);
+        nets.forget();
+        Session s = session(OWNER);
+        read(s);
+        memory.forget(indexer, far);
+        s.refresh();
+        db.submit(c -> null).join();
+        main.drain();
+        assertEquals(List.of("5 STONE 0"), lines(s));
+        assertEquals(List.of(near), s.chests());
+    }
+
     @Test void oneByOne() {
         look(indexer);
         unload(far);

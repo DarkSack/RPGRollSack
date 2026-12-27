@@ -217,7 +217,9 @@ menu:
       waiting: "&eThe chest is in an unloaded chunk"
   indexer:
     total: "&7There are &f{count}"
-    in: "&7In &f{count} &7chests"
+    in: "&7Chests: &f{count}"
+    search: "&eSearch for an item"
+    prompt: "&eType the name or id of what you are looking for."
     far: "&eFar away, not loaded: &f{count} &7(seen {ago}&7)"
     far_chests: "&eNot loaded: &f{count}"
     take_hint: "&7Click: a stack. Right click: one."

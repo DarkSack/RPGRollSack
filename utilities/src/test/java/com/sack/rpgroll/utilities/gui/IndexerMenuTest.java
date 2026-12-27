@@ -197,7 +197,7 @@ class IndexerMenuTest extends MachineMenuFixture {
         click(m, SEARCH, ClickType.LEFT);
         verify(player).closeInventory();
         @SuppressWarnings("unchecked") org.mockito.ArgumentCaptor<Consumer<String>> then = org.mockito.ArgumentCaptor.forClass(Consumer.class);
-        verify(prompts).promptKey(eq(player), eq("menu.table.prompt"), then.capture());
+        verify(prompts).promptKey(eq(player), eq("menu.indexer.prompt"), then.capture());
         GUIListener.unregisterGUI(player);
         then.getValue().accept(" sánd ");
         assertEquals("SAND", kind(0));
@@ -213,7 +213,7 @@ class IndexerMenuTest extends MachineMenuFixture {
         when(session.farChests()).thenReturn(1);
         when(session.seenAt(any(BlockPos.class))).thenReturn(System.currentTimeMillis() - 3 * 3_600_000L - 1_000);
         stock.put(at(2), List.of(stacks.of("SAND", 7)), true);
-        menus.tick(0, 2_000);
+        menus.tick(1, 2_000);
         assertNull(kind(0));
         when(session.arrived()).thenReturn(true, false);
         menus.tick(1, 2_000);
@@ -233,7 +233,7 @@ class IndexerMenuTest extends MachineMenuFixture {
         when(session.step(anyLong())).thenReturn(true);
         when(session.complete()).thenReturn(true);
         when(session.left()).thenReturn(3);
-        menus.tick(0, 2_000);
+        menus.tick(1, 2_000);
         assertEquals("menu.indexer.chests count 2", names.get(top[CHESTS]));
         assertTrue(lores.get(top[CHESTS]).contains("menu.indexer.left count 3"));
         assertSame(m, GUIListener.getActiveGUI(player));
@@ -276,14 +276,14 @@ class IndexerMenuTest extends MachineMenuFixture {
         IndexerMenu m = show();
         m.open();
         assertEquals(DeviceState.ON, device.state);
-        menus.tick(0, 2_000);
+        menus.tick(1, 2_000);
         menus.tick(1, 2_000);
         verify(session, times(2)).step(2_000);
         when(session.step(anyLong())).thenReturn(true);
-        menus.tick(2, 2_000);
-        for (int i = 3; i < 22; i++) menus.tick(i, 2_000);
+        menus.tick(1, 2_000);
+        for (int i = 3; i < 22; i++) menus.tick(1, 2_000);
         verify(session, times(3)).step(2_000);      // hasta el segundo siguiente
-        menus.tick(22, 2_000);
+        menus.tick(1, 2_000);
         verify(session, times(4)).step(2_000);
         GUIListener.unregisterGUI(player);
         menus.tick(60, 2_000);

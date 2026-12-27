@@ -217,7 +217,9 @@ menu:
       waiting: "&eO baú está em um chunk não carregado"
   indexer:
     total: "&7Há &f{count}"
-    in: "&7Em &f{count} &7baús"
+    in: "&7Baús: &f{count}"
+    search: "&eBuscar um item"
+    prompt: "&eDigite o nome ou o id do que você procura."
     far: "&eLonge, sem carregar: &f{count} &7(visto {ago}&7)"
     far_chests: "&eSem carregar: &f{count}"
     take_hint: "&7Clique: uma pilha. Clique direito: um."

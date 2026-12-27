@@ -476,8 +476,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p, d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
                 s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime, farChests),
                 withdraw, farFetch, Stacks.BUKKIT, prompts, indexerMenus);
-        scheduler.addSystemTask("indexer", 1, now -> {
-            indexerMenus.tick(now, INDEXER_NANOS);
+        scheduler.addSystemTask("indexer", 1, elapsed -> {
+            indexerMenus.tick(elapsed, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
         });
         scheduler.addSystemTask("indexer-players", 20, now -> withdraw.second());

@@ -65,7 +65,7 @@ public final class Session {
             for (Found f : nets.of(indexer)) now.put(f.chest(), f);
             for (BlockPos p : known.keySet()) if (!now.containsKey(p)) stock.forget(p);
             known = now;
-            away();
+            away(false);
             read = 0;
             reader = new StockReader(List.copyOf(now.keySet()), this::contents, (p, has) -> stock.put(p, has, false), clock);
         }
@@ -84,12 +84,12 @@ public final class Session {
         return is;
     }
 
-    /** Pide lo último que tenían los que ahora no están; solo cuando cambia cuáles son. */
-    private void away() {
+    /** Pide lo último que tenían los que ahora no están; solo cuando cambia cuáles son. @param again aunque sean los mismos */
+    private void away(boolean again) {
         if (memory == null) return;
         Set<BlockPos> now = new HashSet<>(memory.known(indexer));
         now.removeAll(known.keySet());
-        if (now.equals(away)) return;
+        if (!again && now.equals(away)) return;
         for (BlockPos p : away) {
             if (now.contains(p)) continue;
             far.remove(p);
@@ -106,8 +106,7 @@ public final class Session {
 
     /** Lo recordado de los lejanos cambió: se vuelve a pedir. */
     public void refresh() {
-        away = Set.of();
-        away();
+        away(true);
     }
 
     /** Null, y fuera de la suma, si no se puede leer o no es para quien mira. */
