@@ -865,24 +865,25 @@ menu:
   modules_help:
     name: "&eModules"
     lore: "&7Click a module in your inventory to fit it."
+  view_how: "&7Click: next view. Right click: the previous one."
   view_cab:
     name: "&eView: &fcab edge"
-    lore: "&7No bodywork, with a low edge of the cab. Click: next view. Right click: the previous one."
+    lore: "&7No bodywork, with a low edge of the cab."
   view_clear:
     name: "&eView: &fclear"
-    lore: "&7Wheels, arm and rear; no bodywork. Click: next view. Right click: the previous one."
+    lore: "&7Wheels, arm and rear; no bodywork."
   view_tool:
     name: "&eView: &ftool only"
-    lore: "&7Only the front and the arm. Click: next view. Right click: the previous one."
+    lore: "&7Only the front and the arm."
   view_rim:
     name: "&eView: &fedge only"
-    lore: "&7Only the low edge of the cab. Click: next view. Right click: the previous one."
+    lore: "&7Only the low edge of the cab."
   view_none:
     name: "&eView: &fnothing"
-    lore: "&7You see nothing of your machine. Click: next view. Right click: the previous one."
+    lore: "&7You see nothing of your machine."
   view_full:
     name: "&eView: &feverything"
-    lore: "&7The whole machine. Click: next view. Right click: the previous one."
+    lore: "&7The whole machine."
   look_on:
     name: "&eSteer by looking"
     lore: "&7Click to steer with A and D."

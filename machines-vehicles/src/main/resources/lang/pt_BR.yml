@@ -865,24 +865,25 @@ menu:
   modules_help:
     name: "&eMódulos"
     lore: "&7Clique em um módulo do seu inventário para colocá-lo."
+  view_how: "&7Clique: próxima visão. Clique direito: a anterior."
   view_cab:
     name: "&eVisão: &fborda da cabine"
-    lore: "&7Sem carroceria, com uma borda baixa da cabine. Clique: próxima visão. Clique direito: a anterior."
+    lore: "&7Sem carroceria, com uma borda baixa da cabine."
   view_clear:
     name: "&eVisão: &flivre"
-    lore: "&7Rodas, braço e a traseira; sem carroceria. Clique: próxima visão. Clique direito: a anterior."
+    lore: "&7Rodas, braço e a traseira; sem carroceria."
   view_tool:
     name: "&eVisão: &fsó a ferramenta"
-    lore: "&7Só a frente e o braço. Clique: próxima visão. Clique direito: a anterior."
+    lore: "&7Só a frente e o braço."
   view_rim:
     name: "&eVisão: &fsó a borda"
-    lore: "&7Só a borda baixa da cabine. Clique: próxima visão. Clique direito: a anterior."
+    lore: "&7Só a borda baixa da cabine."
   view_none:
     name: "&eVisão: &fnada"
-    lore: "&7Você não vê nada da sua máquina. Clique: próxima visão. Clique direito: a anterior."
+    lore: "&7Você não vê nada da sua máquina."
   view_full:
     name: "&eVisão: &ftudo"
-    lore: "&7A máquina inteira. Clique: próxima visão. Clique direito: a anterior."
+    lore: "&7A máquina inteira."
   look_on:
     name: "&eVirar com o olhar"
     lore: "&7Clique para virar com A e D."

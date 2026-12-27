@@ -2,10 +2,12 @@ package com.sack.rpgroll.vehicles.gui;
 
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.vehicles.vehicle.Vehicle;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 
 /** El panel: energía, luces, bodega, módulos, escáner, cómo gira, la herramienta, cómo se maneja el brazo y la vista del piloto. */
 public final class PanelMenu extends VehicleMenu {
@@ -25,7 +27,9 @@ public final class PanelMenu extends VehicleMenu {
         setItem(MODULES, icon(Material.SMITHING_TABLE, "modules", "modules"));
         setItem(LOOK, v.option(Vehicle.LOOK) ? icon(Material.ENDER_EYE, "look_on", "look_on") : icon(Material.COMPASS, "look_off", "look_off"));
         String view = "view_" + v.view().key();
-        setItem(VIEW, icon(Material.SPYGLASS, view, view));
+        ItemStack seen = icon(Material.SPYGLASS, view, view);
+        seen.editMeta(m -> m.lore(List.of(lang.component("menu." + view + ".lore"), lang.component("menu.view_how"))));
+        setItem(VIEW, seen);
         String mode = v.armMode().key();
         if (tank()) {
             String way = v.option(Vehicle.PUMP_OUT) ? "pump_out" : "pump_in";
