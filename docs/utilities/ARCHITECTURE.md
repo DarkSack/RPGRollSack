@@ -348,6 +348,32 @@ El código está en la base (`…utilities.pipe`, `chest` y `network`); RPGRoll-
   estado de sus cables, que no se tickean. `BukkitWorldAccess` pregunta por
   la redstone y por los cables de señales en el mismo sitio, así que cada pieza la oye sin saber de dónde viene.
 
+### Indexador (fase 5D)
+
+- **Qué ve:** `NetChests` recorre la red desde el indexador, tubería a tubería y por los cruces que lo dejan, y apunta cada cofre con los chunks
+  de su camino. Guarda el resultado hasta que la red cambie o pasen 5 s.
+- **Leer:** `Session` es de un jugador. `StockReader` lee cofres con un tope de 2 ms por tick entre todos los menús abiertos y `Stock` junta los
+  objetos iguales. Los cargados se releen solos mientras el menú está abierto.
+- **Sacar:** `Withdraw` va por el mismo camino que un extractor: `ChestStore.take`, el jugador y el guardado en el mismo tick.
+- **Lejos:** `FarChests` guarda en `u_index_link` qué cofres recuerda cada indexador y por qué chunks se llega, y en `u_index_chest` la foto de
+  cada uno al descargarse. `FarFetch` carga los chunks del camino con `ChunkLoads`, comprueba que sigue unido, saca y los suelta.
+- **Apuntes de los cofres:** `u_chest_move` se conserva `keep` ms también cuando el chunk vuelve: puede venir de la memoria del juego y no
+  estar aún en el disco. Borrarlos antes duplicaba lo sacado si el servidor se caía.
+- **Nombres:** `GameNames` baja de Mojang los nombres en español y portugués, comprueba su sha1 y los guarda en `names/`.
+
+### Contenedores de otros plugins
+
+`com.sack.rpgroll.common.block.ItemContainers`, en RPGRoll-Lib 1.1.19. Un plugin publica los suyos y avisa cuando aparecen y desaparecen:
+
+```java
+ItemContainers.register(this, cell -> Optional.ofNullable(drawers.at(cell)).map(DrawerContainer::new));
+// al colocarlo o cargarlo; UNLOADED y REMOVED se lanzan antes, con los objetos aún dentro
+new ItemContainerEvent(new DrawerContainer(drawer), ItemContainerEvent.Change.APPEARED).callEvent();
+```
+
+`at` se llama a menudo: tiene que ser rápido y no cargar chunks. Si `data()` devuelve un `PersistentDataContainer` que se guarda a la vez que lo de
+dentro, una caída se corrige igual que en un cofre. Con una Lib anterior Utilities arranca y no los ve.
+
 ## 7. Configuración en disco
 
 ```

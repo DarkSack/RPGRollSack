@@ -2,10 +2,26 @@
 
 Última actualización: 2026-12-26.
 
-## Fase actual: 5C · Enlaces y señales — probada en el banco
+## Fase actual: 5D · Indexador — probada en el banco
+
+Plan `docs/superpowers/plans/2026-12-26-utilities-fase5d-indexador.md` (spec `2026-12-26-utilities-fase5d-indexador-design.md`, aprobada por Sack).
+Sin publicar ni desplegar: poner Transport a la venta, su precio y el despliegue los decide Sack. Detalle en `QA.md`, «Fase 5D».
+
+| Criterio | Estado |
+|---|---|
+| Todos los cofres de la red en un menú, con buscador, y sacar de ahí | Hecho: banco `almacen` e `idioma` |
+| Cofres dobles, shulkers, almacenes de Furniture y contenedores de otros plugins | Hecho: banco `muebles`, `shulker` y `cajon` |
+| Lo de lejos se ve y se saca sin ir, y su chunk se suelta | Hecho: banco `lejos`, `cortado` y `apagado` |
+| Nadie ve ni saca lo que no es suyo | Hecho: banco `amigo` y `gp` |
+| Ni una caída pierde o duplica más que lo del último segundo | Hecho: banco `cortes5d` |
+| Actualizar no cambia nada | Hecho: desde la 1.0.0 en 26.3 y desde la 5C |
+| 512 cofres dobles llenos: menos de 5 ms en un tick con el menú abierto y de 0,1 ms con él cerrado | Hecho: 5,0 y 0,05. La primera apertura tras arrancar, dos ticks de 25-35 ms |
+| Modelo y dos menús dibujados | Hecho |
+
+## Fase 5C · Enlaces y señales — probada en el banco
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5c-enlaces.md` (spec `2026-12-26-utilities-fase5c-enlaces-design.md`, aprobada por Sack).
-Sin publicar ni desplegar: Transport sale a la venta con la 5D, el indexador, que es lo siguiente. Detalle en `QA.md`, «Fase 5C».
+Sin publicar ni desplegar. Detalle en `QA.md`, «Fase 5C».
 
 | Criterio | Estado |
 |---|---|

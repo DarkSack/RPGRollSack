@@ -14,6 +14,11 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
+## Sin publicar: RPGRoll-Lib 1.1.19 y RPGRoll-Furniture 1.1.15
+
+- 🧩 **Lib** — `ItemContainers`: un plugin con cajones o almacenes propios los ofrece a los demás. Las tuberías y el indexador de RPGRoll-Utilities ya la usan — ejemplo en [`docs/utilities/ARCHITECTURE.md`](docs/utilities/ARCHITECTURE.md)
+- 🗄️ **Furniture** — sus muebles que guardan se ofrecen por ahí. Sigue valiendo la Lib 1.1.16
+
 ## Nuevos módulos: RPGRoll-Utilities 1.0.0 y RPGRoll-Utilities-Machines 1.0.0 (acceso anticipado)
 
 Necesitan RPGRoll-Lib 1.1.16 o posterior; Machines necesita además RPGRoll-Utilities. Funcionan sin el core y sin mods en el cliente.

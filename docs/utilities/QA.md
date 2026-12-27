@@ -1029,6 +1029,46 @@ Banco: `E:\Dev\scratchpad\utilities-qa-5b-20261226`, copia del de la 5A: `utilit
 - Un anillo de dos tanques iguales no prueba nada al cortar: lo que va vuelve en el mismo tick. Hace falta una válvula en la vuelta.
 - Comparar ticks solo entre arranques iguales: recién arrancado, el mismo mundo cuesta 1 ms más.
 
+## Fase 5D: indexador (2026-12-26)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-5d-20261226`, copia del de la 5C: `utilities-qa-5d`, `-a` y `-b` (Paper 26.1.2) y `-cliente` (26.3). Pasos en
+`scripts/qa5d.js`, `cortes5d.js`, `carga5d.js` y `cliente5d.js`. Dos plugins de prueba: `cajon/` (un contenedor con 100 000 esmeraldas) y `lentos/` (dice en qué
+se va cada tick de más de 20 ms).
+
+| Paso | Resultado |
+|---|---|
+| `almacen`: 40 contenedores, cuatro armarios, un cajón y uno en el Nether; totales contra lo sembrado, buscar, sacar uno, una pila y todo | PASS: 53 objetos y 6 408 unidades exactos |
+| `idioma`: «hierro», «ferro» e «iron», cada uno con su idioma | PASS: los tres objetos de hierro |
+| `cajon`: Mayús y clic con 100 000 dentro | PASS: 2 304, lo que cabe |
+| `shulker`: romperla justo después de sacar; sacar de un armario que otro tiene abierto | PASS |
+| `lejos`: un cofre del Nether y otro a 20 chunks sin nadie allí | PASS: salen marcados, llegan en 0,2-0,3 s y el chunk se suelta |
+| `cortado`: tubería quitada a mitad de camino con el cofre sin cargar | PASS: dice que ya no está unido, no saca nada y desaparece |
+| `apagado`: un armario lejano tras un apagado normal | PASS: se recuerda y se saca |
+| `dos`: dos bots sacando lo mismo a la vez | PASS: 1 728 = 584 + 1 144 |
+| `amigo` y `gp`: alguien de confianza, y un cofre en una reclamación de GriefPrevention | PASS: ni lo lejano, ni coordenadas, ni lo de la reclamación |
+| `medidor` y `/rpgu admin network inspect` | PASS |
+| `cortes5d`: 30 `docker kill` sacando sin parar, 16 de cofres y armarios cargados y 14 de uno lejano | PASS: 23 exactos y 7 con diferencia, toda de lo pedido en el último segundo (como mucho 128 bloques) |
+| Repetido: 5C `mina`, `puente`, `inalambrico` y `senales`, 5B `universal`, y cinco cortes con la fábrica entera | PASS; 5 exactos |
+| Con RPGRoll-Lib 1.1.16 y 1.1.18 y Furniture 1.1.14 | PASS: arranca sin errores; los armarios no salen |
+| Actualizar desde la 1.0.0 vendida (Paper 26.3) y desde el mundo de la 5C | PASS: 5 764 y 254 dispositivos, casillas y depósitos idénticos |
+| Carga: 512 cofres dobles llenos (27 648 casillas) | PASS: con el menú cerrado, 0,05 ms por tick (tope 0,1); abriendo, buscando y sacando sin parar, 5,0 ms en el peor tick (tope 5) |
+| Lo mismo recién arrancado | La primera apertura cuesta dos ticks de 25-35 ms: Java en frío. Leer los 512 tarda 4 s la primera vez y 1 s después |
+| Descargar un chunk con 20 cofres recordados | PASS: unos 1,6 ms de media (tope 2); la primera vez, más |
+| Cliente Java 26.3 | Pendiente. Escena puesta con `cliente5d.js` |
+
+- Encontrado y arreglado: el menú abierto no se refrescaba; un cofre ya olvidado seguía en la lista; una caída duplicaba lo sacado de un cofre cuyo chunk
+  se había descargado y vuelto a cargar enseguida (se borraban apuntes que el disco aún no tenía); y mirar 512 cofres costaba 17 ms
+  cada 5 s.
+- Sabido: el contenedor de otro plugin se puede abrir a mano en los milisegundos en que se compara al cargarse.
+- Sabido: una shulker puesta por un dispensador, o un cofre puesto por un comando, no redibuja el brazo hasta el siguiente cambio al lado.
+- Sabido, de la 1.0.0: `BukkitWorldAccess.powered` puede cargar el chunk vecino de una pieza que está en el borde de lo cargado.
+
+### Trampas nuevas
+
+- El planificador da a cada tarea los ticks transcurridos, no la hora.
+- Los guiones gastan lo sembrado: `almacen` solo vale después de `siembra` y `muebles`. `/fill` no borra los armarios de Furniture, solo su bloque.
+- Un mundo abierto en 26.3 no arranca en 26.1.2: se queda en «Preparing spawn area».
+
 ## Fase 5C: enlaces y señales (2026-12-26)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-5c-20261226`, copia del de la 5B: `utilities-qa-5c` y `-a` (Paper 26.1.2), `-b` y `-cliente` (26.3). Pasos en

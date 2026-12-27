@@ -53,6 +53,24 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Para los archivos de `blocks/`: `type: link` (con `role` y `reach`), `type: bridge` y `type: signal`.
 - Nota de actualización: nada colocado cambia y la base no se migra.
 
+### Fase 5D: indexador
+
+- Transport gana el indexador (T4). Unido por tuberías, enseña en un solo menú lo que hay en todos los cofres de su red, lo busca y lo saca al
+  instante. Ve hasta 512 cofres; se cambia en `config.yml` con `indexer.max-chests`.
+- Se busca por el nombre en el idioma del jugador (español, inglés o portugués), por el nombre puesto en un yunque y por el id. Clic: una
+  pila. Clic derecho: uno. Mayús y clic: todo lo que quepa.
+- Recuerda los cofres que no están cargados y también saca de ellos, sin ir. El menú dice cuánto hay lejos y cuánto hace que se vio.
+- Solo salen los cofres que ese jugador puede usar. Los lejanos y las coordenadas, solo para el dueño del indexador.
+- Las tuberías trabajan también con las shulkers y con contenedores de otros plugins: los almacenes de RPGRoll-Furniture 1.1.15 ya
+  funcionan, y cualquier plugin puede sumarse con la interfaz de RPGRoll-Lib 1.1.19 (ver `ARCHITECTURE.md`).
+- La tubería enseña un brazo hacia los cofres con los que trabaja.
+- Para buscar en español y portugués se bajan una vez de Mojang los nombres del juego. Se apaga con `indexer.download-names: false`; entonces se
+  busca en inglés. No se envía nada.
+- El medidor de flujo y `/rpgu admin network inspect` cuentan los indexadores y sus cofres.
+- Para los archivos de `blocks/`: `type: indexer`.
+- Nota de actualización: nada colocado cambia. Se crean dos tablas, `u_index_chest` y `u_index_link`, con copia automática antes. Sigue valiendo
+  RPGRoll-Lib 1.1.16; los contenedores de otros plugins piden la 1.1.19.
+
 ## 1.0.0 (2026-12-25) — RPGRoll-Utilities y RPGRoll-Utilities-Machines
 
 Primera versión en la tienda, en acceso anticipado. Reúne todas las fases de abajo.

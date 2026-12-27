@@ -76,6 +76,13 @@ class IndexerMenuTest extends MachineMenuFixture {
         stock.put(p, all, false);
     }
 
+    /** Lo que se le diera mientras está muerto se perdería al reaparecer. */
+    @Test void theDeadGetNothingFromFar() {
+        assertTrue(IndexerMenu.usable(player, device, index, (p, d) -> true));
+        when(player.isDead()).thenReturn(true);
+        assertFalse(IndexerMenu.usable(player, device, index, (p, d) -> true));
+    }
+
     @Test void whatThereIsAndHowMuch() {
         stock.put(at(1), List.of(stacks.of("STONE", 640), stacks.of("DIRT", 5)), false);
         stock.put(at(2), List.of(stacks.of("STONE", 600)), true);
