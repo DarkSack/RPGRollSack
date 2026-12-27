@@ -292,7 +292,7 @@ def crane_house(color, y, w, back, cabw):
     """La casa giratoria de una grúa: contrapeso por losas, el tambor del cable y la cabina en el centro. La pluma va a un lado."""
     p = bevel('deck', (0, y + 2, (back + 20) / 2), (w, 5, 20 - back), 'frame', edge=.8) + bevel('hall', (0, y + 12, back + 24), (w - 4, 16, 22), 'body', edge=1.2) + grill_side(w / 2 - 1.8, y + 12, back + 24, 9, 14)
     p += [box('slab', (0, y + 5.4 + 6 * i, back + 5), (w + 2 - i, 5.4, 12), 'body2' if i % 2 else 'body') for i in range(4)] + hazard(y + 5.4, back - 1.4, w / 2 - 3, 3)
-    p += cab(4, y + 9, cabw, 26, 18, lamps=0) + [box('stand', (0, y + 6, 4), (cabw, 8, 18), 'body')]
+    p += cab(4, y + 9, cabw, 26, 18, lamps=0, crane=1) + [box('stand', (0, y + 6, 4), (cabw, 8, 18), 'body')]
     p += tube('drum', (0, y + 24, back + 26), w * .5, 5, 'steel', axis='x', round=True) + both([box('cheek', (w * .27, y + 23, back + 26), (1.6, 13, 13), 'frame')])
     p += both([beam(w / 2 - 5, y + 20, back + 18, y + 40, back + 30, 2.2, 2.2, 'frame'), beam(w / 2 - 5, y + 40, back + 30, y + 4, 18, 2, 2, 'frame')]) + [box('bar', (0, y + 40, back + 30), (w - 8, 2.2, 2.2), 'frame')]
     p += [box('foot', (14.4 + s * 4, y + 6, 15), (2, 9, 9), 'frame') for s in (-1, 1)]
@@ -314,7 +314,7 @@ def upright(L, w):
 
 def tower_top():
     """Lo que gira en lo alto: la corona, la cabina, la contrapluma con su lastre y el tirante."""
-    p = tube('ring', (0, 1, 0), 5, 15, 'steel', axis='y', round=True) + cab(0, 4, 26, 30, 24, lamps=0) + bevel('head', (0, 40, 0), (24, 7, 24), 'body', edge=1)
+    p = tube('ring', (0, 1, 0), 5, 15, 'steel', axis='y', round=True) + cab(0, 4, 26, 30, 24, lamps=0, crane=1) + bevel('head', (0, 40, 0), (24, 7, 24), 'body', edge=1)
     p += move_parts(lattice(84, 16)[:-2], (0, 42, -52)) + [box('floor', (0, 51, -52), (15, 1.2, 84), 'frame')] + [box('slab', (0, 36, -86 + 7 * i), (26, 26, 6.4), 'frame' if i % 2 else 'body2') for i in range(3)] + hazard(27, -89.6, 12, 3)
     p += bevel('winch', (0, 55, -58), (14, 8, 16), 'body', edge=1) + tube('drum', (0, 57, -42), 13, 4.6, 'steel', axis='x', round=True)
     p += both([beam(7, 44, -9, 86, 0, 2, 2), beam(7, 44, 9, 86, 0, 2, 2)]) + [box('peak', (0, 86, 0), (17, 3, 4), 'body2'), beam(0, 86, 0, 50, -88, 1, 1, 'black'), box('light', (0, 89, 0), (3, 3, 3), 'red_on')]
@@ -337,7 +337,7 @@ def gantry_side():
 
 def gantry_front():
     """Las dos traviesas y, por fuera, la cabina con su escalera hasta el suelo."""
-    p = [box('beam', (0, 134, z), (150, 11, 9), 'body') for z in (-66, 66)] + cab(86, 88, 28, 32, 26, lamps=0) + [box('hanger', (x, 128, 78), (4, 16, 20), 'frame') for x in (-10, 10)] + [box('floor', (0, 87, 86), (30, 3, 30), 'frame')]
+    p = [box('beam', (0, 134, z), (150, 11, 9), 'body') for z in (-66, 66)] + cab(86, 88, 28, 32, 26, lamps=0, crane=-1) + [box('hanger', (x, 128, 78), (4, 16, 20), 'frame') for x in (-10, 10)] + [box('floor', (0, 87, 93), (30, 3, 16), 'frame')]
     return p + both([box('stile', (5, 43, 101), (1.4, 86, 1.4), 'yellow')]) + [box('rung', (0, 5 + 8 * i, 101), (10, 1.2, 1.2), 'yellow') for i in range(11)]
 
 

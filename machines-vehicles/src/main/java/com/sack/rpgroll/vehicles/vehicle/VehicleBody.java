@@ -40,10 +40,13 @@ public final class VehicleBody {
     /** @param slot dónde va montada; null = la propia carrocería */
     private record Piece(Display entity, Part part, SlotDef slot, double x, double y, double z, float scale, boolean turns) {}
 
+    /** Asiento más alto con el que se alcanza desde el suelo una caja montada: el cliente las busca por secciones, según dónde esté su base. */
+    private static final double REACHED = 2.8;
+
     private final Vehicle v;
     private final Entity root;
-    /** La caja de clic de debajo del asiento. */
-    private final Interaction below;
+    /** Las cajas de clic, de encima y de debajo del asiento. */
+    private final Interaction above, below;
     private final List<Piece> pieces = new ArrayList<>();
     private double seenY;
     private float pitch, drill, radar;
@@ -65,9 +68,12 @@ public final class VehicleBody {
             tag(d);
             d.setTeleportDuration(SMOOTH);
         });
-        // Van montadas a la altura del asiento: una caja hacia arriba y otra, de alto negativo, hasta el suelo
-        box(w, v.def.height() + .15 - v.def.seat());
-        below = box(w, -v.def.seat());
+        // Van montadas a la altura del asiento: una caja hacia arriba y otra, de alto negativo, hasta el suelo.
+        // Con el asiento muy alto la de abajo va suelta, de pie en el suelo
+        above = box(w, v.def.height() + .15 - v.def.seat());
+        root.addPassenger(above);
+        below = box(w, high() ? v.def.seat() : -v.def.seat());
+        if (!high()) root.addPassenger(below);
         dress();
     }
 
@@ -79,20 +85,33 @@ public final class VehicleBody {
 
     /** Donde se hace clic para montar, abrir o recoger. */
     private Interaction box(World w, double height) {
-        Interaction box = w.spawn(new Location(w, v.x, v.y, v.z), Interaction.class, i -> {
+        Location foot = root.getLocation();
+        foot.setY(v.y);
+        return w.spawn(foot, Interaction.class, i -> {
             tag(i);
             i.setInteractionWidth(v.def.legs() > 0 ? 1.8f : (float) v.def.width() + .75f); // bajo un pórtico se tiene que poder trabajar
             i.setInteractionHeight((float) height);
             i.setResponsive(true);
         });
-        root.addPassenger(box);
-        return box;
     }
 
     private void tag(Entity e) {
         e.setPersistent(false);
         e.getPersistentDataContainer().set(TAG, PersistentDataType.STRING, v.id.toString());
     }
+
+    private boolean high() { return v.def.seat() > REACHED; }
+
+    /** Pone la caja de abajo al pie del asiento, si va suelta. */
+    private void ground() {
+        if (!high()) return;
+        Location foot = root.getLocation();
+        foot.setY(seenY);
+        below.teleport(foot);
+    }
+
+    /** Si es una de las entidades de este vehículo en las que se puede hacer clic. */
+    boolean owns(Entity e) { return e.equals(root) || e.equals(below) || root.equals(e.getVehicle()); }
 
     boolean valid() { return root.isValid(); }
 
@@ -108,11 +127,14 @@ public final class VehicleBody {
             root.removePassenger(e);
             if (!(e instanceof Player)) e.remove();
         }
+        below.remove();
         root.remove();
     }
 
     /** Vuelve a poner todas las piezas según los módulos. */
     public void dress() {
+        // Con los ojos dentro de la caja, el cliente le da a ella el clic y desde la plataforma no se podría picar
+        above.setInteractionHeight((float) Math.min(v.platform() ? .9 : 99, v.def.height() + .15 - v.def.seat()));
         pieces.forEach(p -> p.entity().remove());
         pieces.clear();
         lamps = brakes = "";
@@ -265,7 +287,7 @@ public final class VehicleBody {
 
     /** Recoloca todo tras subir o bajar la plataforma. */
     void raise() {
-        below.setInteractionHeight((float) -(v.def.seat() + v.raised));
+        if (!high()) below.setInteractionHeight((float) -(v.def.seat() + v.raised));
         pieces.forEach(p -> glide(p, SMOOTH));
     }
 
@@ -350,6 +372,7 @@ public final class VehicleBody {
         Work w = v.module(type).work();
         double boom = w.boom() * slot.scale(), stick = w.stick() * slot.scale();
         double rest = v.def.turret() ? 0 : slot.yaw(), to = rest, r = restR(w, boom, stick), h = restH(w, boom, slot);
+        if (w.shape() == Work.Shape.CRANE && v.loaded()) h -= 3; // que la carga no roce la pluma
         if (v.aim != null) {
             double dx = v.aim.getX() + .5 - v.x, dz = v.aim.getZ() + .5 - v.z;
             h = v.aim.getY() + (v.lifts() ? v.aimUp : .8) - v.y - slot.y();
@@ -410,6 +433,7 @@ public final class VehicleBody {
         Location to = seat(root.getWorld());
         if (to.distanceSquared(root.getLocation()) > 1e-6) {
             root.teleport(to, TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+            ground();
         }
         for (Piece p : pieces) {
             Display d = p.entity();

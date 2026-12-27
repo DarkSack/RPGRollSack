@@ -132,10 +132,12 @@ def hazard(y, z, half, h=1.6):
     return [box('hz', (-half + 1 + 2 * i, y, z), (2, h, .8), 'yellow' if i % 2 else 'black') for i in range(n)]
 
 
-def cab(z, y, w, h, d, roof='body', lamps=4):
-    p = [box('floor', (0, y + 1, z), (w, 2, d), 'frame'),
+def cab(z, y, w, h, d, roof='body', lamps=4, crane=0):
+    """crane: 1 o -1, hacia donde trabaja; por ahí va sin faldón y con el suelo de cristal, que desde ahí se trabaja mirando abajo."""
+    p = [box('floor', (0, y + 1, z - crane * d / 4), (w, 2, d / 2 if crane else d), 'frame'),
          box('glass', (0, y + h * .5 + 1, z), (w - 1.6, h - 3, d - 1.6), 'glass'),
-         box('sill', (0, y + h * .28, z), (w + .2, h * .3, d + .2), 'body')]
+         box('sill', (0, y + h * .28, z - crane * (d / 4 + .1)), (w + .2, h * .3, d / 2 if crane else d + .2), 'body')]
+    if crane: p.append(box('bar', (0, y + 1, z + crane * (d / 2 - .7)), (w, 1.6, 1.5), 'body'))
     for sx in (-1, 1):
         for sz in (-1, 1):
             p.append(box('pillar', (sx * (w / 2 - .7), y + h / 2, z + sz * (d / 2 - .7)), (1.5, h, 1.5), 'frame'))

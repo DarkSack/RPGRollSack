@@ -54,7 +54,7 @@ public abstract class VehicleMenu extends InventoryGUI {
     private boolean gone() {
         if (menus.service().byId(v.id) == v && v.world != null && menus.access().test(player, v) && !player.isDead()
                 && player.getWorld().getName().equals(v.world)
-                && player.getLocation().toVector().distanceSquared(new org.bukkit.util.Vector(v.x, v.y, v.z)) <= REACH * REACH) {
+                && (menus.service().ridden(player) == v || player.getLocation().toVector().distanceSquared(new org.bukkit.util.Vector(v.x, v.y, v.z)) <= REACH * REACH)) {
             return false;
         }
         lang.send(player, "menu.gone");

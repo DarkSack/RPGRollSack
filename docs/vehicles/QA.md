@@ -1,5 +1,41 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, elevación: 8 máquinas y 12 módulos (2026-12-26)
+
+Guiones nuevos: `elevacion.js`, que carga `tierras.js`, y `cortes-elevacion.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Las cuatro grúas, el brazo, el manipulador y el pórtico | PASS: cogen y posan cubos de 2×2×2 o 3×3×3 (piedra, arena, obsidiana) sin que falte ni sobre un bloque, y un cofre lleno; uno suelto no se lleva el suelo |
+| Izar una máquina entera | PASS: la móvil, una perforadora ligera; la de orugas, una aplanadora. Colgada no se puede usar y se posa donde se mira |
+| Cabrestante | PASS: saca a otra máquina de un pozo y, atado a un bloque, tira de la propia |
+| Plataforma | PASS: sube 8, desde arriba se pica a mano, baja, deja en la azotea de al lado o en el suelo y se para contra un techo |
+| Región ajena (`region_grua`) | PASS: ni coge los bloques del vecino ni posa en su terreno, ni a medias |
+| `cortes-elevacion.js`: apagar mientras se izan 27 bloques y una máquina | PASS, 5 de 5: siempre 27 bloques y tres máquinas |
+| Regresión: `prueba.js`, `accesorios.js`, `brazo.js`, `extras.js`, `cortes.js` (3 de 3) y las máquinas de tierra y transporte | PASS |
+| `carga.js` | 20 excavando, 1,91 ms por tick de media (límite: 2 ms) y 5,19 en el percentil 99; 100 aparcados, 0,08 ms |
+| Cliente 26.3 | PASS: las ocho; izar 27 ladrillos y una perforadora, plataforma a 8 bloques picando un mineral, torre y pórtico desde la cabina, cable del cabrestante. Capturas `elevacion-*.jpg` |
+
+Fallos que salieron en el cliente, que los bots no notaban, y se arreglaron (los tres primeros tienen ya su comprobación en el guion):
+
+- **Desde la plataforma no se podía picar.** Los ojos quedaban dentro de la caja de clic, y el cliente se la daba a ella. Ahora acaba más abajo.
+- **El panel no se abría desde la cabina de la torre.** Medía el alcance desde el pie. A quien va dentro ya no se le mide.
+- **Un teletransporte montado en una máquina alta se deshacía.** Al tick siguiente le devolvía al pie. Ahora solo baja a quien sigue allí.
+- **La caja de clic de la torre y del pórtico quedaba anclada a la altura del asiento.** El cliente busca las entidades por secciones de 16 bloques,
+  según su base, y desde el suelo podía no encontrarla. Ahora hay una de pie en el suelo.
+- **La carrocería tapaba lo que se iza.** Las cabinas de grúa llevan cristal hasta abajo por donde se trabaja.
+- **La carga en reposo rozaba la pluma.** Ahora cuelga tres bloques más abajo.
+
+Y en el servidor:
+
+- **El gancho ligero cogía obsidiana.** Se comprobaba con la dureza máxima; ahora manda la de su módulo.
+- **Mirando un cofre se llevaba también el suelo.** Ahora coge solo bloques iguales al apuntado, o solo cofres.
+- **Desde la plataforma se picaba cinco veces más lento**, como en el aire. Compensado mientras se va en ella.
+
+Límites: una máquina colgada se suelta al reiniciar o al descargarse su chunk, y los bloques izados siguen en la grúa. Lo colgado se ve girar con la
+grúa, pero se posa alineado con el mundo. Las grúas de pluma necesitan `turret: true`. Al bajar de la plataforma pegado a un techo se puede perder
+medio corazón. Sin probar: WorldGuard de verdad, MySQL y dos personas en la misma máquina.
+
 ## 0.1.0, transporte: 11 máquinas y 13 módulos (2026-12-26)
 
 Guiones nuevos: `transporte.js`, que carga `tierras.js`, y `cortes-transporte.js`.

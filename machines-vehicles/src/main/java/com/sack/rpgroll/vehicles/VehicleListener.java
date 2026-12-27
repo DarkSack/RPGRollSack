@@ -296,8 +296,12 @@ final class VehicleListener implements Listener {
         if (v == null || v.def.seat() + v.raised < 3 || !plugin.isEnabled()) return;
         Player p = (Player) e.getEntity();
         double high = v.def.seat() + v.raised;
+        Location was = p.getLocation();
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (p.isOnline() && !p.isDead() && p.getVehicle() == null) service.stepOff(p, v, high);
+            if (!p.isOnline() || p.isDead() || p.getVehicle() != null) return;
+            Location now = p.getLocation();
+            // Si está lejos es que se bajó teletransportándose: no se le trae de vuelta
+            if (now.getWorld() == was.getWorld() && now.distanceSquared(was) < 25) service.stepOff(p, v, high);
         });
     }
 

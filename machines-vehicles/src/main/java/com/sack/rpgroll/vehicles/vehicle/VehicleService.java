@@ -208,7 +208,7 @@ public final class VehicleService {
     public Vehicle of(org.bukkit.entity.Entity e) {
         String id = e == null ? null : e.getPersistentDataContainer().get(VehicleBody.TAG, PersistentDataType.STRING);
         Vehicle v = id == null ? null : vehicles.get(UUID.fromString(id));
-        return v == null || v.body == null || !(e.equals(v.body.root()) || v.body.root().equals(e.getVehicle())) ? null : v;
+        return v == null || v.body == null || !v.body.owns(e) ? null : v;
     }
 
     public Vehicle ridden(Player p) {
