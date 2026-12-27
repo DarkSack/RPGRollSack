@@ -22,6 +22,9 @@ class TransportLimitsTest {
         assertEquals(512, y.getInt("links.wireless-range"));
         assertEquals("auto", y.getString("links.dimensional-worlds"));
         assertTrue(saved.contains("  # Mundos entre los que"), saved);
+        assertEquals(512, y.getInt("indexer.max-chests"));
+        assertTrue(y.getBoolean("indexer.download-names"));
+        assertTrue(saved.contains("  # Cuántos cofres ve") && saved.contains("  # Baja de Mojang"), saved);
     }
 
     private static final java.util.Map<String, String> NAMES = java.util.Map.of("overworld", "casa", "the_nether", "casa_nether", "the_end", "casa_the_end");
@@ -51,10 +54,13 @@ class TransportLimitsTest {
 
     @Test void oneThatWasChangedStaysAsItIs() throws Exception {
         YamlConfiguration y = new YamlConfiguration();
-        y.loadFromString("limits:\n  transport-per-chunk: -1\neffects:\n  pipes: false\nlinks:\n  wireless-range: 9\n  dimensional-worlds: [a]\n");
+        y.loadFromString("limits:\n  transport-per-chunk: -1\neffects:\n  pipes: false\nlinks:\n  wireless-range: 9\n  dimensional-worlds: [a]\n"
+                + "indexer:\n  max-chests: 40\n  download-names: false\n");
         assertFalse(UtilitiesPlugin.addTransportLimits(y));
         assertEquals(-1, y.getInt("limits.transport-per-chunk"));
         assertFalse(y.getBoolean("effects.pipes"));
         assertEquals(9, y.getInt("links.wireless-range"));
+        assertEquals(40, y.getInt("indexer.max-chests"));
+        assertFalse(y.getBoolean("indexer.download-names"));
     }
 }

@@ -1,6 +1,5 @@
 package com.sack.rpgroll.utilities.gui;
 
-import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.block.BlockLook;
@@ -43,9 +42,9 @@ class IndexerMenuTest extends MachineMenuFixture {
     private final Session session = mock(Session.class);
     private final Withdraw withdraw = mock(Withdraw.class);
     private final FarFetch fetch = mock(FarFetch.class);
-    private final ChatPromptManager prompts = mock(ChatPromptManager.class);
+    private final IndexerMenu.Ask ask = mock(IndexerMenu.Ask.class);
     private final IndexerMenus menus = new IndexerMenus();
-    private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, fetch, stacks, prompts, menus);
+    private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, fetch, stacks, ask, menus);
     private final IndexerType type = new IndexerType(TestBlocks.def("indexer", "{type: indexer, tier: 4}"), () -> BlockLook.of("indexer"));
 
     private static BlockPos at(int x) { return new BlockPos("w", x, 70, 9); }
@@ -202,16 +201,35 @@ class IndexerMenuTest extends MachineMenuFixture {
         click(m, ORDER, ClickType.LEFT);
         assertEquals("STONE", kind(0));
         click(m, SEARCH, ClickType.LEFT);
-        verify(player).closeInventory();
         @SuppressWarnings("unchecked") org.mockito.ArgumentCaptor<Consumer<String>> then = org.mockito.ArgumentCaptor.forClass(Consumer.class);
-        verify(prompts).promptKey(eq(player), eq("menu.indexer.prompt"), then.capture());
-        GUIListener.unregisterGUI(player);
+        verify(ask).search(eq(player), eq(device), eq(""), then.capture());
         then.getValue().accept(" sánd ");
+        verify(player, never()).closeInventory();
+        verify(player, times(1)).openInventory(any(org.bukkit.inventory.Inventory.class));
         assertEquals("SAND", kind(0));
         assertNull(top[1]);
         assertTrue(lores.get(top[SEARCH]).contains("menu.table.search_current query sánd"));
+        click(m, SEARCH, ClickType.LEFT);
+        verify(ask).search(eq(player), eq(device), eq("sánd"), any());
         click(m, SEARCH, ClickType.RIGHT);
         assertEquals("STONE", kind(0));
+    }
+
+    /** Si el menú se cerró con la caja abierta, buscar lo vuelve a abrir; si ya no puede usarlo, no. */
+    @Test void searchingBringsItBack() {
+        stock.put(at(1), List.of(stacks.of("STONE", 9), stacks.of("SAND", 7)), false);
+        IndexerMenu m = show();
+        click(m, SEARCH, ClickType.LEFT);
+        @SuppressWarnings("unchecked") org.mockito.ArgumentCaptor<Consumer<String>> then = org.mockito.ArgumentCaptor.forClass(Consumer.class);
+        verify(ask).search(any(), any(), any(), then.capture());
+        GUIListener.unregisterGUI(player);
+        then.getValue().accept("sand");
+        assertSame(m, GUIListener.getActiveGUI(player));
+        assertEquals("SAND", kind(0));
+        GUIListener.unregisterGUI(player);
+        allowed = false;
+        then.getValue().accept("");
+        assertNull(GUIListener.getActiveGUI(player));
     }
 
     /** Los lejanos llegan de la base un poco después de abrir. */

@@ -1,7 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
-import com.sack.rpgroll.gui.ChatPromptManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.listener.GUIListener;
@@ -34,6 +33,7 @@ import java.util.Locale;
 import java.util.concurrent.Executor;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 
 /** El menú del indexador: lo que hay entre todos los cofres de su red, y un clic lo saca. */
 public final class IndexerMenu extends InventoryGUI implements DeviceGui {
@@ -48,8 +48,14 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private static final int AGAIN = 20;
     private static final int PARTIAL = 10;
 
+    /** Pide qué buscar sin cerrar el menú. */
+    @FunctionalInterface public interface Ask {
+        /** @param then en el hilo principal, solo si busca */
+        void search(Player player, Device device, String current, Consumer<String> then);
+    }
+
     /** Lo que necesita de su plugin. @param fetch null si no se recuerdan los lejanos */
-    public record Tools(BiFunction<Player, Device, Session> sessions, Withdraw withdraw, FarFetch fetch, Stacks stacks, ChatPromptManager prompts,
+    public record Tools(BiFunction<Player, Device, Session> sessions, Withdraw withdraw, FarFetch fetch, Stacks stacks, Ask ask,
                         IndexerMenus menus) {}
 
     private final Device device;
@@ -244,10 +250,13 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
             case ORDER -> order = order == Order.AMOUNT ? Order.NAME : Order.AMOUNT;
             case SEARCH -> {
                 if (click == ClickType.LEFT) {
-                    close();
-                    tools.prompts().promptKey(player, "menu.indexer.prompt", text -> { // en el hilo principal
+                    tools.ask().search(player, device, query, text -> {
                         search(text.trim());
-                        reopen();
+                        if (GUIListener.getActiveGUI(player) != this) {
+                            reopen();
+                        } else if (!gone()) {
+                            build();
+                        }
                     });
                     return;
                 }
@@ -319,7 +328,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         }
     }
 
-    /** Vuelve desde el chat o desde otro menú, quizá mucho después: se comprueba todo otra vez. Ver {@link TableMenu}. */
+    /** Vuelve desde la búsqueda o desde otro menú, quizá mucho después: se comprueba todo otra vez. Ver {@link TableMenu}. */
     private void reopen() {
         if (player.isConnected() && GUIListener.getActiveGUI(player) != this && DeviceMenu.inReach(player, device.pos) && !gone()) {
             open();

@@ -3,6 +3,14 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
+## 2026-12-27 — RPGRoll-Utilities 1.1.1
+
+- Buscar en el indexador ya no cierra el menú ni pasa por el chat: sale la caja de texto del juego encima y, al pulsar Buscar, el menú está ahí con
+  los resultados. Trae escrita la búsqueda anterior; Volver y Escape la dejan como estaba.
+- Arreglado: al actualizar desde la 1.0.0, `config.yml` no recibía la sección `indexer` (`max-chests` y `download-names`).
+
+Actualización: cambiar el jar de la base y reiniciar. No migra nada y no hace falta tocar Transport ni Machines.
+
 ## 2026-12-27 — RPGRoll-Utilities 1.1.0 y RPGRoll-Utilities-Transport 1.0.0
 
 Primera versión de Transport en la tienda, en acceso anticipado. Pide RPGRoll-Utilities 1.1.0. RPGRoll-Utilities-Machines sigue en la 1.0.0.

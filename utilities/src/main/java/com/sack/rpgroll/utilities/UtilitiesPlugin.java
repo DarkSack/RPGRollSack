@@ -160,6 +160,7 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
+import com.sack.rpgroll.utilities.gui.SearchDialog;
 import com.sack.rpgroll.utilities.gui.TableMenu;
 import com.sack.rpgroll.utilities.gui.ValveMenu;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
@@ -475,7 +476,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
         IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p, d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
                 s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime, farChests),
-                withdraw, farFetch, Stacks.BUKKIT, prompts, indexerMenus);
+                withdraw, farFetch, Stacks.BUKKIT,
+                (p, d, current, then) -> SearchDialog.show(p, lang, items.create(d.type, 1), current, main, then), indexerMenus);
         scheduler.addSystemTask("indexer", 1, elapsed -> {
             indexerMenus.tick(elapsed, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
@@ -778,7 +780,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private static final String FX_NOTE = "Un destello donde un extractor o un insertador mueve algo; se apaga solo si el servidor va justo.";
 
-    /** Pone en un config.yml de antes de la 1.1.0 los destellos, los límites de Transport y los enlaces; si ya estaba todo, falso. */
+    /** Pone en un config.yml de antes de la 1.1.0 los destellos, los límites de Transport, los enlaces y el indexador; si ya estaba todo, falso. */
     static boolean addTransportLimits(org.bukkit.configuration.file.FileConfiguration c) {
         boolean added = false;
         if (!c.contains("effects.pipes", true)) {
@@ -803,10 +805,23 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     "Con otros, una lista: [world, world_nether, minas]. Ojo con los que lleven inventario aparte."));
             added = true;
         }
+        if (!c.contains("indexer.max-chests", true)) {
+            c.set("indexer.max-chests", INDEXER_CHESTS);
+            c.setComments("indexer.max-chests", java.util.List.of("Cuántos cofres ve cada indexador; pasado el máximo, los más cercanos."));
+            added = true;
+        }
+        if (!c.contains("indexer.download-names", true)) {
+            c.set("indexer.download-names", true);
+            c.setComments("indexer.download-names", java.util.List.of(
+                    "Baja de Mojang, una sola vez, los nombres del juego en español y portugués para buscar en ellos. No envía nada.",
+                    "false = se busca por el nombre en inglés y por el id."));
+            added = true;
+        }
         return added;
     }
 
     private static final long WIRELESS_RANGE = 512;
+    private static final int INDEXER_CHESTS = 512;
 
     /** Los tipos que pueden recibir de ese. */
     private java.util.Set<String> receiverTypes(LinkType from) {
@@ -1106,7 +1121,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Lee {@code menus.pack} y lo registra, y si hay destellos; también para el recargo de la config. */
     public void registerMenuSkin() {
         pipeFx = getConfig().getBoolean("effects.pipes", true);
-        indexerMax = Math.clamp(getConfig().getInt("indexer.max-chests", 512), 1, 4_096);
+        indexerMax = Math.clamp(getConfig().getInt("indexer.max-chests", INDEXER_CHESTS), 1, 4_096);
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
                 MenuSkin.of(getConfig().getString("menus.pack", ""), JAR_MENUS, embeddedPack));
     }

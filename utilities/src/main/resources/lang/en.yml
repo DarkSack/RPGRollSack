@@ -220,6 +220,8 @@ menu:
     in: "&7Chests: &f{count}"
     search: "&eSearch for an item"
     prompt: "&eType the name or id of what you are looking for."
+    search_go: "Search"
+    search_back: "Back"
     far: "&eFar away, not loaded: &f{count} &7(seen {ago}&7)"
     far_chests: "&eNot loaded: &f{count}"
     take_hint: "&7Click: a stack. Right click: one."

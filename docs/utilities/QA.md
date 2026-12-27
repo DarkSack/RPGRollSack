@@ -955,6 +955,19 @@ Rehechos ese mismo día de `7960f33a`: `18fd91111c27…9f827` y `cf2bb96a37a4…
 solo estos dos productos arrancan (67 tipos, `/rpgu validate` en orden, 24 dispositivos trabajando). La descarga de comprador entrega los mismos
 sha256, la de otro producto da 403 y, anulada la clave, las dos dan 403. El contenedor necesitó el certificado del antivirus de este PC.
 
+## Utilities 1.1.1: buscar sin salir del indexador (2026-12-27)
+
+| Paso | Resultado |
+|---|---|
+| Pruebas de los tres módulos | PASS: 1 630 |
+| `config.yml` sin la sección `indexer`, arranque en 26.3 | PASS: la añade con sus comentarios y conserva el resto |
+| Cliente 26.3 en Paper 26.3 (`utilities-qa-5d-cliente`): «hierro», Volver, Escape y sacar un lingote después | PASS: el menú sigue debajo de la caja |
+| Cliente 26.3 en Paper 26.1.2 con ViaVersion 5.13.3 (`utilities-qa-5d-a`): «blaze», Escape y sacar uno | PASS |
+| Clientes anteriores a la 1.21.6 y Bedrock | Sin probar: la caja depende de lo que hagan ViaBackwards y Geyser |
+
+- Sabido: la caja no sale con el cursor puesto (hay que hacer clic en ella; Tab va antes al aviso) e Intro no busca. Es del cliente.
+- Trampa: el jar de desarrollo pide `-Prpgroll.dev=true`; con `-Prpgroll.dev` a secas sale el de venta.
+
 ## Jars de venta 1.1.0 y Transport 1.0.0 (2026-12-27)
 
 Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5479c9e23…4a362d` (RPGRoll-Utilities 1.1.0), `9b5cf438378c…1c9742`
