@@ -4,9 +4,13 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommandWordsTest {
@@ -67,5 +71,30 @@ class CommandWordsTest {
         assertEquals("es", CommandWords.language(java.util.Locale.forLanguageTag("es-MX")));
         assertEquals("pt", CommandWords.language(java.util.Locale.forLanguageTag("pt-BR")));
         assertEquals("en", CommandWords.language(java.util.Locale.GERMANY));
+    }
+
+    /** Sin comillas, YAML lee on y off como true y false: «/ordenar desactivar» ordenaba en vez de apagarlo. */
+    @Test
+    void noModuleHasAWordThatYamlReadsAsABoolean() throws Exception {
+        try (Stream<Path> modules = Files.list(Path.of("").toAbsolutePath().getParent())) {
+            List<Path> files = modules.map(m -> m.resolve("src/main/resources/command-words.yml")).filter(Files::exists).toList();
+            assertTrue(files.size() > 20, "solo " + files.size() + " archivos");
+            for (Path file : files) {
+                YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+                for (String key : yaml.getKeys(true)) {
+                    assertFalse(key.matches(".*\\.(true|false)(\\..*)?") || yaml.isBoolean(key), file + ": " + key + " necesita comillas");
+                }
+            }
+        }
+    }
+
+    @Test
+    void sortCanBeTurnedOnAndOffInEveryLanguage() {
+        CommandWords words = CommandWords.parse(YamlConfiguration.loadConfiguration(
+                Path.of("../extras/src/main/resources/command-words.yml").toFile()));
+        assertEquals("on", words.canonical("ordenar", "activar"));
+        assertEquals("off", words.canonical("ordenar", "desactivar"));
+        assertEquals("off", words.canonical("ordenar", "desligar"));
+        assertEquals("activar", words.localized("ordenar", "on", "es"));
     }
 }

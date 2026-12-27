@@ -63,8 +63,8 @@ mi_mesa:                                # id: minúsculas, números y _
   states:                               # modelos que se alternan con clic: <model><suffix>
     trigger: click                      # click o sneak_click
     list:
-      - { id: off, suffix: "", light: 0 }
-      - { id: on, suffix: "_on", light: 15, sound: block.lever.click }
+      - { id: "off", suffix: "", light: 0 }
+      - { id: "on", suffix: "_on", light: 15, sound: block.lever.click }
   workstation: CRAFTING                 # CRAFTING, LOOM, STONECUTTER, SMITHING, GRINDSTONE,
                                         # CARTOGRAPHY_TABLE, ENCHANTMENT... o CARPENTER
   # workstation: { type: CARPENTER, station: carpenter }   # un carpintero de otra estación
@@ -76,7 +76,7 @@ mi_mesa:                                # id: minúsculas, números y _
     count: 1
     spread: 0.05
     every: 10                           # ticks
-    state: on                           # solo en ese estado (opcional)
+    state: "on"                         # solo en ese estado (opcional)
   actions:
     - { trigger: click, sound: block.note_block.bell }
     - { trigger: sneak_click, command: "say {player} usó el mueble en {x} {y} {z}", console: true }
