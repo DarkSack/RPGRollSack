@@ -5,7 +5,7 @@
 ## Fase actual: 5D · Indexador — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5d-indexador.md` (spec `2026-12-26-utilities-fase5d-indexador-design.md`, aprobada por Sack).
-Sin publicar ni desplegar: poner Transport a la venta, su precio y el despliegue los decide Sack. Detalle en `QA.md`, «Fase 5D».
+A la venta desde el 2026-12-27 con Transport 1.0.0 (4.99 USD / 99.99 MXN) y la base 1.1.0; sin desplegar en producción, que lo decide Sack. Detalle en `QA.md`, «Fase 5D» y «Jars de venta 1.1.0».
 
 | Criterio | Estado |
 |---|---|
@@ -21,7 +21,7 @@ Sin publicar ni desplegar: poner Transport a la venta, su precio y el despliegue
 ## Fase 5C · Enlaces y señales — probada en el banco
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5c-enlaces.md` (spec `2026-12-26-utilities-fase5c-enlaces-design.md`, aprobada por Sack).
-Sin publicar ni desplegar. Detalle en `QA.md`, «Fase 5C».
+A la venta desde el 2026-12-27, sin desplegar. Detalle en `QA.md`, «Fase 5C».
 
 | Criterio | Estado |
 |---|---|
@@ -37,7 +37,7 @@ Sin publicar ni desplegar. Detalle en `QA.md`, «Fase 5C».
 ## Fase 5B · Conductos de fluidos y experiencia — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5b-fluidos.md` (spec `2026-12-26-utilities-fase5b-fluidos-design.md`, aprobada por Sack).
-Sin publicar ni desplegar. Detalle en `QA.md`, «Fase 5B».
+A la venta desde el 2026-12-27, sin desplegar. Detalle en `QA.md`, «Fase 5B».
 
 | Criterio | Estado |
 |---|---|
@@ -52,7 +52,7 @@ Sin publicar ni desplegar. Detalle en `QA.md`, «Fase 5B».
 ## Fase 5A · Tuberías de objetos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` (spec `2026-12-25-utilities-fase5-transporte-design.md`, aprobada por Sack).
-Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, sin publicar ni desplegar: Transport sale a la venta con la 5B y la 5C. Detalle en `QA.md`, «Fase 5A».
+Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, a la venta desde el 2026-12-27, sin desplegar. Detalle en `QA.md`, «Fase 5A».
 
 | Criterio | Estado |
 |---|---|

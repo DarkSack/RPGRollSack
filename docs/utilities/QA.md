@@ -955,6 +955,23 @@ Rehechos ese mismo día de `7960f33a`: `18fd91111c27…9f827` y `cf2bb96a37a4…
 solo estos dos productos arrancan (67 tipos, `/rpgu validate` en orden, 24 dispositivos trabajando). La descarga de comprador entrega los mismos
 sha256, la de otro producto da 403 y, anulada la clave, las dos dan 403. El contenedor necesitó el certificado del antivirus de este PC.
 
+## Jars de venta 1.1.0 y Transport 1.0.0 (2026-12-27)
+
+Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5479c9e23…4a362d` (RPGRoll-Utilities 1.1.0), `9b5cf438378c…1c9742`
+(RPGRoll-Utilities-Transport 1.0.0), `9615eb930db9…0965f5` (RPGRoll-Furniture 1.1.15) y `400cf2783433…1b8baf` (RPGRoll-Lib 1.1.19). Están en
+`E:\Dev\scratchpad\utilities-venta\20261227`. Frente a los de desarrollo probados solo cambian `LicenseBuild`, `LicenseGate` y la descripción del
+`plugin.yml` de Transport. Machines sigue en la 1.0.0, con el jar del 2026-12-25.
+
+| Qué | Resultado |
+|---|---|
+| Base y Transport sin clave, Paper 26.3, con `-Drpgroll.devmode=true` puesto | PASS: no se activan, dicen por qué y en qué archivo va la clave |
+| Los tres con una licencia de prueba de la tienda real | PASS: arrancan sin errores con la Lib 1.1.19; Machines 1.0.0 trabaja con la base 1.1.0 |
+| Actualizar la base 1.0.0 a la 1.1.0 con su base de datos | PASS: migra a las versiones 4 y 5, y fusiona `materials.yml` y los idiomas con copia |
+| Descargar como comprador | PASS: los tres con su sha; un producto que la licencia no cubre, 403; anulada la licencia, 403 en los tres |
+| Furniture 1.1.15 de venta | Sin arrancar con licencia: solo se comparó con el jar probado |
+
+La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
+
 ## Fase 5A: tuberías de objetos (2026-12-26)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-5a-20261226`, Paper 26.1.2: `utilities-qa-5a` (copia del de la 4E, con GriefPrevention y WorldEdit) y dos ligeros,
