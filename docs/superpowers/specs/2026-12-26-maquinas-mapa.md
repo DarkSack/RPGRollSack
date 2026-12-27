@@ -1,6 +1,6 @@
 # Las 57 máquinas: mapa por entregas
 
-Fecha: 2026-12-26 · Pide: Sack · Estado: **entregas 1 y 2 programadas**; las demás, por orden («sigue con las demás máquinas»).
+Fecha: 2026-12-26 · Pide: Sack · Estado: **entregas 1, 2 y 3 programadas**; las demás, por orden («sigue con las demás máquinas»).
 
 Cada máquina y cada módulo es un YAML (`docs/vehicles/YAML.md`). Lo caro no es una máquina, sino una **forma de trabajar** nueva: con ella hecha,
 las máquinas que la comparten solo necesitan su YAML, sus modelos y sus recetas. Por eso el orden va por formas de trabajar.
@@ -17,7 +17,7 @@ Forma nueva: **talar**, el árbol entero y replantar. Lo demás ya existía: bra
 - Forestal: taladora industrial, procesadora forestal, trituradora de madera, desbrozadora, excavadora forestal, autocargador, arrastrador.
 - Infraestructura: máquina de demolición, cortadora de concreto.
 
-## Entrega 3 — Transporte (10)
+## Entrega 3 — Transporte (10 y una vagoneta) · hecha
 
 Formas nuevas: **volcar** (soltar la bodega donde se apunta o en un cofre), **líquidos** (depósito que llena y vacía con la red de fluidos de
 Utilities), **remolque** (enganchar otro vehículo) y **contenedores** (coger un cofre con lo de dentro).
@@ -26,7 +26,7 @@ Utilities), **remolque** (enganchar otro vehículo) y **contenedores** (coger un
 - Líquidos: camión cisterna.
 - Remolque: tractor industrial, transportador de carga.
 - Contenedores: carretilla elevadora, manipulador telescópico.
-- Vías: tren minero. Es lo más distinto de todo; va el último y con su prototipo.
+- Vías: tren minero, con su vagoneta. Usa los raíles del juego.
 
 ## Entrega 4 — Elevación (8)
 
@@ -54,16 +54,16 @@ trituran, lavan, separan y funden. La propuesta es que estas usen **las mismas r
 
 | Sistema | Hoy | Cuándo |
 |---|---|---|
-| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 78 módulos | Entrega 1 |
+| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 104 módulos | Entrega 1 |
 | Mejoras internas: motor, batería, almacén, refrigeración | Hecho | Entrega 1 |
-| Energía y combustible | RE, placa solar y motor diésel con carbón | Combustibles líquidos, con la cisterna (3) |
+| Energía y combustible | RE, placa solar, diésel con carbón, biomasa y combustibles líquidos | Hecho |
 | Operador | Hecho: un jugador | Copiloto, si se pide |
 | Progresión tecnológica | Niveles 1 a 5 y recetas en las mesas de Utilities | Ajustar con las entregas |
 | Estaciones de fabricación | Las mesas de Utilities | Una mesa propia, si hace falta |
 | Estaciones de servicio | El muelle: recarga y vacía | Reparación, con el desgaste |
-| Desgaste, mantenimiento y reparación | No | Entre la 2 y la 3 |
-| Garajes | No; una máquina recogida es un ítem | Con el remolque (3) |
-| Remolques | No | Entrega 3 |
+| Desgaste, mantenimiento y reparación | No | Sin fecha |
+| Garajes | No; una máquina recogida es un ítem | Sin fecha |
+| Remolques | Hecho: enganche, hasta seis en fila | Entrega 3 |
 | Automatización sin operador | No | La última: es lo que más puede cargar el servidor |
 
 ## Lo que decide Sack

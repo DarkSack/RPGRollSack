@@ -137,6 +137,162 @@ def dragline():
     return paint(p, 'blue')
 
 
+def side_cab(x, z, y, w, h, d):
+    """Una cabina que no va en el centro."""
+    return move_parts(cab(z, y, w, h, d, lamps=0), (x, 0, 0))
+
+
+def mining_truck():
+    p = bevel('chassis', (0, 27, 0), (28, 9, 82), 'frame', edge=.8) + bevel('hood', (0, 33, 34), (34, 17, 17), 'body', edge=1.2) + grille(0, 33, 42.8, 26, 13, 7)
+    p += [box('deck', (0, 42.6, 28), (57, 2, 31), 'body')] + cab(24, 43, 24, 20, 19, lamps=0) + handrail(27.4, 43.6, 42, 14) + hazard(24, 43.4, 14, 2.4)
+    p += both([box('fender', (22, 38, 26), (13, 8, 26), 'body2'), box('ladder', (20, 20, 43), (6, 1.2, 1.4), 'yellow'), box('ladder', (20, 26, 43), (6, 1.2, 1.4), 'yellow'), box('ladder', (20, 32, 43), (6, 1.2, 1.4), 'yellow')])
+    return p + both([box('hoist', (9, 33, -4), (3.4, 7, 14), 'steel')] + tube('axle', (12, 16, -24), 9, 5, 'frame', axis='x', round=True)) + hazard(27, -41.4, 13, 2.4)
+
+
+def dumper():
+    """Articulado: el tractor delante, la junta y el bastidor de la caja."""
+    p = bevel('front', (0, 18, 30), (22, 9, 34), 'frame', edge=.8) + bevel('hood', (0, 28, 37), (22, 13, 17), 'body', edge=1.4) + grille(0, 27, 45.8, 15, 9, 6) + grill_side(11.1, 28, 37, 7, 11)
+    p += cab(19, 23, 24, 26, 18, lamps=0) + tube('joint', (0, 18, 9), 10, 6, 'steel', axis='y', round=True) + [box('frame', (0, 18, -20), (17, 7, 54), 'frame')]
+    p += both([box('fender', (18, 27, 30), (9, 1.8, 20), 'body'), box('beam', (10, 15, -18), (3, 5, 34), 'body2')] + ram((6, 20, 14), (6, 20, 2)))
+    return paint(p + hazard(17, -47.4, 8, 2), 'orange')
+
+
+def loader_low():
+    """Bajo, para galerías: la cabina casi no sobresale."""
+    p = bevel('chassis', (0, 13, 0), (24, 9, 64), 'frame', edge=.8) + bevel('nose', (0, 21, 24), (26, 11, 16), 'body', edge=1.2) + side_cab(0, 8, 16, 25, 19, 17)
+    p += bevel('motor', (0, 20, -22), (27, 10, 24), 'body', edge=1.2) + grille(0, 20, -34.4, 18, 7, 4) + grill_side(13.6, 20, -22, 6, 15)
+    p += both([box('fender', (15.4, 19, z), (8, 1.6, 17), 'body') for z in (19, -19)] + ram((7, 22, 26), (7, 12, 36)))
+    return paint(p + hazard(26, 32.2, 11, 2) + hazard(13, -32.4, 11, 2), 'red')
+
+
+def hauler_low():
+    p = bevel('chassis', (0, 12, 0), (22, 8, 74), 'frame', edge=.8) + bevel('nose', (0, 18, 34), (32, 13, 9), 'body', edge=1.4) + grille(0, 17, 38.8, 20, 7, 4) + side_cab(0, 24, 15, 30, 20, 16)
+    p += both([box('fender', (15.6, 19.6, z), (8, 1.6, 17), 'body') for z in (25, )] + [box('rail', (11.6, 16, -14), (2, 4, 44), 'body2')])
+    return paint(p + hazard(12, -37.4, 10, 2) + hazard(25.6, 34, 13, 2), 'orange')
+
+
+def tank_truck():
+    p = bevel('chassis', (0, 14, 0), (18, 6, 76), 'frame', edge=.8) + cab(25, 16, 30, 28, 19, lamps=0) + bevel('nose', (0, 21, 36), (28, 10, 5), 'body', edge=1) + grille(0, 21, 38.7, 18, 7, 5)
+    p += both([box('saddle', (9, 18.4, z), (6, 5, 4), 'body2') for z in (8, -10, -28)] + [box('step', (14, 13, 6), (6, 2, 12), 'steel'), box('fender', (13.6, 20, -20), (7, 1.4, 34), 'body')])
+    return paint(p + exhaust(16, 30, 12.6, 16) + hazard(14, -38.4, 9, 2), 'blue')
+
+
+def tractor():
+    p = bevel('chassis', (0, 15, 0), (14, 8, 48), 'frame', edge=.8) + bevel('hood', (0, 25, 14), (15, 15, 25), 'body', edge=1.6) + grille(0, 24, 26.9, 11, 10, 6) + grill_side(7.6, 25, 14, 8, 15)
+    p += cab(-9, 18, 21, 28, 19, lamps=0) + both([box('fender', (13.4, 27, -14), (9, 1.8, 22), 'body'), box('fender', (13.4, 24, 16), (8, 1.4, 14), 'body')]) + exhaust(5, 32, 16, 11)
+    return paint(p + [box('weight', (0, 13, 26), (18, 7, 4), 'frame')], 'green')
+
+
+def cargo_truck():
+    p = bevel('chassis', (0, 14, -2), (18, 6, 98), 'frame', edge=.8) + cab(38, 16, 34, 30, 19, lamps=0) + bevel('nose', (0, 21, 48.4), (32, 10, 4), 'body', edge=1) + grille(0, 21, 50.7, 20, 7, 5)
+    p += [box('bed', (0, 18.4, -13), (38, 2.8, 74), 'frame'), box('wall', (0, 28, 25), (38, 18, 1.6), 'body')] + both([box('edge', (19, 18.6, -13), (1.6, 3.6, 75), 'body')] + [box('stake', (19, 24, z), (1.4, 10, 2), 'steel') for z in (18, 0, -18, -36, -49)])
+    return paint(p + exhaust(15, 32, 26.4, 14) + hazard(18.4, -51, 18, 2.6), 'white')
+
+
+def forklift():
+    p = bevel('chassis', (0, 9, 0), (18, 9, 33), 'body', edge=1.2) + bevel('weight', (0, 16, -12.4), (19, 14, 11), 'body', edge=2) + grille(0, 15, -18, 12, 6, 4)
+    p += [box('seat', (0, 16, -3.4), (9, 4, 8), 'black'), box('backrest', (0, 22, -7), (9, 9, 1.6), 'black'), box('dash', (0, 20, 8.6), (13, 7, 2), 'frame')]
+    p += both([box('post', (8, 27, 9.4), (1.4, 22, 1.4), 'frame', r=(-6, 0, 0)), box('post', (8, 27, -10), (1.4, 22, 1.4), 'frame')]) + bevel('roof', (0, 38.4, -.4), (19, 1.8, 23), 'frame', edge=.5)
+    return p + [box('slat', (x, 39.6, -.4), (1.2, .8, 21), 'steel') for x in (-6, -2, 2, 6)] + hazard(10, -18.2, 8, 2)
+
+
+def telehandler():
+    """La cabina a un lado y el brazo largo al otro."""
+    p = bevel('chassis', (0, 14, 0), (22, 8, 60), 'frame', edge=.8) + side_cab(-7, 2, 16, 17, 25, 20) + bevel('motor', (-6, 21, -20), (18, 10, 19), 'body', edge=1.2) + grille(-6, 21, -29.8, 12, 6, 4)
+    p += bevel('nose', (-6, 20, 20), (18, 8, 14), 'body', edge=1.2) + [box('pivot', (9.6, 24, -24), (10, 18, 9), 'body2'), box('cradle', (9.6, 18, 22), (9, 2, 8), 'frame')]
+    return paint(p + both([box('fender', (14.6, 21, z), (8, 1.4, 16), 'body') for z in (19, -19)]) + hazard(14, -30.4, 11, 2), 'orange')
+
+
+def locomotive():
+    p = bevel('chassis', (0, 7, 0), (20, 7, 42), 'frame', edge=.8) + bevel('hood', (0, 16, 7), (17, 12, 25), 'body', edge=1.4) + grille(0, 15, 19.9, 11, 7, 5) + grill_side(8.6, 16, 7, 6, 16)
+    p += [box('seat', (0, 12, -13), (9, 3, 7), 'black'), box('backrest', (0, 17, -17), (9, 8, 1.6), 'black'), box('wall', (0, 14, -19.4), (20, 11, 1.6), 'body'), box('window', (0, 26, -4.6), (17, 8, .8), 'glass')]
+    p += both([box('post', (8.6, 22, -4.6), (1.4, 18, 1.4), 'frame'), box('post', (8.6, 22, -19), (1.4, 18, 1.4), 'frame'), box('side', (9.4, 13, -12), (1.4, 8, 15), 'body')]) + bevel('roof', (0, 31.6, -12), (21, 2, 18), 'body', edge=.6)
+    return p + tube('buffer', (0, 7, 21.6), 3, 4, 'steel', axis='z', round=True) + hazard(6, -21.4, 10, 2)
+
+
+def wagon():
+    p = bevel('chassis', (0, 6, 0), (18, 5, 38), 'frame', edge=.8) + [box('floor', (0, 9.4, 0), (17, 2, 33), 'body2')]
+    p += both([box('side', (10, 17, 0), (1.8, 15, 35), 'body', r=(0, 0, -9)), box('rib', (11.4, 17, -10), (1.4, 14, 2), 'frame', r=(0, 0, -9)), box('rib', (11.4, 17, 10), (1.4, 14, 2), 'frame', r=(0, 0, -9)), box('lip', (11.4, 24.6, 0), (2.4, 1.6, 37), 'body2')])
+    return p + [box('end', (0, 17, s * 17.4), (21, 15, 1.8), 'body') for s in (-1, 1)] + [q for s in (-1, 1) for q in tube('buffer', (0, 7, s * 20), 3, 3, 'steel', axis='z', round=True)]
+
+
+def bed(w, L, h, canopy=0):
+    """La caja, desde su bisagra: se extiende hacia -z y al volcar se levanta por delante."""
+    p = [box('floor', (0, 1.4, -L / 2 + 1), (w, 2.8, L + 2), 'body'), box('head', (0, h / 2 + 1, -L), (w, h + 2, 2), 'body')]
+    p += both([box('side', (w / 2 - 1, h / 2 + 1, -L / 2 + 1), (2, h + 2, L + 2), 'body'), box('lip', (w / 2 - .6, h + 1.6, -L / 2 + 1), (3.4, 1.8, L + 3), 'body2')] + [box('rib', (w / 2 + .5, h / 2 + .6, -L * (i + .5) / 5), (1.6, h, 2.4), 'frame') for i in range(5)])
+    p += both([box('beam', (w * .26, -1.4, -L / 2), (3.4, 2.6, L), 'frame')])
+    if canopy:
+        p += [box('board', (0, h + (canopy - h) / 2, -L), (w, canopy - h + 2, 2), 'body'), box('canopy', (0, canopy + 1, -L - 11), (w, 2, 24), 'body')] + both([box('canopy_rib', (w * .3, canopy + 2.4, -L - 11), (2, 1.2, 23), 'frame')])
+    return p
+
+
+def heap(w, L, h):
+    """Lo que lleva la caja: escombro con algo de mineral. Llena, asoma un poco."""
+    p = [box('low', (0, h * .2, 0), (w, h * .4, L), 'rock'), box('mid', (0, h * .52, 0), (w * .86, h * .34, L * .84), 'rubble'), box('top', (0, h * .82, 0), (w * .52, h * .32, L * .54), 'rock')]
+    for i in range(14):
+        x, z = ((i * 37) % 17 / 16 - .5) * w * .8, ((i * 23) % 19 / 18 - .5) * L * .8
+        y = h * (.72 if abs(x) < w * .28 and abs(z) < L * .28 else .5) + h * .16
+        p.append(box('stone', (x, y, z), (w * .12, h * .16, w * .12), ('rubble', 'rock', 'copper', 'steel')[i % 4], r=(i * 31 % 50 - 25, i * 47 % 90, 0)))
+    return p
+
+
+def tank_drum(L, r):
+    p = tube('tank', (0, 0, 0), L, r, 'white_paint', axis='z', round=True) + [q for z in (-L * .36, 0, L * .36) for q in tube('band', (0, 0, z), 2, r + .5, 'frame', axis='z', round=True)]
+    p += [q for s in (-1, 1) for q in tube('cap', (0, 0, s * L / 2), 1.6, r * .8, 'steel', axis='z', round=True)] + tube('hatch', (0, r + .4, 0), 2, 3.4, 'steel', axis='y', round=True)
+    return p + [box('walk', (0, r + .2, z), (6, .8, L * .26), 'yellow') for z in (-L * .24, L * .24)] + both([box('gauge', (r - .1, 0, L * .2), (.9, r, 2), 'cell')])
+
+
+def pump_set():
+    p = bevel('case', (0, 3, 2), (15, 11, 7), 'body2', edge=.8) + tube('wheel', (0, 3, 6.4), 2, 4, 'copper', axis='z', round=True) + tube('port', (0, 3, 8), 3, 2, 'steel', axis='z', round=True)
+    p += both(tube('reel', (9.6, 2, 2), 3, 5, 'black', axis='x', round=True) + tube('core', (9.6, 2, 2), 3.4, 2, 'yellow', axis='x', round=True))
+    return p + [box('hose', (0, -2, 8.6), (2.4, 9, 2.4), 'black'), box('nozzle', (0, -7.4, 8.6), (3.2, 2.4, 3.2), 'copper'), box('dial', (-4.4, 7.4, 5.7), (2.6, 2.6, .6), 'cell'), box('dial', (4.4, 7.4, 5.7), (2.6, 2.6, .6), 'green')]
+
+
+def tow_hook(heavy):
+    w = 12 if heavy else 7
+    p = [box('plate', (0, 0, .8), (w, 6, 1.6), 'frame'), box('bar', (0, -.4, 4), (3 if heavy else 2, 2.4, 6), 'steel')] + tube('ring', (0, -.4, 8), 2.6, 2.6, 'steel', axis='y', round=True) + tube('pin', (0, .6, 8), 5, 1.1, 'yellow', axis='y', round=True)
+    return p + (both([beam(4.4, -2, 1, -.6, 7, 1.6, 1.6, 'body2'), box('bolt', (4.6, 1.8, 1.8), (1.4, 1.4, 1), 'bright')]) if heavy else [])
+
+
+def mast_frame(H):
+    p = both([box('rail', (6.4, H / 2, 0), (2.2, H, 3.2), 'frame'), box('chain', (3.6, H / 2, .6), (.8, H - 2, .8), 'steel')])
+    return p + [box('cross', (0, y, -.6), (13, 2, 1.6), 'body2') for y in (2, H - 1.4)] + both(tube('cylinder', (8.6, H * .4, -.4), H * .8, .9, 'bright', axis='y', round=True))  # a los lados: en medio tapaba lo que se mira
+
+
+def mast_inner(H):
+    return both([box('rail', (4.8, H / 2, .4), (1.4, H, 2.2), 'steel')]) + [box('cross', (0, H - 1, .4), (11, 1.6, 1.6), 'steel')]
+
+
+def forks():
+    """Planas: la carga se apoya en y = 0."""
+    p = [box('back', (0, 4, .2), (15, 1.8, 1.6), 'frame'), box('back', (0, 9, .2), (15, 1.8, 1.6), 'frame')] + both([box('rest', (6.6, 8, .2), (1.4, 13, 1.4), 'body2'), box('heel', (4, 3, 1.2), (2.6, 8, 1.4), 'steel'), box('tine', (4, -.6, 9.4), (2.6, 1.2, 17), 'steel'), box('tip', (4, -.7, 18.4), (2, .8, 1.8), 'bright')])
+    return p + [box('rest', (x, 9, .2), (1, 9, 1), 'body2') for x in (-2.4, 2.4)]
+
+
+def telescope_boom(L):
+    p = [box('outer', (0, 0, 0), (8.4, 10, L), 'body'), box('mouth', (0, 0, L / 2 - 1), (9.6, 11.2, 3), 'frame'), box('foot', (0, 0, -L / 2 + 1.6), (10, 9, 4), 'frame')]
+    return p + both([box('hose', (4.6, 2, 0), (1, 1.4, L * .9), 'black')]) + ram((0, -7, -L * .26), (0, -5, L * .2), 1.6) + hazard(3.4, L / 2 + .6, 4, 2)
+
+
+def telescope_stick(L):
+    return [box('inner', (0, 0, 0), (6.2, 7.4, L), 'steel'), box('head', (0, -1.4, L / 2 - 1.4), (7.4, 8.6, 3.4), 'body2')]
+
+
+def container():
+    p = bevel('box', (0, 11, 0), (34, 22, 60), 'body_blue', edge=.8) + [box('door', (0, 11, -30.4), (30, 19, .8), 'body2_blue'), box('bar', (-3, 11, -31), (1, 18, .8), 'steel'), box('bar', (3, 11, -31), (1, 18, .8), 'steel')]
+    return p + both([box('groove', (17.2, 11, -25 + 5.6 * i), (.8, 18, 2.4), 'body2_blue') for i in range(10)]) + both([box('corner', (16.6, y, s * 29.4), (2.4, 2.4, 2.4), 'frame') for y in (1, 21) for s in (-1, 1)])
+
+
+def rail_wheels():
+    p = [q for x in (6.6, -6.6) for q in tube('rim', (x, 3.6, 0), 2.2, 3.6, 'steel', axis='x', round=True) + tube('hub', (x * 1.18, 3.6, 0), 1, 1.6, 'body2', axis='x', round=True) + tube('flange', (x * .84, 3.6, 0), .8, 4.3, 'frame', axis='x', round=True)]
+    return p + tube('axle', (0, 3.6, 0), 12, 1, 'frame', axis='x', round=True) + [box('mark', (sx * 7.8, 5.6, 0), (.6, 1.6, .9), 'yellow') for sx in (-1, 1)]
+
+
+def burner():
+    p = bevel('block', (0, 2.4, 0), (12, 6, 8), 'body2', edge=.6) + both(tube('can', (3.4, 6.4, 0), 6, 1.9, 'copper', axis='z', round=True)) + tube('pipe', (0, 7.6, -2.6), 6, 1.2, 'steel', axis='y', round=True)
+    return p + [box('window', (0, 2.4, 4.2), (6, 2.4, .5), 'hot')] + both([box('line', (6.3, 3, 1), (.8, .8, 6), 'copper')])
+
+
 def cage(z, y, w, h, d):
     """La reja que protege una cabina de lo que cae: barrotes delante y un techo encima."""
     p = [box('bar', (x, y + h * .56, z + d / 2 + 1.4), (.9, h * .84, .9), 'steel') for x in (-w * .3, -w * .1, w * .1, w * .3)] + [box('brow', (0, y + h * .97, z + d / 2 + 1.4), (w + 1, 1.6, 1.6), 'frame')]
@@ -608,6 +764,27 @@ raw('hammer', hammer(), (0, 0, 5.6), 2)
 raw('auger', auger(), (0, 0, 5.6), 2)
 raw('grapple', grapple(), (0, 0, 5.6), 2)
 
+for ident, parts, pivot, k in (('mining_truck', mining_truck(), 40, 4), ('dumper', dumper(), 28, 3), ('mine_loader', loader_low(), 22, 3), ('hauler_low', hauler_low(), 20, 3), ('tank_truck', tank_truck(), 26, 3), ('tractor', tractor(), 26, 2),
+                                ('cargo_truck', cargo_truck(), 28, 4), ('forklift', forklift(), 20, 2), ('telehandler', telehandler(), 24, 2), ('locomotive', locomotive(), 16, 2), ('wagon', wagon(), 14, 2)):
+    raw('body_' + ident, parts, (0, pivot, 0), k)
+raw('dump_bed', bed(40, 48, 15), (0, 8, -24), 2)
+raw('dump_heap', heap(35, 43, 17), (0, 8.5, 0), 2)
+raw('dump_bed_rock', bed(52, 56, 18, 36), (0, 18, -36), 3)
+raw('dump_heap_rock', heap(47, 51, 22), (0, 11, 0), 3)
+raw('wagon_heap', heap(16.4, 31, 14), (0, 7, 0))
+raw('tank_steel', tank_drum(40, 11), k=2)
+raw('tank_large', tank_drum(46, 14), k=2)
+raw('fluid_pump', pump_set())
+raw('hitch', tow_hook(False))
+raw('hitch_heavy', tow_hook(True))
+raw('mast_frame', mast_frame(34), (0, 17, 0))
+raw('mast_inner', mast_inner(26), (0, 13, 0))
+raw('forks', forks())
+raw('arm_telescopic_boom', telescope_boom(48), k=2)
+raw('arm_telescopic_stick', telescope_stick(72), k=2)
+raw('container', container(), (0, 11, 0), 2)
+raw('wheels_rail', rail_wheels(), (0, 3.6, 0))
+raw('engine_fuel', burner())
 raw('felling_head', felling_head(), k=2)
 raw('felling_disc', saw_disc(12, 'y'), k=1)
 raw('harvester_head', harvester_head(), (0, 0, 5.6), 2)
@@ -673,8 +850,14 @@ for kind in ('smelter', 'trash_filter', 'torch_layer', 'life_support', 'night_vi
 
 # ------------------------------------------------------------------ máquinas enteras, montadas con sus YAML
 
-def arm_pose(work, k, cable):
+def arm_pose(work, k, cable, foot=0):
     b, s = work['boom'] * k, work['stick'] * k
+    if work.get('shape') == 'mast':
+        return 0, 0, 0, .05, 0, .1, 1
+    if work.get('shape') == 'telescopic':
+        r, h = b + .1, .5 - foot
+        a, d = math.atan2(h, r), max(b + .1, math.hypot(r, h))
+        return a, a, b * math.cos(a), b * math.sin(a), d * math.cos(a), d * math.sin(a), (d - b) / s
     r, h = .6 * b + .25 * s, 0 if cable else .15 * b
     if cable:
         a = math.radians(42)
@@ -694,7 +877,8 @@ def assemble(vehicle, modules, extra=None):
     pose = None
     if arm:
         work = modules[fitted[arm]]['work']
-        pose = arm_pose(work, vehicle['slots'][arm].get('scale', 1), work.get('cable'))
+        pose = arm_pose(work, vehicle['slots'][arm].get('scale', 1), work.get('cable'), vehicle['slots'][arm]['at'][1])
+    level = modules[fitted.get('tool')]['work'].get('lift') if fitted.get('tool') else False
 
     def put(part, at, k, yaw=0, axle=0, joint=None):
         parts, export, _ = RAW[part['model'].split(':')[1]]
@@ -721,7 +905,7 @@ def assemble(vehicle, modules, extra=None):
             k, spin = s.get('scale', 1), part.get('spin')
             if spin in ('boom', 'stick', 'bucket') and pose:
                 a = vehicle['slots'][arm]
-                joint = {'boom': (pose[0], 0, 0, 1), 'stick': (pose[1], pose[3], pose[2], pose[6]), 'bucket': (pose[1] - .9, pose[5], pose[4], 1)}[spin]
+                joint = {'boom': (pose[0], 0, 0, 1), 'stick': (pose[1], pose[3], pose[2], pose[6]), 'bucket': (0 if level else pose[1] - .9, pose[5], pose[4], 1)}[spin]
                 put(part, a['at'], k, a.get('yaw', 0), joint=joint)
             else:
                 for axle in (s.get('axles') or [0]) if spin == 'wheel' else [0]:

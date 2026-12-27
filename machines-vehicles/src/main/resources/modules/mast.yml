@@ -1,0 +1,9 @@
+# shape: mast = el cabezal sube hasta stick y sale hasta boom
+slot: front
+size: small
+tier: 1
+kind: mast
+work: {type: arm, shape: mast, boom: 1.2, stick: 2.8}
+parts:
+  - {model: "rpgroll_vehicles:mast_frame", at: [0, 1.0625, 0], spin: boom}
+  - {model: "rpgroll_vehicles:mast_inner", at: [0, 0.8125, 0.1], spin: stick}

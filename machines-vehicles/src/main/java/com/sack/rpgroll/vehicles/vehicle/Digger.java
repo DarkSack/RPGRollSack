@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.vehicles.def.ModuleDef;
 import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.Work;
+import com.sack.rpgroll.vehicles.drive.ArmMath;
 import com.sack.rpgroll.vehicles.drive.DigMath;
 import com.sack.rpgroll.vehicles.drive.Section;
 import org.bukkit.Bukkit;
@@ -220,6 +221,9 @@ public final class Digger implements Listener {
 
     /** Si el brazo llega hasta ese bloque. */
     boolean reaches(Vehicle v, Block b) {
+        SlotType at = v.armSlot();
+        if (at != null && v.module(at).work().shape().narrow() && !v.def.turret()
+                && Math.abs(ArmMath.off(v.yaw + v.def.slots().get(at).yaw(), Math.toDegrees(Math.atan2(v.x - b.getX() - .5, b.getZ() + .5 - v.z)))) > 40) return false;
         return square(b.getX() + .5 - v.x) + square(b.getY() + .5 - v.y - 1) + square(b.getZ() + .5 - v.z) <= square(v.armReach() + 1);
     }
 

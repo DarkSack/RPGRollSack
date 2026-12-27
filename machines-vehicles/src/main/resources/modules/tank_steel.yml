@@ -1,0 +1,7 @@
+# tank = lo que cabe, en mB: 1000 son un cubo
+slot: storage
+size: medium
+tier: 2
+stats: {tank: 64000}
+parts:
+  - {model: "rpgroll_vehicles:tank_steel", at: [0, 0, 0], scale: 2}

@@ -1,0 +1,24 @@
+tier: 3
+drive: {forward: 6.0, reverse: 5.0, acceleration: 4.0, turn: 70, energy: 14}
+size: {width: 2.4, height: 2.15, length: 4.2, seat: 0.96, seat-z: 0.5}
+battery: 900000
+storage: 36
+cooling: 16
+slots:
+  front: {size: medium, at: [0, 0, 1.95], scale: 0.9, accepts: [loader, blade]}
+  rear: {size: medium, at: [0, 1.6, -2.05], scale: 0.6, yaw: 180, accepts: [bed, hitch]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.3, axles: [1.15, -1.15]}
+  engine: {size: small, at: [0.6, 1.6, 1.5], scale: 1}
+  battery: {size: small, at: [-0.6, 1.6, 1.5], scale: 1}
+  boost: {size: small, at: [0, 1.2, -2.1], scale: 1.3}
+  cooling: {size: small, at: [0, 1.25, -2.16], scale: 1.17, yaw: 180}
+  storage: {size: medium, at: [0, 1.62, 1.1], scale: 0.7}
+  lights_front: {size: small, at: [0, 1.3, 2], scale: 1.3}
+  lights_rear: {size: small, at: [0, 0.8, -2.04], scale: 1.3, yaw: 180}
+  top: {size: small, at: [0, 2.26, 0.45], scale: 1.3}
+  side: {size: small, at: [0, 1.3, -1.3], scale: 1.9}
+  chassis: {size: small, at: [0, 0.8, 0], scale: 1.9}
+  accessory: {size: small, at: [0.45, 2.26, 0.35], scale: 1.04}
+default-modules: {front: bucket_loader_rock, rear: dump_bed, motion: wheels_heavy, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_mine_loader", at: [0, 1.375, 0], scale: 3}

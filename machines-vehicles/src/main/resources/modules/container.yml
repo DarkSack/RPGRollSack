@@ -1,0 +1,6 @@
+slot: storage
+size: large
+tier: 3
+stats: {slots: 45, speed: 0.9}
+parts:
+  - {model: "rpgroll_vehicles:container", at: [0, 0, 0], scale: 2}

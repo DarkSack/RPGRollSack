@@ -1,0 +1,9 @@
+# type: pump = llena o vacía el depósito por detrás; rate = cubos por segundo
+slot: rear
+size: medium
+tier: 2
+kind: pump
+work: {type: pump}
+stats: {rate: 4, drain: 10}
+parts:
+  - {model: "rpgroll_vehicles:fluid_pump", at: [0, 0, 0]}

@@ -1,0 +1,23 @@
+tier: 4
+drive: {forward: 5.0, reverse: 2.5, acceleration: 1.5, turn: 35, energy: 30}
+size: {width: 3.6, height: 3.9, length: 5.3, seat: 2.65, seat-z: 1.5}
+battery: 2400000
+storage: 99
+cooling: 10
+slots:
+  rear: {size: large, at: [0, 2.05, -2.3], scale: 1, yaw: 180, accepts: [bed]}
+  motion: {size: medium, at: [0, 0, 0], scale: 2.1, axles: [1.6, -1.55]}
+  engine: {size: small, at: [1.3, 2.95, 2.2], scale: 1.4}
+  battery: {size: small, at: [-1.3, 2.95, 2.2], scale: 1.4}
+  boost: {size: small, at: [0, 1.7, -2.55], scale: 1.8}
+  cooling: {size: small, at: [0, 2.06, 2.75], scale: 1.62}
+  storage: {size: medium, at: [1.35, 3.05, 1.35], scale: 1}
+  lights_front: {size: small, at: [0, 2.3, 2.8], scale: 1.8}
+  lights_rear: {size: small, at: [0, 1.55, -2.64], scale: 1.8, yaw: 180}
+  top: {size: small, at: [0, 4.55, 1.7], scale: 1.8}
+  side: {size: small, at: [0, 1.9, 2.1], scale: 3.4}
+  chassis: {size: small, at: [0, 1.5, 0], scale: 3.4}
+  accessory: {size: small, at: [0.9, 4.55, 1.5], scale: 1.44}
+default-modules: {rear: dump_bed_rock, motion: wheels_heavy, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_mining_truck", at: [0, 2.5, 0], scale: 4}

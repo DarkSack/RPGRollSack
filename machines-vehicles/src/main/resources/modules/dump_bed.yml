@@ -1,0 +1,11 @@
+# type: dump = suelta la bodega por detrás; rate = pilas por segundo
+slot: rear
+size: medium
+tier: 2
+kind: bed
+work: {type: dump}
+stats: {rate: 4, work-speed: 0.4}
+parts:
+# tip = se levanta al volcar; load = crece con lo que lleva (radius, la mitad de su alto)
+  - {model: "rpgroll_vehicles:dump_bed", at: [0, 0.5, -1.5], spin: tip, scale: 2}
+  - {model: "rpgroll_vehicles:dump_heap", at: [0, 0.7, -1.47], spin: load, scale: 2, radius: 0.2656}

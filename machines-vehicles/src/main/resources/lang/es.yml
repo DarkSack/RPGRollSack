@@ -22,7 +22,7 @@ device:
   motor_grader:
     name: "Motoniveladora"
     lore: "&7Quita lo que sobresale y tapa los huecos con la tierra que lleva."
-  compactor:
+  soil_compactor:
     name: "Compactadora"
     lore: "&7Compacta la tierra y la grava que pisa."
   vibratory_roller:
@@ -342,6 +342,78 @@ device:
   wheels_forestry:
     name: "Ruedas forestales"
     lore: "&7Anchas y con cadenas, para el monte."
+  mining_truck:
+    name: "Camión minero"
+    lore: "&7El más grande: carga lo de una mina entera y lo vuelca por detrás."
+  articulated_dumper:
+    name: "Dumper articulado"
+    lore: "&7Rápido por terreno difícil, con caja que vuelca."
+  mine_loader:
+    name: "Cargadora de mina"
+    lore: "&7Baja: recoge por delante y vuelca por detrás."
+  underground_hauler:
+    name: "Transportador subterráneo"
+    lore: "&7Volquete bajo, para galerías de tres de alto."
+  tank_truck:
+    name: "Camión cisterna"
+    lore: "&7Llena y vacía su depósito con máquinas, otros vehículos o el mundo."
+  industrial_tractor:
+    name: "Tractor industrial"
+    lore: "&7Tira de otros vehículos casi sin perder velocidad."
+  cargo_hauler:
+    name: "Transportador de carga"
+    lore: "&7La bodega más grande, y engancha otro vehículo."
+  forklift:
+    name: "Carretilla elevadora"
+    lore: "&7Levanta un cofre con lo de dentro y lo posa donde miras."
+  telehandler:
+    name: "Manipulador telescópico"
+    lore: "&7Mueve cofres llenos a mucha altura. También lleva cucharones."
+  mining_train:
+    name: "Tren minero"
+    lore: "&7Va por las vías y tira de las vagonetas."
+  mine_wagon:
+    name: "Vagoneta minera"
+    lore: "&7Mucha bodega sobre vías. Engánchala a un tren."
+  dump_bed:
+    name: "Caja basculante"
+    lore: "&7Vuelca la bodega en un cofre, otra máquina o el suelo."
+  dump_bed_rock:
+    name: "Caja para roca"
+    lore: "&7Más grande y vuelca mucho más rápido."
+  tank_steel:
+    name: "Depósito de acero"
+    lore: "&7Para líquidos."
+  tank_large:
+    name: "Depósito grande"
+    lore: "&7El triple de líquido. Pesa."
+  fluid_pump:
+    name: "Bomba"
+    lore: "&7Llena o vacía el depósito. Se elige en el panel."
+  hitch:
+    name: "Enganche"
+    lore: "&7Mira hacia atrás y pulsa Espacio para enganchar."
+  hitch_heavy:
+    name: "Enganche reforzado"
+    lore: "&7Tira casi a toda velocidad."
+  mast:
+    name: "Mástil"
+    lore: "&7Sube las horquillas."
+  forks:
+    name: "Horquillas"
+    lore: "&7Levantan un cofre, barril, tolva o caja de shulker sin vaciarlo."
+  arm_telescopic:
+    name: "Brazo telescópico"
+    lore: "&7Se estira recto hacia delante y hacia arriba."
+  container:
+    name: "Contenedor"
+    lore: "&7Mucha más bodega, para camiones."
+  wheels_rail:
+    name: "Ruedas de vía"
+    lore: "&7Para trenes y vagonetas."
+  engine_fuel:
+    name: "Motor de combustible"
+    lore: "&7Quema combustible o lava del depósito."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energía: &e{stored} / {capacity} RE"
@@ -367,6 +439,7 @@ slot:
   chassis: "chasis"
   accessory: "accesorio"
 place:
+  rails: "&cSe coloca sobre una vía."
   out: "&cEse vehículo ya está fuera: {world} {x} {y} {z}."
   unknown: "&cEse vehículo es de un tipo que ya no existe en este servidor."
   world: "&cEn este mundo no se pueden colocar vehículos."
@@ -382,13 +455,39 @@ pickup:
 drive:
   hint: "&7W A S D conduce · F abre el panel · Mayús baja"
   hint_tool: "&7Espacio enciende o apaga la herramienta."
+  hint_dump: "&7Mira hacia la caja y pulsa &fEspacio &7para volcar."
+  hint_pump: "&7&fEspacio &7enciende la bomba. En el panel eliges si llena o vacía."
+  hint_hitch: "&7Mira hacia atrás y pulsa &fEspacio &7para enganchar o soltar."
+  hint_lift: "&7&fEspacio &7levanta el cofre que miras; otra vez, lo posa donde miras."
   hint_boost: "&7Mantén Ctrl para usar el nitro."
   outside: "&cSube al vehículo para encender la herramienta."
   busy: "&cYa hay alguien dentro."
   denied: "&cEse vehículo no es tuyo."
   hud: "&e⚡ {energy} %  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
   heat: " &6♨ {heat}"
+tank:
+  empty: "vacío"
+  hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  dumping: "&avolcando"
+  no_box: "&eapunta a un cofre, barril, tolva o caja de shulker"
+  too_heavy: "&cpesa demasiado"
+  no_place: "&cahí no se puede posar"
+  carrying: "&ecofre levantado: Espacio lo posa donde miras"
+  towing: "&aremolcando"
+  hitched: "&aenganchado"
+  unhitched: "&7desenganchado"
+  no_tow: "&cno hay nada que enganchar detrás"
+  tow_long: "&cno puede con más remolques"
+  tow_stuck: "&cel remolque no cabe"
+  off_rails: "&cfuera de la vía"
+  pumping_in: "&allenando el depósito"
+  pumping_out: "&avaciando el depósito"
+  tank_full: "&edepósito lleno"
+  tank_empty: "&edepósito vacío"
+  no_tank: "&cno lleva depósito"
+  no_device: "&cno hay dónde vaciarlo detrás"
+  no_source: "&cno hay líquido que coger detrás"
   levers: "&emoviendo el brazo"
   loaded: "&ecucharón cargado: Espacio lo vuelca"
   dumped: "&acarga volcada"
@@ -410,10 +509,23 @@ module:
   no_slot: "&cEste vehículo no tiene esa ranura."
   size: "&cEs demasiado grande para este vehículo."
   required: "&cNo puede quedarse sin él: haz clic en otro para cambiarlo."
-  cargo: "&cVacía antes parte de la bodega."
+  cargo: "&cVacía antes parte de la bodega o del depósito."
   moving: "&cPara el vehículo antes de cambiar módulos."
   kind: "&cEsta máquina no admite ese tipo de herramienta."
 menu:
+  lifted: "&cEse cofre va en las horquillas: pósalo con Espacio."
+  pump_in:
+    name: "&eDepósito: &f{fluid} {stored}/{capacity} cubos"
+    lore: "&7La bomba lo llena. Clic: vaciar."
+  pump_out:
+    name: "&eDepósito: &f{fluid} {stored}/{capacity} cubos"
+    lore: "&7La bomba lo vacía. Clic: llenar."
+  cargo_previous:
+    name: "&ePágina anterior"
+    lore: "&7Clic para volver."
+  cargo_next:
+    name: "&ePágina siguiente"
+    lore: "&7Clic para ver el resto."
   arm_bite:
     name: "&eBrazo: &fpalada a palada"
     lore: "&7Cada Espacio, una palada donde miras. Clic: otro modo."
@@ -494,6 +606,7 @@ command:
   reloaded: "&aRecargado: {vehicles} máquinas y {modules} módulos."
   problem: "&cSe omite {problem}"
 stat:
+  tank: "&8▸ &7Depósito (mB): &f{value}"
   hardness: "&8▸ &7Dureza máxima: &f{value}"
   rate: "&8▸ &7Bloques por segundo: &f{value}"
   reach: "&8▸ &7Alcance de más: &f{value}"

@@ -1,0 +1,8 @@
+# fuels = los líquidos que quema del depósito y las RE que da cada mB
+slot: engine
+size: small
+tier: 3
+stats: {acceleration: 1.3, heat: 1.1}
+fuels: {fuel: 60, lava: 20}
+parts:
+  - {model: "rpgroll_vehicles:engine_fuel", at: [0, 0, 0]}

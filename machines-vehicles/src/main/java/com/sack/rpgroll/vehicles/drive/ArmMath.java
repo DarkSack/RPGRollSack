@@ -26,6 +26,18 @@ public final class ArmMath {
         return new Pose(CRANE, Math.atan2(h - eh, r - er), er, eh, r, h, Math.max(.1, Math.hypot(r - er, h - eh)));
     }
 
+    /** Una pluma recta con el segundo tramo que sale del primero. */
+    public static Pose telescope(double boom, double r, double h) {
+        double a = Math.atan2(h, r), d = Math.max(boom + .1, Math.hypot(r, h));
+        return new Pose(a, a, boom * Math.cos(a), boom * Math.sin(a), d * Math.cos(a), d * Math.sin(a), d - boom);
+    }
+
+    /** Un mástil: la punta sube hasta {@code high} y sale hasta {@code out}; el segundo tramo sube la mitad. */
+    public static Pose mast(double out, double high, double r, double h) {
+        double tr = Math.clamp(r, 0, out), th = Math.clamp(h, 0, high);
+        return new Pose(0, 0, 0, th / 2, tr, th, high);
+    }
+
     /**
      * Hacia dónde tiene que girar una torreta con el brazo a {@code side} bloques de su centro para que el brazo apunte a {@code yaw}.
      */

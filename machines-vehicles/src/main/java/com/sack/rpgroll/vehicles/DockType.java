@@ -54,7 +54,7 @@ final class DockType implements DeviceType {
         }
         for (int i = 0; i < v.cargo().size(); i++) {
             ItemStack s = v.cargo().get(i);
-            int in = s.isEmpty() ? 0 : d.items().insert(s, false);
+            int in = s.isEmpty() || Vehicle.lifted(s) ? 0 : d.items().insert(s, false);
             if (in == 0) continue;
             v.cargo().extract(i, in, false);
             d.markDirty();

@@ -27,7 +27,7 @@ class CatalogTest {
         assertEquals(18, v.storage());
         assertEquals(6, v.forward());
         assertEquals(3, c.modules().get("drill_light").stat("hardness", 0));
-        assertEquals(22, c.vehicles().size());
+        assertEquals(33, c.vehicles().size());
         assertFalse(SlotType.BOOST.required() || v.defaults().containsKey(SlotType.BOOST));
         // Todo módulo va en alguna máquina y toda máquina sale con luces delante y detrás
         c.modules().values().forEach(m -> assertTrue(c.vehicles().values().stream().anyMatch(x -> Catalog.incompatible(x, m).isEmpty()), m.id()));

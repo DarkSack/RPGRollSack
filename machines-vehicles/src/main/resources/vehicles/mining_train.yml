@@ -1,0 +1,25 @@
+tier: 3
+drive: {forward: 8.0, reverse: 5.0, acceleration: 3.0, turn: 90, energy: 8}
+size: {width: 1.4, height: 2.1, length: 2.7, seat: 0.78, seat-z: -0.7}
+battery: 800000
+storage: 18
+cooling: 10
+# rails = solo anda por las vías del juego, con sus curvas y cuestas
+rails: true
+slots:
+  rear: {size: small, at: [0, 0.45, -1.36], scale: 1, yaw: 180, accepts: [hitch]}
+  motion: {size: large, at: [0, 0.06, 0], scale: 1, axles: [0.75, -0.75], accepts: [rail]}
+  engine: {size: small, at: [0, 1.45, 0.75], scale: 1.1}
+  battery: {size: small, at: [0, 1.45, 0.3], scale: 0.99}
+  boost: {size: small, at: [0, 0.7, -1.4], scale: 1.1}
+  cooling: {size: small, at: [0, 0.94, 1.28], scale: 0.99}
+  storage: {size: medium, at: [0, 1.5, 0.5], scale: 0.7}
+  lights_front: {size: small, at: [0, 1.25, 1.26], scale: 1.1}
+  lights_rear: {size: small, at: [0, 1.1, -1.3], scale: 1.1, yaw: 180}
+  top: {size: small, at: [0, 2.09, -0.75], scale: 1.1}
+  side: {size: small, at: [0, 0.95, 0.4], scale: 1.35}
+  chassis: {size: small, at: [0, 0.45, 0], scale: 1.35}
+  accessory: {size: small, at: [0.42, 2.09, -0.85], scale: 0.88}
+default-modules: {rear: hitch, motion: wheels_rail, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_locomotive", at: [0, 1, 0], scale: 2}

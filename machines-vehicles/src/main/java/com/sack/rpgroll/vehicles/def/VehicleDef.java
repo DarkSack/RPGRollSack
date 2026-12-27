@@ -11,9 +11,11 @@ import java.util.Map;
  * @param cooling calor que pierde por segundo sin módulos
  * @param turret  si todo menos el tren de rodaje gira hacia donde trabaja el brazo
  * @param arm     cómo se maneja su brazo hasta que el piloto elija otra forma
+ * @param seatZ  lo que el asiento queda por delante del centro
+ * @param rails   solo anda sobre vías
  */
 public record VehicleDef(String id, int tier, String item, double forward, double reverse, double acceleration, double turn, int driveEnergy,
-                         double width, double height, double length, double seat, int tunnelWidth, int tunnelHeight,
-                         double drillStart, double drillReach, long battery, int storage, double cooling, boolean turret, ArmMode arm,
+                         double width, double height, double length, double seat, double seatZ, int tunnelWidth, int tunnelHeight,
+                         double drillStart, double drillReach, long battery, int storage, double cooling, boolean turret, ArmMode arm, boolean rails,
                          Map<SlotType, SlotDef> slots, Map<SlotType, String> defaults, List<Part> body) {
 }

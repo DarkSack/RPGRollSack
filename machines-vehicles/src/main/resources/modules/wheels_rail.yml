@@ -1,0 +1,7 @@
+slot: motion
+size: large
+tier: 2
+kind: rail
+stats: {}
+parts:
+  - {model: "rpgroll_vehicles:wheels_rail", at: [0, 0.225, 0], spin: wheel, radius: 0.225}

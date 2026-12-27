@@ -1,0 +1,9 @@
+# shape: telescopic = el segundo tramo sale recto del primero
+slot: front
+size: medium
+tier: 2
+kind: telescopic
+work: {type: arm, shape: telescopic, boom: 3, stick: 4.5}
+parts:
+  - {model: "rpgroll_vehicles:arm_telescopic_boom", at: [0, 0, 1.5], spin: boom, scale: 2}
+  - {model: "rpgroll_vehicles:arm_telescopic_stick", at: [0, 0, 2.25], spin: stick, scale: 2}

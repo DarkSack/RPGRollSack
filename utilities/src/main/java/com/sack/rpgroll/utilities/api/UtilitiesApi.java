@@ -51,4 +51,8 @@ public interface UtilitiesApi {
      * con las reglas de siempre (dueños, caras y filtros del otro). Devuelve cuántos ítems salieron.
      */
     int push(DeviceView device);
+    /** El fluido que es ese bloque del mundo (agua, lava), si está en fluids.yml. */
+    Optional<String> fluidOf(org.bukkit.Material block);
+    /** El nombre de un fluido en ese idioma (es, en, pt_BR); su id si ya no está en fluids.yml. */
+    String fluidName(String fluid, String locale);
 }

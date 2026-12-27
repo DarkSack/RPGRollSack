@@ -7,6 +7,7 @@ es su id (`a-z`, `0-9` y `_`).
   sus módulos, su energía y su bodega.
 - **Quitar algo:** `enabled: false`. No borres el archivo: los que trae el plugin se vuelven a crear al arrancar.
 - **Si un archivo está mal,** se omite solo ese, y la recarga y la consola dicen cuál y por qué.
+- **El id no puede repetirse** con el de otro módulo, máquina ni ítem de Utilities y sus expansiones.
 - **Para que se pueda fabricar,** añade su receta en `recipes.yml`. Sin receta se da con `/rpgu give <jugador> <id>`.
 
 ## Un módulo nuevo
@@ -33,7 +34,7 @@ Ranuras: `front`, `rear`, `tool` (cabezal del brazo), `engine`, `battery`, `moti
 |---|---|
 | `hardness`, `rate` | Dureza máxima y bloques por segundo. Solo en la herramienta |
 | `reach`, `step` | Bloques de más de alcance y de escalón |
-| `slots`, `battery` | Pilas de bodega y RE de más |
+| `slots`, `battery`, `tank` | Pilas de bodega, RE y mB de depósito de más (1000 mB son un cubo) |
 | `cooling` | Calor que quita por segundo |
 | `solar`, `burn`, `smelt` | RE por tick al sol; RE por pieza que quema; RE que cuesta fundir una pieza (las piezas, en `items`) |
 | `light`, `beam`, `drain` | Fuerza de la luz (0 a 15), hasta dónde llega y RE por tick en uso |
@@ -43,10 +44,12 @@ Ranuras: `front`, `rear`, `tool` (cabezal del brazo), `engine`, `battery`, `moti
 | Se multiplican (1 = igual) | |
 |---|---|
 | `speed`, `acceleration`, `turn`, `drive-energy` | Conducir |
-| `work-speed` | Velocidad con la herramienta encendida |
+| `work-speed` | Velocidad con la herramienta encendida, o tirando de otro vehículo |
 | `dig-rate`, `dig-energy`, `heat` | Rapidez, gasto y calor al trabajar |
 
 `turns: {OAK_LOG: OAK_PLANKS 4}` convierte lo que entra en la bodega: cada tronco, en cuatro tablones (de 1 a 16).
+
+`fuels: {fuel: 60, lava: 20}` quema líquidos del depósito: las RE que da cada mB. Los nombres son los de `fluids.yml` de Utilities.
 
 `armor` es la parte del daño que para (0.3 = 30 %, tope 80 % entre todos). `in-place`, `silk`, `trash` y `beep` se activan con 1. Los números de
 un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_vision: 1}` da pociones al piloto.
@@ -56,30 +59,37 @@ un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_v
 | `type` | Ranura | Qué hace | Opciones |
 |---|---|---|---|
 | `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill`, `fell`, `replant` |
-| `arm` | `front`, `rear` | Un brazo; necesita un cabezal. Cómo se maneja lo elige cada piloto en el panel | `boom`, `stick` (largos en bloques), `cable` |
-| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only`, `fell`, `replant` |
+| `arm` | `front`, `rear` | Un brazo; necesita un cabezal. Cómo se maneja lo elige cada piloto en el panel | `boom`, `stick` (largos en bloques), `shape`: `jointed` (la normal), `cable`, `telescopic` o `mast` |
+| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only`, `fell`, `replant`, `lift` |
 | `convert` | `front`, `rear` | Cambia el suelo que pisa | `width`, `convert: {DIRT: DIRT_PATH}` |
+| `dump` | `front`, `rear` | Suelta la bodega, `rate` pilas por segundo, en la máquina, el cofre o el suelo que tenga a ese lado | |
+| `pump` | `front`, `rear` | Llena o vacía el depósito, `rate` cubos por segundo. El sentido se elige en el panel | |
+| `hitch` | `front`, `rear` | Engancha y suelta otro vehículo | |
 
 `only` es la lista de lo que toca: nombres de bloque o etiquetas del juego con `#`, como `"#minecraft:logs"`. Sin ella, todo lo que pueda romper. `fill: true`
 tapa además los huecos del suelo con lo de `only` que lleve en la bodega. `fell: true` se lleva entero el árbol que toque, y `replant: true` planta otro
 en su sitio si lleva el brote. Con `fell`, pon `"#logs"` y `"#leaves"` en `only`.
+`lift: true` son horquillas: levantan un cofre, barril, tolva o caja de shulker con lo de dentro. Con `telescopic`, `boom` es lo que mide recogido y
+`stick` lo que sale; con `mast`, `stick` es lo que sube y `boom` lo que sale hacia delante.
 
 ## Una máquina nueva
 
 Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloques por segundo y el giro en grados por segundo.
 
 - `drive: {forward, reverse, acceleration, turn, energy}` — `energy` son RE por tick al andar.
-- `size: {width, height, length, seat}` — lo que choca, y la altura del asiento.
+- `size: {width, height, length, seat, seat-z}` — lo que choca, la altura del asiento y cuánto queda por delante del centro.
 - `tunnel: {width, height, start, reach}` — lo que abre por defecto y desde dónde. Puede faltar.
 - `battery`, `storage` (pilas), `cooling` (calor que quita sin módulos; 100 de calor la para).
 - `turret: true` — la cabina gira con el brazo, menos el tren de rodaje y las piezas con `fixed: true`.
 - `arm: bite` — cómo se maneja su brazo hasta que el piloto elija otra forma: `bite`, `hold`, `levers` o `haul`.
+- `rails: true` — solo anda por las vías del juego.
 - `slots` — cada ranura con `size`, `at: [x, y, z]`, `scale`, `yaw`, y `accepts` si solo admite ciertos `kind`. En `motion`, `axles` son los ejes.
   Una ranura que no pongas no existe en esa máquina. `motion` es obligatoria.
 - `default-modules` — con lo que sale de fábrica. Obligatorio para `motion` y para cada herramienta.
 - `body` — las piezas de la carrocería.
 
-`spin` mueve una pieza: `wheel`, `drill`, `track`, `chain`, `fan`, `radar`, `boom`, `stick`, `bucket`, `light` y `brake`. `track`, `chain`, `light` y
+`spin` mueve una pieza: `wheel`, `drill`, `track`, `chain`, `fan`, `radar`, `boom`, `stick`, `bucket`, `light`, `brake`, `tip` (se levanta al
+volcar) y `load` (crece con lo que lleva la bodega; `radius` es la mitad de su alto). `track`, `chain`, `light` y
 `brake` usan también el modelo `<modelo>_on`, y `brake` el `<modelo>_brake`.
 
 Un modelo propio va en el paquete de recursos del servidor; aquí se pone su nombre, como `"mipaquete:mi_pieza"`.

@@ -12,7 +12,15 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
   forestal, autocargador, arrastrador, máquina de demolición y cortadora de concreto.
 - Talar: al tocar un árbol se lo lleva entero, hojas incluidas, y con el brote en la bodega planta otro igual. No toca los de al lado ni derriba
   casas de troncos: sin hojas que hayan crecido solas, solo quita lo que alcanza. Si se queda sin energía o sin sitio, después sigue con el mismo.
-- 91 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
+- Once máquinas de transporte: camión minero, dumper articulado, cargadora de mina, transportador subterráneo, camión cisterna, tractor industrial,
+  transportador de carga, carretilla elevadora, manipulador telescópico, tren minero y vagoneta minera.
+- Volcar: mira hacia la caja y pulsa Espacio. Va a la máquina o al cofre que tenga detrás, o al suelo, y se apaga al vaciarse.
+- Líquidos: la bomba llena o vacía el depósito con otra máquina, con los depósitos de Utilities o con el agua y la lava del mundo. El sentido se
+  cambia en el panel. El motor de combustible quema lo que lleve.
+- Remolque: mira hacia el enganche y pulsa Espacio para enganchar y soltar. Hasta seis en fila. Marcha atrás el remolque se endereza solo.
+- Horquillas: levantan un cofre, barril, tolva o caja de shulker con lo de dentro y lo posan donde miras. Mientras tanto no se puede sacar nada de él.
+- El tren minero y su vagoneta andan por las vías del juego, con sus curvas y cuestas.
+- 104 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la
   siguiente; clic derecho, la anterior) y se guardan con cada máquina:

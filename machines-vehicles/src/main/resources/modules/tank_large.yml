@@ -1,0 +1,6 @@
+slot: storage
+size: large
+tier: 3
+stats: {tank: 192000, speed: 0.9}
+parts:
+  - {model: "rpgroll_vehicles:tank_large", at: [0, 0, 0], scale: 2}

@@ -36,13 +36,14 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
     private static final long LOST_KEEP = 90L * 24 * 3600 * 1000 * 1000;
 
     /** Todo lo guardado, al arrancar. */
-    public record Loaded(List<VehicleRow> vehicles, DugLog dug) {}
+    public record Loaded(List<VehicleRow> vehicles, DugLog dug, PutLog puts) {}
 
-    private record Taken(Set<UUID> vehicles, List<Row> rows, long seq) {}
+    private record Taken(Set<UUID> vehicles, List<Row> rows, PutLog.Batch puts, long seq) {}
 
     private final UtilitiesStorage db;
     private final Function<UUID, VehicleRow> snapshot;
     private final DugLog dug;
+    private final PutLog puts;
     private final Set<UUID> dirty = new HashSet<>();
     /** Los enviados sin respuesta; contestan en orden. */
     private final Deque<Taken> flying = new ArrayDeque<>();
@@ -50,9 +51,10 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
     private final Map<ChunkKey, Long> settled = new HashMap<>();
 
     /** @param snapshot el vehículo como está ahora; null si ya no existe */
-    public VehicleStore(UtilitiesStorage db, DugLog dug, Function<UUID, VehicleRow> snapshot) {
+    public VehicleStore(UtilitiesStorage db, DugLog dug, PutLog puts, Function<UUID, VehicleRow> snapshot) {
         this.db = db;
         this.dug = dug;
+        this.puts = puts;
         this.snapshot = snapshot;
     }
 
@@ -60,12 +62,12 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
     public static CompletableFuture<Loaded> load(UtilitiesStorage db, LongSupplier millis) {
         return db.transaction(c -> {
             List<VehicleRow> vehicles = new ArrayList<>();
-            try (PreparedStatement ps = c.prepareStatement("SELECT id, type, owner, world, x, y, z, yaw, energy, modules, options, cargo, last_used FROM mv_vehicle");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, type, owner, world, x, y, z, yaw, energy, modules, options, cargo, fluid, fluid_mb, last_used FROM mv_vehicle");
                     ResultSet r = ps.executeQuery()) {
                 while (r.next()) {
                     vehicles.add(new VehicleRow(UUID.fromString(r.getString(1)), r.getString(2), UUID.fromString(r.getString(3)), r.getString(4),
                             r.getDouble(5), r.getDouble(6), r.getDouble(7), r.getFloat(8), r.getLong(9), r.getString(10), r.getInt(11),
-                            VehicleRow.unpack(r.getBytes(12)), r.getLong(13)));
+                            VehicleRow.unpack(r.getBytes(12)), r.getString(13), r.getLong(14), r.getLong(15)));
                 }
             } catch (IOException e) {
                 throw new SQLException("Bodega ilegible", e);
@@ -75,6 +77,13 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
             try (PreparedStatement ps = c.prepareStatement("SELECT seq, world, x, y, z, material FROM mv_dug ORDER BY seq"); ResultSet r = ps.executeQuery()) {
                 while (r.next()) {
                     rows.add(new Row(r.getLong(1), r.getString(2), r.getInt(3), r.getInt(4), r.getInt(5), r.getString(6)));
+                    start = Math.max(start, r.getLong(1) + 1);
+                }
+            }
+            List<PutLog.Put> puts = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT seq, world, x, y, z, item FROM mv_put ORDER BY seq"); ResultSet r = ps.executeQuery()) {
+                while (r.next()) {
+                    puts.add(new PutLog.Put(r.getLong(1), r.getString(2), r.getInt(3), r.getInt(4), r.getInt(5), r.getBytes(6)));
                     start = Math.max(start, r.getLong(1) + 1);
                 }
             }
@@ -92,7 +101,7 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
             try (PreparedStatement ps = c.prepareStatement("SELECT from_seq, to_seq FROM mv_lost"); ResultSet r = ps.executeQuery()) {
                 while (r.next()) lost.add(new Lost(r.getLong(1), r.getLong(2)));
             }
-            return new Loaded(List.copyOf(vehicles), new DugLog(start, rows, lost, millis));
+            return new Loaded(List.copyOf(vehicles), new DugLog(start, rows, lost, millis), new PutLog(start, puts, millis));
         });
     }
 
@@ -101,7 +110,7 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
     }
 
     @Override public boolean pending() {
-        return !dirty.isEmpty() || dug.pending();
+        return !dirty.isEmpty() || dug.pending() || puts.pending();
     }
 
     @Override public SqlWork<Void> take() {
@@ -110,7 +119,7 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
             VehicleRow r = snapshot.apply(id);
             if (r != null) rows.put(id, r);
         }
-        Taken t = new Taken(Set.copyOf(rows.keySet()), dug.take(), dug.last());
+        Taken t = new Taken(Set.copyOf(rows.keySet()), dug.take(), puts.take(), dug.last());
         dirty.clear();
         flying.add(t);
         Collection<VehicleRow> vehicles = List.copyOf(rows.values());
@@ -128,6 +137,19 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
                 }
                 ps.executeBatch();
             }
+            try (PreparedStatement ps = c.prepareStatement("INSERT INTO mv_put(seq, world, x, y, z, item) VALUES (?, ?, ?, ?, ?, ?)")) {
+                for (PutLog.Put p : t.puts().added()) {
+                    ps.setLong(1, p.seq());
+                    ps.setString(2, p.world());
+                    ps.setInt(3, p.x());
+                    ps.setInt(4, p.y());
+                    ps.setInt(5, p.z());
+                    ps.setBytes(6, p.item());
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+            }
+            for (long seq : t.puts().removed()) run(c, "DELETE FROM mv_put WHERE seq = ?", seq);
             writeSaved(c, t.seq());
             return null;
         };
@@ -141,6 +163,7 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
         }
         dirty.addAll(t.vehicles());
         dug.failed(t.rows());
+        puts.failed(t.puts());
     }
 
     /** El chunk se cuadró: sus filas de antes sobran cuando el mundo lo haya guardado. */
@@ -154,23 +177,23 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
         settled.entrySet().removeIf(e -> e.getValue() < now - keep && autosaving.contains(e.getKey().world()) && old.add(e.getKey()));
         long start = dug.start(), cut = (now - keep) * 1000;
         return db.transaction(c -> {
-            for (ChunkKey k : old) {
-                run(c, "DELETE FROM mv_dug WHERE seq <= ? AND world = ? AND x >= ? AND x <= ? AND z >= ? AND z <= ?", start, k.world(),
+            for (String table : List.of("mv_dug", "mv_put")) for (ChunkKey k : old) {
+                run(c, "DELETE FROM " + table + " WHERE seq <= ? AND world = ? AND x >= ? AND x <= ? AND z >= ? AND z <= ?", start, k.world(),
                         k.cx() * 16, k.cx() * 16 + 15, k.cz() * 16, k.cz() * 16 + 15);
             }
-            for (String w : autosaving) run(c, "DELETE FROM mv_dug WHERE seq > ? AND seq < ? AND world = ?", start, cut, w);
+            for (String table : List.of("mv_dug", "mv_put")) for (String w : autosaving) run(c, "DELETE FROM " + table + " WHERE seq > ? AND seq < ? AND world = ?", start, cut, w);
             return null;
         });
     }
 
     private static void write(Connection c, VehicleRow r) throws SQLException {
         try (PreparedStatement up = c.prepareStatement("UPDATE mv_vehicle SET type = ?, owner = ?, world = ?, x = ?, y = ?, z = ?, yaw = ?, energy = ?,"
-                + " modules = ?, options = ?, cargo = ?, last_used = ? WHERE id = ?")) {
+                + " modules = ?, options = ?, cargo = ?, fluid = ?, fluid_mb = ?, last_used = ? WHERE id = ?")) {
             fill(up, r);
             if (up.executeUpdate() > 0) return;
         }
-        try (PreparedStatement in = c.prepareStatement("INSERT INTO mv_vehicle(type, owner, world, x, y, z, yaw, energy, modules, options, cargo, last_used, id)"
-                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+        try (PreparedStatement in = c.prepareStatement("INSERT INTO mv_vehicle(type, owner, world, x, y, z, yaw, energy, modules, options, cargo, fluid, fluid_mb, last_used, id)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
             fill(in, r);
             in.executeUpdate();
         }
@@ -188,8 +211,10 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
         ps.setString(9, r.modules());
         ps.setInt(10, r.options());
         ps.setBytes(11, VehicleRow.pack(r.cargo()));
-        ps.setLong(12, r.lastUsed());
-        ps.setString(13, r.id().toString());
+        if (r.fluid() == null) ps.setNull(12, Types.VARCHAR); else ps.setString(12, r.fluid());
+        ps.setLong(13, r.mB());
+        ps.setLong(14, r.lastUsed());
+        ps.setString(15, r.id().toString());
     }
 
     private static void writeSaved(Connection c, long seq) throws SQLException {

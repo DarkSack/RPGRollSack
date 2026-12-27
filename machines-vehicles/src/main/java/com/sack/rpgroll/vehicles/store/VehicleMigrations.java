@@ -21,6 +21,11 @@ public final class VehicleMigrations implements ModuleMigrations {
                         + id + " NOT NULL)",
                 // Lo que pasó entre el último guardado y una caída: (from_seq, to_seq]
                 "CREATE TABLE IF NOT EXISTS mv_lost(from_seq BIGINT PRIMARY KEY, to_seq BIGINT NOT NULL)",
-                "CREATE TABLE IF NOT EXISTS mv_saved(id INT PRIMARY KEY, seq BIGINT NOT NULL)"));
+                "CREATE TABLE IF NOT EXISTS mv_saved(id INT PRIMARY KEY, seq BIGINT NOT NULL)"), List.of(
+                "ALTER TABLE mv_vehicle ADD COLUMN fluid " + id,
+                "ALTER TABLE mv_vehicle ADD COLUMN fluid_mb BIGINT NOT NULL DEFAULT 0",
+                // Los cofres posados hace poco, con lo de dentro: vuelven si el mundo no llegó a guardarlos.
+                "CREATE TABLE IF NOT EXISTS mv_put(seq BIGINT PRIMARY KEY, world " + id + " NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, item "
+                        + d.blob() + " NOT NULL)"));
     }
 }

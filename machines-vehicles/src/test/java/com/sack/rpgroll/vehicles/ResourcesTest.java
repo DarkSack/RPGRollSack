@@ -45,7 +45,7 @@ class ResourcesTest {
         Catalog c = catalog();
         Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible", "menus/energy", "menus/cargo", "menus/modules", "menus/look_on",
                 "menus/look_off", "menus/drill_on"));
-        models.addAll(List.of("menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul"));
+        models.addAll(List.of("menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul", "menus/pump_in", "menus/pump_out", "menus/previous", "menus/next"));
         for (SlotType t : SlotType.values()) models.add("menus/empty_" + t.key());
         c.vehicles().values().forEach(v -> models.add(v.item().split(":")[1]));
         c.modules().values().forEach(m -> models.add(m.item().split(":")[1]));
@@ -64,6 +64,19 @@ class ResourcesTest {
         for (String menu : List.of("panel", "cargo", "modules")) {
             assertTrue(Files.exists(PACK.resolve("font/menus/" + menu + ".json")) && Files.exists(PACK.resolve("textures/menus/" + menu + ".png")), menu);
         }
+    }
+
+    /** Comparten el registro de ítems con Utilities: uno repetido no se podría fabricar ni dar. */
+    @Test void noIdIsTakenByUtilities() {
+        Set<String> ids = new TreeSet<>(catalog().vehicles().keySet());
+        ids.addAll(catalog().modules().keySet());
+        for (String plugin : List.of("utilities", "utilities-machines", "utilities-transport")) {
+            Path r = Path.of("..", plugin, "src/main/resources");
+            for (String id : ids) assertFalse(Files.exists(r.resolve("blocks/" + id + ".yml")), id + " ya es de " + plugin);
+        }
+        YamlConfiguration materials = YamlConfiguration.loadConfiguration(Path.of("../utilities/src/main/resources/materials.yml").toFile());
+        ids.retainAll(materials.getKeys(true).stream().map(k -> k.substring(k.lastIndexOf('.') + 1)).toList());
+        assertEquals(Set.of(), ids);
     }
 
     @Test void theThreeLanguagesHaveTheSameKeysAndTheCodeUsesOnlyThose() throws IOException {
@@ -91,6 +104,7 @@ class ResourcesTest {
         Stats.KEYS.keySet().forEach(k -> assertTrue(es.contains("stat." + k), k));
         for (int i = 0; i < 8; i++) assertTrue(es.contains("scan.way_" + i));
         for (ArmMode m : ArmMode.values()) assertTrue(es.contains("arm." + m.key() + ".hint") && es.contains("menu.arm_" + m.key() + ".lore"), m.key());
+        for (String s : List.of("dump", "pump", "hitch", "tool", "lift")) assertTrue(es.contains("drive.hint_" + s), s);
         for (String s : List.of("levers", "loaded", "dumped", "no_room", "locked", "stuck", "aim")) assertTrue(es.contains("status." + s), s);
         c.modules().keySet().forEach(id -> assertTrue(es.contains("device." + id + ".name") && es.contains("device." + id + ".lore"), id));
         for (String s : List.of("kind", "no_slot", "size")) assertTrue(es.contains("module." + s), s);

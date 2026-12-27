@@ -57,6 +57,14 @@ final class Extras {
     /** Quema lo que diga su módulo en cuanto cabe la energía entera de una pieza. */
     private void burn(World w, Vehicle v) {
         for (ModuleDef m : v.fitted()) {
+            int each = v.fluid == null ? 0 : m.fuels().getOrDefault(v.fluid, 0);
+            long mB = each == 0 ? 0 : Math.min(Math.min(100, v.mB), (v.battery() - v.energy) / each);
+            if (mB > 0) {
+                v.mB -= mB;
+                if (v.mB == 0) v.fluid = null;
+                v.energy += mB * each;
+                service.changed(v);
+            }
             long gain = (long) m.stat("burn", 0);
             if (gain <= 0 || v.battery() - v.energy < gain) continue;
             for (int i = 0; i < v.cargo().size(); i++) {

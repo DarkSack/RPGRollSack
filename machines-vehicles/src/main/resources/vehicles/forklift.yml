@@ -1,0 +1,24 @@
+tier: 1
+drive: {forward: 4.0, reverse: 3.5, acceleration: 4.0, turn: 120, energy: 4}
+size: {width: 1.4, height: 2.5, length: 2.2, seat: 0.9, seat-z: -0.15}
+battery: 200000
+storage: 9
+cooling: 8
+slots:
+  front: {size: small, at: [0, 0.12, 1.15], scale: 1, accepts: [mast]}
+  tool: {size: small, at: [0, 0, 0], scale: 1, accepts: [fork]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.05, axles: [0.65, -0.65]}
+  engine: {size: small, at: [0, 1.5, -0.75], scale: 1}
+  battery: {size: small, at: [0.35, 1.5, -0.55], scale: 0.7}
+  boost: {size: small, at: [0, 0.7, -1.05], scale: 1}
+  cooling: {size: small, at: [0, 1.1, -1.18], scale: 0.9, yaw: 180}
+  storage: {size: medium, at: [0, 1.62, -0.8], scale: 0.6}
+  lights_front: {size: small, at: [0, 0.78, 1.04], scale: 1}
+  lights_rear: {size: small, at: [0, 1.3, -1.14], scale: 1, yaw: 180}
+  top: {size: small, at: [0, 2.55, -0.05], scale: 1}
+  side: {size: small, at: [0, 0.75, 0], scale: 1.25}
+  chassis: {size: small, at: [0, 0.4, 0], scale: 1.25}
+  accessory: {size: small, at: [0.38, 2.55, -0.15], scale: 0.8}
+default-modules: {front: mast, tool: forks, motion: wheels_light, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_forklift", at: [0, 1.25, 0], scale: 2}

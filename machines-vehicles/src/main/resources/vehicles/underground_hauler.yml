@@ -1,0 +1,23 @@
+tier: 2
+drive: {forward: 6.5, reverse: 4.0, acceleration: 3.5, turn: 50, energy: 12}
+size: {width: 2.5, height: 2.1, length: 4.9, seat: 0.9, seat-z: 1.45}
+battery: 700000
+storage: 54
+cooling: 8
+slots:
+  rear: {size: medium, at: [0, 1.05, -2.3], scale: 0.95, yaw: 180, accepts: [bed, hitch]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.25, axles: [1.55, -1.4]}
+  engine: {size: small, at: [0.65, 1.62, 2.1], scale: 1}
+  battery: {size: small, at: [-0.65, 1.62, 2.1], scale: 1}
+  boost: {size: small, at: [0, 0.8, -2.35], scale: 1.3}
+  cooling: {size: small, at: [0, 1.06, 2.46], scale: 1.17}
+  storage: {size: medium, at: [0, 1.35, 0.75], scale: 0.7}
+  lights_front: {size: small, at: [0, 1.4, 2.46], scale: 1.3}
+  lights_rear: {size: small, at: [0, 0.75, -2.36], scale: 1.3, yaw: 180}
+  top: {size: small, at: [0, 2.23, 1.5], scale: 1.3}
+  side: {size: small, at: [0, 1.1, 1.9], scale: 2.2}
+  chassis: {size: small, at: [0, 0.75, 0], scale: 2.2}
+  accessory: {size: small, at: [0.45, 2.23, 1.4], scale: 1.04}
+default-modules: {rear: dump_bed, motion: wheels_heavy, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_hauler_low", at: [0, 1.25, 0], scale: 3}

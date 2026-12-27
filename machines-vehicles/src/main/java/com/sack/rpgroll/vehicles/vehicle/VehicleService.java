@@ -10,8 +10,10 @@ import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.VehicleDef;
 import com.sack.rpgroll.vehicles.def.Work;
 import com.sack.rpgroll.vehicles.drive.Mover;
+import com.sack.rpgroll.vehicles.drive.Rails;
 import com.sack.rpgroll.vehicles.store.ChunkDug;
 import com.sack.rpgroll.vehicles.store.DugLog;
+import com.sack.rpgroll.vehicles.store.PutLog;
 import com.sack.rpgroll.vehicles.store.VehicleRow;
 import com.sack.rpgroll.vehicles.store.VehicleStore;
 import org.bukkit.Bukkit;
@@ -41,7 +43,7 @@ import java.util.logging.Logger;
 
 /** Todos los vehículos y la única tarea que los mueve. Solo hilo principal. */
 public final class VehicleService {
-    private static final NamespacedKey DUG = new NamespacedKey("rpgroll_vehicles", "dug");
+    private static final NamespacedKey DUG = new NamespacedKey("rpgroll_vehicles", "dug"), PUT = new NamespacedKey("rpgroll_vehicles", "put");
     private static final int SAVE_EVERY = 100, PURGE_EVERY = 6000;
     /** Paper guarda cada chunk cada 5 minutos; con 20 sobra. */
     private static final long WORLD_SAVED = 20 * 60_000L;
@@ -54,8 +56,11 @@ public final class VehicleService {
     private final Extras extras = new Extras(this);
     private final Scanner scanner;
     private final Arms arms;
+    private final Boxes boxes;
+    private final Hauler hauler;
     private final VehicleStore store;
     private final DugLog dugLog;
+    private final PutLog putLog;
     private final int perVehicle, perServer;
     private final BiConsumer<Player, Vehicle> hud;
     private final Map<UUID, Vehicle> vehicles = new HashMap<>();
@@ -78,10 +83,13 @@ public final class VehicleService {
         this.perServer = perServer;
         this.hud = hud;
         this.dugLog = loaded.dug();
+        this.putLog = loaded.puts();
         this.digger = new Digger(this, deny);
         this.scanner = new Scanner(lang);
         this.arms = new Arms(this, lang);
-        this.store = new VehicleStore(api.storage(), dugLog, this::snapshot);
+        this.boxes = new Boxes(this, arms);
+        this.hauler = new Hauler(this, api);
+        this.store = new VehicleStore(api.storage(), dugLog, putLog, this::snapshot);
         read(loaded.vehicles(), catalog);
     }
 
@@ -149,6 +157,7 @@ public final class VehicleService {
 
     /** Lo quita del mundo; con todo dentro, pasa a su ítem. */
     public void pickUp(Vehicle v) {
+        Hauler.free(v);
         digger.stop(v);
         lamps.off(v);
         if (v.body != null) v.body.remove();
@@ -161,6 +170,7 @@ public final class VehicleService {
     /** Borra uno de la prueba de carga: nunca estuvo en la base. */
     public void discard(Vehicle v) {
         if (!v.auto) throw new IllegalStateException("solo los de prueba");
+        Hauler.free(v);
         digger.stop(v);
         lamps.off(v);
         if (v.body != null) v.body.remove();
@@ -197,6 +207,7 @@ public final class VehicleService {
 
     public void removeBodies() {
         for (Vehicle v : out) {
+            Hauler.free(v);
             digger.stop(v);
             lamps.off(v);
             if (v.body != null) v.body.remove();
@@ -266,7 +277,8 @@ public final class VehicleService {
             if (v.levers || v.bite) arms.reset(v); // le quitaron el brazo con las palancas en la mano
             v.aim = null;
         }
-        if (v.levers) throttle = steer = 0; // las teclas mueven el brazo
+        if (v.levers || v.towedBy != null) throttle = steer = 0; // las teclas mueven el brazo, o lo lleva otro
+        if (v.def.rails() && throttle != 0 && v.towedBy == null && Rails.under(w, v) == null) Arms.note(v, phase, "off_rails");
         long drive = v.driveEnergy();
         if (throttle != 0 && v.energy < drive || throttle > 0 && on && v.behind) throttle = 0;
         v.behind = false;
@@ -279,6 +291,14 @@ public final class VehicleService {
         double was = Math.abs(v.speed);
         // Nivelando, el escalón se quita: no se sube
         double moved = Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null && !v.levers ? pilot.getYaw() : Float.NaN, on && work.fill() ? 0 : 1 + v.stats().sum("step"));
+        if (v.tow != null && !hauler.pull(w, v)) { // el de atrás no cabe: no se mueve ninguno
+            v.x = ox;
+            v.y = oy;
+            v.z = oz;
+            v.yaw = yaw;
+            v.speed = moved = 0;
+            Arms.note(v, phase, "tow_stuck");
+        }
         if (throttle != 0) v.energy -= drive;
         if (v.boost && moved > .02) { // contra una pared no gasta
             v.energy -= nitro;
@@ -289,7 +309,7 @@ public final class VehicleService {
         int broken = 0;
         if (!on || !arm && work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 && throttle < 0) { // marcha atrás no pica
             digger.stop(v);
-            if (!arm || phase >= v.noteUntil) v.status = v.energy < drive ? "no_energy" : on ? "on" : v.boost ? "boost" : Arms.idle(v);
+            if (phase >= v.noteUntil) v.status = v.energy < drive ? "no_energy" : on ? "on" : v.boost ? "boost" : Arms.idle(v);
         } else if (v.overheated) {
             digger.stop(v);
             v.status = "hot";
@@ -298,7 +318,14 @@ public final class VehicleService {
                 digger.stop(v);
                 v.status = v.aim == null ? "aim" : "on";
             } else if (v.unload) {
-                arms.unload(w, v, pilot, phase);
+                if (v.lifts()) boxes.put(w, v, pilot, phase);
+                else arms.unload(w, v, pilot, phase);
+            } else if (arm && v.lifts()) {
+                boxes.lift(w, v, pilot, phase);
+            } else if (work.type() == Work.Type.DUMP) {
+                hauler.dump(w, v, pilot, tool, phase);
+            } else if (work.type() == Work.Type.PUMP) {
+                hauler.pump(w, v, pilot, tool, phase);
             } else if (work.type() != Work.Type.CONVERT) {
                 broken = digger.dig(w, v, pilot, tool, phase, allowed);
                 if (arm) arms.after(v, phase);
@@ -309,7 +336,8 @@ public final class VehicleService {
             if (arm && v.aim != null && !v.unload && phase % 3 == 0) outline(w, v, pilot);
         }
         v.body.follow(Mover.slope(w, v));
-        v.body.animate(moved, on && WORKING.contains(v.status), pilot != null);
+        v.body.animate(moved + v.pulled, on && WORKING.contains(v.status), pilot != null);
+        v.pulled = 0;
         if (pilot != null && !v.auto) extras.tick(w, v, pilot, phase, moved);
         if (v.auto) {
             v.energy = v.battery();
@@ -331,7 +359,7 @@ public final class VehicleService {
         return broken;
     }
 
-    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting");
+    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out");
 
     /** Se enfría siempre, también aparcado. */
     private static void cool(World w, Vehicle v, int phase) {
@@ -386,9 +414,16 @@ public final class VehicleService {
 
     private static final Particle.DustOptions MARK = new Particle.DustOptions(org.bukkit.Color.fromRGB(255, 200, 40), .9f);
 
-    /** Enciende o apaga la herramienta. */
-    public void toggleDrill(Vehicle v) {
+    /** Enciende o apaga la herramienta; el enganche, en cambio, engancha o suelta. */
+    public void toggleDrill(Vehicle v, Player p) {
+        SlotType at = v.working(p.getYaw());
+        if (at != null && v.module(at).work().type() == Work.Type.HITCH) {
+            hauler.hitch(v.body.root().getWorld(), v, p, at, age + (v.id.hashCode() & 0xff));
+            return;
+        }
         v.drill = !v.drill;
+        v.drillAt = at;
+        v.opened = null;
         v.body.root().getWorld().playSound(v.body.root().getLocation(), Sound.BLOCK_LEVER_CLICK, .7f, v.drill ? 1.2f : .8f);
     }
 
@@ -418,9 +453,23 @@ public final class VehicleService {
         store.changed(v.id);
     }
 
+    /** Las horquillas levantaron un cofre: sus datos van con la bodega, como lo picado. */
+    void lifted(Vehicle v, Block b, String material, byte[] item) {
+        dug(v, b, material, List.of(item));
+        putLog.lifted(b.getWorld().getName(), b.getX(), b.getY(), b.getZ());
+        placed(v);
+    }
+
+    /** Lo posaron: hasta que el mundo lo guarde, la base también lo tiene. */
+    void put(Vehicle v, Block b, byte[] item) {
+        var data = b.getChunk().getPersistentDataContainer();
+        data.set(PUT, PersistentDataType.LONG_ARRAY, putLog.put(b.getWorld().getName(), b.getX(), b.getY(), b.getZ(), item, data.getOrDefault(PUT, PersistentDataType.LONG_ARRAY, new long[0])));
+        placed(v);
+    }
+
     /** Si el chunk recién cargado tiene algo que cuadrar. */
     public boolean unsettled(Chunk c) {
-        return c.getPersistentDataContainer().has(DUG) || dugLog.waiting(key(c));
+        return c.getPersistentDataContainer().has(DUG) || c.getPersistentDataContainer().has(PUT) || dugLog.waiting(key(c)) || putLog.waiting(key(c));
     }
 
     public void unload(Chunk c) {
@@ -431,7 +480,7 @@ public final class VehicleService {
     public void settle(Chunk c) {
         ChunkKey k = key(c);
         if (!settled.add(k)) return;
-        boolean before = dugLog.waiting(k);
+        boolean before = dugLog.waiting(k) || putLog.waiting(k);
         DugLog.Fix fix = dugLog.load(k, ChunkDug.decode(c.getPersistentDataContainer().get(DUG, PersistentDataType.BYTE_ARRAY)));
         for (DugLog.Row r : fix.clear()) {
             Block b = c.getWorld().getBlockAt(r.x(), r.y(), r.z());
@@ -442,6 +491,7 @@ public final class VehicleService {
             for (byte[] bytes : e.items()) {
                 ItemStack s = ItemStack.deserializeBytes(bytes);
                 int in = v == null ? 0 : v.cargo().insert(s, false);
+                if (v != null && Boxes.lifted(s) && in > 0) v.carrying = s.getType();
                 if (in < s.getAmount()) c.getWorld().dropItem(new org.bukkit.Location(c.getWorld(), e.x() + .5, e.y() + .5, e.z() + .5), s.asQuantity(s.getAmount() - in));
             }
             if (v != null) changed(v);
@@ -452,6 +502,13 @@ public final class VehicleService {
         ChunkDug now = dugLog.current(k);
         if (now.equals(ChunkDug.NONE)) c.getPersistentDataContainer().remove(DUG);
         else c.getPersistentDataContainer().set(DUG, PersistentDataType.BYTE_ARRAY, now.encode());
+        long[] marks = c.getPersistentDataContainer().getOrDefault(PUT, PersistentDataType.LONG_ARRAY, new long[0]);
+        List<PutLog.Put> boxesBack = putLog.load(k, marks);
+        for (PutLog.Put p : boxesBack) Boxes.restore(c.getWorld().getBlockAt(p.x(), p.y(), p.z()), ItemStack.deserializeBytes(p.item()));
+        if (!boxesBack.isEmpty()) log.info("Chunk " + k + ": " + boxesBack.size() + " cofres posados que el mundo no guardó, en su sitio.");
+        marks = putLog.marks(k, marks, boxesBack);
+        if (marks.length == 0) c.getPersistentDataContainer().remove(PUT);
+        else c.getPersistentDataContainer().set(PUT, PersistentDataType.LONG_ARRAY, marks);
         if (before) store.settled(k, System.currentTimeMillis());
     }
 

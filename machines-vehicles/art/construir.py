@@ -174,6 +174,16 @@ def icons():
     d.polygon([(1, 3), (10, 1), (12, 6), (5, 9)], fill=steel, outline=ink)
     for x, y in ((9, 9), (12, 10), (10, 12), (13, 13), (8, 14), (11, 15)):
         d.rectangle([x, y, x + 1, y + 1], fill=(134, 96, 67))
+    for name, tip in (('pump_in', [(8, 13), (4, 8), (12, 8)]), ('pump_out', [(8, 2), (4, 7), (12, 7)])):  # el depósito y hacia dónde va
+        d = new(name)
+        d.rectangle([1, 1, 14, 14], outline=steel, fill=(24, 40, 52))
+        d.rectangle([2, 9 if name == 'pump_in' else 5, 13, 13], fill=(63, 118, 228))
+        d.polygon(tip, fill=GREEN, outline=ink)
+        d.rectangle([7, 3 if name == 'pump_in' else 7, 9, 8 if name == 'pump_in' else 12], fill=GREEN)
+    for name, points in (('previous', [(11, 2), (4, 8), (11, 14)]), ('next', [(5, 2), (12, 8), (5, 14)])):
+        d = new(name)
+        d.rectangle([0, 0, 15, 15], outline=(242, 178, 26), fill=(24, 28, 34))
+        d.polygon(points, fill=(255, 255, 255), outline=ink)
     # Las ranuras vacías: la silueta de lo que va dentro
     def shape(name, *lines):
         q = new('empty_' + name)

@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.api.ExpansionTexts;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.vehicles.def.Catalog;
 import com.sack.rpgroll.vehicles.gui.Menus;
+import com.sack.rpgroll.vehicles.gui.PanelMenu;
 import com.sack.rpgroll.vehicles.gui.VehicleMenu;
 import com.sack.rpgroll.vehicles.store.VehicleMigrations;
 import com.sack.rpgroll.vehicles.store.VehicleStore;
@@ -89,7 +90,7 @@ public final class VehiclesPlugin extends JavaPlugin {
             service = api.registerMigrations(new VehicleMigrations())
                     .thenCompose(ok -> VehicleStore.load(api.storage(), System::currentTimeMillis))
                     .thenApply(l -> new VehicleService(api, catalog, l, deny(), getConfig().getInt("digging.per-vehicle", 2),
-                            getConfig().getInt("digging.per-server", 8), (p, v) -> hud(texts, p, v), texts, getLogger())).join();
+                            getConfig().getInt("digging.per-server", 8), (p, v) -> hud(api, texts, p, v), texts, getLogger())).join();
         } catch (RuntimeException e) {
             getLogger().log(java.util.logging.Level.SEVERE, "No se pudieron cargar los vehículos; " + getName() + " se desactiva.", e);
             getServer().getPluginManager().disablePlugin(this);
@@ -101,7 +102,7 @@ public final class VehiclesPlugin extends JavaPlugin {
 
         BiPredicate<Player, Vehicle> access = (p, v) -> v.owner.equals(p.getUniqueId()) || api.trusts(v.owner, p.getUniqueId()) || p.hasPermission("rpgvehicles.admin");
         service.arms().access(access);
-        Menus menus = new Menus(this, service, items, catalog, texts, access);
+        Menus menus = new Menus(this, service, items, catalog, texts, access, f -> api.fluidName(f, texts.locale));
         var events = getServer().getPluginManager();
         events.registerEvents(service.digger(), this);
         events.registerEvents(new VehicleListener(this, service, items, catalog, menus, texts, getConfig().getInt("limits.per-player", 2),
@@ -168,9 +169,10 @@ public final class VehiclesPlugin extends JavaPlugin {
         return out;
     }
 
-    private static void hud(LangManager lang, Player p, Vehicle v) {
+    private static void hud(UtilitiesApi api, Texts lang, Player p, Vehicle v) {
         p.sendActionBar(lang.component("drive.hud", "energy", v.energy * 100 / v.battery(), "used", v.cargoUsed(), "size", v.cargo().size(),
-                "speed", String.format(java.util.Locale.ROOT, "%.1f", Math.abs(v.speed)), "y", (int) Math.floor(v.y), "status", lang.raw("status." + v.status) + (v.heat < 50 ? "" : lang.raw("drive.heat", "heat", Math.round(v.heat)))));
+                "speed", String.format(java.util.Locale.ROOT, "%.1f", Math.abs(v.speed)), "y", (int) Math.floor(v.y), "status", (v.tank() == 0 ? "" : lang.raw("tank.hud", "fluid", v.fluid == null ? lang.raw("tank.empty") : api.fluidName(v.fluid, lang.locale), "stored", PanelMenu.buckets(v.mB),
+                        "capacity", PanelMenu.buckets(v.tank())) + " ") + lang.raw("status." + v.status) + (v.heat < 50 ? "" : lang.raw("drive.heat", "heat", Math.round(v.heat)))));
     }
 
     /** 1.1 o más: la que deja guardar a las expansiones junto con los dispositivos. */

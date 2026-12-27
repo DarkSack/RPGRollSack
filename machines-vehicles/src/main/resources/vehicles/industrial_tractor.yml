@@ -1,0 +1,24 @@
+tier: 2
+drive: {forward: 7.0, reverse: 4.5, acceleration: 5.0, turn: 85, energy: 9}
+size: {width: 2.3, height: 2.95, length: 3.3, seat: 1.08, seat-z: -0.55}
+battery: 500000
+storage: 18
+cooling: 12
+slots:
+  front: {size: medium, at: [0, 0, 1.65], scale: 0.85, accepts: [blade, loader, roller, mulcher]}
+  rear: {size: medium, at: [0, 0.9, -1.5], scale: 1.2, yaw: 180, accepts: [hitch, trencher]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.4, axles: [0.95, -0.9]}
+  engine: {size: small, at: [0, 2.1, 1], scale: 1.3}
+  battery: {size: small, at: [0, 2.05, 0.45], scale: 1.17}
+  boost: {size: small, at: [0, 0.95, -1.4], scale: 1.3}
+  cooling: {size: small, at: [0, 1.5, 1.75], scale: 1.17}
+  storage: {size: medium, at: [0, 2.12, 0.75], scale: 0.8}
+  lights_front: {size: small, at: [0, 1.95, 1.72], scale: 1.3}
+  lights_rear: {size: small, at: [0, 1.25, -1.24], scale: 1.3, yaw: 180}
+  top: {size: small, at: [0, 2.99, -0.55], scale: 1.3}
+  side: {size: small, at: [0, 1.4, 0.8], scale: 1.5}
+  chassis: {size: small, at: [0, 0.9, 0], scale: 1.5}
+  accessory: {size: small, at: [0.5, 2.99, -0.65], scale: 1.04}
+default-modules: {front: blade_stacker, rear: hitch_heavy, motion: wheels_offroad, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_tractor", at: [0, 1.625, 0], scale: 2}

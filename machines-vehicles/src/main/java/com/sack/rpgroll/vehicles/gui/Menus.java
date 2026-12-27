@@ -14,13 +14,17 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.function.UnaryOperator;
 
-/** Lo que comparten los menús. */
+/** Lo que comparten los menús. {@code fluids}: el nombre de un líquido por su id. */
 public record Menus(Plugin plugin, VehicleService service, VehicleItems items, Catalog catalog, LangManager lang, BiPredicate<Player, Vehicle> access,
-                    Set<UUID> moving) {
-    public Menus(Plugin plugin, VehicleService service, VehicleItems items, Catalog catalog, LangManager lang, BiPredicate<Player, Vehicle> access) {
-        this(plugin, service, items, catalog, lang, access, new HashSet<>());
+                    UnaryOperator<String> fluids, Set<UUID> moving) {
+    public Menus(Plugin plugin, VehicleService service, VehicleItems items, Catalog catalog, LangManager lang, BiPredicate<Player, Vehicle> access,
+                 UnaryOperator<String> fluids) {
+        this(plugin, service, items, catalog, lang, access, fluids, new HashSet<>());
     }
+
+    String fluidName(String fluid) { return fluids.apply(fluid); }
 
     /** Cada medio segundo. */
     public void refresh() {

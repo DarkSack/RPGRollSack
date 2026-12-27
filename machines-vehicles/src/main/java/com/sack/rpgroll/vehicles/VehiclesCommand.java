@@ -93,15 +93,15 @@ final class VehiclesCommand implements TabExecutor {
         if (a[1].equals("state")) {
             for (Vehicle v : service.all()) {
                 Player pilot = v.body == null ? null : v.body.pilot();
-                s.sendMessage(String.format(Locale.ROOT, "id=%s mundo=%s x=%.3f y=%.3f z=%.3f yaw=%.1f vel=%.2f re=%d items=%d pilas=%d/%d piloto=%s estado=%s modulos=%s cuerpo=%b brazo=%s",
-                        v.id, v.world, v.x, v.y, v.z, v.yaw, v.speed, v.energy, count(v.cargo()), v.cargoUsed(), v.cargo().size(),
-                        pilot == null ? "-" : pilot.getName(), v.status, v.row().modules(), v.body != null, v.armMode().key()));
+                s.sendMessage(String.format(Locale.ROOT, "id=%s tipo=%s mundo=%s x=%.3f y=%.3f z=%.3f yaw=%.1f vel=%.2f re=%d items=%d pilas=%d/%d piloto=%s estado=%s modulos=%s cuerpo=%b brazo=%s deposito=%s:%d remolque=%s lleva=%s",
+                        v.id, v.def.id(), v.world, v.x, v.y, v.z, v.yaw, v.speed, v.energy, count(v.cargo()), v.cargoUsed(), v.cargo().size(),
+                        pilot == null ? "-" : pilot.getName(), v.status, v.row().modules(), v.body != null, v.armMode().key(), v.fluid, v.mB, v.tow == null ? "-" : v.tow.def.id(), v.carrying));
             }
             return true;
         }
         if (a[1].equals("dock")) { // x y z
             org.bukkit.block.Block b = Bukkit.getWorlds().getFirst().getBlockAt(Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]));
-            s.sendMessage(api.deviceAt(b).map(d -> "items=" + count(d.items()) + " re=" + EnergySpec.stored(d)).orElse("nada"));
+            s.sendMessage(api.deviceAt(b).map(d -> "items=" + count(d.items()) + " re=" + EnergySpec.stored(d) + " liquido=" + (d.fluids().size() == 0 ? "-" : d.fluids().fluid(0) + ":" + d.fluids().amount(0))).orElse("nada"));
             return true;
         }
         if (a[1].equals("charge")) {
@@ -110,11 +110,12 @@ final class VehiclesCommand implements TabExecutor {
         }
         for (Vehicle v : List.copyOf(service.all())) if (v.auto) service.discard(v);
         if (a[1].equals("off") || !(s instanceof Player p)) return true;
+        List<String> kinds = a.length < 4 ? List.of("light_drill") : a[3].equals("all") ? List.copyOf(catalog.vehicles().keySet()) : List.of(a[3].split(","));
         for (int i = 0; i < Integer.parseInt(a[2]); i++) {
-            var def = a.length > 3 && a[3].equals("all") ? List.copyOf(catalog.vehicles().values()).get(i % catalog.vehicles().size()) : catalog.vehicles().get(a.length > 3 ? a[3] : "light_drill");
+            var def = catalog.vehicles().get(kinds.get(i % kinds.size()));
             Vehicle v = new Vehicle(UUID.randomUUID(), def, a[1].equals("dig") ? p.getUniqueId() : new UUID(0, 0), catalog, Stacks.BUKKIT);
             v.auto = true;
-            service.place(v, p.getWorld(), Math.round(p.getX()) + (i % 20 - 10) * (a.length > 4 ? Integer.parseInt(a[4]) : 3), p.getY(), Math.round(p.getZ()) + 4 + i / 20 * 4, 0); // load dig|park <n> [vehículo | all] [separación]
+            service.place(v, p.getWorld(), Math.round(p.getX()) + (i % 20 - 10) * (a.length > 4 ? Integer.parseInt(a[4]) : 3), p.getY(), Math.round(p.getZ()) + 4 + i / 20 * 4, 0); // load dig|park <n> [vehículos,con,comas | all] [separación]
         }
         return true;
     }

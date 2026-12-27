@@ -22,7 +22,7 @@ device:
   motor_grader:
     name: "Motor grader"
     lore: "&7Shaves off bumps and fills holes with the dirt it carries."
-  compactor:
+  soil_compactor:
     name: "Compactor"
     lore: "&7Compacts the dirt and gravel under it."
   vibratory_roller:
@@ -342,6 +342,78 @@ device:
   wheels_forestry:
     name: "Forestry wheels"
     lore: "&7Wide and chained, for rough woods."
+  mining_truck:
+    name: "Mining truck"
+    lore: "&7The biggest one: hauls a whole mine and tips it out behind."
+  articulated_dumper:
+    name: "Articulated dumper"
+    lore: "&7Fast over rough ground, with a tipping bed."
+  mine_loader:
+    name: "Mine loader"
+    lore: "&7Low: scoops ahead and tips out behind."
+  underground_hauler:
+    name: "Underground hauler"
+    lore: "&7A low tipper, for tunnels three blocks high."
+  tank_truck:
+    name: "Tank truck"
+    lore: "&7Fills and empties its tank with machines, vehicles or the world."
+  industrial_tractor:
+    name: "Industrial tractor"
+    lore: "&7Tows other vehicles with hardly any loss of speed."
+  cargo_hauler:
+    name: "Cargo hauler"
+    lore: "&7The biggest hold, and tows another vehicle."
+  forklift:
+    name: "Forklift"
+    lore: "&7Lifts a chest with its contents and sets it where you look."
+  telehandler:
+    name: "Telehandler"
+    lore: "&7Moves full chests way up high. Takes buckets too."
+  mining_train:
+    name: "Mining train"
+    lore: "&7Runs on rails and pulls the wagons."
+  mine_wagon:
+    name: "Mine wagon"
+    lore: "&7A big hold on rails. Hitch it to a train."
+  dump_bed:
+    name: "Tipping bed"
+    lore: "&7Tips the hold into a chest, a machine or the ground."
+  dump_bed_rock:
+    name: "Rock bed"
+    lore: "&7Bigger, and tips much faster."
+  tank_steel:
+    name: "Steel tank"
+    lore: "&7For liquids."
+  tank_large:
+    name: "Large tank"
+    lore: "&7Three times the liquid. Heavy."
+  fluid_pump:
+    name: "Pump"
+    lore: "&7Fills or empties the tank. Choose in the panel."
+  hitch:
+    name: "Hitch"
+    lore: "&7Look back and press Space to hitch."
+  hitch_heavy:
+    name: "Heavy hitch"
+    lore: "&7Tows at almost full speed."
+  mast:
+    name: "Mast"
+    lore: "&7Raises the forks."
+  forks:
+    name: "Forks"
+    lore: "&7Lift a chest, barrel, hopper or shulker box without emptying it."
+  arm_telescopic:
+    name: "Telescopic arm"
+    lore: "&7Stretches straight ahead and up."
+  container:
+    name: "Container"
+    lore: "&7A lot more room, for trucks."
+  wheels_rail:
+    name: "Rail wheels"
+    lore: "&7For trains and wagons."
+  engine_fuel:
+    name: "Fuel engine"
+    lore: "&7Burns fuel or lava from the tank."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energy: &e{stored} / {capacity} RE"
@@ -367,6 +439,7 @@ slot:
   chassis: "chassis"
   accessory: "accessory"
 place:
+  rails: "&cIt goes on a rail."
   out: "&cThat vehicle is already out: {world} {x} {y} {z}."
   unknown: "&cThat kind of vehicle no longer exists on this server."
   world: "&cVehicles cannot be placed in this world."
@@ -382,13 +455,39 @@ pickup:
 drive:
   hint: "&7W A S D drives · F opens the panel · Shift gets out"
   hint_tool: "&7Space turns the tool on or off."
+  hint_dump: "&7Look at the bed and press &fSpace &7to dump."
+  hint_pump: "&7&fSpace &7turns the pump on. The panel sets fill or empty."
+  hint_hitch: "&7Look back and press &fSpace &7to hitch or unhitch."
+  hint_lift: "&7&fSpace &7lifts the chest you look at; again, sets it down where you look."
   hint_boost: "&7Hold Ctrl to use the nitro."
   outside: "&cGet in to turn the tool on."
   busy: "&cSomeone is already inside."
   denied: "&cThat vehicle is not yours."
   hud: "&e⚡ {energy}%  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
   heat: " &6♨ {heat}"
+tank:
+  empty: "empty"
+  hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  dumping: "&adumping"
+  no_box: "&eaim at a chest, barrel, hopper or shulker box"
+  too_heavy: "&ctoo heavy"
+  no_place: "&ccannot be set down there"
+  carrying: "&echest lifted: Space sets it down where you look"
+  towing: "&atowing"
+  hitched: "&ahitched"
+  unhitched: "&7unhitched"
+  no_tow: "&cnothing to hitch behind"
+  tow_long: "&ccannot tow any more"
+  tow_stuck: "&cthe trailer does not fit"
+  off_rails: "&coff the rails"
+  pumping_in: "&afilling the tank"
+  pumping_out: "&aemptying the tank"
+  tank_full: "&etank full"
+  tank_empty: "&etank empty"
+  no_tank: "&cno tank fitted"
+  no_device: "&cnowhere to empty it behind"
+  no_source: "&cno liquid to take behind"
   levers: "&emoving the arm"
   loaded: "&ebucket loaded: Space dumps it"
   dumped: "&aload dumped"
@@ -410,10 +509,23 @@ module:
   no_slot: "&cThis vehicle does not have that slot."
   size: "&cIt is too big for this vehicle."
   required: "&cIt cannot go without one: click another to swap it."
-  cargo: "&cEmpty some of the cargo first."
+  cargo: "&cEmpty some of the cargo or the tank first."
   moving: "&cStop the vehicle before changing modules."
   kind: "&cThis machine does not take that kind of tool."
 menu:
+  lifted: "&cThat chest is on the forks: set it down with Space."
+  pump_in:
+    name: "&eTank: &f{fluid} {stored}/{capacity} buckets"
+    lore: "&7The pump fills it. Click: empty."
+  pump_out:
+    name: "&eTank: &f{fluid} {stored}/{capacity} buckets"
+    lore: "&7The pump empties it. Click: fill."
+  cargo_previous:
+    name: "&ePrevious page"
+    lore: "&7Click to go back."
+  cargo_next:
+    name: "&eNext page"
+    lore: "&7Click to see the rest."
   arm_bite:
     name: "&eArm: &fbite by bite"
     lore: "&7Each Space, one bite where you look. Click: next mode."
@@ -494,6 +606,7 @@ command:
   reloaded: "&aReloaded: {vehicles} machines and {modules} modules."
   problem: "&cSkipped {problem}"
 stat:
+  tank: "&8▸ &7Tank (mB): &f{value}"
   hardness: "&8▸ &7Max hardness: &f{value}"
   rate: "&8▸ &7Blocks per second: &f{value}"
   reach: "&8▸ &7Extra reach: &f{value}"

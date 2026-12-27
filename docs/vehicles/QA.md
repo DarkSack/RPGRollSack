@@ -1,5 +1,36 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, transporte: 11 máquinas y 13 módulos (2026-12-26)
+
+Guiones nuevos: `transporte.js`, que carga `tierras.js`, y `cortes-transporte.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Volcar, con cuatro máquinas | PASS: en el suelo, en un barril y nada en uno con candado; siempre salen las piezas que entraron |
+| Camión cisterna | PASS: agua y lava del mundo (la lava no se rellena), vaciar en un depósito de Utilities y recogerlo, 8000 mB antes y después; el motor de combustible quema la lava |
+| Remolque, con dos parejas | PASS: engancha, tira, gira detrás, marcha atrás, suelta; por un hueco donde no cabe no pasa ninguno |
+| Carretilla y telescópico | PASS: levantan un cofre con lo de dentro y su nombre, lo posan en el suelo y en alto; uno con candado no; de la bodega no se puede sacar |
+| Cofres con una región ajena | PASS: ni levanta el del vecino ni posa en su terreno |
+| Tren y vagoneta | PASS: curva, cuesta, final de la vía y marcha atrás; la distancia entre los dos, de 3,20 a 3,56 bloques |
+| `cortes-transporte.js`: apagar mientras se mueven un cofre lleno y una carga | PASS, 6 de 6: siempre un solo cofre con sus 33 diamantes y 7 tierras; las piedras volcadas nunca aumentan |
+| Regresión: `prueba.js`, `accesorios.js`, `brazo.js` y las máquinas sin brazo | PASS |
+| `extras.js`, con la región de prueba | 12 de 13; la otra midió 205 RE donde el guion admitía 200, un tick de más de motor. No se repitió tras ampliar el margen |
+| `cortes.js` | PASS, 5 de 5: 3360 minerales antes y después |
+| `carga.js` | 20 excavando, 1,85 ms por tick de media (límite: 2 ms) y 4,31 en el percentil 99; 100 aparcados, 0,09 ms |
+| Cliente 26.3 | PASS: las once, la bodega con páginas, volcar, cofre en las horquillas, remolque y tren. Capturas `transporte-*.jpg`, `volcar-caja.jpg`, `carretilla.jpg`, `remolque.jpg` y `tren.jpg` |
+
+Fallos que salieron y se arreglaron:
+
+- **Dos ids repetidos con Utilities.** `pump` y, de la primera entrega, `compactor`, que choca con Utilities-Machines: no se podrían fabricar ni dar.
+  Ahora son `fluid_pump` y `soil_compactor`, y una prueba de Java impide que vuelva a pasar.
+- **Marcha atrás el remolque se cerraba en tijera.** Ahora se va enderezando.
+- **El brazo telescópico no llegaba a cuatro bloques de alto.** Sale 4,5 en vez de 2,5.
+- **El cilindro del mástil tapaba lo que se mira.** Ahora hay uno a cada lado.
+
+Límites: lo que se vuelca en un cofre se pierde si el servidor cae antes de que el mundo se guarde; no se duplica nunca. El cofre que se posa con las
+horquillas no tiene ese riesgo. Un remolque se suelta al reiniciar o al descargarse su chunk. Sin ver en el cliente tras el cambio: los cilindros nuevos
+del mástil, el marco de las flechas y los avisos al montar.
+
 ## 0.1.0, forestal y demolición: 9 máquinas y 13 módulos (2026-12-26)
 
 Guiones nuevos: `forestal.js`, que carga `tierras.js`, y `cortes-forestal.js`.

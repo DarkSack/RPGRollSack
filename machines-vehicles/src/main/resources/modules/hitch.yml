@@ -1,0 +1,9 @@
+# type: hitch = engancha lo que tenga detrás; work-speed = velocidad mientras tira
+slot: rear
+size: small
+tier: 1
+kind: hitch
+work: {type: hitch}
+stats: {work-speed: 0.75}
+parts:
+  - {model: "rpgroll_vehicles:hitch", at: [0, 0, 0]}

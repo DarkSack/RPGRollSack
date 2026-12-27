@@ -11,20 +11,23 @@ import com.sack.rpgroll.vehicles.def.VehicleDef;
 import com.sack.rpgroll.vehicles.def.Work;
 import com.sack.rpgroll.vehicles.drive.ArmMath;
 import com.sack.rpgroll.vehicles.store.VehicleRow;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
 
 /** Un vehículo, fuera o en forma de ítem. Vive siempre en memoria; sus entidades son el {@link VehicleBody}. Solo hilo principal. */
 public final class Vehicle {
-    /** Opciones que se guardan: girar con la mirada, y las luces siempre encendidas o siempre apagadas (ninguna = solas). */
-    public static final int LOOK = 1, LIGHTS_ON = 2, LIGHTS_OFF = 4;
+    /** Opciones que se guardan: girar con la mirada, las luces siempre encendidas o siempre apagadas (ninguna = solas) y si la bomba vacía. El 8 y el 16 son del {@link ArmMode}. */
+    public static final int LOOK = 1, LIGHTS_ON = 2, LIGHTS_OFF = 4, PUMP_OUT = 32;
     /** Por encima pica a la mitad; al llegar a 100 se para hasta bajar a {@link #COOLED}. */
     public static final double WARM = 80, COOLED = 60;
 
@@ -37,6 +40,9 @@ public final class Vehicle {
     public float yaw;
     public long energy;
     public int options;
+    /** Lo que lleva el depósito, en mB; {@code fluid} null = vacío. */
+    public String fluid;
+    public long mB;
     public long lastUsed;
     private final Map<SlotType, String> modules = new EnumMap<>(SlotType.class);
     private final Catalog catalog;
@@ -77,6 +83,15 @@ public final class Vehicle {
     /** Lo que hay en el cucharón. Está guardado en la bodega: un corte solo olvida que estaba aparte. */
     final java.util.List<ItemStack> load = new java.util.ArrayList<>();
     Vehicle unloadTo;
+    /** El cofre que llevan las horquillas, o null. */
+    public Material carrying;
+    /** La herramienta que se encendió, y el cofre en el que ya se comprobó que puede volcar. */
+    SlotType drillAt;
+    Block opened;
+    /** Remolque: a quién lleva, quién lo lleva, si va enganchado por la cola y lo que rodó desde el último tick. */
+    public Vehicle tow, towedBy;
+    boolean towFlip;
+    double pulled;
     public int scanAt;
     public double progress;
     public Block target;
@@ -121,13 +136,17 @@ public final class Vehicle {
         v.energy = Math.clamp(r.energy(), 0, v.battery());
         v.options = r.options();
         v.lastUsed = r.lastUsed();
+        v.fluid = r.fluid();
+        v.mB = r.mB();
+        int held = Boxes.held(v);
+        v.carrying = held < 0 ? null : v.cargo.get(held).getType();
         return v;
     }
 
     public VehicleRow row() {
         StringJoiner m = new StringJoiner(";");
         modules.forEach((slot, id) -> m.add(slot.key() + "=" + id));
-        return new VehicleRow(id, def.id(), owner, world, x, y, z, yaw, energy, m.toString(), options, cargo.snapshot(), lastUsed);
+        return new VehicleRow(id, def.id(), owner, world, x, y, z, yaw, energy, m.toString(), options, cargo.snapshot(), fluid, mB, lastUsed);
     }
 
     /** Rehace lo que se calcula de los módulos puestos. */
@@ -156,6 +175,17 @@ public final class Vehicle {
     /** La ranura de la herramienta que trabaja si el piloto mira hacia {@code look}: la de atrás, si hay dos y mira hacia atrás. */
     public SlotType working(float look) {
         if (levers || bite) return armSlot();
+        SlotType at = looked(look);
+        // Volcando o bombeando, volver la vista no cambia de herramienta; y con otra en marcha, mirar atrás no vuelca
+        return drill && drillAt != null && drillAt != at && (hauls(drillAt) || hauls(at)) && fitted.containsKey(drillAt) ? drillAt : at;
+    }
+
+    private boolean hauls(SlotType at) {
+        Work.Type t = at == null || module(at) == null ? null : module(at).work().type();
+        return t == Work.Type.DUMP || t == Work.Type.PUMP || t == Work.Type.HITCH;
+    }
+
+    private SlotType looked(float look) {
         boolean front = fitted.containsKey(SlotType.FRONT), rear = fitted.containsKey(SlotType.REAR);
         if (front && rear) return Math.abs(ArmMath.off(yaw, look)) > 90 ? SlotType.REAR : SlotType.FRONT;
         return front ? SlotType.FRONT : rear ? SlotType.REAR : null;
@@ -176,6 +206,10 @@ public final class Vehicle {
     public boolean install(SlotType slot, String module) {
         String before = modules.get(slot);
         put(slot, module);
+        if (mB > tank()) {
+            put(slot, before);
+            return false;
+        }
         DeviceInventory next = new DeviceInventory(room(), stacks);
         for (int i = 0; i < cargo.size(); i++) {
             ItemStack s = cargo.get(i);
@@ -196,6 +230,18 @@ public final class Vehicle {
 
     /** RE que caben con los módulos puestos. */
     public long battery() { return def.battery() + (long) stats.sum("battery"); }
+
+    /** Lo que cabe en el depósito, en mB; 0 = no lleva. */
+    public long tank() { return (long) stats.sum("tank"); }
+
+    /** Si ese ítem de la bodega es un cofre levantado: no se saca con la mano ni por el muelle. */
+    public static boolean lifted(ItemStack s) { return Boxes.lifted(s); }
+
+    /** Si lo que lleva el brazo son horquillas. */
+    public boolean lifts() {
+        ModuleDef head = module(SlotType.TOOL);
+        return head != null && head.work().lift() && armSlot() != null;
+    }
 
     /** Lo que gasta conducir un tick. */
     public long driveEnergy() { return Math.round(def.driveEnergy() * stats.mul("drive-energy")); }
@@ -220,12 +266,22 @@ public final class Vehicle {
     public ArmMode armMode() { return ArmMode.of(options); }
 
     /** Si lleva una herramienta que no es un brazo: esa se enciende y se apaga. */
-    public boolean switched() {
+    public boolean switched() { return !hints().isEmpty(); }
+
+    /** Qué explicar al montar de sus herramientas sin brazo: {@code drive.hint_*}. */
+    public Set<String> hints() {
+        Set<String> out = new LinkedHashSet<>();
         for (SlotType t : new SlotType[] {SlotType.FRONT, SlotType.REAR}) {
             ModuleDef m = module(t);
-            if (m != null && m.work().type() != Work.Type.ARM) return true;
+            if (m == null || m.work().type() == Work.Type.ARM) continue;
+            out.add(switch (m.work().type()) {
+                case DUMP -> "dump";
+                case PUMP -> "pump";
+                case HITCH -> "hitch";
+                default -> "tool";
+            });
         }
-        return false;
+        return out;
     }
 
     public boolean option(int bit) { return (options & bit) != 0; }
@@ -238,7 +294,7 @@ public final class Vehicle {
 
     /** Hasta 20: un bloque por tick, lo más que se mueve sin saltarse una pared. */
     public double maxSpeed() {
-        return Math.min(20, def.forward() * stats.mul("speed") * boosted("speed") * (drill || aim != null ? stats.mul("work-speed") : 1));
+        return Math.min(20, def.forward() * stats.mul("speed") * boosted("speed") * (drill || aim != null || tow != null ? stats.mul("work-speed") : 1));
     }
     public double acceleration() { return def.acceleration() * stats.mul("acceleration") * boosted("acceleration"); }
     private double boosted(String key) { return boost ? stat(SlotType.BOOST, key, 1) : 1; }

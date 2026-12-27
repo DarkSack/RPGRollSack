@@ -14,9 +14,10 @@ import java.util.UUID;
  * @param world   null = en forma de ítem
  * @param modules {@code ranura=módulo} separados por punto y coma
  * @param cargo   una entrada por ranura; null = vacía
+ * @param fluid   lo que lleva el depósito; null = vacío
  */
 public record VehicleRow(UUID id, String type, UUID owner, String world, double x, double y, double z, float yaw, long energy,
-                         String modules, int options, byte[][] cargo, long lastUsed) {
+                         String modules, int options, byte[][] cargo, String fluid, long mB, long lastUsed) {
 
     static byte[] pack(byte[][] slots) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

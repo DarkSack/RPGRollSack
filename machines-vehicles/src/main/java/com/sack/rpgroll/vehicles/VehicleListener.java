@@ -8,6 +8,7 @@ import com.sack.rpgroll.vehicles.def.Catalog;
 import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.VehicleDef;
 import com.sack.rpgroll.vehicles.drive.Mover;
+import com.sack.rpgroll.vehicles.drive.Rails;
 import com.sack.rpgroll.vehicles.gui.Menus;
 import com.sack.rpgroll.vehicles.gui.PanelMenu;
 import com.sack.rpgroll.vehicles.vehicle.Vehicle;
@@ -104,7 +105,21 @@ final class VehicleListener implements Listener {
             v = new Vehicle(id, def, p.getUniqueId(), catalog, Stacks.BUKKIT);
         }
         v.yaw = yaw;
-        if (!Mover.free(w, v, x, y, z)) {
+        if (def.rails()) { // se clava la vía, no el suelo de encima
+            v.x = Math.floor(hit.getX()) + .5;
+            v.y = on.getY();
+            v.z = Math.floor(hit.getZ()) + .5;
+            Rails.Track t = on.getBlockData() instanceof org.bukkit.block.data.Rail ? Rails.under(w, v) : null;
+            if (t == null) {
+                lang.send(p, "place.rails");
+                return;
+            }
+            x = (t.ax() + t.bx()) / 2;
+            y = (t.ay() + t.by()) / 2;
+            z = (t.az() + t.bz()) / 2;
+            double ahead = -Math.sin(Math.toRadians(yaw)) * (t.bx() - t.ax()) + Math.cos(Math.toRadians(yaw)) * (t.bz() - t.az());
+            yaw = (float) Math.toDegrees(Math.atan2(-(t.bx() - t.ax()) * (ahead < 0 ? -1 : 1), (t.bz() - t.az()) * (ahead < 0 ? -1 : 1)));
+        } else if (!Mover.free(w, v, x, y, z)) {
             lang.send(p, "place.room");
             return;
         }
@@ -165,8 +180,9 @@ final class VehicleListener implements Listener {
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
-            if (v.switched()) lang.send(p, "drive.hint_tool");
-            if (v.armSlot() != null) lang.send(p, "arm." + v.armMode().key() + ".hint");
+            v.hints().forEach(k -> lang.send(p, "drive.hint_" + k));
+            if (v.lifts()) lang.send(p, "drive.hint_lift");
+            else if (v.armSlot() != null) lang.send(p, "arm." + v.armMode().key() + ".hint");
             if (v.module(SlotType.BOOST) != null) lang.send(p, "drive.hint_boost");
         } else if (v.body.pilot() != p) {
             lang.send(p, "drive.busy");
@@ -229,7 +245,7 @@ final class VehicleListener implements Listener {
         if (v == null || v.auto) return;
         SlotType tool = v.working(e.getPlayer().getYaw());
         if (tool != null && tool == v.armSlot()) service.arms().press(v);
-        else service.toggleDrill(v);
+        else service.toggleDrill(v, e.getPlayer());
     }
 
     private final java.util.Map<UUID, Integer> mounted = new java.util.HashMap<>();

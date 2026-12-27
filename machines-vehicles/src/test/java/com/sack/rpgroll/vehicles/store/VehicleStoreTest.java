@@ -35,13 +35,15 @@ class VehicleStoreTest {
     final class Session {
         final VehicleStore store;
         final DugLog dug;
+        final PutLog puts;
         final Map<UUID, VehicleRow> vehicles = new HashMap<>();
 
         Session() {
             VehicleStore.Loaded l = VehicleStore.load(storage(), () -> clock).join();
             l.vehicles().forEach(v -> vehicles.put(v.id(), v));
             dug = l.dug();
-            store = new VehicleStore(storage(), dug, vehicles::get);
+            puts = l.puts();
+            store = new VehicleStore(storage(), dug, puts, vehicles::get);
         }
 
         /** Guarda lo pendiente. */
@@ -69,7 +71,7 @@ class VehicleStoreTest {
                     break;
                 }
             }
-            put(new VehicleRow(r.id(), r.type(), r.owner(), r.world(), r.x(), r.y(), r.z(), r.yaw(), r.energy(), r.modules(), r.options(), cargo, r.lastUsed()));
+            put(new VehicleRow(r.id(), r.type(), r.owner(), r.world(), r.x(), r.y(), r.z(), r.yaw(), r.energy(), r.modules(), r.options(), cargo, r.fluid(), r.mB(), r.lastUsed()));
         }
 
         void put(VehicleRow r) {
@@ -119,7 +121,7 @@ class VehicleStoreTest {
     @AfterEach void close() { db.close(); }
 
     private static VehicleRow row(UUID id) {
-        return new VehicleRow(id, "light_drill", new UUID(1, 2), "w", 1.5, 60, -3.25, 90, 1234, "front=drill_light", 3, new byte[18][], 77);
+        return new VehicleRow(id, "light_drill", new UUID(1, 2), "w", 1.5, 60, -3.25, 90, 1234, "front=drill_light", 3, new byte[18][], "lava", 2500, 77);
     }
 
     private World fresh(int blocks) {
@@ -143,13 +145,34 @@ class VehicleStoreTest {
         assertArrayEquals(new byte[] {1, 2, 3}, r.cargo()[0]);
         assertNull(r.cargo()[1]);
         assertEquals(3, r.options());
+        assertEquals("lava", r.fluid());
+        assertEquals(2500, r.mB());
+    }
+
+    /** Un cofre posado vuelve si el chunk no llegó a guardarse, y no vuelve si sí o si lo levantaron otra vez. */
+    @Test void aBoxPutDownComesBackOnlyIfTheWorldForgotIt() {
+        Session a = new Session();
+        long[] marks = a.puts.put("w", 3, 60, 4, new byte[] {9}, new long[0]);
+        a.save();
+        clock += 1000;
+        assertEquals(List.of(), new Session().puts.load(CHUNK, marks));
+        clock += 1000;
+        Session b = new Session();
+        assertTrue(b.puts.waiting(CHUNK));
+        List<PutLog.Put> back = b.puts.load(CHUNK, new long[0]);
+        assertArrayEquals(new byte[] {9}, back.getFirst().item());
+        assertArrayEquals(marks, b.puts.marks(CHUNK, new long[] {1}, back)); // la que ya no es de nadie se olvida
+        b.puts.lifted("w", 3, 60, 4);
+        b.save();
+        clock += 1000;
+        assertFalse(new Session().puts.waiting(CHUNK));
     }
 
     @Test void asAnItemItHasNoWorld() {
         Session a = new Session();
         UUID id = UUID.randomUUID();
         VehicleRow r = row(id);
-        a.put(new VehicleRow(id, r.type(), r.owner(), null, 0, 0, 0, 0, 5, "", 0, new byte[0][], 0));
+        a.put(new VehicleRow(id, r.type(), r.owner(), null, 0, 0, 0, 0, 5, "", 0, new byte[0][], null, 0, 0));
         a.save();
         assertNull(new Session().vehicles.get(id).world());
     }

@@ -25,16 +25,31 @@ public final class PanelMenu extends VehicleMenu {
         setItem(MODULES, icon(Material.SMITHING_TABLE, "modules", "modules"));
         setItem(LOOK, v.option(Vehicle.LOOK) ? icon(Material.ENDER_EYE, "look_on", "look_on") : icon(Material.COMPASS, "look_off", "look_off"));
         String mode = v.armMode().key();
-        setItem(ARM, v.armSlot() == null ? icon(Material.GRAY_DYE, "closed", "arm_none") : icon(Material.LEVER, "arm_" + mode, "arm_" + mode));
+        if (tank()) {
+            String way = v.option(Vehicle.PUMP_OUT) ? "pump_out" : "pump_in";
+            setItem(ARM, icon(Material.BUCKET, way, way, "fluid", v.fluid == null ? lang.raw("tank.empty") : menus.fluidName(v.fluid), "stored", buckets(v.mB), "capacity", buckets(v.tank())));
+        } else setItem(ARM, v.armSlot() == null || v.lifts() ? icon(Material.GRAY_DYE, "closed", "arm_none") : icon(Material.LEVER, "arm_" + mode, "arm_" + mode));
         setItem(DRILL, !v.switched() ? icon(Material.GRAY_DYE, "closed", "drill_arm") : v.drill ? icon(Material.LIME_DYE, "drill_on", "drill_on") : icon(Material.GRAY_DYE, "drill_off", "drill_off"));
     }
+
+    /** Con depósito y sin brazo, el botón del brazo es el de la bomba. */
+    private boolean tank() { return v.tank() > 0 && v.armSlot() == null; }
+
+    public static String buckets(long mB) { return String.format(java.util.Locale.ROOT, mB % 1000 == 0 ? "%.0f" : "%.1f", mB / 1000.0); }
 
     @Override void click(int slot, InventoryClickEvent event) {
         switch (slot) {
             case CARGO -> new CargoMenu(player, v, menus).open();
             case MODULES -> new ModulesMenu(player, v, menus).open();
             case ARM -> { // izquierdo, el siguiente; derecho, el anterior
-                if (v.armSlot() == null) return;
+                if (tank()) {
+                    v.options ^= Vehicle.PUMP_OUT;
+                    menus.service().changed(v);
+                    player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
+                    paint();
+                    return;
+                }
+                if (v.armSlot() == null || v.lifts()) return;
                 menus.service().arms().mode(v, v.armMode().step(event.isRightClick() ? -1 : 1), player);
                 player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
                 paint();
@@ -45,7 +60,7 @@ public final class PanelMenu extends VehicleMenu {
                     lang.send(player, "drive.outside");
                     return;
                 }
-                menus.service().toggleDrill(v);
+                menus.service().toggleDrill(v, player);
                 paint();
             }
             case LIGHTS -> { // solas, siempre, nunca

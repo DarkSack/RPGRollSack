@@ -1,0 +1,8 @@
+# lift = levanta un cofre, barril, tolva o caja de shulker con lo de dentro y lo posa en otro sitio
+slot: tool
+size: small
+tier: 1
+kind: fork
+work: {type: head, lift: true}
+parts:
+  - {model: "rpgroll_vehicles:forks", at: [0, 0, 0], spin: bucket}

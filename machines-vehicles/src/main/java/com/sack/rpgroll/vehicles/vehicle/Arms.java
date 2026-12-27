@@ -44,6 +44,8 @@ public final class Arms {
 
     public void access(BiPredicate<Player, Vehicle> access) { this.access = access; }
 
+    boolean allows(Player p, Vehicle v) { return access.test(p, v); }
+
     /** Pasa a otro modo y suelta lo que estuviera haciendo. */
     public void mode(Vehicle v, ArmMode mode, Player p) {
         reset(v);
@@ -71,7 +73,7 @@ public final class Arms {
     boolean tick(World w, Vehicle v, Player p, Input in, int now) {
         boolean pressed = v.pressed, clicked = v.clicked, jump = pressed || in != null && in.isJump();
         v.pressed = v.clicked = false;
-        ArmMode mode = v.armMode();
+        ArmMode mode = v.lifts() ? ArmMode.HAUL : v.armMode(); // las horquillas solo saben levantar y posar
         if (v.auto || mode == ArmMode.HOLD) {
             if (!v.auto && !jump) v.aim = null;
             else service.digger().aim(w, v, p);
@@ -87,7 +89,7 @@ public final class Arms {
             switch (mode) {
                 case BITE -> { if (jump) look(w, v, p, now); }
                 case HAUL -> {
-                    if (pressed && v.load.isEmpty()) look(w, v, p, now);
+                    if (pressed && (v.lifts() ? v.carrying == null : v.load.isEmpty())) look(w, v, p, now);
                     else if (pressed) over(w, v, p, now);
                 }
                 case LEVERS -> {
@@ -124,7 +126,8 @@ public final class Arms {
         v.leverTurn += turn * TURN;
         if (!v.def.turret()) {
             double rest = v.def.slots().get(v.armSlot()).yaw();
-            v.leverTurn = rest + Math.clamp(ArmMath.off(rest, v.leverTurn), -85, 85);
+            int side = v.module(v.armSlot()).work().shape().narrow() ? 40 : 85;
+            v.leverTurn = rest + Math.clamp(ArmMath.off(rest, v.leverTurn), -side, side);
         }
         v.leverR = Math.clamp(v.leverR + out * REACH, most * .3, most);
         v.leverH = ArmMath.height(p.getPitch(), most);
@@ -142,7 +145,7 @@ public final class Arms {
     /** Lleva la carga a donde mira el piloto: otra máquina, un cofre o el suelo. */
     private void over(World w, Vehicle v, Player p, int now) {
         Location eye = p.getEyeLocation();
-        var hit = w.rayTrace(eye, eye.getDirection(), v.armReach() + 6, FluidCollisionMode.NEVER, true, .1, e -> service.of(e) != null && service.of(e) != v);
+        var hit = w.rayTrace(eye, eye.getDirection(), v.armReach() + 6, FluidCollisionMode.NEVER, true, .1, e -> !v.lifts() && service.of(e) != null && service.of(e) != v);
         Vehicle to = hit == null || hit.getHitEntity() == null ? null : service.of(hit.getHitEntity());
         Block b = to != null ? w.getBlockAt((int) Math.floor(to.x), (int) Math.floor(to.y + to.def.height()), (int) Math.floor(to.z)) : hit == null ? null : hit.getHitBlock();
         if (b == null || !service.digger().reaches(v, b)) {
@@ -186,7 +189,7 @@ public final class Arms {
     }
 
     /** Los que solo guardan: en un horno o en una máquina, cada casilla es para una cosa. */
-    private Container box(Block b) {
+    Container box(Block b) {
         return !service.isDevice(b) && b.getState(false) instanceof Container c && (c instanceof Chest || c instanceof Barrel || c instanceof ShulkerBox || c instanceof Hopper) ? c : null;
     }
 
@@ -207,7 +210,7 @@ public final class Arms {
     }
 
     /** Si ese jugador podría abrirlo con la mano: lo dicen el candado del juego y los plugins de protección. */
-    private static boolean opens(Player p, Container box) {
+    static boolean opens(Player p, Container box) {
         if (box.isLocked()) return false;
         PlayerInteractEvent e = new PlayerInteractEvent(p, Action.RIGHT_CLICK_BLOCK, null, box.getBlock(), BlockFace.UP, EquipmentSlot.HAND);
         return e.callEvent() && e.useInteractedBlock() != Event.Result.DENY;
@@ -232,10 +235,10 @@ public final class Arms {
 
     /** Lo que se lee con el brazo recogido. */
     static String idle(Vehicle v) {
-        return v.levers ? "levers" : v.load.isEmpty() ? "idle" : "loaded";
+        return v.levers ? "levers" : !v.load.isEmpty() ? "loaded" : v.carrying != null ? "carrying" : v.tow != null ? "towing" : "idle";
     }
 
-    private static void end(Vehicle v, int now, String why) {
+    static void end(Vehicle v, int now, String why) {
         v.bite = v.unload = false;
         v.unloadTo = null;
         v.aim = null;
@@ -243,7 +246,7 @@ public final class Arms {
         if (why != null) note(v, now, why);
     }
 
-    private static void note(Vehicle v, int now, String why) {
+    static void note(Vehicle v, int now, String why) {
         v.status = why;
         v.noteUntil = now + NOTE;
     }
