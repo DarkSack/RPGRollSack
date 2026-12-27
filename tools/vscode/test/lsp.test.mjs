@@ -73,6 +73,12 @@ const complete = async (file, text) => {
 };
 const ITEM = "items/src/main/resources/packs/zz/prueba.yml";
 
+test("con el servidor solo se comparan contenido, ajustes e idiomas", async () => {
+  const si = ["RPGRoll-Items/packs/a/b.yml", "RPGRoll-Items/config.yml", "RPGRoll-Ascension/lang/es.yml", "RPGRoll/config/database.yml"];
+  assert.deepEqual(await c.sendRequest("rpgroll/syncable", { paths: [...si, "RPGRoll-Ascension/playerdata/x.yml", "Otro/config.yml", "RPGRoll-Items/fabrica/packs/a/b.yml"] }), si);
+  assert.deepEqual(await c.sendRequest("rpgroll/syntax", { files: [{ path: si[0], text: "id: a\n" }, { path: si[1], text: "a: 1\nb: [1\nc: 2\n" }] }).then((l) => l.map((x) => x.path)), [si[1]]);
+});
+
 test("propone las claves del sitio y no las que ya están", async () => {
   const got = await complete(ITEM, "id: prueba\nmaterial: STONE\n|>");
   assert.ok(got.includes("rarity"), got.slice(0, 40).join());

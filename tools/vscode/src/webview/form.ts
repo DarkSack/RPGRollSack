@@ -50,7 +50,6 @@ function suggest(input: HTMLInputElement, path: Path, keys = false) {
 
 /** La clave del YAML, que es lo que sale en la documentación, y qué hace. */
 const name = (f: Field) => f.path.filter((p) => typeof p === "string").join(".") + (f.doc ? `\n${f.doc}` : "");
-const SECRET = /password|secret|token|auth-header-value|access-key/i;
 const color = (v: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v : "");
 function scalar(f: Field, inList: boolean): HTMLElement {
   const id = "f" + ++ids, wrap = el("div", { className: "f" }), box = el("div", { className: "c" });
@@ -73,7 +72,7 @@ function scalar(f: Field, inList: boolean): HTMLElement {
     paint = (n) => { if (!busy(t)) t.value = list ? (n.value as string[]).join("\n") : String(n.value ?? ""); fit(); };
     box.append(t);
   } else {
-    const i = el("input", { id, type: SECRET.test(String(f.path.at(-1))) ? "password" : "text", spellcheck: false, autocomplete: "off", inputMode: f.kind === "number" ? "decimal" : "text", placeholder: f.hint ?? "" });
+    const i = el("input", { id, type: f.secret ? "password" : "text", spellcheck: false, autocomplete: "off", inputMode: f.kind === "number" ? "decimal" : "text", placeholder: f.hint ?? "" });
     typed(i, () => change("set", f.path, i.value));
     if (f.suggest) suggest(i, f.path);
     const img = el("img", { className: "ico", alt: "" }), swatch = el("input", { type: "color", title: "Color" });

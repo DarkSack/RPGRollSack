@@ -18,3 +18,5 @@ export * from "./edit.js";
 export * from "./font.js";
 export * from "./preview.js";
 export * from "./form.js";
+export * as sync from "../shared/sync.js";
+export * as remote from "../shared/remote.js";

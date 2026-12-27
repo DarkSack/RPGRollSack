@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.5.0
+
+- «Servidor» en el panel: comparar por SSH, ver diferencias, subir con copia previa, recargar y deshacer. También descarga todo
+  el contenido.
+- Formulario para los idiomas, con el texto de muestra y lo que falta por traducir, y para los datos guardados.
+- Los campos del formulario tienen nombre en español, salvo los ids.
+- Arreglado: en las versiones 0.3.0 y 0.4.0 instaladas el formulario salía en blanco, porque al paquete le faltaba un archivo.
+- Se pueden quitar capas enteras de una estructura, y cambiar claves como `on:` y `off:`.
+
 ## 0.4.0
 
 - Formulario para todos los módulos: contenido, archivos con varias fichas y ajustes.

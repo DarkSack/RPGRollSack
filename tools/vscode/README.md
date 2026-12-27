@@ -21,7 +21,10 @@ como en el repositorio (`items/src/main/resources/packs/…`).
   los comentarios, el orden y las comillas se quedan como estaban, y se deshace con `Ctrl+Z`. Si el archivo lleva varias
   fichas, como los muebles, se abre la del cursor. Los ítems enseñan su tooltip, los mobs su nombre flotante y lo demás sus
   textos, dibujados con la letra del juego. Las armas y armaduras llevan además en el juego los datos de su material, que
-  aquí solo se avisan. Los idiomas (`lang/`) y los datos guardados no tienen formulario.
+  aquí solo se avisan. En los idiomas (`lang/`) enseña debajo el
+  mismo texto en español y lo que falta por traducir. Los datos guardados también se abren, pero el servidor los reescribe
+  mientras está encendido.
+- **Servidor**: compara tu contenido con el del servidor, súbelo con copia previa, recarga los plugins y deshaz. Ver abajo.
 - **Mazmorras sin colocar**: en un servidor, avisa si una mazmorra sigue con las coordenadas de ejemplo o si ocupa el
   mismo sitio que otra.
 - **Cambiar un id** (`F2`, o clic derecho en el panel): lo cambia en su archivo, en el nombre del archivo y en todo lo que lo
@@ -43,6 +46,23 @@ los nombres en español se leen del Minecraft que tengas instalado (1.21.4 o pos
 Mojang. Si no lo encuentra, pon la ruta del `.jar` en `rpgroll.minecraftJar`.
 
 Las cabezas (`skull-texture`) se bajan de `textures.minecraft.net`. Se desactiva con `rpgroll.downloadHeads`.
+
+## Conectar con el servidor
+
+En el panel de RPGRoll, «Servidor» › *Conectar con el servidor*. Son tres pasos: la dirección, la carpeta `plugins` (la busca
+sola) y la orden que manda comandos a la consola de Minecraft (`rcon-cli {command}`, por ejemplo). Entra con el `ssh` de tu
+equipo y tu clave: la extensión no pide ni guarda contraseñas. El servidor tiene que ser Linux.
+
+- **Comparar** dice qué has cambiado tú, qué ha cambiado en el servidor y qué ha cambiado en los dos sitios. Al pulsar un archivo se
+  ven las diferencias. Los datos guardados de los jugadores no entran nunca.
+- **Subir** pide confirmación, con la lista de archivos. No sube YAML con errores ni pisa lo que alguien haya cambiado desde que
+  comparaste. Si algo falla antes de colocar los archivos, el servidor se queda como estaba. Antes guarda una copia en
+  `rpgroll-copias` (se cambia en `rpgroll.server.backups`).
+- **Recargar** usa el comando de cada plugin y enseña lo que sale en la consola.
+- **Deshacer la última subida** devuelve lo que había, si nadie lo ha tocado después.
+- **Descargar todo el contenido** crea una copia de trabajo en una carpeta nueva. Los archivos con contraseñas se quedan en el
+  servidor.
+- No borra archivos del servidor: si quitas uno aquí, allí sigue.
 
 ## Ajustes
 

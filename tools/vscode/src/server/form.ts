@@ -1,10 +1,11 @@
 import YAML, { type Node, type Pair, type Scalar } from "yaml";
-import { constant, type SchemaStore, type SNode } from "./schema.js";
+import { constant, type ContentType, type SchemaStore, type SNode } from "./schema.js";
 import type { Analysis } from "./analysis.js";
 import type { ContentIndex } from "./index.js";
 import type { AssetKind, AssetRef } from "./assets.js";
-import type { Change, Path } from "./edit.js";
-import { LABELS } from "./labels.js";
+import { readPath, type Change, type Path } from "./edit.js";
+import { isSecretKey } from "../shared/secret.js";
+import { labelOf } from "./labels.js";
 import { keepCase } from "./diagnostics.js";
 import { assetOf, pickable } from "./hover.js";
 
@@ -19,6 +20,8 @@ export interface Field {
   /** Lo que usa el plugin si no se pone. */
   hint?: string;
   options?: string[];
+  /** Una contraseña o una clave: no se enseña. */
+  secret?: boolean;
   /** Tiene valores que sugerir. */
   suggest?: boolean;
   pick?: { kinds: AssetKind[]; refs: string[]; lower: boolean; prefix: boolean };
@@ -56,13 +59,24 @@ const FIRST = ["display-name", "name", "title", "description", "lore", "icon", "
 const LONG = /^(lore|description|lines)$/;
 const HIDDEN = ["id", "translations"];
 
+/** Los idiomas y los datos guardados no tienen esquema: el formulario sale de lo que hay en el archivo, y en los idiomas también de `other`, el mismo archivo en otro idioma. */
+export function openType(module: string, label: string, other?: unknown): ContentType {
+  const node = (v: unknown): SNode => (v && typeof v === "object" ? Array.isArray(v) ? { t: ["list"], doc: v.join("\n") } : { p: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, node(x)])), t: ["object"] } : { t: ["string"], doc: String(v ?? "") });
+  return { module, folder: "", label, single: 1, req: [], schema: other && typeof other === "object" ? node(other) : {} };
+}
+
 export class FormBuilder {
+  /** En los idiomas y los datos guardados, cada clave con su nombre. */
+  private raw = false;
+  private license = false;
   constructor(private readonly store: SchemaStore, private readonly index: ContentIndex) {}
 
   /** `extra`: claves sin poner que el usuario ha abierto para rellenarlas. */
   build(a: Analysis, extra: Set<string>): Section[] {
     const root = a.doc.contents as Node | null, schema = a.type!.schema, used = new Set<string>(HIDDEN);
-    const layout = LAYOUT[a.where!.type!];
+    this.raw = !a.where!.type;
+    this.license = a.where!.rest === "license.yml";
+    const layout = LAYOUT[a.where!.type ?? ""];
     if (!layout) return this.auto(a, root, schema, extra);
     const out: Section[] = layout.map(([title, keys]) => ({
       title, fields: keys.filter((k) => schema.p?.[k]).map((k) => { used.add(k); return this.field(schema.p![k], valueOf(root, k), [k], k, extra); }),
@@ -99,7 +113,7 @@ export class FormBuilder {
     fields.forEach((f, i) => { if (names.indexOf(f.label) !== names.lastIndexOf(f.label)) f.label += ` (${keys[i]})`; });
     return {
       fields,
-      add: Object.keys(props).filter((k) => !keys.includes(k) && !skip.has(k)).map((k) => ({ key: k, label: LABELS[k] ?? k, doc: props[k].doc })),
+      add: Object.keys(props).filter((k) => !keys.includes(k) && !skip.has(k)).map((k) => ({ key: k, label: this.raw ? k : labelOf(k), doc: props[k].doc })),
     };
   }
 
@@ -120,18 +134,18 @@ export class FormBuilder {
     }
     const v = YAML.isScalar(node) ? node.value : undefined, raw = written(node);
     const hint = s?.d ?? (s?.min !== undefined && s.max !== undefined ? `de ${s.min} a ${s.max}` : undefined);
-    if (t[0] === "boolean" && (v == null || typeof v === "boolean")) return { ...base, kind: "bool", value: (v as boolean | null) ?? undefined, hint: s?.d };
+    if (t[0] === "boolean" && (v == null || typeof v === "boolean") || !t.length && typeof v === "boolean") return { ...base, kind: "bool", value: (v as boolean | null) ?? undefined, hint: s?.d };
     const closed = s && !s.mixed && !s.r ? [...this.store.enumValues(s), ...(s.v ?? []).flatMap((n) => this.store.data.vanilla[n] ?? [])] : [];
     if (closed.length && closed.length <= 40 && (raw === undefined || closed.includes(constant(raw)))) return { ...base, kind: "select", value: raw && constant(raw), options: closed, hint: s?.d };
     // Un texto en bloque: el último salto lo pone YAML, no quien escribe.
     if (raw?.includes("\n") || YAML.isScalar(node) && /^BLOCK_/.test(node.type ?? "")) return { ...base, kind: "area", value: (raw ?? "").replace(/\n$/, "") };
-    const f: Field = { ...base, kind: /int|number/.test(t[0] ?? "") && (raw === undefined || !Number.isNaN(Number(raw))) ? "number" : "text", value: raw, hint, suggest: suggests(s), ref: assetOf(this.store, s, v) };
+    const f: Field = { ...base, kind: /int|number/.test(t[0] ?? "") && (raw === undefined || !Number.isNaN(Number(raw))) ? "number" : "text", value: raw, hint, secret: this.license || isSecretKey(key) || undefined, suggest: suggests(s), ref: assetOf(this.store, s, v) };
     if (s && pickable(s)) f.pick = { kinds: s.m ? [s.m] : s.v?.includes("Material") ? ["material"] : [], refs: s.r ?? [], lower: /^[a-z]/.test(raw ?? ""), prefix: !!raw?.startsWith("minecraft:") };
     return f;
   }
 
   /** En stats, el nombre que se lee en el tooltip. */
-  private label(path: Path, key: string) { return (/(^|-)(stats|attributes)$/.test(String(path.at(-2))) ? this.store.data.tooltip.stats[key] : undefined) ?? LABELS[key] ?? key; }
+  private label(path: Path, key: string) { return this.raw ? key : (/(^|-)(stats|attributes)$/.test(String(path.at(-2))) ? this.store.data.tooltip.stats[key] : undefined) ?? labelOf(key); }
 
   /** El esquema de un punto del archivo, según lo que ya hay escrito. */
   at(a: Analysis, path: Path): SNode | undefined {
@@ -166,7 +180,7 @@ export class FormBuilder {
       return v === old ? null : { ...c, value: v };
     }
     // «1.0» y «1» son lo mismo: sin cambios, se queda como estaba escrito.
-    if (typeof c.value === "string" && c.value === written(at)) return null;
+    if (typeof c.value === "string" && c.value === written(at) || typeof c.value === "boolean" && c.value === old) return null;
     if (c.value === "" && !item) return old === undefined ? null : { op: "remove", path: c.path };
     return { ...c, value: this.coerce(s, c.value, old) };
   }
@@ -188,7 +202,7 @@ export class FormBuilder {
 }
 
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-const jsAt = (a: Analysis, path: Path): unknown => path.reduce((v: any, k) => (v == null ? undefined : v[k]), a.doc.toJS());
+const jsAt = (a: Analysis, path: Path): unknown => readPath(a.doc.contents, path).reduce((v: any, k) => (v == null ? undefined : v[k]), a.doc.toJS());
 /** Un valor tal como está escrito, sin las comillas. */
 const written = (n: Node | null | undefined) => (!YAML.isScalar(n) || n.value == null ? undefined : typeof n.value === "string" ? n.value : String(n.source ?? n.value));
 const suggests = (s?: SNode) => !!(s?.e || s?.v || s?.r || s?.s?.length);

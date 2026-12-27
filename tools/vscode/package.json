@@ -2,7 +2,7 @@
   "name": "rpgroll-yaml",
   "displayName": "RPGRoll YAML",
   "description": "Autocompletado, validación, colores, formato y asistentes para el contenido YAML de RPGRoll y todos sus módulos.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "darksack",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
@@ -282,6 +282,39 @@
           "type": "boolean",
           "default": true,
           "description": "Bajar de textures.minecraft.net la textura de las cabezas (skull-texture) para poder enseñarlas."
+        },
+        "rpgroll.server.host": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Servidor al que se conecta por SSH, con tu clave: `usuario@servidor` o un nombre de `~/.ssh/config`. Se rellena con «RPGRoll: Conectar con el servidor…»."
+        },
+        "rpgroll.server.plugins": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Ruta completa de la carpeta `plugins` en el servidor."
+        },
+        "rpgroll.server.console": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Orden del servidor que manda un comando a la consola de Minecraft, para recargar. Lleva `{command}`, por ejemplo `rcon-cli {command}`. Vacío: se sube sin recargar."
+        },
+        "rpgroll.server.backups": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Carpeta del servidor donde se guarda la copia de antes de cada subida. Vacío: `rpgroll-copias`, en la carpeta del usuario."
+        },
+        "rpgroll.server.sshArgs": {
+          "type": "array",
+          "default": [],
+          "scope": "application",
+          "markdownDescription": "Opciones de más para `ssh`, por ejemplo `[\"-p\", \"2222\"]`.",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -355,6 +388,60 @@
         "title": "Cambiar id…",
         "category": "RPGRoll",
         "icon": "$(edit)"
+      },
+      {
+        "command": "rpgroll.serverSetup",
+        "title": "Conectar con el servidor…",
+        "category": "RPGRoll",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "rpgroll.serverCompare",
+        "title": "Comparar con el servidor",
+        "category": "RPGRoll",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "rpgroll.serverUpload",
+        "title": "Subir al servidor…",
+        "category": "RPGRoll",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "rpgroll.serverDownload",
+        "title": "Bajar del servidor…",
+        "category": "RPGRoll",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "rpgroll.serverDownloadAll",
+        "title": "Descargar todo el contenido del servidor…",
+        "category": "RPGRoll"
+      },
+      {
+        "command": "rpgroll.serverReload",
+        "title": "Recargar plugins en el servidor…",
+        "category": "RPGRoll"
+      },
+      {
+        "command": "rpgroll.serverUndo",
+        "title": "Deshacer la última subida…",
+        "category": "RPGRoll"
+      },
+      {
+        "command": "rpgroll.serverDiff",
+        "title": "Comparar",
+        "category": "RPGRoll"
+      },
+      {
+        "command": "rpgroll.serverDiffFile",
+        "title": "Comparar este archivo con el del servidor",
+        "category": "RPGRoll"
+      },
+      {
+        "command": "rpgroll.serverUploadFile",
+        "title": "Subir este archivo al servidor…",
+        "category": "RPGRoll"
       }
     ],
     "keybindings": [
@@ -379,6 +466,11 @@
         {
           "id": "rpgroll.content",
           "name": "Contenido"
+        },
+        {
+          "id": "rpgroll.server",
+          "name": "Servidor",
+          "visibility": "collapsed"
         }
       ]
     },
@@ -386,6 +478,16 @@
       {
         "view": "rpgroll.content",
         "contents": "Abre la carpeta plugins de tu servidor, o la de un módulo de RPGRoll, para ver aquí su contenido.\n[Abrir carpeta](command:vscode.openFolder)\n[Nuevo contenido](command:rpgroll.new)"
+      },
+      {
+        "view": "rpgroll.server",
+        "when": "rpgroll.server == none",
+        "contents": "Compara tu contenido con el del servidor, súbelo con copia previa y recarga los plugins.\n[Conectar con el servidor](command:rpgroll.serverSetup)"
+      },
+      {
+        "view": "rpgroll.server",
+        "when": "rpgroll.server == ready",
+        "contents": "[Comparar con el servidor](command:rpgroll.serverCompare)\n[Descargar todo el contenido](command:rpgroll.serverDownloadAll)"
       }
     ],
     "menus": {
@@ -414,6 +516,36 @@
           "command": "rpgroll.orphans",
           "when": "view == rpgroll.content",
           "group": "1_revisar@1"
+        },
+        {
+          "command": "rpgroll.serverCompare",
+          "when": "view == rpgroll.server && rpgroll.server != none",
+          "group": "navigation@1"
+        },
+        {
+          "command": "rpgroll.serverUpload",
+          "when": "view == rpgroll.server && rpgroll.server == compared",
+          "group": "navigation@2"
+        },
+        {
+          "command": "rpgroll.serverReload",
+          "when": "view == rpgroll.server && rpgroll.server != none",
+          "group": "1_servidor@1"
+        },
+        {
+          "command": "rpgroll.serverUndo",
+          "when": "view == rpgroll.server && rpgroll.server != none",
+          "group": "1_servidor@2"
+        },
+        {
+          "command": "rpgroll.serverDownloadAll",
+          "when": "view == rpgroll.server && rpgroll.server != none",
+          "group": "2_servidor@1"
+        },
+        {
+          "command": "rpgroll.serverSetup",
+          "when": "view == rpgroll.server",
+          "group": "2_servidor@2"
         }
       ],
       "view/item/context": [
@@ -441,6 +573,26 @@
           "command": "rpgroll.rename",
           "when": "view == rpgroll.content && viewItem == item",
           "group": "1_editar@1"
+        },
+        {
+          "command": "rpgroll.serverDownload",
+          "when": "view == rpgroll.server && viewItem =~ / down/",
+          "group": "inline@1"
+        },
+        {
+          "command": "rpgroll.serverDownload",
+          "when": "view == rpgroll.server && viewItem =~ / down/",
+          "group": "1_servidor@1"
+        },
+        {
+          "command": "rpgroll.serverUpload",
+          "when": "view == rpgroll.server && viewItem =~ / up/",
+          "group": "inline@2"
+        },
+        {
+          "command": "rpgroll.serverUpload",
+          "when": "view == rpgroll.server && viewItem =~ / up/",
+          "group": "1_servidor@2"
         }
       ],
       "editor/context": [
@@ -458,6 +610,16 @@
           "command": "rpgroll.reference",
           "when": "editorLangId == rpgroll",
           "group": "navigation@9"
+        },
+        {
+          "command": "rpgroll.serverDiffFile",
+          "when": "editorLangId == rpgroll && rpgroll.server != none",
+          "group": "2_servidor@1"
+        },
+        {
+          "command": "rpgroll.serverUploadFile",
+          "when": "editorLangId == rpgroll && rpgroll.server != none",
+          "group": "2_servidor@2"
         }
       ],
       "editor/title": [
@@ -496,6 +658,26 @@
         {
           "command": "rpgroll.form",
           "when": "rpgroll.form"
+        },
+        {
+          "command": "rpgroll.serverUpload",
+          "when": "false"
+        },
+        {
+          "command": "rpgroll.serverDownload",
+          "when": "false"
+        },
+        {
+          "command": "rpgroll.serverDiff",
+          "when": "false"
+        },
+        {
+          "command": "rpgroll.serverDiffFile",
+          "when": "editorLangId == rpgroll"
+        },
+        {
+          "command": "rpgroll.serverUploadFile",
+          "when": "editorLangId == rpgroll"
         }
       ]
     }

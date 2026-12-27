@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { LanguageClient, TransportKind } from "vscode-languageclient/node";
 import { openPicker, type AssetRef } from "./picker.js";
 import { openForm } from "./form.js";
+import { serverView } from "./server.js";
 
 export interface TypeInfo { id: string; label: string; folder: string; module: string; plugin: string; keyed: boolean; reference: boolean; count: number; roots: string[] }
 interface ItemInfo { id: string; name?: string; file: string; line: number; icon: string | null }
@@ -133,9 +134,9 @@ export async function activate(context: vscode.ExtensionContext) {
     if (!uri) return;
     // El YAML a la izquierda y el formulario a su lado.
     if (n instanceof Node && n.item || vscode.window.activeTextEditor?.document.uri.toString() !== uri.toString()) await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), { viewColumn: vscode.ViewColumn.One, selection: n instanceof Node && n.item ? new vscode.Range(n.item.line, 0, n.item.line, 0) : undefined });
-    const d = await client.sendRequest<{ type: string | null } | null>("rpgroll/detect", { uri: uri.toString() });
-    if (d?.type) openForm(context, client, uri);
-    else vscode.window.showInformationMessage("Este archivo no tiene formulario: los idiomas y los datos guardados se cambian en el YAML.");
+    const d = await client.sendRequest<object | null>("rpgroll/detect", { uri: uri.toString() });
+    if (d) openForm(context, client, uri);
+    else vscode.window.showInformationMessage("Este archivo no es de RPGRoll.");
   });
   cmd("format", () => vscode.commands.executeCommand("editor.action.formatDocument"));
 
@@ -274,13 +275,15 @@ export async function activate(context: vscode.ExtensionContext) {
     return sub ? path.join(root, sub) : undefined;
   }
 
+  serverView(context, client);
+
   const status = vscode.window.createStatusBarItem("rpgroll.type", vscode.StatusBarAlignment.Right, 90);
   sub(status);
   const showStatus = async (ed = vscode.window.activeTextEditor) => {
     const ours = ed?.document.languageId === LANG;
     if (!ours) { status.hide(); vscode.commands.executeCommand("setContext", "rpgroll.form", false); return; }
     const d = await client.sendRequest<{ type: string | null; module: string } | null>("rpgroll/detect", { uri: ed.document.uri.toString() });
-    vscode.commands.executeCommand("setContext", "rpgroll.form", !!d?.type);
+    vscode.commands.executeCommand("setContext", "rpgroll.form", !!d);
     status.text = `$(book) ${d?.type ?? d?.module ?? "RPGRoll"}`;
     status.tooltip = "Tipo de contenido de RPGRoll. Pulsa para ver el ejemplo completo.";
     status.command = "rpgroll.reference";

@@ -1,4 +1,4 @@
-// El formulario no puede estropear un archivo: se prueba con cada archivo de verdad, de todos los módulos.
+// El formulario no puede estropear un archivo: se prueba con cada archivo de verdad, de todos los módulos, con sus idiomas y sus datos guardados.
 // RPGROLL_EXTRA=carpeta añade más archivos y RPGROLL_STEP=1 prueba todos los valores, no una muestra.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,14 +8,14 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import YAML from "yaml";
 import { yamlOptions } from "../src/server/yamlOptions.mjs";
-import { analyse, applyChange, AssetStore, CannotEdit, ContentIndex, detect, FormBuilder, minimal, Previewer, SchemaStore } from "../dist/core.mjs";
+import { analyse, applyChange, AssetStore, CannotEdit, ContentIndex, detect, FormBuilder, minimal, openType, Previewer, readPath, SchemaStore } from "../dist/core.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..").replaceAll("\\", "/");
 const store = SchemaStore.load(new URL("../data/schema.json", import.meta.url)), seen = new Set();
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 const files = [...execFileSync("git", ["-C", repo, "ls-files", "*.yml"], { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter((f) => /src\/main\/resources|^packs\//.test(f)).map((f) => `${repo}/${f}`),
   ...(process.env.RPGROLL_EXTRA ? walk(process.env.RPGROLL_EXTRA).filter((f) => f.endsWith(".yml")) : [])]
-  .map((f) => [f, fs.readFileSync(f, "utf8")]).filter(([f, t]) => detect(store, f, t)?.type && !seen.has(t) && seen.add(t));
+  .map((f) => [f, fs.readFileSync(f, "utf8")]).filter(([f, t]) => !/\/plugin\.yml$/.test(f) && detect(store, f, t) && !seen.has(t) && seen.add(t));
 const step = Number(process.env.RPGROLL_STEP ?? 97); // 1: todos los valores
 const [part, parts] = (process.env.RPGROLL_PART ?? "0/1").split("/").map(Number);
 
@@ -47,7 +47,8 @@ test(`cambia, añade y quita sin tocar nada más (${files.length} archivos)`, ()
       } else if (node) ops.push(["set", { op: "set", path: p, value: node.type === "BLOCK_LITERAL" ? `${node.value.replace(/\n$/, "")} y más${node.value.endsWith("\n") ? "\n" : ""}` : typeof node.value === "number" ? 41.5 : typeof node.value === "boolean" ? !node.value : `&aOtro "valor" ${node.value}` }]);
     };
     visit(YAML.parseDocument(text, yamlOptions).contents, []);
-    const some = ops.filter((_, i) => i % step === num % step);
+    // Los idiomas y los datos son largos y todos iguales por dentro: una muestra más pequeña.
+    const every = detect(store, file, text).type ? step : Math.max(step * 8, text.length >> 5), some = ops.filter((_, i) => i % every === num % every);
     for (const [kind, op] of some) {
       let out;
       const where = `${path.basename(file)} ${kind} ${op.path.join(".")}`;
@@ -65,7 +66,7 @@ test(`cambia, añade y quita sin tocar nada más (${files.length} archivos)`, ()
       } else if (kind === "add") {
         // «clave: []» pasa a «clave:» con lo nuevo debajo.
         assert.ok(isSub(a.map(bare), b.map(bare)) || a.length === b.length && a.filter((l, i) => l !== b[i]).length === 1, `${where}: cambia lo que había\n${out}`);
-      } else if (kind === "remove") assert.ok(b.length < a.length ? a.length - b.length < 400 : a.filter((l, i) => l !== b[i]).length <= 1, where);
+      } else if (kind === "remove") assert.ok(b.length < a.length || a.filter((l, i) => l !== b[i]).length <= 1, where);
       if (kind !== "remove") assert.equal(comments(out), comments(text), `${where}: pierde comentarios`);
       const m = minimal(text, out);
       assert.equal(text.slice(0, m.start) + m.text + text.slice(m.end), out, where);
@@ -88,7 +89,14 @@ test("casos sueltos", () => {
   ok("id: a\n\n# lo de abajo\nz: 1\n", { op: "set", path: ["name"], value: "b" }, "id: a\nname: b\n\n# lo de abajo\nz: 1\n", ["id", "name", "z"]);
   ok("s:\n  d: 1\nz: 1\n", { op: "remove", path: ["s", "d"] }, "z: 1\n");
   ok("l:\n  - a: 1\n    b: 2\n", { op: "remove", path: ["l", 0, "a"] }, "l:\n  - b: 2\n");
+  const nested = "l:\n  - # y=0\n    - \"##\"\n    - \"#.\"\n  - # y=1\n    - \"..\"\nz: 1\n";
+  ok(nested, { op: "remove", path: ["l", 0] }, "l:\n  - # y=1\n    - \"..\"\nz: 1\n");
+  ok(nested, { op: "remove", path: ["l", 1] }, "l:\n  - # y=0\n    - \"##\"\n    - \"#.\"\nz: 1\n");
+  ok("l:\n  - - a\n    - b\n  - - c\n", { op: "remove", path: ["l", 0, 0] }, "l:\n  - - b\n  - - c\n");
+  ok("l:\n  - - a\n    - b\n  - - c\n", { op: "remove", path: ["l", 0] }, "l:\n  - - c\n");
   ok("l: [a, b, c]\n", { op: "remove", path: ["l", 2] }, "l: [a, b]\n");
+  ok("c:\n  on: a\n", { op: "set", path: ["c", "on"], value: "b" }, "c:\n  on: b\n");
+  ok("c:\n  on: [a]\n  z: 1\n", { op: "lines", path: ["c", "on"], value: ["a", "b"] }, "c:\n  on: [a, b]\n  z: 1\n");
   ok("", { op: "set", path: ["a", "b"], value: 1 }, "a:\n  b: 1\n");
   assert.throws(() => applyChange("a: &x 1\nb: *x\n", { op: "set", path: ["b"], value: 2 }), CannotEdit);
   assert.throws(() => applyChange("a: [1\n", { op: "set", path: ["b"], value: 2 }), CannotEdit);
@@ -97,12 +105,15 @@ test("casos sueltos", () => {
 test("el formulario enseña todo lo que hay en cada archivo", () => {
   const index = new ContentIndex(store), forms = new FormBuilder(store, index);
   const assets = new AssetStore(), look = new Previewer(store, index, assets, () => null);
-  let n = 0;
+  let n = 0, leaf = 0;
   files.forEach(([file, text], num) => {
     const a = analyse(store, file, text);
     if (num % parts !== part || a.doc.errors.length) return;
     n++;
-    const seen = new Map(), visit = (f) => { assert.ok(!seen.has(JSON.stringify(f.path)), `${file}: ${f.path} repetido`); seen.set(JSON.stringify(f.path), f); f.fields?.forEach(visit); };
+    // Los idiomas, con el español de muestra; los datos guardados, sin nada.
+    const es = path.join(path.dirname(file), "es.yml");
+    a.type ??= openType(a.where.module, "", /^lang\//.test(a.where.rest) && fs.existsSync(es) ? YAML.parse(fs.readFileSync(es, "utf8"), yamlOptions) : undefined);
+    const seen = new Map(), visit = (f) => { const k = JSON.stringify(readPath(a.doc.contents, f.path)); assert.ok(!seen.has(k), `${file}: ${f.path} repetido`); seen.set(k, f); f.fields?.forEach(visit); };
     forms.build(a, new Set()).forEach((s) => s.fields.forEach(visit));
     const js = a.doc.toJS(), check = (v, p) => {
       if (!a.type.keyed && !a.type.single && ["id", "translations"].includes(p[0])) return;
@@ -115,8 +126,8 @@ test("el formulario enseña todo lo que hay en cada archivo", () => {
       else if (f && f.kind !== "select" && v !== null && f.kind !== "group" && f.kind !== "list") {
         assert.equal(typeof v === "string" || typeof v === "boolean" ? f.value : Number(f.value), v, `${file}: ${p}`);
         // Escribir lo mismo que ya hay no puede cambiar nada.
-        const c = forms.prepare(a, { op: "set", path: p, value: f.value });
-        if (num % 7 === 0 && c) assert.equal(applyChange(text, c), text, `${file}: ${p} no vuelve igual`);
+        const c = num % 7 === 0 && (a.where.type || leaf++ % 40 === 0) && forms.prepare(a, { op: "set", path: p, value: f.value });
+        if (c) assert.equal(applyChange(text, c), text, `${file}: ${p} no vuelve igual`);
       }
     };
     check(js, []);
@@ -125,6 +136,14 @@ test("el formulario enseña todo lo que hay en cada archivo", () => {
     assert.ok(!l.lines.flat().some((r) => /undefined|NaN|\[object/.test(r.text)), `${file}: ${JSON.stringify(l.lines)}`);
   });
   assert.ok(n > 1000 / parts, `solo ${n} archivos`);
+});
+
+test("en un idioma se ve el texto de muestra y lo que falta por traducir", () => {
+  const a = analyse(store, "/plugins/RPGRoll-Items/lang/en.yml", "general:\n  hi: Hello\n"), forms = new FormBuilder(store, new ContentIndex(store));
+  a.type = openType("items", "", { general: { hi: "Hola", name: "Nombre" }, bye: "Adiós" });
+  const s = forms.build(a, new Set()), all = s.flatMap((x) => x.fields), g = all.find((f) => f.label === "general");
+  assert.deepEqual(g.fields.map((f) => [f.label, f.doc, f.set]), [["hi", "Hola", true], ["name", "Nombre", false]]);
+  assert.equal([...s.at(-1).add, ...all].some((f) => (f.key ?? f.label) === "bye"), true);
 });
 
 test("lo escrito en el formulario llega con su tipo", () => {

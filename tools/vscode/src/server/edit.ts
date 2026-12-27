@@ -18,6 +18,15 @@ const fail = (): never => { throw new CannotEdit("Esto no se puede cambiar desde
 const parse = (text: string) => YAML.parseDocument(text, yamlOptions as never) as Document.Parsed;
 const keyOf = (p: Pair) => String((p.key as Scalar)?.value ?? p.key);
 type Coll = YAMLMap | YAMLSeq;
+/** «on:» sin comillas es la clave true: el camino, con las claves como se leen y no como están escritas. */
+export function readPath(root: unknown, path: Path): Path {
+  let n: any = root;
+  return path.map((k) => {
+    if (YAML.isMap(n) && !n.items.some((p) => keyOf(p) === k)) k = keyOf(n.items.find((p) => (p.key as Scalar)?.source === k) ?? { key: { value: k } } as never);
+    n = child(n, k);
+    return k;
+  });
+}
 
 /**
  * Aplica un cambio al texto y conserva comentarios, orden, comillas y saltos de línea de todo lo demás.
@@ -27,6 +36,7 @@ export function applyChange(text: string, c: Change, order?: string[]): string {
   if (c.op === "lines") return setLines(text, c.path, c.value, order);
   const doc = parse(text);
   if (doc.errors.length) throw new CannotEdit("El YAML tiene un error: corrígelo antes de usar el formulario.");
+  c = { ...c, path: readPath(doc.contents, c.path) };
   const want = expected(doc.toJS(), c);
   const out = c.op === "set" ? set(text, doc, c.path, c.value, order) : c.op === "remove" ? remove(text, doc, c.path) : rename(text, doc, c.path, c.to);
   const again = parse(out);
@@ -179,12 +189,21 @@ function remove(text: string, doc: Document.Parsed, path: Path): string {
   up = chain.at(-1);
   const items = (holder as Coll).items as any[], n = YAML.isSeq(holder) ? k as number : items.indexOf(pairOf(holder, k));
   const it = items[n] ?? fail();
-  const a = YAML.isPair(it) ? start(it.key) : start(it), b = YAML.isPair(it) ? pairEnd(text, it) : end(text, it);
+  // En una lista en bloque, desde el guion: lo de dentro puede empezar varias líneas más abajo.
+  const dash = (i: number): number => {
+    if (!i) return start(holder);
+    const m = text.slice(end(text, items[i - 1])).match(new RegExp(`\\n {${column(text, start(holder))}}-(?=\\s)`));
+    return m ? end(text, items[i - 1]) + m.index! + m[0].length - 1 : fail();
+  };
+  const seq = YAML.isSeq(holder) && !holder.flow;
+  const a = YAML.isPair(it) ? start(it.key) : seq ? dash(n) : start(it), b = YAML.isPair(it) ? pairEnd(text, it) : end(text, it);
   const next = items[n + 1], at = (x: any) => (YAML.isPair(x) ? start(x.key) : start(x)), stop = (x: any) => (YAML.isPair(x) ? pairEnd(text, x) : end(text, x));
   if (items.length === 1 && (up || (holder as Coll).flow)) return cut(text, start(holder), Math.max(b, (holder as Coll).flow ? end(text, holder) : b), YAML.isSeq(holder) ? "[]" : "{}");
   if ((holder as Coll).flow) return next ? cut(text, a, at(next)) : cut(text, stop(items[n - 1]), b);
   // Primera clave de «- clave: valor»: la siguiente sube a su sitio.
   if (YAML.isMap(holder) && text.slice(lineStart(text, a), a).trim()) return next ? cut(text, a, at(next)) : fail();
+  // Lo mismo con el primero de una lista que empieza detrás de otro guion.
+  if (seq && text.slice(lineStart(text, a), a).trim()) return next ? cut(text, a, dash(n + 1)) : fail();
   let e = text.indexOf("\n", b);
   e = e < 0 ? text.length : e + 1;
   return cut(text, lineStart(text, a), e);
@@ -198,7 +217,9 @@ function rename(text: string, doc: Document.Parsed, path: Path, to: string): str
 }
 
 function setLines(text: string, path: Path, want: string[], order?: string[]): string {
-  const cur = parse(text).getIn(path) as any;
+  const tree = parse(text);
+  path = readPath(tree.contents, path);
+  const cur = tree.getIn(path) as any;
   const old: string[] = YAML.isSeq(cur) ? cur.items.map((i: any) => String(i?.value ?? "")) : [];
   if (cur != null && !YAML.isSeq(cur) && !(YAML.isScalar(cur) && cur.value === null)) fail();
   let a = 0, z = 0;

@@ -4,11 +4,12 @@ import {
 } from "vscode-languageserver/node";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import YAML from "yaml";
+import { yamlOptions } from "./yamlOptions.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  analyse, applyChange, assetOf, assetOfFile, AssetStore, badId, bare, complete, ContentIndex, contextAt, detect, diagnose, encodePng, entryAt, fillExample, findUses, Font, format, FormBuilder, hover, locate, minimal, orphans, pickable, Previewer, rename,
+  analyse, applyChange, assetOf, assetOfFile, AssetStore, badId, bare, complete, ContentIndex, contextAt, detect, diagnose, encodePng, entryAt, fillExample, findUses, Font, format, FormBuilder, hover, locate, minimal, openType, orphans, pickable, Previewer, rename,
   SchemaStore, spans, TOKEN_TYPES, tokens, type Analysis, type AssetRef, type Change, type Field, type Item, type Path, type Problem, type SNode,
 } from "./core.js";
 
@@ -487,12 +488,24 @@ const previewer = new Previewer(store, index, assets, (file) => { const r = read
 let font: { jar: string; font: Font | null } | undefined;
 const inline = (t: Parameters<typeof encodePng>[0]) => ({ src: "data:image/png;base64," + encodePng(t).toString("base64"), width: t.width, height: t.height });
 
+/** Lo mismo que get(), pero con un esquema también para los idiomas y los datos guardados. */
+function forForm(doc: TextDocument): Analysis {
+  const a = get(doc);
+  if (a.type || !a.where) return a;
+  const { module, rest } = a.where, plugin = store.data.modules[module].plugin, lang = rest.match(/^lang\/([^/]+)\.ya?ml$/i)?.[1];
+  if (!lang) return { ...a, type: openType(module, `Datos guardados de ${plugin}`) };
+  // De muestra, el mismo texto en español; y para el español, en inglés.
+  const r = readFile(path.join(path.dirname(toPath(doc.uri)), lang === "es" ? "en.yml" : "es.yml")), text = typeof r === "string" ? r : r?.text;
+  const other = text ? YAML.parseDocument(text, yamlOptions as never) : undefined;
+  return { ...a, type: openType(module, `Textos de ${plugin} (${lang})`, other?.errors.length ? undefined : other?.toJS()) };
+}
+
 /** Todo lo que pinta el formulario: secciones con sus campos, y cómo se verá en el juego. */
 connection.onRequest("rpgroll/form", async (p: { uri: string; extra: string[]; line?: number; at?: string }): Promise<object | null> => {
   await ready;
   const doc = docs.get(p.uri);
   if (!doc) return null;
-  const a = get(doc), version = doc.version;
+  const a = forForm(doc), version = doc.version;
   if (!a.type) return { version, sections: null };
   const bad = a.doc.errors[0];
   if (bad) return { version, error: `El YAML tiene un error en la línea ${a.lines.linePos(bad.pos[0]).line}. Corrígelo para seguir con el formulario.` };
@@ -507,9 +520,9 @@ connection.onRequest("rpgroll/form", async (p: { uri: string; extra: string[]; l
   const look = mob ? previewer.mob(js) : type === "items/packs" ? previewer.item(js) : a.type.single ? { lines: [], notes: [] } : previewer.any(at === undefined ? js : js[at] ?? {}), f = font.font;
   const own = at === undefined ? undefined : index.list(type, file).find((i) => i.id === at), ref = a.type.single ? null : at === undefined ? assetOfFile(a.text) : own ? lookOf(own) : null;
   return {
-    version, id: at ?? (a.type.single ? path.posix.basename(file) : String(js.id ?? path.posix.basename(file).replace(/\.ya?ml$/i, ""))), at, label: a.type.single ? `Ajustes de ${store.data.modules[a.type.module].plugin}` : a.type.label, sections,
+    version, id: at ?? (a.type.single ? path.posix.basename(file) : String(js.id ?? path.posix.basename(file).replace(/\.ya?ml$/i, ""))), at, label: !a.where!.type ? a.type.label : a.type.single ? `Ajustes de ${store.data.modules[a.type.module].plugin}` : a.type.label, sections,
     preview: {
-      ref, icon: ref && await assets.icon(ref, 160), lines: look.lines, notes: look.notes, mob,
+      ref, icon: ref && await assets.icon(ref, 160), lines: look.lines, notes: a.where!.type || /^lang\//.test(a.where!.rest) ? look.notes : ["El servidor reescribe estos datos mientras está encendido: cámbialos con él apagado."], mob,
       images: !f || !look.lines.length ? [] : mob ? look.lines.map((l) => inline(f.tag(l))) : [inline(f.tooltip(look.lines))],
     },
   };
@@ -517,7 +530,7 @@ connection.onRequest("rpgroll/form", async (p: { uri: string; extra: string[]; l
 connection.onRequest("rpgroll/formChange", (p: { uri: string; change: Change }): object | null => {
   const doc = docs.get(p.uri);
   if (!doc) return null;
-  const a = get(doc), text = doc.getText();
+  const a = forForm(doc), text = doc.getText();
   try {
     const c = forms.prepare(a, p.change);
     const out = c ? applyChange(text, c, c.path.length === 1 ? Object.keys(a.type?.schema.p ?? {}) : undefined) : text, m = minimal(text, out);
@@ -526,7 +539,7 @@ connection.onRequest("rpgroll/formChange", (p: { uri: string; change: Change }):
 });
 connection.onRequest("rpgroll/formOptions", (p: { uri: string; path: Path; keys: boolean }) => {
   const doc = docs.get(p.uri);
-  return doc ? forms.options(get(doc), p.path, p.keys) : [];
+  return doc ? forms.options(forForm(doc), p.path, p.keys) : [];
 });
 
 connection.onRequest("rpgroll/types", async () => {
@@ -567,6 +580,17 @@ connection.onRequest("rpgroll/validateAll", async () => {
   }
   return out;
 });
+
+/** De estas rutas del servidor (Plugin/carpeta/archivo.yml), las que son contenido, ajustes o idiomas. Los datos guardados no se tocan. */
+connection.onRequest("rpgroll/syncable", (p: { paths: string[] }) => p.paths.filter((f) => {
+  const w = detect(store, `/plugins/${f}`);
+  return !!w && !w.rest.startsWith("fabrica/") && (w.type !== null || /^lang\/[^/]+$/.test(w.rest));
+}));
+/** El primer error de YAML de cada archivo. */
+connection.onRequest("rpgroll/syntax", (p: { files: { path: string; text: string }[] }) => p.files.flatMap(({ path: f, text }) => {
+  const a = analyse(store, `/plugins/${f}`, text), e = a.doc.errors[0];
+  return e ? [{ path: f, line: a.lines.linePos(e.pos[0]).line }] : [];
+}));
 
 docs.listen(connection);
 connection.listen();
