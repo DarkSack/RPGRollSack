@@ -1,8 +1,8 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-26.
+Última actualización: 2026-12-27.
 
-## Fase actual: 5D · Indexador — probada en el banco
+## Fase actual: 5D · Indexador — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5d-indexador.md` (spec `2026-12-26-utilities-fase5d-indexador-design.md`, aprobada por Sack).
 Sin publicar ni desplegar: poner Transport a la venta, su precio y el despliegue los decide Sack. Detalle en `QA.md`, «Fase 5D».
@@ -16,7 +16,7 @@ Sin publicar ni desplegar: poner Transport a la venta, su precio y el despliegue
 | Ni una caída pierde o duplica más que lo del último segundo | Hecho: banco `cortes5d` |
 | Actualizar no cambia nada | Hecho: desde la 1.0.0 en 26.3 y desde la 5C |
 | 512 cofres dobles llenos: menos de 5 ms en un tick con el menú abierto y de 0,1 ms con él cerrado | Hecho: 5,0 y 0,05. La primera apertura tras arrancar, dos ticks de 25-35 ms |
-| Modelo y dos menús dibujados | Hecho |
+| Modelo y dos menús dibujados | Hecho; vistos en el cliente 26.3 |
 
 ## Fase 5C · Enlaces y señales — probada en el banco
 

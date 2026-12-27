@@ -40,7 +40,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private static final int PAGE = 45;
     private static final int PREV = 45;
     private static final int CHESTS = 47;
-    private static final int SEARCH = 48;
+    private static final int SEARCH = 49;
     private static final int ORDER = 50;
     private static final int ACCESS = 51;
     private static final int NEXT = 53;
@@ -166,7 +166,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
             search.add(lang.component("menu.table.search_current", "query", Component.text(query)));
         }
         search.add(lang.component("menu.table.search_hint"));
-        setItem(SEARCH, new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.indexer.search")).setLore(search).build());
+        setItem(SEARCH, skin.button(new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.indexer.search")).setLore(search).build()));
         setItem(ORDER, new ItemBuilder(order == Order.AMOUNT ? Material.HOPPER : Material.NAME_TAG)
                 .setName(lang.component(order == Order.AMOUNT ? "menu.indexer.by_amount" : "menu.indexer.by_name"))
                 .setLore(List.of(lang.component("menu.filter.mode_hint"))).build());

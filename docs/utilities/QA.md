@@ -1054,11 +1054,12 @@ se va cada tick de más de 20 ms).
 | Carga: 512 cofres dobles llenos (27 648 casillas) | PASS: con el menú cerrado, 0,05 ms por tick (tope 0,1); abriendo, buscando y sacando sin parar, 5,0 ms en el peor tick (tope 5) |
 | Lo mismo recién arrancado | La primera apertura cuesta dos ticks de 25-35 ms: Java en frío. Leer los 512 tarda 4 s la primera vez y 1 s después |
 | Descargar un chunk con 20 cofres recordados | PASS: unos 1,6 ms de media (tope 2); la primera vez, más |
-| Cliente Java 26.3 | Pendiente. Escena puesta con `cliente5d.js` |
+| Cliente Java 26.3 en `-cliente` (`cliente5d.js`), 2026-12-27 | PASS: el modelo por todos sus lados, de día y de noche; brazos a cofre, doble, trampa, cobre, barril, shulker y cómoda, también hacia arriba; los dos menús dibujados; «hierro» y «corazon» encuentran por el nombre en español; sacar una pila, uno y lo de la cómoda. Mayús y clic, solo con bots |
 
 - Encontrado y arreglado: el menú abierto no se refrescaba; un cofre ya olvidado seguía en la lista; una caída duplicaba lo sacado de un cofre cuyo chunk
   se había descargado y vuelto a cargar enseguida (se borraban apuntes que el disco aún no tenía); y mirar 512 cofres costaba 17 ms
   cada 5 s.
+- Encontrado en el cliente y arreglado: la lupa dibujada no era un botón y la búsqueda iba en un catalejo al lado. Ahora se busca con la lupa.
 - Sabido: el contenedor de otro plugin se puede abrir a mano en los milisegundos en que se compara al cargarse.
 - Sabido: una shulker puesta por un dispensador, o un cofre puesto por un comando, no redibuja el brazo hasta el siguiente cambio al lado.
 - Sabido, de la 1.0.0: `BukkitWorldAccess.powered` puede cargar el chunk vecino de una pieza que está en el borde de lo cargado.

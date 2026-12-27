@@ -34,7 +34,7 @@ import static org.mockito.Mockito.*;
 class IndexerMenuTest extends MachineMenuFixture {
     private static final int PREV = 45;
     private static final int CHESTS = 47;
-    private static final int SEARCH = 48;
+    private static final int SEARCH = 49;
     private static final int ORDER = 50;
     private static final int ACCESS = 51;
     private static final int NEXT = 53;

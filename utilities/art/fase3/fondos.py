@@ -342,7 +342,7 @@ def indexer(m, color, im, chests=False):
             d.line([(x - 6, y - 1), (x + 5, y - 1)], fill=m.OUT)
             d.rectangle([x - 2, y - 3, x + 1, y + 1], fill=light, outline=m.OUT)
         return
-    x, y = m.center(49)  # entre buscar y ordenar: la lupa de sus caras
+    x, y = m.center(49)  # el botón de buscar: la lupa de sus caras
     d.ellipse([x - 7, y - 8, x + 3, y + 2], fill=m.mix(color, m.INK, 0.55), outline=m.OUT)
     d.ellipse([x - 6, y - 7, x + 2, y + 1], outline=(200, 208, 216))
     d.rectangle([x - 3, y - 4, x - 1, y - 2], fill=light)
@@ -409,7 +409,7 @@ def main(maquinas, preview_dir):
              'receiver': (('forja', 3, [], {}, [10, 13, 16, 20, 22, 26]), OUT_TRANSPORT, partial(receiver, m, RECEIVER)),
              'receivers': (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(receivers, m, LINK))}
     menus.update(links)
-    index = {'indexer': (('forja', 6, rng(0, 44), {}, [45, 47, 48, 50, 51, 53]), OUT_TRANSPORT, partial(indexer, m, INDEXER)),
+    index = {'indexer': (('forja', 6, rng(0, 44), {}, [45, 47, 49, 50, 51, 53]), OUT_TRANSPORT, partial(indexer, m, INDEXER)),
              'indexer_chests': (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(indexer, m, INDEXER, chests=True))}
     menus.update(index)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
