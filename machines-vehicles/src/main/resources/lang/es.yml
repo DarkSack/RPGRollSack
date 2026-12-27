@@ -314,15 +314,20 @@ pickup:
   hint: "&7Agáchate y golpea para recogerlo."
   owner: "&cSolo su dueño puede recogerlo."
 drive:
-  hint: "&7W A S D conduce · Espacio enciende o apaga la herramienta · F abre el panel · Mayús baja"
+  hint: "&7W A S D conduce · F abre el panel · Mayús baja"
+  hint_tool: "&7Espacio enciende o apaga la herramienta."
   hint_boost: "&7Mantén Ctrl para usar el nitro."
   outside: "&cSube al vehículo para encender la herramienta."
   busy: "&cYa hay alguien dentro."
   denied: "&cEse vehículo no es tuyo."
   hud: "&e⚡ {energy} %  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
-  hint_arm: "&7El brazo trabaja donde miras."
   heat: " &6♨ {heat}"
 status:
+  levers: "&emoviendo el brazo"
+  loaded: "&ecucharón cargado: Espacio lo vuelca"
+  dumped: "&acarga volcada"
+  no_room: "&cahí no cabe todo"
+  locked: "&cno puedes usar eso"
   idle: ""
   "on": "&aherramienta encendida"
   boost: "&6nitro"
@@ -343,6 +348,24 @@ module:
   moving: "&cPara el vehículo antes de cambiar módulos."
   kind: "&cEsta máquina no admite ese tipo de herramienta."
 menu:
+  arm_bite:
+    name: "&eBrazo: &fpalada a palada"
+    lore: "&7Cada Espacio, una palada donde miras. Clic: otro modo."
+  arm_hold:
+    name: "&eBrazo: &fmantener para cavar"
+    lore: "&7Cava mientras mantienes Espacio. Clic: otro modo."
+  arm_levers:
+    name: "&eBrazo: &fpalancas"
+    lore: "&7Espacio, A D, W S y clic. Lo llevas tú. Clic: otro modo."
+  arm_haul:
+    name: "&eBrazo: &fcargar y volcar"
+    lore: "&7Una pulsación carga y la siguiente vuelca. Clic: otro modo."
+  arm_none:
+    name: "&8Brazo"
+    lore: "&8Esta máquina no lleva brazo."
+  drill_arm:
+    name: "&8Herramienta"
+    lore: "&8El brazo se usa con Espacio."
   gone: "&cEl vehículo ya no está a tu alcance."
   inventory_full: "&cTu inventario está lleno."
   back: "&eVolver"
@@ -460,3 +483,12 @@ scan:
   way_5: "detrás a la izquierda"
   way_6: "a la izquierda"
   way_7: "delante a la izquierda"
+arm:
+  bite:
+    hint: "&7Palada a palada: &fEspacio &7da una palada donde miras; si lo mantienes, sigue."
+  hold:
+    hint: "&7Mantener: el brazo cava donde miras mientras mantienes &fEspacio&7."
+  levers:
+    hint: "&7Palancas: &fEspacio &7pasa de conducir al brazo. &fA D &7gira, &fW S &7acerca o aleja, la mirada sube o baja y el &fclic &7muerde."
+  haul:
+    hint: "&7Cargar y volcar: &fEspacio &7llena el cucharón; otra vez, lo vuelca donde miras."

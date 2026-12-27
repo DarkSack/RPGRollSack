@@ -202,6 +202,20 @@ public final class VehicleBody {
         armMoved = true;
     }
 
+    /** Las palancas empiezan donde está el brazo. */
+    void grab() {
+        v.leverTurn = swing;
+        v.leverR = armR;
+    }
+
+    /** Dónde está ahora la punta del brazo. */
+    Location tip() {
+        SlotDef slot = v.def.slots().get(v.armSlot());
+        double turned = Math.toRadians(v.yaw + swing), foot = v.def.turret() ? turned : Math.toRadians(v.yaw);
+        return new Location(root.getWorld(), v.x + Math.cos(foot) * slot.x() - Math.sin(foot) * slot.z() - Math.sin(turned) * arm.tipR(),
+                v.y + slot.y() + arm.tipH(), v.z + Math.sin(foot) * slot.x() + Math.cos(foot) * slot.z() + Math.cos(turned) * arm.tipR());
+    }
+
     /** Si la punta ya está donde apunta el piloto. */
     boolean aimed() { return aimed; }
 
@@ -233,6 +247,12 @@ public final class VehicleBody {
                 double side = ArmMath.off(rest, Math.toDegrees(Math.atan2(-dx, dz)) - v.yaw);
                 to = rest + Math.clamp(side, -85, 85);
             }
+        } else if (v.levers) {
+            to = v.leverTurn;
+            r = v.leverR;
+            h = v.leverH - slot.y();
+        } else if (v.speed == 0) {
+            to = swing; // parado, la cabina se queda donde estaba
         }
         double turn = ArmMath.off(swing, to), nr = armR + (r - armR) * .2, nh = armH + (h - armH) * .2, ns = swing + Math.clamp(turn, -6, 6);
         aimed = v.aim != null && Math.abs(turn) < 12 && Math.abs(r - nr) + Math.abs(h - nh) < 1.5;

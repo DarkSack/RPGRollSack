@@ -25,7 +25,7 @@ SLOTS = [(RED, range(11, 16)), (CYAN, range(20, 25)), (GREEN, range(29, 34))]
 
 # id: (familia, filas, contenido, {casilla: icono}, huecos), como MENUS_JUGADOR
 MENUS = {
-    'panel': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16]),
+    'panel': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16, 22]),
     'cargo': ('forja', 6, list(range(45)), {45: 'volver'}, [49]),
     'modules': ('forja', 5, [s for row in SLOTS for s in row[1]], {36: 'volver'}, [40]),
 }
@@ -156,6 +156,24 @@ def icons():
         d.ellipse([4, 4, 11, 11], outline=c)
         d.line([(8, 8), (13, 3)], fill=c)
         d.rectangle([4, 9, 5, 10], fill=dot)
+    def boom(q):  # un brazo con su cucharón
+        q.line([(2, 14), (5, 4), (11, 3)], fill=(242, 178, 26), width=2)
+        q.polygon([(9, 4), (14, 4), (13, 9), (9, 8)], fill=steel, outline=ink)
+    d = new('arm_bite')  # una flecha abajo: una vez
+    boom(d)
+    d.polygon([(8, 11), (14, 11), (11, 15)], fill=GREEN)
+    d = new('arm_hold')  # la barra espaciadora hundida
+    boom(d)
+    d.rectangle([5, 12, 15, 15], fill=GREEN, outline=ink)
+    d = new('arm_levers')  # dos palancas
+    for x, top in ((4, (2, 3)), (11, (13, 3))):
+        d.line([(x, 12), top], fill=steel, width=2)
+        d.ellipse([top[0] - 2, top[1] - 2, top[0] + 2, top[1] + 2], fill=RED, outline=ink)
+    d.rectangle([0, 12, 15, 15], fill=(242, 178, 26), outline=ink)
+    d = new('arm_haul')  # el cucharón soltando tierra
+    d.polygon([(1, 3), (10, 1), (12, 6), (5, 9)], fill=steel, outline=ink)
+    for x, y in ((9, 9), (12, 10), (10, 12), (13, 13), (8, 14), (11, 15)):
+        d.rectangle([x, y, x + 1, y + 1], fill=(134, 96, 67))
     # Las ranuras vacías: la silueta de lo que va dentro
     def shape(name, *lines):
         q = new('empty_' + name)
@@ -223,7 +241,7 @@ def menus(maquinas, preview):
         sheet.alpha_composite(im.resize((im.width * 2, im.height * 2), Image.NEAREST), (6 + n * (m.W * 2 + 12), 6))
     drawn = icons()
     # En la vista previa, cada icono en su casilla
-    shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (1, 49, 'help'), (2, 40, 'help')]
+    shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (1, 49, 'help'), (2, 40, 'help')]
     names = ('front', 'tool', 'rear', 'motion', 'chassis', 'engine', 'battery', 'boost', 'cooling', 'storage', 'lights_front', 'lights_rear', 'top', 'side', 'accessory')
     shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)]
     for n, slot, name in shown:

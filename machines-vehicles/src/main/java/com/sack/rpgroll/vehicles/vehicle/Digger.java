@@ -40,6 +40,8 @@ public final class Digger implements Listener {
     /** Mientras se rompe un bloque, lo que cae cerca va aquí y no al suelo. */
     private Location capturing;
     private final List<ItemStack> captured = new ArrayList<>();
+    /** El último {@link #next} dejó algo por ser demasiado duro. */
+    private boolean blocked;
 
     Digger(VehicleService service, Set<Material> deny) {
         this.service = service;
@@ -58,7 +60,7 @@ public final class Digger implements Listener {
         while (true) {
             Block b = next(w, v, at, tool.work(), power);
             if (b == null) {
-                if (first) v.status = "on";
+                if (first) v.status = blocked ? "stuck" : "on"; // no queda nada, o solo lo que no puede
                 stop(v);
                 return broken;
             }
@@ -117,6 +119,7 @@ public final class Digger implements Listener {
 
     /** El bloque que toca ahora; sigue con el que ya tenía si aún vale. Null si no hay nada que picar. */
     private Block next(World w, Vehicle v, SlotType at, Work work, double power) {
+        blocked = false;
         List<List<Block>> layers = work.type() == Work.Type.HEAD ? List.of(volume(w, v, work)) : ahead(w, v, at, work);
         for (List<Block> layer : layers) {
             Block best = null;
@@ -124,8 +127,11 @@ public final class Digger implements Listener {
             for (Block b : layer) {
                 if (b.isLiquid() || b.isEmpty()) continue;
                 if (work.only().empty() ? b.isPassable() : !work.only().has(b.getType())) continue;
-                // Con lista, lo que no puede romper no lo para: lo deja y sigue con lo demás
-                if (!work.only().empty() && untouchable(b, b.getType().getHardness(), power)) continue;
+                // Con lista o en una palada, lo que no puede romper no lo para: lo deja y sigue con lo demás
+                if ((!work.only().empty() || work.type() == Work.Type.HEAD) && untouchable(b, b.getType().getHardness(), power)) {
+                    blocked |= work.only().empty();
+                    continue;
+                }
                 if (b.equals(v.target)) return b;
                 double d = work.type() == Work.Type.HEAD ? -b.getY() * 100 - square(b.getX() - v.aim.getX()) - square(b.getZ() - v.aim.getZ()) // de arriba abajo y el centro al final
                         : square(b.getX() + .5 - v.x) + square(b.getY() + .5 - v.y - 1) + square(b.getZ() + .5 - v.z);
@@ -183,13 +189,18 @@ public final class Digger implements Listener {
         return square(x + .5 - v.x) + square(z + .5 - v.z) < square(Math.max(v.def.width(), v.def.length()) / 2 + .4);
     }
 
+    /** Si el brazo llega hasta ese bloque. */
+    boolean reaches(Vehicle v, Block b) {
+        return square(b.getX() + .5 - v.x) + square(b.getY() + .5 - v.y - 1) + square(b.getZ() + .5 - v.z) <= square(v.armReach() + 1);
+    }
+
     /** Dónde trabaja el brazo: el bloque que mira el piloto, si llega y no es el que sostiene a la máquina. */
     void aim(World w, Vehicle v, Player pilot) {
         double reach = v.armReach();
         Location eye = pilot.getEyeLocation();
         var hit = w.rayTraceBlocks(eye, eye.getDirection(), reach + 6, FluidCollisionMode.NEVER, true);
         Block b = hit == null ? null : hit.getHitBlock();
-        if (b != null && square(b.getX() + .5 - v.x) + square(b.getY() + .5 - v.y - 1) + square(b.getZ() + .5 - v.z) > square(reach + 1)) b = null;
+        if (b != null && !reaches(v, b)) b = null;
         if (b != null && b.getY() < v.y && under(v, b.getX(), b.getZ())) b = null;
         v.aim = b;
         v.aimFace = b == null ? null : hit.getHitBlockFace();
@@ -231,6 +242,7 @@ public final class Digger implements Listener {
         for (ItemStack s : got) {
             int in = cargo.insert(s, false);
             if (in > 0) stored.add(s.asQuantity(in).serializeAsBytes());
+            if (in > 0) Arms.loaded(v, s, in);
             // Lo de otro plugin o una antorcha que se cae no se pudo contar antes: si no cabe, queda en el suelo.
             if (in < s.getAmount()) b.getWorld().dropItem(at, s.asQuantity(s.getAmount() - in));
         }

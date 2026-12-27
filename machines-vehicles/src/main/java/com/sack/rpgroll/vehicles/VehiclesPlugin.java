@@ -100,6 +100,7 @@ public final class VehiclesPlugin extends JavaPlugin {
         api.storage().companion(this, service.store());
 
         BiPredicate<Player, Vehicle> access = (p, v) -> v.owner.equals(p.getUniqueId()) || api.trusts(v.owner, p.getUniqueId()) || p.hasPermission("rpgvehicles.admin");
+        service.arms().access(access);
         Menus menus = new Menus(this, service, items, catalog, texts, access);
         var events = getServer().getPluginManager();
         events.registerEvents(service.digger(), this);

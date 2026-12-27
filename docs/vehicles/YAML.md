@@ -54,7 +54,7 @@ un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_v
 | `type` | Ranura | Qué hace | Opciones |
 |---|---|---|---|
 | `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill` |
-| `arm` | `front`, `rear` | Un brazo que apunta donde se mira; necesita un cabezal | `boom`, `stick` (largos en bloques), `cable` |
+| `arm` | `front`, `rear` | Un brazo; necesita un cabezal. Cómo se maneja lo elige cada piloto en el panel | `boom`, `stick` (largos en bloques), `cable` |
 | `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only` |
 | `convert` | `front`, `rear` | Cambia el suelo que pisa | `width`, `convert: {DIRT: DIRT_PATH}` |
 

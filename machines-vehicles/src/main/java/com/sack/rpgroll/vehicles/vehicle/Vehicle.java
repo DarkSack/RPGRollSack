@@ -67,6 +67,13 @@ public final class Vehicle {
     /** El bloque al que apunta el brazo y por qué cara; null = plegado. */
     public Block aim;
     public BlockFace aimFace;
+    /** Los mandos del brazo ({@link Arms}): pulsaciones por atender, brazo a mano, y una palada en marcha. */
+    boolean pressed, clicked, levers, bite, unload;
+    int biteAt, armRest, noteUntil;
+    double leverTurn, leverR, leverH;
+    /** Lo que hay en el cucharón. Está guardado en la bodega: un corte solo olvida que estaba aparte. */
+    final java.util.List<ItemStack> load = new java.util.ArrayList<>();
+    Vehicle unloadTo;
     public int scanAt;
     public double progress;
     public Block target;
@@ -144,6 +151,7 @@ public final class Vehicle {
 
     /** La ranura de la herramienta que trabaja si el piloto mira hacia {@code look}: la de atrás, si hay dos y mira hacia atrás. */
     public SlotType working(float look) {
+        if (levers || bite) return armSlot();
         boolean front = fitted.containsKey(SlotType.FRONT), rear = fitted.containsKey(SlotType.REAR);
         if (front && rear) return Math.abs(ArmMath.off(yaw, look)) > 90 ? SlotType.REAR : SlotType.FRONT;
         return front ? SlotType.FRONT : rear ? SlotType.REAR : null;
@@ -205,6 +213,17 @@ public final class Vehicle {
         return Math.min(Catalog.MAX_STORAGE, def.storage() + (int) stats.sum("slots"));
     }
 
+    public ArmMode armMode() { return ArmMode.of(options); }
+
+    /** Si lleva una herramienta que no es un brazo: esa se enciende y se apaga. */
+    public boolean switched() {
+        for (SlotType t : new SlotType[] {SlotType.FRONT, SlotType.REAR}) {
+            ModuleDef m = module(t);
+            if (m != null && m.work().type() != Work.Type.ARM) return true;
+        }
+        return false;
+    }
+
     public boolean option(int bit) { return (options & bit) != 0; }
 
     public int cargoUsed() {
@@ -215,7 +234,7 @@ public final class Vehicle {
 
     /** Hasta 20: un bloque por tick, lo más que se mueve sin saltarse una pared. */
     public double maxSpeed() {
-        return Math.min(20, def.forward() * stats.mul("speed") * boosted("speed") * (drill ? stats.mul("work-speed") : 1));
+        return Math.min(20, def.forward() * stats.mul("speed") * boosted("speed") * (drill || aim != null ? stats.mul("work-speed") : 1));
     }
     public double acceleration() { return def.acceleration() * stats.mul("acceleration") * boosted("acceleration"); }
     private double boosted(String key) { return boost ? stat(SlotType.BOOST, key, 1) : 1; }

@@ -314,15 +314,20 @@ pickup:
   hint: "&7Agache e bata para recolher."
   owner: "&cSó o dono pode recolher."
 drive:
-  hint: "&7W A S D dirige · Espaço liga ou desliga a ferramenta · F abre o painel · Shift desce"
+  hint: "&7W A S D dirige · F abre o painel · Shift desce"
+  hint_tool: "&7Espaço liga ou desliga a ferramenta."
   hint_boost: "&7Segure Ctrl para usar o nitro."
   outside: "&cEntre no veículo para ligar a ferramenta."
   busy: "&cJá tem alguém dentro."
   denied: "&cEsse veículo não é seu."
   hud: "&e⚡ {energy} %  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
-  hint_arm: "&7O braço trabalha onde você olha."
   heat: " &6♨ {heat}"
 status:
+  levers: "&emovendo o braço"
+  loaded: "&ecaçamba cheia: Espaço despeja"
+  dumped: "&acarga despejada"
+  no_room: "&cali não cabe tudo"
+  locked: "&cvocê não pode usar isso"
   idle: ""
   "on": "&aferramenta ligada"
   boost: "&6nitro"
@@ -343,6 +348,24 @@ module:
   moving: "&cPare o veículo antes de trocar módulos."
   kind: "&cEsta máquina não aceita esse tipo de ferramenta."
 menu:
+  arm_bite:
+    name: "&eBraço: &fpá a pá"
+    lore: "&7Cada Espaço, uma pazada onde você olha. Clique: outro modo."
+  arm_hold:
+    name: "&eBraço: &fsegurar para escavar"
+    lore: "&7Escava enquanto você segura Espaço. Clique: outro modo."
+  arm_levers:
+    name: "&eBraço: &falavancas"
+    lore: "&7Espaço, A D, W S e clique. Quem leva é você. Clique: outro modo."
+  arm_haul:
+    name: "&eBraço: &fcarregar e despejar"
+    lore: "&7Um toque carrega e o seguinte despeja. Clique: outro modo."
+  arm_none:
+    name: "&8Braço"
+    lore: "&8Esta máquina não tem braço."
+  drill_arm:
+    name: "&8Ferramenta"
+    lore: "&8O braço é usado com Espaço."
   gone: "&cO veículo não está mais ao seu alcance."
   inventory_full: "&cSeu inventário está cheio."
   back: "&eVoltar"
@@ -460,3 +483,12 @@ scan:
   way_5: "atrás à esquerda"
   way_6: "à esquerda"
   way_7: "à frente à esquerda"
+arm:
+  bite:
+    hint: "&7Pá a pá: &fEspaço &7dá uma pazada onde você olha; se segurar, continua."
+  hold:
+    hint: "&7Segurar: o braço escava onde você olha enquanto segura &fEspaço&7."
+  levers:
+    hint: "&7Alavancas: &fEspaço &7passa da direção para o braço. &fA D &7gira, &fW S &7aproxima ou afasta, o olhar sobe ou desce e o &fclique &7morde."
+  haul:
+    hint: "&7Carregar e despejar: &fEspaço &7enche a caçamba; de novo, despeja onde você olha."

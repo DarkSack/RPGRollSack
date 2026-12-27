@@ -33,6 +33,12 @@ public final class ArmMath {
         return yaw + Math.toDegrees(Math.asin(Math.clamp(side / Math.max(distance, 1e-6), -1, 1)));
     }
 
+    /** A qué altura sobre el suelo va la punta según lo que baja la mirada (en grados, hacia abajo positivo), con un brazo de ese alcance. */
+    public static double height(double pitch, double reach) {
+        double up = .7 * reach, level = Math.min(1.5, up);
+        return pitch < 0 ? level + (up - level) * Math.min(1, -pitch / 45) : level - (level + .6 * reach) * Math.min(1, pitch / 60);
+    }
+
     /** Lo que falta para llegar de un ángulo a otro, por el lado corto. */
     public static double off(double from, double to) {
         return ((to - from) % 360 + 540) % 360 - 180;

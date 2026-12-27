@@ -10,13 +10,19 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
   compactadora, rodillo vibratorio, zanjadora, dragalina, excavadora de ruedas y excavadora de orugas.
 - 78 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
-- El brazo trabaja donde mira el piloto y la cabina gira con él. El brazo y su cabezal son dos piezas distintas.
+- El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la
+  siguiente; clic derecho, la anterior) y se guardan con cada máquina:
+  - Palada a palada, la de serie: cada Espacio da una palada donde miras y el brazo se recoge. Mantenido, da una tras otra.
+  - Mantener: cava donde miras mientras mantienes Espacio.
+  - Palancas: Espacio pasa de conducir al brazo. A y D giran, W y S acercan o alejan, la mirada sube o baja y el clic muerde. El panel, con F.
+  - Cargar y volcar: una pulsación llena el cucharón y la siguiente lo vuelca donde miras: el suelo, un cofre, barril, tolva o caja de shulker que
+    puedas abrir, u otra máquina que puedas usar.
 - Luces delanteras y traseras. Alumbran de verdad para quien está cerca, se encienden solas de noche y bajo tierra, y se pueden dejar fijas o
   apagadas desde el panel. Las traseras brillan más al frenar.
 - Calor: excavar calienta la máquina. Caliente va más despacio y al llegar a 100 para hasta enfriarse.
 - Accesorios: horno de a bordo, filtro de escombro, ponedor de antorchas, soporte vital, visor nocturno, engrasador, placa solar y escáner de
   mineral, que da la dirección pero nunca el sitio exacto.
-- El taladro se enciende y se apaga con Espacio o desde el panel, y sigue solo hasta que se apaga o baja el piloto. Marcha atrás no pica.
+- Las herramientas sin brazo se encienden y se apagan con Espacio o desde el panel, y siguen solas hasta que se apagan o baja el piloto. Marcha atrás no pican.
 - Nitro: con el módulo puesto, mantener Ctrl da 1,8 veces la velocidad por 60 RE más por tick.
 - Muelle de vehículos: a menos de cuatro bloques, recarga el vehículo parado, vacía su bodega y pasa lo que saca a las máquinas y tuberías
   pegadas a él.

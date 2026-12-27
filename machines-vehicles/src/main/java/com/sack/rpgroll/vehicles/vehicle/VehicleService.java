@@ -53,6 +53,7 @@ public final class VehicleService {
     private final Lamps lamps = new Lamps();
     private final Extras extras = new Extras(this);
     private final Scanner scanner;
+    private final Arms arms;
     private final VehicleStore store;
     private final DugLog dugLog;
     private final int perVehicle, perServer;
@@ -79,6 +80,7 @@ public final class VehicleService {
         this.dugLog = loaded.dug();
         this.digger = new Digger(this, deny);
         this.scanner = new Scanner(lang);
+        this.arms = new Arms(this, lang);
         this.store = new VehicleStore(api.storage(), dugLog, this::snapshot);
         read(loaded.vehicles(), catalog);
     }
@@ -108,6 +110,7 @@ public final class VehicleService {
 
     public Digger digger() { return digger; }
     public Scanner scanner() { return scanner; }
+    public Arms arms() { return arms; }
     public VehicleStore store() { return store; }
     public Collection<Vehicle> all() { return Collections.unmodifiableCollection(vehicles.values()); }
     public Vehicle byId(UUID id) { return vehicles.get(id); }
@@ -241,7 +244,10 @@ public final class VehicleService {
         }
         World w = v.body.root().getWorld();
         Player pilot = v.auto ? Bukkit.getPlayer(v.owner) : v.body.pilot();
-        if (pilot == null) v.drill = false;
+        if (pilot == null) {
+            v.drill = false;
+            arms.reset(v);
+        }
         cool(w, v, phase);
         if (pilot == null && !v.awake) {
             if (phase % 20 == 0 && !Mover.supported(w, v)) v.awake = true; // le quitaron el suelo
@@ -254,7 +260,13 @@ public final class VehicleService {
         int steer = in == null ? 0 : (in.isRight() ? 1 : 0) - (in.isLeft() ? 1 : 0);
         SlotType tool = v.working(pilot == null || v.auto ? v.yaw : pilot.getYaw());
         Work work = tool == null ? null : v.module(tool).work();
-        boolean on = pilot != null && work != null && (v.auto || v.drill);
+        boolean arm = pilot != null && work != null && work.type() == Work.Type.ARM;
+        boolean on = pilot != null && work != null && (arm ? arms.tick(w, v, pilot, in, phase) : v.auto || v.drill);
+        if (!arm) {
+            if (v.levers || v.bite) arms.reset(v); // le quitaron el brazo con las palancas en la mano
+            v.aim = null;
+        }
+        if (v.levers) throttle = steer = 0; // las teclas mueven el brazo
         long drive = v.driveEnergy();
         if (throttle != 0 && v.energy < drive || throttle > 0 && on && v.behind) throttle = 0;
         v.behind = false;
@@ -266,7 +278,7 @@ public final class VehicleService {
         float yaw = v.yaw;
         double was = Math.abs(v.speed);
         // Nivelando, el escalón se quita: no se sube
-        double moved = Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null ? pilot.getYaw() : Float.NaN, on && work.fill() ? 0 : 1 + v.stats().sum("step"));
+        double moved = Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null && !v.levers ? pilot.getYaw() : Float.NaN, on && work.fill() ? 0 : 1 + v.stats().sum("step"));
         if (throttle != 0) v.energy -= drive;
         if (v.boost && moved > .02) { // contra una pared no gasta
             v.energy -= nitro;
@@ -275,11 +287,9 @@ public final class VehicleService {
         v.braking = pilot != null && (v.speed < 0 || Math.abs(v.speed) < was - .02);
         lights(w, v, pilot, phase);
         int broken = 0;
-        boolean arm = on && work.type() == Work.Type.ARM;
-        if (arm) digger.aim(w, v, pilot); else v.aim = null;
         if (!on || !arm && work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 && throttle < 0) { // marcha atrás no pica
             digger.stop(v);
-            v.status = v.energy < drive ? "no_energy" : on ? "on" : v.boost ? "boost" : "idle";
+            if (!arm || phase >= v.noteUntil) v.status = v.energy < drive ? "no_energy" : on ? "on" : v.boost ? "boost" : Arms.idle(v);
         } else if (v.overheated) {
             digger.stop(v);
             v.status = "hot";
@@ -287,13 +297,16 @@ public final class VehicleService {
             if (arm && !v.body.aimed()) {
                 digger.stop(v);
                 v.status = v.aim == null ? "aim" : "on";
+            } else if (v.unload) {
+                arms.unload(w, v, pilot, phase);
             } else if (work.type() != Work.Type.CONVERT) {
                 broken = digger.dig(w, v, pilot, tool, phase, allowed);
+                if (arm) arms.after(v, phase);
             } else {
                 v.status = "on";
             }
             if (v.status.equals("on") && (work.fill() || work.type() == Work.Type.CONVERT)) broken += groundwork.work(w, v, pilot, tool, phase, allowed - broken);
-            if (arm && v.aim != null && phase % 3 == 0) outline(w, v, pilot);
+            if (arm && v.aim != null && !v.unload && phase % 3 == 0) outline(w, v, pilot);
         }
         v.body.follow(Mover.slope(w, v));
         v.body.animate(moved, on && WORKING.contains(v.status), pilot != null);

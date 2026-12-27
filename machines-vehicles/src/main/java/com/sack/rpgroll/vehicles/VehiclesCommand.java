@@ -93,9 +93,9 @@ final class VehiclesCommand implements TabExecutor {
         if (a[1].equals("state")) {
             for (Vehicle v : service.all()) {
                 Player pilot = v.body == null ? null : v.body.pilot();
-                s.sendMessage(String.format(Locale.ROOT, "id=%s mundo=%s x=%.3f y=%.3f z=%.3f yaw=%.1f vel=%.2f re=%d items=%d pilas=%d/%d piloto=%s estado=%s modulos=%s cuerpo=%b",
+                s.sendMessage(String.format(Locale.ROOT, "id=%s mundo=%s x=%.3f y=%.3f z=%.3f yaw=%.1f vel=%.2f re=%d items=%d pilas=%d/%d piloto=%s estado=%s modulos=%s cuerpo=%b brazo=%s",
                         v.id, v.world, v.x, v.y, v.z, v.yaw, v.speed, v.energy, count(v.cargo()), v.cargoUsed(), v.cargo().size(),
-                        pilot == null ? "-" : pilot.getName(), v.status, v.row().modules(), v.body != null));
+                        pilot == null ? "-" : pilot.getName(), v.status, v.row().modules(), v.body != null, v.armMode().key()));
             }
             return true;
         }

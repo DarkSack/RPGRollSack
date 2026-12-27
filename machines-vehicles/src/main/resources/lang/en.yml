@@ -314,15 +314,20 @@ pickup:
   hint: "&7Sneak and hit it to pick it up."
   owner: "&cOnly its owner can pick it up."
 drive:
-  hint: "&7W A S D drives · Space turns the tool on or off · F opens the panel · Shift gets out"
+  hint: "&7W A S D drives · F opens the panel · Shift gets out"
+  hint_tool: "&7Space turns the tool on or off."
   hint_boost: "&7Hold Ctrl to use the nitro."
   outside: "&cGet in to turn the tool on."
   busy: "&cSomeone is already inside."
   denied: "&cThat vehicle is not yours."
   hud: "&e⚡ {energy}%  &8|  &f▤ {used}/{size}  &8|  &b{speed} b/s  &8|  &7Y {y}  {status}"
-  hint_arm: "&7The arm works where you look."
   heat: " &6♨ {heat}"
 status:
+  levers: "&emoving the arm"
+  loaded: "&ebucket loaded: Space dumps it"
+  dumped: "&aload dumped"
+  no_room: "&cit does not all fit there"
+  locked: "&cyou cannot use that"
   idle: ""
   "on": "&atool on"
   boost: "&6nitro"
@@ -343,6 +348,24 @@ module:
   moving: "&cStop the vehicle before changing modules."
   kind: "&cThis machine does not take that kind of tool."
 menu:
+  arm_bite:
+    name: "&eArm: &fbite by bite"
+    lore: "&7Each Space, one bite where you look. Click: next mode."
+  arm_hold:
+    name: "&eArm: &fhold to dig"
+    lore: "&7Digs while you hold Space. Click: next mode."
+  arm_levers:
+    name: "&eArm: &flevers"
+    lore: "&7Space, A D, W S and click. You drive it. Click: next mode."
+  arm_haul:
+    name: "&eArm: &fload and dump"
+    lore: "&7One press loads and the next one dumps. Click: next mode."
+  arm_none:
+    name: "&8Arm"
+    lore: "&8This machine has no arm."
+  drill_arm:
+    name: "&8Tool"
+    lore: "&8The arm works with Space."
   gone: "&cThe vehicle is no longer within reach."
   inventory_full: "&cYour inventory is full."
   back: "&eBack"
@@ -460,3 +483,12 @@ scan:
   way_5: "behind to the left"
   way_6: "to the left"
   way_7: "ahead to the left"
+arm:
+  bite:
+    hint: "&7Bite by bite: &fSpace &7takes one bite where you look; hold it to keep going."
+  hold:
+    hint: "&7Hold: the arm digs where you look while you hold &fSpace&7."
+  levers:
+    hint: "&7Levers: &fSpace &7switches from driving to the arm. &fA D &7turns, &fW S &7reaches in or out, looking raises or lowers it and a &fclick &7bites."
+  haul:
+    hint: "&7Load and dump: &fSpace &7fills the bucket; again, it dumps it where you look."

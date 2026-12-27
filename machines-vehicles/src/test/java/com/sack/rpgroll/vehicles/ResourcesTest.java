@@ -7,6 +7,7 @@ import com.sack.rpgroll.vehicles.def.ModuleDef;
 import com.sack.rpgroll.vehicles.def.Part;
 import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.Stats;
+import com.sack.rpgroll.vehicles.vehicle.ArmMode;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -44,7 +45,7 @@ class ResourcesTest {
         Catalog c = catalog();
         Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible", "menus/energy", "menus/cargo", "menus/modules", "menus/look_on",
                 "menus/look_off", "menus/drill_on"));
-        models.addAll(List.of("menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none"));
+        models.addAll(List.of("menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul"));
         for (SlotType t : SlotType.values()) models.add("menus/empty_" + t.key());
         c.vehicles().values().forEach(v -> models.add(v.item().split(":")[1]));
         c.modules().values().forEach(m -> models.add(m.item().split(":")[1]));
@@ -89,6 +90,8 @@ class ResourcesTest {
         for (ModuleDef.Size z : ModuleDef.Size.values()) assertTrue(es.contains("size." + z.name().toLowerCase()), z.name());
         Stats.KEYS.keySet().forEach(k -> assertTrue(es.contains("stat." + k), k));
         for (int i = 0; i < 8; i++) assertTrue(es.contains("scan.way_" + i));
+        for (ArmMode m : ArmMode.values()) assertTrue(es.contains("arm." + m.key() + ".hint") && es.contains("menu.arm_" + m.key() + ".lore"), m.key());
+        for (String s : List.of("levers", "loaded", "dumped", "no_room", "locked", "stuck", "aim")) assertTrue(es.contains("status." + s), s);
         c.modules().keySet().forEach(id -> assertTrue(es.contains("device." + id + ".name") && es.contains("device." + id + ".lore"), id));
         for (String s : List.of("kind", "no_slot", "size")) assertTrue(es.contains("module." + s), s);
     }

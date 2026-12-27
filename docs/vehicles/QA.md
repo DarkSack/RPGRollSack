@@ -27,6 +27,20 @@ Mismo banco. Los guiones nuevos son `tierras.js`, `accesorios.js` y `cortes-tier
 - **Lo redondo salía con forma de estrella** en ruedas, ventiladores y rodillos: ahora son octógonos.
 - **La excavadora de orugas y la dragalina se calentaban** con lo que traen de serie.
 
+### El brazo, de cuatro formas
+
+Sack pidió cambiar cómo se maneja la excavadora: antes el brazo seguía siempre la mirada y cavaba sin parar.
+
+| Prueba | Resultado |
+|---|---|
+| `brazo.js`, bot en 26.1.2 | PASS: los cuatro modos desde el panel; mirar no cava; una pulsación, una palada; al soltar para; las palancas no mueven la máquina y el clic no abre el panel; volcar en cofre, suelo y otra máquina; un cofre con candado y un horno no reciben nada; lo que ya se sacó de la bodega no sale otra vez; el modo se guarda |
+| `tierras.js`, las seis máquinas con brazo y los cabezales | PASS, 35 comprobaciones |
+| `prueba.js` y `tierras.js`, lo que no lleva brazo | PASS, 73 comprobaciones |
+| `cortes-volcar.js`: apagar justo al volcar, con el mundo recién guardado | PASS, 2 de 2: lo que sale de la bodega está en el cofre, ni más ni menos |
+| Cliente 26.3 | PASS: los cuatro modos, los avisos y el botón del panel. Capturas `brazo-volcar.jpg` y `brazo-palancas.jpg` |
+
+La carga del cucharón está guardada en la bodega hasta que se vuelca: un corte solo olvida que estaba aparte.
+
 ### Límites conocidos
 
 - Tras un corte se puede perder tierra recién puesta por la motoniveladora. Nunca aparece de más.

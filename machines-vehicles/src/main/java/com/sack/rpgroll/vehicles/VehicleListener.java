@@ -165,7 +165,8 @@ final class VehicleListener implements Listener {
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
-            if (v.armSlot() != null) lang.send(p, "drive.hint_arm");
+            if (v.switched()) lang.send(p, "drive.hint_tool");
+            if (v.armSlot() != null) lang.send(p, "arm." + v.armMode().key() + ".hint");
             if (v.module(SlotType.BOOST) != null) lang.send(p, "drive.hint_boost");
         } else if (v.body.pilot() != p) {
             lang.send(p, "drive.busy");
@@ -207,7 +208,7 @@ final class VehicleListener implements Listener {
         Vehicle v = service.ridden(p);
         // Montar también mueve el brazo: ese no cuenta
         if (v != null && p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING
-                && riding(p) > 5) {
+                && riding(p) > 5 && !service.arms().click(v)) {
             new PanelMenu(p, v, menus).open();
         }
     }
@@ -220,12 +221,15 @@ final class VehicleListener implements Listener {
         new PanelMenu(e.getPlayer(), v, menus).open();
     }
 
-    /** Cada pulsación de saltar enciende o apaga el taladro; dejarla pulsada no hace nada más. */
+    /** Cada pulsación de saltar enciende o apaga la herramienta, o es una orden para el brazo. */
     @EventHandler
     public void onInput(PlayerInputEvent e) {
         if (!e.getInput().isJump() || e.getPlayer().getCurrentInput().isJump()) return;
         Vehicle v = service.ridden(e.getPlayer());
-        if (v != null && !v.auto) service.toggleDrill(v);
+        if (v == null || v.auto) return;
+        SlotType tool = v.working(e.getPlayer().getYaw());
+        if (tool != null && tool == v.armSlot()) service.arms().press(v);
+        else service.toggleDrill(v);
     }
 
     private final java.util.Map<UUID, Integer> mounted = new java.util.HashMap<>();

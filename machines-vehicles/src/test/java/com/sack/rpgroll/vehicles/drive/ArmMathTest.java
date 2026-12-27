@@ -37,6 +37,13 @@ class ArmMathTest {
         assertEquals(Math.cos(Math.toRadians(yaw)) * far, z, 1e-9);
     }
 
+    @Test void lookingDownLowersTheLevers() {
+        assertEquals(1.5, ArmMath.height(0, 6), 1e-9);
+        assertEquals(4.2, ArmMath.height(-90, 6), 1e-9);
+        assertEquals(-3.6, ArmMath.height(80, 6), 1e-9);
+        for (int p = -90; p < 90; p++) assertTrue(ArmMath.height(p + 1, 6) <= ArmMath.height(p, 6));
+    }
+
     @Test void theShortWayRound() {
         assertEquals(20, ArmMath.off(170, -170), 1e-9);
         assertEquals(-20, ArmMath.off(-170, 170), 1e-9);
