@@ -1,5 +1,26 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, los maquinistas de RPGRoll-Workers (2026-12-27)
+
+Con RPGRoll-Workers 1.1.15 sin cambios. Pruebas nuevas en `plantas.js` (las carga `tierras.js`), `cortes-maquinista.js` y `carga-maquinista.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Java | 48 pruebas, 0 fallos: qué hace primero, y los cofres elegidos se guardan y se leen |
+| `maquinista` | PASS: se eligen los dos cofres desde el menú; sin contratar no trabaja; contratado lleva el material, la enciende y la vacía; 16 de hierro crudo son 32 de polvo, y no queda nada en su mano; despedido, no toca nada |
+| `maquinista_clasifica` | PASS: trae lo del cofre de entrada y la clasificadora lo reparte |
+| `maquinista_ajeno`, con `zona.jar` | PASS: no deja elegir un cofre protegido ni uno a más de 24 bloques, y el maquinista de otro no atiende tu planta |
+| `cortes-maquinista.js`: apagar de golpe con él trabajando y nadie conectado | 4 cortes: 1728 de 1728 piezas en los cuatro. Tras cada arranque la vuelve a encender y sigue solo. El guion marcó en rojo dos cortes por exigir un vaciado en cada ventana, y en esas solo había tocado cargar; ya cuenta las dos cosas |
+| `carga-maquinista.js` | 20 contratados sin plantas que atender, 3,3 ms por tick en todo el servidor; los mismos aldeanos sin contratar, 4,0; sin ellos, 2,4 |
+| Cliente 26.3 | PASS: el botón del casco y su texto con los dos cofres, elegirlos, contratarlo, verlo ir y venir con el polvo en las manos y la planta trabajando. Capturas `maquinista-*.jpg` |
+
+Fallos que salieron y se arreglaron:
+
+- **Sin un jugador a menos de 32 bloques no hacía nada.** Paper congela a los aldeanos y nunca llegaba al cofre. Ahora el viaje cuenta su tiempo sin caminar.
+- **Hacía viajes por cuatro piezas.** Tomaba el instante entre receta y receta por una planta parada.
+
+Sin probar: 20 maquinistas trabajando a la vez, el sueldo con una economía de verdad (lo cobra Workers, igual que en los demás oficios) y WorldGuard.
+
 ## Unión con main (2026-12-27)
 
 Con Utilities 1.2.0 sobre la 1.1.1 de la tienda, Lib 1.1.19 y Paper 26.1.2, en bases nuevas:
@@ -9,8 +30,10 @@ Con Utilities 1.2.0 sobre la 1.1.1 de la tienda, Lib 1.1.19 y Paper 26.1.2, en b
 - Bots: las 72 pruebas de máquinas de `tierras.js`, con las seis de regiones ajenas y `zona.jar`; `prueba`, `accesorios`, `brazo`, `extras` y `vista`, PASS.
 - Cortes de golpe: 4 de 4 en una perforadora y 4 de 4 en dos plantas, sin perder ni duplicar una pieza.
 
-No se repitieron `carga.js`, los cortes de las demás familias ni el cliente 26.3 con los jars ya unidos. Actualizar una base de Utilities 1.1.1 con datos a la
-1.2.0 tampoco se ha probado; no cambia ninguna tabla suya.
+- Actualizar un banco 26.3 con datos (Utilities 1.1.1 y cuatro máquinas puestas) a los jars unidos: las cuatro siguen, con su energía, y sin errores.
+- `carga.js`: 20 excavando, 1,97 ms por tick de media; 100 aparcadas, 0,10 ms.
+
+No se repitieron los cortes de las demás familias.
 
 ## 0.1.0, procesamiento: 10 máquinas y 24 módulos (2026-12-27)
 
