@@ -6,7 +6,7 @@ export const CODES: Record<string, [string, string]> = {
   c: ["#FF5555", "rojo"], d: ["#FF55FF", "rosa"], e: ["#FFFF55", "amarillo"], f: ["#FFFFFF", "blanco"],
 };
 export const STYLES: Record<string, string> = { l: "negrita", o: "cursiva", n: "subrayado", m: "tachado", k: "mágico", r: "quita el formato" };
-const NAMES: Record<string, string> = {
+export const NAMES: Record<string, string> = {
   black: "0", dark_blue: "1", dark_green: "2", dark_aqua: "3", dark_red: "4", dark_purple: "5", gold: "6", gray: "7", grey: "7",
   dark_gray: "8", dark_grey: "8", blue: "9", green: "a", aqua: "b", red: "c", light_purple: "d", yellow: "e", white: "f",
 };

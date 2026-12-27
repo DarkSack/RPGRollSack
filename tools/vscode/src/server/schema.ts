@@ -61,6 +61,8 @@ export interface Schema {
   types: Record<string, ContentType>;
   placeholders: [string, string][];
   known: Record<string, string[]>;
+  /** Lo que RPGRoll-Items escribe por su cuenta en el tooltip, tal como viene de fábrica. */
+  tooltip: { stats: Record<string, string>; durability: string; socket: string; rarities: Record<string, Record<string, unknown>> };
 }
 
 export class SchemaStore {

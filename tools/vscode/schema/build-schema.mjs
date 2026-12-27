@@ -602,6 +602,15 @@ if (fs.existsSync(docs)) {
 }
 schema.placeholders = JSON.parse(fs.readFileSync(ph, "utf8"));
 
+// ---------- 9. lo que RPGRoll-Items escribe por su cuenta en el tooltip ----------
+const itemRes = path.join(repo, "items/src/main/resources"), readYaml = (f) => YAML.parse(fs.readFileSync(path.join(itemRes, f), "utf8"), yamlOptions);
+const lang = readYaml("lang/es.yml");
+schema.tooltip = { stats: lang.stat, durability: lang.item.durability_lore, socket: lang.item.socket_empty, rarities: {} };
+for (const f of fs.readdirSync(path.join(itemRes, "rarities"))) {
+  const r = readYaml(`rarities/${f}`);
+  if (!f.startsWith("_")) schema.tooltip.rarities[r.id] = { "display-name": r["display-name"], color: r.color };
+}
+
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, "schema.json"), JSON.stringify(schema));
 let keys = 0, withDoc = 0;

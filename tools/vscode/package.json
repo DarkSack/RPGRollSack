@@ -2,7 +2,7 @@
   "name": "rpgroll-yaml",
   "displayName": "RPGRoll YAML",
   "description": "Autocompletado, validación, colores, formato y asistentes para el contenido YAML de RPGRoll y todos sus módulos.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "darksack",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
@@ -304,6 +304,12 @@
         "icon": "$(copy)"
       },
       {
+        "command": "rpgroll.form",
+        "title": "Editar con formulario",
+        "category": "RPGRoll",
+        "icon": "$(preview)"
+      },
+      {
         "command": "rpgroll.pick",
         "title": "Elegir ítem o modelo…",
         "category": "RPGRoll",
@@ -412,6 +418,11 @@
       ],
       "view/item/context": [
         {
+          "command": "rpgroll.form",
+          "when": "view == rpgroll.content && viewItem == 'item form'",
+          "group": "inline@1"
+        },
+        {
           "command": "rpgroll.new",
           "when": "view == rpgroll.content && viewItem == type",
           "group": "inline@2"
@@ -423,16 +434,21 @@
         },
         {
           "command": "rpgroll.duplicate",
-          "when": "view == rpgroll.content && viewItem == item",
-          "group": "inline"
+          "when": "view == rpgroll.content && viewItem =~ /^item/",
+          "group": "inline@2"
         },
         {
           "command": "rpgroll.rename",
-          "when": "view == rpgroll.content && viewItem == item",
+          "when": "view == rpgroll.content && viewItem =~ /^item/",
           "group": "1_editar@1"
         }
       ],
       "editor/context": [
+        {
+          "command": "rpgroll.form",
+          "when": "editorLangId == rpgroll && rpgroll.form",
+          "group": "navigation@8"
+        },
         {
           "command": "rpgroll.pick",
           "when": "editorLangId == rpgroll",
@@ -446,9 +462,14 @@
       ],
       "editor/title": [
         {
+          "command": "rpgroll.form",
+          "when": "editorLangId == rpgroll && rpgroll.form",
+          "group": "navigation@1"
+        },
+        {
           "command": "rpgroll.pick",
           "when": "editorLangId == rpgroll",
-          "group": "navigation"
+          "group": "navigation@2"
         }
       ],
       "commandPalette": [
@@ -471,6 +492,10 @@
         {
           "command": "rpgroll.rename",
           "when": "editorLangId == rpgroll"
+        },
+        {
+          "command": "rpgroll.form",
+          "when": "rpgroll.form"
         }
       ]
     }

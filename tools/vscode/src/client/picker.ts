@@ -3,6 +3,8 @@ import type { LanguageClient } from "vscode-languageclient/node";
 
 export interface AssetRef { kind: string; id: string }
 interface Target { range: vscode.Range; value: string; kinds: string[]; refs: string[]; quote: string; pad: string; lower: boolean; prefix: boolean }
+/** Para elegir desde el formulario: qué se busca, dónde se abre y qué se hace con lo elegido. */
+export interface Custom { value: string; kinds: string[]; refs: string[]; lower: boolean; prefix: boolean; column?: vscode.ViewColumn; use(id: string): unknown }
 interface At { uri: string; position: vscode.Position }
 
 const TABS: Record<string, string> = {
@@ -10,28 +12,28 @@ const TABS: Record<string, string> = {
   "items/packs": "Ítems de RPGRoll", "mobs/mobs": "Mobs", "furniture/furniture": "Muebles",
 };
 let panel: vscode.WebviewPanel | undefined;
-let current: { at?: At; target?: Target } = {};
+let current: { at?: At; custom?: Custom } = {};
 
 /** El selector: una cuadrícula con dibujos y el modelo elegido en 3D. Sin `at`, solo enseña modelos. */
-export async function openPicker(context: vscode.ExtensionContext, client: LanguageClient, at?: At, show?: AssetRef) {
-  const target = at ? await client.sendRequest<Target | null>("rpgroll/target", at) : undefined;
+export async function openPicker(context: vscode.ExtensionContext, client: LanguageClient, at?: At, show?: AssetRef, custom?: Custom) {
+  const target = custom ?? (at ? await client.sendRequest<Target | null>("rpgroll/target", at) : undefined);
   if (at && !target) {
     vscode.window.showInformationMessage("Pon el cursor en un material, un modelo o un ítem para elegirlo de la lista.");
     return;
   }
-  current = { at, target: target ?? undefined };
+  current = { at, custom };
   const wanted = target ? [...target.kinds, ...target.refs] : [show?.kind === "entity" ? "material" : show?.kind ?? "item", "material", "item", "bb", "equip"];
   const init = {
     type: "init", tabs: [...new Set(wanted)].filter((t) => TABS[t]).map((id) => ({ id, label: TABS[id] })),
     value: target?.value ?? show?.id ?? "", show, canUse: !!target,
   };
   if (panel) {
-    panel.reveal(undefined, false);
+    panel.reveal(custom?.column, false);
     panel.webview.postMessage(init);
     return;
   }
   const media = vscode.Uri.joinPath(context.extensionUri, "dist");
-  panel = vscode.window.createWebviewPanel("rpgroll.picker", "Elegir ítem o modelo", { viewColumn: vscode.ViewColumn.Beside }, { enableScripts: true, localResourceRoots: [media], retainContextWhenHidden: true });
+  panel = vscode.window.createWebviewPanel("rpgroll.picker", "Elegir ítem o modelo", { viewColumn: custom?.column ?? vscode.ViewColumn.Beside }, { enableScripts: true, localResourceRoots: [media], retainContextWhenHidden: true });
   const p = panel, w = p.webview, nonce = [...Array(24)].map(() => Math.random().toString(36)[2] ?? "x").join("");
   p.onDidDispose(() => { panel = undefined; });
   w.onDidReceiveMessage(async (m) => {
@@ -69,12 +71,13 @@ canvas{width:100%;aspect-ratio:1;cursor:grab;touch-action:none;background:var(--
 }
 
 async function use(client: LanguageClient, id: string, tab: string, p: vscode.WebviewPanel) {
+  const cased = (t: { lower: boolean; prefix: boolean }) => (tab !== "material" ? id : t.prefix ? "minecraft:" + id.toLowerCase() : t.lower ? id.toLowerCase() : id);
+  if (current.custom) { const c = current.custom; p.dispose(); await c.use(cased(c)); return; }
   if (!current.at) return;
   // El archivo pudo cambiar mientras se elegía: se vuelve a mirar qué hay en esa posición.
   const t = await client.sendRequest<Target | null>("rpgroll/target", current.at);
   if (!t) { vscode.window.showWarningMessage("El archivo ha cambiado: vuelve a poner el cursor en el valor y abre el selector otra vez."); return; }
-  let text = id;
-  if (tab === "material") text = t.prefix ? "minecraft:" + id.toLowerCase() : t.lower ? id.toLowerCase() : id;
+  let text = cased(t);
   text = t.quote ? t.quote + text + t.quote : /^[\w./:-]+$/.test(text) ? text : JSON.stringify(text);
   const uri = vscode.Uri.parse(current.at.uri), edit = new vscode.WorkspaceEdit();
   const r = new vscode.Range(t.range.start.line, t.range.start.character, t.range.end.line, t.range.end.character);

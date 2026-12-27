@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { LanguageClient, TransportKind } from "vscode-languageclient/node";
 import { openPicker, type AssetRef } from "./picker.js";
+import { openForm } from "./form.js";
 
 export interface TypeInfo { id: string; label: string; folder: string; module: string; plugin: string; keyed: boolean; reference: boolean; count: number; roots: string[] }
 interface ItemInfo { id: string; name?: string; file: string; line: number; icon: string | null }
@@ -29,6 +30,8 @@ function choose<T extends vscode.QuickPickItem>(all: T[], title: string, placeho
     q.show();
   });
 }
+/** Los tipos con formulario (LAYOUT en src/server/form.ts). */
+const FORMS = new Set(["items/packs", "mobs/mobs"]);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -127,6 +130,15 @@ export async function activate(context: vscode.ExtensionContext) {
     if (at) return openPicker(context, client, at);
   });
   cmd("view3d", (ref?: AssetRef) => openPicker(context, client, undefined, ref));
+  cmd("form", async (n?: Node | vscode.Uri) => {
+    const uri = n instanceof vscode.Uri ? n : n?.item ? vscode.Uri.file(n.item.file) : vscode.window.activeTextEditor?.document.uri;
+    if (!uri) return;
+    // El YAML a la izquierda y el formulario a su lado.
+    if (vscode.window.activeTextEditor?.document.uri.toString() !== uri.toString()) await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), { viewColumn: vscode.ViewColumn.One });
+    const d = await client.sendRequest<{ type: string | null } | null>("rpgroll/detect", { uri: uri.toString() });
+    if (d?.type && FORMS.has(d.type)) openForm(context, client, uri);
+    else vscode.window.showInformationMessage("El formulario es para ítems y mobs. Abre uno y prueba otra vez.");
+  });
   cmd("format", () => vscode.commands.executeCommand("editor.action.formatDocument"));
 
   const refs = new Map<string, string>();
@@ -267,8 +279,10 @@ export async function activate(context: vscode.ExtensionContext) {
   const status = vscode.window.createStatusBarItem("rpgroll.type", vscode.StatusBarAlignment.Right, 90);
   sub(status);
   const showStatus = async (ed = vscode.window.activeTextEditor) => {
-    if (ed?.document.languageId !== LANG) { status.hide(); return; }
+    const ours = ed?.document.languageId === LANG;
+    if (!ours) { status.hide(); vscode.commands.executeCommand("setContext", "rpgroll.form", false); return; }
     const d = await client.sendRequest<{ type: string | null; module: string } | null>("rpgroll/detect", { uri: ed.document.uri.toString() });
+    vscode.commands.executeCommand("setContext", "rpgroll.form", !!d?.type && FORMS.has(d.type));
     status.text = `$(book) ${d?.type ?? d?.module ?? "RPGRoll"}`;
     status.tooltip = "Tipo de contenido de RPGRoll. Pulsa para ver el ejemplo completo.";
     status.command = "rpgroll.reference";
@@ -321,7 +335,7 @@ class Tree implements vscode.TreeDataProvider<Node> {
       node.item = i;
       node.description = i.name;
       node.tooltip = i.file;
-      node.contextValue = "item";
+      node.contextValue = n.type && FORMS.has(n.type.id) ? "item form" : "item";
       node.iconPath = i.icon ? vscode.Uri.parse(i.icon) : new vscode.ThemeIcon("symbol-field");
       const at = new vscode.Range(i.line, 0, i.line, 0);
       node.command = { title: "Abrir", command: "vscode.open", arguments: [vscode.Uri.file(i.file), { selection: at }] };

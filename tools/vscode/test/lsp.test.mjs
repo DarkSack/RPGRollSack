@@ -48,7 +48,7 @@ before(async () => {
   c.sendNotification("initialized", {});
   await c.sendRequest("rpgroll/types"); // espera al primer recorrido
 });
-after(() => { c.dispose(); child.kill(); fs.rmSync(tmp, { recursive: true, force: true }); });
+after(async () => { await c.sendRequest("shutdown"); c.dispose(); child.kill(); fs.rmSync(tmp, { recursive: true, force: true }); });
 
 /** Abre un texto con |> donde está el cursor. */
 async function open(file, marked) {
@@ -221,4 +221,27 @@ test("encuentra lo que nada usa", async () => {
   const { list } = await c.sendRequest("rpgroll/orphans");
   const mine = list.filter((x) => x.uri.includes("/zz_")).map((x) => path.basename(fileURLToPath(x.uri)));
   assert.deepEqual(mine, ["zz_solo.yml"]);
+});
+
+test("el formulario dibuja el ítem y el mob, y su cambio vuelve como una edición mínima", async () => {
+  const d = await open("mobs/src/main/resources/mobs/bosses/prueba.yml", 'id: zz\ndisplay-name: "&cJefe"\nmodel:\n  model-engine-id: rpgroll_celestial_guardian # suyo\nstats:\n  health: 40\n');
+  const f = await c.sendRequest("rpgroll/form", { uri: d.u, extra: ['["flight"]'] });
+  assert.ok(f.preview.icon?.startsWith("data:image/png"), "sin modelo");
+  assert.match(f.preview.lines[1].map((r) => r.text).join(""), /^Jefe ▮+ 40\/40$/);
+  assert.ok(f.sections.at(-1).fields.some((x) => x.path[0] === "flight" && !x.set), "no abre el campo pedido");
+  const r = await c.sendRequest("rpgroll/formChange", { uri: d.u, change: { op: "set", path: ["stats", "health"], value: "45" } });
+  assert.deepEqual(r.edits, [{ range: { start: { line: 5, character: 11 }, end: { line: 5, character: 12 } }, newText: "5" }]);
+  assert.ok((await c.sendRequest("rpgroll/formOptions", { uri: d.u, path: ["rarity"], keys: false })).some((o) => o.value === "legendary" && o.label === "Legendaria"));
+  d.close();
+  const i = await open(ITEM, 'id: zz\nmaterial: IRON_SWORD\nrarity: EPIC\nstats: {damage: -2}\nenchantments: {SHARPNESS: 3}\nlore: ["Sin color"]\n');
+  const g = await c.sendRequest("rpgroll/form", { uri: i.u, extra: [] });
+  const said = g.preview.lines.map((l) => l.map((x) => x.text).join(""));
+  assert.ok(said.includes("- Daño: 2") && said.at(-1) === "Épica" && / III$/.test(said[1]), said.join("|"));
+  assert.equal(g.preview.lines.find((l) => l[0]?.text === "Sin color")[0].color, "#AA00AA");
+  assert.equal(g.preview.notes.length, 1);
+  i.close();
+  const q = await open(ITEM, "id: [a\n");
+  assert.match((await c.sendRequest("rpgroll/form", { uri: q.u, extra: [] })).error, /error en la línea/);
+  assert.ok((await c.sendRequest("rpgroll/formChange", { uri: q.u, change: { op: "set", path: ["material"], value: "STONE" } })).error);
+  q.close();
 });

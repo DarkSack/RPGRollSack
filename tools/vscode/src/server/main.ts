@@ -8,8 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  analyse, assetOf, assetOfFile, AssetStore, badId, bare, complete, ContentIndex, contextAt, detect, diagnose, entryAt, fillExample, findUses, format, hover, locate, orphans, pickable, rename,
-  SchemaStore, spans, TOKEN_TYPES, tokens, type Analysis, type AssetRef, type Item, type Problem, type SNode,
+  analyse, applyChange, assetOf, assetOfFile, AssetStore, badId, bare, complete, ContentIndex, contextAt, detect, diagnose, encodePng, entryAt, fillExample, findUses, Font, format, FormBuilder, hasForm, hover, locate, minimal, orphans, pickable, Previewer, rename,
+  SchemaStore, spans, TOKEN_TYPES, tokens, type Analysis, type AssetRef, type Change, type Field, type Item, type Path, type Problem, type SNode,
 } from "./core.js";
 
 // También sirve suelto, para cualquier editor con LSP: node server.cjs --stdio
@@ -479,6 +479,50 @@ connection.onRequest("rpgroll/catalog", async (p: { kind?: AssetRef["kind"]; typ
   if (p.kind !== "material") return list.map((id) => ({ id, ref: { kind: p.kind!, id } }));
   const real = store.vanillaSet("Material");
   return (list.length ? list.filter((m) => real.has(m)) : [...real]).map((id) => ({ id, name: assets.spanishName(id), ref: { kind: "material", id } }));
+});
+
+// ---------- formulario ----------
+const forms = new FormBuilder(store, index);
+const previewer = new Previewer(store, index, assets, (file) => { const r = readFile(file); return typeof r === "string" ? r : r?.text ?? null; });
+let font: { jar: string; font: Font | null } | undefined;
+const inline = (t: Parameters<typeof encodePng>[0]) => ({ src: "data:image/png;base64," + encodePng(t).toString("base64"), width: t.width, height: t.height });
+
+/** Todo lo que pinta el formulario: secciones con sus campos, y cómo se verá en el juego. */
+connection.onRequest("rpgroll/form", async (p: { uri: string; extra: string[] }): Promise<object | null> => {
+  await ready;
+  const doc = docs.get(p.uri);
+  if (!doc) return null;
+  const a = get(doc), version = doc.version;
+  if (!hasForm(a.where?.type)) return { version, sections: null };
+  const bad = a.doc.errors[0];
+  if (bad) return { version, error: `El YAML tiene un error en la línea ${a.lines.linePos(bad.pos[0]).line}. Corrígelo para seguir con el formulario.` };
+  const js = a.doc.toJS() ?? {}, mob = a.where!.type === "mobs/mobs";
+  const sections = forms.build(a, new Set(p.extra));
+  const paint = async (f: Field): Promise<unknown> => { if (f.ref) f.icon = await assets.icon(f.ref, 32); return f.fields && Promise.all(f.fields.map(paint)); };
+  await Promise.all(sections.flatMap((s) => s.fields.map(paint)));
+  if (font?.jar !== assets.jarFile) font = { jar: assets.jarFile, font: assets.hasVanilla ? Font.load(assets) : null };
+  const look = mob ? previewer.mob(js) : previewer.item(js), ref = assetOfFile(a.text), f = font.font;
+  return {
+    version, id: String(js.id ?? path.posix.basename(toPath(doc.uri)).replace(/\.ya?ml$/i, "")), type: a.where!.type, label: a.type!.label, sections,
+    preview: {
+      ref, icon: ref && await assets.icon(ref, 160), lines: look.lines, notes: look.notes, mob,
+      images: !f ? [] : mob ? look.lines.map((l) => inline(f.tag(l))) : [inline(f.tooltip(look.lines))],
+    },
+  };
+});
+connection.onRequest("rpgroll/formChange", (p: { uri: string; change: Change }): object | null => {
+  const doc = docs.get(p.uri);
+  if (!doc) return null;
+  const a = get(doc), text = doc.getText();
+  try {
+    const c = forms.prepare(a, p.change);
+    const out = c ? applyChange(text, c, c.path.length === 1 ? Object.keys(a.type?.schema.p ?? {}) : undefined) : text, m = minimal(text, out);
+    return { version: doc.version, edits: out === text ? [] : [{ range: range(doc, [m.start, m.end]), newText: m.text }] };
+  } catch (e) { return { version: doc.version, error: e instanceof Error ? e.message : String(e) }; }
+});
+connection.onRequest("rpgroll/formOptions", (p: { uri: string; path: Path; keys: boolean }) => {
+  const doc = docs.get(p.uri);
+  return doc ? forms.options(get(doc), p.path, p.keys) : [];
 });
 
 connection.onRequest("rpgroll/types", async () => {

@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.3.0
+
+- Formulario para ítems y mobs junto al YAML, con el tooltip y el nombre del mob dibujados con la letra del juego.
+- El selector visual también se abre desde el formulario.
+
 ## 0.2.0
 
 - Avisa de las mazmorras que siguen con las coordenadas de ejemplo y de las que ocupan el mismo sitio.

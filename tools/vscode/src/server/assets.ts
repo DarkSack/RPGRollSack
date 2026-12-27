@@ -52,9 +52,10 @@ export class AssetStore {
     this.jar = null;
     this.jarFile = "";
     this.spanish = null;
+    this.letters = undefined;
     for (const f of file ? [file] : clientJars()) {
       try {
-        const jar = new Zip(f, (n) => /^assets\/minecraft\/(items|models|textures\/(item|block|entity)|equipment)\//.test(n));
+        const jar = new Zip(f, (n) => /^assets\/minecraft\/(items|models|textures\/(item|block|entity|font|gui\/sprites\/tooltip)|equipment|font)\/|^data\/minecraft\/(enchantment|trim_material|tags\/enchantment)\//.test(n));
         if (!jar.has("assets/minecraft/items/stone.json")) continue; // anterior a la 1.21.4
         this.jar = jar;
         this.jarFile = f;
@@ -63,23 +64,44 @@ export class AssetStore {
     }
   }
   private spanish: Map<string, string> | null = null;
-  /** Cómo se llama un material en español, del idioma que descarga el propio juego. */
-  spanishName(material: string): string | undefined {
+  /** Un archivo de los que descarga el propio juego (idiomas, Unifont). */
+  private object(name: string): string {
+    const base = path.resolve(this.jarFile, "../../.."), version = this.jarFile.replace(/\.jar$/, ".json");
+    const id = fs.existsSync(version) ? JSON.parse(fs.readFileSync(version, "utf8")).assets
+      : fs.readdirSync(`${base}/assets/indexes`).map((f) => parseInt(f)).filter(Boolean).sort((a, b) => b - a)[0];
+    const hash = JSON.parse(fs.readFileSync(`${base}/assets/indexes/${id}.json`, "utf8")).objects[name].hash as string;
+    return `${base}/assets/objects/${hash.slice(0, 2)}/${hash}`;
+  }
+  /** Un texto del juego en español. */
+  lang(key: string): string | undefined {
     if (!this.spanish) {
       this.spanish = new Map();
-      try {
-        const base = path.resolve(this.jarFile, "../../.."), version = this.jarFile.replace(/\.jar$/, ".json");
-        const id = fs.existsSync(version) ? JSON.parse(fs.readFileSync(version, "utf8")).assets
-          : fs.readdirSync(`${base}/assets/indexes`).map((f) => parseInt(f)).filter(Boolean).sort((a, b) => b - a)[0];
-        const hash = JSON.parse(fs.readFileSync(`${base}/assets/indexes/${id}.json`, "utf8")).objects["minecraft/lang/es_es.json"].hash as string;
-        for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(`${base}/assets/objects/${hash.slice(0, 2)}/${hash}`, "utf8")))) {
-          const m = k.match(/^(?:item|block)\.minecraft\.(\w+)$/);
-          if (m) this.spanish.set(m[1].toUpperCase(), v as string);
-        }
-      } catch { /* sin el idioma: solo el id */ }
+      try { this.spanish = new Map(Object.entries(JSON.parse(fs.readFileSync(this.object("minecraft/lang/es_es.json"), "utf8")))); } catch { /* sin el idioma: solo el id */ }
     }
-    return this.spanish.get(material.replace(/^minecraft:/, "").toUpperCase());
+    return this.spanish.get(key);
   }
+  spanishName(material: string): string | undefined {
+    const id = material.replace(/^minecraft:/, "").toLowerCase();
+    return this.lang(`item.minecraft.${id}`) ?? this.lang(`block.minecraft.${id}`);
+  }
+
+  // ---------- la letra y los datos del juego, siempre de la instalación ----------
+  private letters: Buffer | null | undefined;
+  /** Los puntos de una letra en Unifont, para las que no están en la del juego (▮, ✔). */
+  unifont(code: number): string | null {
+    if (this.letters === undefined) {
+      this.letters = null;
+      try {
+        const zip = new Zip(this.object("minecraft/font/unifont.zip"), (n) => n.endsWith(".hex"));
+        for (const n of zip.names()) this.letters = zip.get(n);
+      } catch { /* sin Unifont: un cuadro */ }
+    }
+    const key = `\n${code.toString(16).toUpperCase().padStart(4, "0")}:`, at = this.letters?.indexOf(key) ?? -1;
+    return at < 0 ? null : this.letters!.toString("latin1", at + key.length, this.letters!.indexOf("\n", at + 1)).trim();
+  }
+  gameTexture(id: string): Texture | null { const b = this.jar?.get(`assets/minecraft/textures/${id}.png`); return b ? decodePng(b) : null; }
+  gameJson(dir: string, id: string, ext = "json"): Json | null { const b = this.jar?.get(`assets/minecraft/${dir}/${id}.${ext}`); return b ? JSON.parse(b.toString("utf8")) : null; }
+  gameData(id: string): Json | null { const b = this.jar?.get(`data/minecraft/${id}.json`); return b ? JSON.parse(b.toString("utf8")) : null; }
   get hasVanilla() { return !!this.jar; }
 
   list(kind: AssetKind): string[] {
