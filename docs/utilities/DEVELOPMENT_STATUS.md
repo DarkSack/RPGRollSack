@@ -52,6 +52,8 @@ A la venta y desplegada el 2026-12-27. Detalle en `QA.md`, «Fase 5B».
 ## Fase 5A · Tuberías de objetos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` (spec `2026-12-25-utilities-fase5-transporte-design.md`, aprobada por Sack).
+Base 1.1.1 a la venta desde el 2026-12-27 (buscar sin salir del indexador; sección `indexer` del config al actualizar); en el servidor de Sack sigue la 1.1.0.
+
 Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, a la venta y desplegadas el 2026-12-27. Detalle en `QA.md`, «Fase 5A».
 
 | Criterio | Estado |

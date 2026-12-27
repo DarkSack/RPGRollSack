@@ -967,6 +967,8 @@ sha256, la de otro producto da 403 y, anulada la clave, las dos dan 403. El cont
 
 - Sabido: la caja no sale con el cursor puesto (hay que hacer clic en ella; Tab va antes al aviso) e Intro no busca. Es del cliente.
 - Trampa: el jar de desarrollo pide `-Prpgroll.dev=true`; con `-Prpgroll.dev` a secas sale el de venta.
+- Jar de venta compilado de `5a119028` en una copia limpia, `DEV_BUILD` a `false`. sha256 `e186f3ab111c…d65233`, 1 880 525 bytes; el de la tienda, bajado, es igual.
+  Sin clave no se activa y dice por qué (el compilado antes del commit, en `utilities-qa-5d-cliente`). No se arrancó con una licencia.
 
 ## Jars de venta 1.1.0 y Transport 1.0.0 (2026-12-27)
 
