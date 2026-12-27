@@ -61,7 +61,7 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
 - Muelle de vehículos: a menos de cuatro bloques, recarga el vehículo parado, vacía su bodega y pasa lo que saca a las máquinas y tuberías
   pegadas a él.
 - Vista despejada: a quien conduce no se le enseña la carrocería, que en muchas máquinas tapaba más de la mitad de la vista en primera persona. Sigue
-  viendo las ruedas, el brazo y lo de detrás, y los demás la ven entera. Se cambia con un botón del panel y se guarda con cada máquina.
+  viendo las ruedas, el brazo, lo de detrás y un borde bajo de la cabina (`cab_rim`), y los demás la ven entera. Se cambia con un botón del panel y se guarda con cada máquina.
 - Panel, bodega y módulos con menús dibujados. Se abren con F o con un clic; un ajuste para girar con la mirada.
 - Cada bloque pasa por las protecciones como si lo rompiera el piloto. Nunca se rompen los irrompibles, los que guardan algo, los
   dispositivos de Utilities ni los de `digging.deny`.

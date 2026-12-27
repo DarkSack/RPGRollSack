@@ -50,6 +50,9 @@ public final class VehicleBody {
     private final List<Piece> pieces = new ArrayList<>();
     /** A quien no se le enseña la carrocería, para que vea por dónde va; null si a nadie. */
     private Player veiled;
+    /** El borde bajo de la cabina, que solo ve él: con los ojos en su origen. */
+    private static final Part RIM = new Part("rpgroll_vehicles:cab_rim", Part.Spin.RISE, 0, 0, 0, 1, 0, false);
+    private static final double EYES = 1.02;
     private double seenY;
     private float pitch, drill, radar;
     private double rolled;
@@ -163,6 +166,7 @@ public final class VehicleBody {
                 else hang(h, p, at, y, turns);
             }
         }
+        if (veiled != null) rim();
     }
 
     private void add(Part part, SlotDef slot, double x, double y, double z, double scale, boolean turns) {
@@ -200,6 +204,7 @@ public final class VehicleBody {
 
     /** Lo que tapa la vista desde el asiento: todo menos las ruedas, lo de detrás y el brazo. */
     private boolean shell(Piece p) {
+        if (p.part() == RIM) return false;
         if (p.slot() == null) return true;
         for (SlotType t : new SlotType[] {SlotType.MOTION, SlotType.REAR, SlotType.TOOL, v.armSlot()}) if (t != null && p.slot() == v.def.slots().get(t)) return false;
         return true;
@@ -213,7 +218,19 @@ public final class VehicleBody {
             if (veiled != null && veiled.isOnline()) veiled.showEntity(plugin(), k.entity());
             if (p != null) p.hideEntity(plugin(), k.entity());
         }
+        pieces.removeIf(k -> {
+            if (k.part() == RIM) k.entity().remove();
+            return k.part() == RIM;
+        });
         veiled = p;
+        if (p != null) rim();
+    }
+
+    private void rim() {
+        add(RIM, null, 0, v.def.seat() + EYES, v.def.seatZ(), 1, v.def.turret());
+        Display e = pieces.getLast().entity();
+        e.setVisibleByDefault(false);
+        veiled.showEntity(plugin(), e);
     }
 
     private static org.bukkit.plugin.Plugin plugin() { return org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(VehicleBody.class); }

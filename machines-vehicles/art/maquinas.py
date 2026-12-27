@@ -856,6 +856,16 @@ for ident, parts, pivot in (('body_bulldozer', bulldozer(), 20), ('body_excavato
                             ('body_trencher', trencher_body(), 20), ('body_dragline', dragline(), 41.6), ('body_wheeled', house('white', y=21), 32),
                             ('body_crawler', house('red', w=48, y=27, cabw=20, cabh=30, back=-37, front=19, cabz=3, tall=21), 40)):
     raw(ident, parts, (0, pivot, 0), 2)
+def cab_rim():
+    """Lo que ve de la cabina quien conduce: el salpicadero y los dos costados, todo a unos 25° o más por debajo de sus ojos, que están en el origen."""
+    p = [box('sill', (s * 12, -11.4, 1), (2, 2.4, 20), 'frame') for s in (-1, 1)] + [box('trim', (s * 12, -10, 1), (1, .5, 19), 'steel') for s in (-1, 1)]
+    dash = [box('dash', (0, 0, 0), (26, 2, 6), 'frame'), box('lip', (0, .9, 2.6), (24, .8, .8), 'steel'), box('screen', (0, 1.05, -.2), (6, .3, 3), 'black'), box('map', (0, 1.25, -.2), (5, .2, 2.2), 'cell')]
+    for x, mat in ((-9.6, 'copper'), (-6.6, 'steel'), (6.6, 'steel'), (9.6, 'copper')):
+        dash += [box('gauge', (x, 1.05, -.2), (2.2, .3, 2.2), 'black'), box('needle', (x, 1.25, -.2), (.5, .2, 1.6), mat)]
+    return p + move_parts(rotate_parts(dash, rot(x=-20), (0, 0, 0)), (0, -10.4, 13))
+
+
+raw('cab_rim', cab_rim())
 raw('body_mini', mini(), (0, 22.4, 0), 2)
 for ident, parts, pivot in (('body_feller', feller(), 24), ('body_harvester', house('green', y=21) + cage(2, 24, 17, 26, 18), 32), ('body_forwarder', forwarder(), 24), ('body_skidder', skidder(), 24),
                             ('body_chipper', chipper(), 24), ('body_brush', brush(), 20), ('body_cutter', cutter(), 20),
