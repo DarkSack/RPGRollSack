@@ -186,6 +186,7 @@ final class VehicleListener implements Listener {
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
+            if (!v.option(Vehicle.FULL_VIEW)) lang.send(p, "drive.hint_view");
             v.hints().forEach(k -> lang.send(p, "drive.hint_" + k));
             if (v.pours()) lang.send(p, "drive.hint_pour");
             if (v.lifts()) lang.send(p, v.forks() ? "drive.hint_lift" : "drive.hint_hook");

@@ -25,7 +25,7 @@ SLOTS = [(RED, range(11, 16)), (CYAN, range(20, 25)), (GREEN, range(29, 34))]
 
 # id: (familia, filas, contenido, {casilla: icono}, huecos), como MENUS_JUGADOR
 MENUS = {
-    'panel': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16, 22]),
+    'panel': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16, 22, 23]),
     'cargo': ('forja', 6, list(range(45)), {45: 'volver'}, [49]),
     'plant': ('forja', 6, [s for s in range(45) if s % 9 != 4], {45: 'volver'}, [4, 22, 31, 40, 49]),
     'modules': ('forja', 5, [s for row in SLOTS for s in row[1]], {36: 'volver'}, [40]),
@@ -131,6 +131,13 @@ def icons():
     d.polygon([(0, 8), (5, 3), (10, 3), (15, 8), (10, 13), (5, 13)], fill=white, outline=ink)
     d.rectangle([5, 5, 10, 11], fill=CYAN, outline=ink)
     d.rectangle([7, 7, 8, 9], fill=ink)
+    for name, clear in (('view_clear', True), ('view_full', False)):  # la cabina: solo su silueta, o entera
+        d = new(name)
+        d.rectangle([2, 2, 13, 13], outline=off if clear else YELLOW, fill=None if clear else (150, 98, 20))
+        d.rectangle([4, 4, 11, 9], fill=CYAN if clear else (38, 92, 106))
+        if clear:
+            d.polygon([(4, 9), (8, 5), (11, 9)], fill=GREEN)
+        d.line([(4, 11), (11, 11)], fill=dim if clear else YELLOW)
     d = new('look_off')  # las dos teclas
     for x, bits in ((0, ('010', '101', '111', '101', '101')), (8, ('110', '101', '101', '101', '110'))):
         d.rectangle([x, 3, x + 7, 12], fill=(68, 73, 80), outline=ink)
@@ -275,7 +282,7 @@ def menus(maquinas, preview):
         sheet.alpha_composite(im.resize((im.width * 2, im.height * 2), Image.NEAREST), (6 + n * (m.W * 2 + 12), 6))
     drawn = icons()
     # En la vista previa, cada icono en su casilla
-    shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (1, 49, 'help'), (2, 40, 'help')]
+    shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (0, 23, 'view_clear'), (1, 49, 'help'), (2, 40, 'help')]
     names = ('front', 'tool', 'rear', 'motion', 'chassis', 'engine', 'battery', 'boost', 'cooling', 'storage', 'lights_front', 'lights_rear', 'top', 'side', 'accessory')
     shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)] + [(3, 4, 'pump_in'), (3, 22, 'plant_4'), (3, 31, 'energy'), (3, 40, 'pump_out'), (3, 49, 'help')]
     for n, slot, name in shown:

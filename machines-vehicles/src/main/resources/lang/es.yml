@@ -705,6 +705,7 @@ drive:
   hint_pump: "&7&fEspacio &7enciende la bomba. En el panel eliges si llena o vacía."
   hint_hitch: "&7Mira hacia atrás y pulsa &fEspacio &7para enganchar o soltar."
   hint_lift: "&7&fEspacio &7levanta el cofre que miras; otra vez, lo posa donde miras."
+  hint_view: "&7Al conducir &fno ves la carrocería&7; los demás sí. Se cambia en el panel."
   hint_boost: "&7Mantén Ctrl para usar el nitro."
   hint_hook: "&7&fEspacio &7coge los bloques, el cofre o la máquina que miras; otra vez, lo posa donde miras."
   hint_winch: "&7Mira a una máquina, o a un bloque para sacarte tú, y pulsa &fEspacio &7para echar o soltar el cable."
@@ -864,6 +865,12 @@ menu:
   modules_help:
     name: "&eMódulos"
     lore: "&7Haz clic en un módulo de tu inventario para ponerlo."
+  view_clear:
+    name: "&eVista despejada"
+    lore: "&7No ves la carrocería mientras conduces; los demás sí. Clic para verla entera."
+  view_full:
+    name: "&eVista completa"
+    lore: "&7Clic para que la carrocería no te tape al conducir."
   look_on:
     name: "&eGirar con la mirada"
     lore: "&7Clic para girar con A y D."

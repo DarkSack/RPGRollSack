@@ -48,6 +48,8 @@ public final class VehicleBody {
     /** Las cajas de clic, de encima y de debajo del asiento. */
     private final Interaction above, below;
     private final List<Piece> pieces = new ArrayList<>();
+    /** A quien no se le enseña la carrocería, para que vea por dónde va; null si a nadie. */
+    private Player veiled;
     private double seenY;
     private float pitch, drill, radar;
     private double rolled;
@@ -193,7 +195,28 @@ public final class VehicleBody {
         p.entity().setTransformation(pose(p));
         root.addPassenger(p.entity());
         pieces.add(p);
+        if (veiled != null && shell(p)) veiled.hideEntity(plugin(), p.entity());
     }
+
+    /** Lo que tapa la vista desde el asiento: todo menos las ruedas, lo de detrás y el brazo. */
+    private boolean shell(Piece p) {
+        if (p.slot() == null) return true;
+        for (SlotType t : new SlotType[] {SlotType.MOTION, SlotType.REAR, SlotType.TOOL, v.armSlot()}) if (t != null && p.slot() == v.def.slots().get(t)) return false;
+        return true;
+    }
+
+    /** Le oculta la carrocería a ese jugador y se la devuelve al anterior; null = la ven todos. */
+    void veil(Player p) {
+        if (p == veiled) return;
+        for (Piece k : pieces) {
+            if (!shell(k)) continue;
+            if (veiled != null && veiled.isOnline()) veiled.showEntity(plugin(), k.entity());
+            if (p != null) p.hideEntity(plugin(), k.entity());
+        }
+        veiled = p;
+    }
+
+    private static org.bukkit.plugin.Plugin plugin() { return org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(VehicleBody.class); }
 
     /** Dónde y cómo va una pieza ahora mismo, respecto a la raíz. */
     private Transformation pose(Piece p) {

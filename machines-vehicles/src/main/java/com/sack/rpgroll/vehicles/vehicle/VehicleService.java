@@ -302,6 +302,7 @@ public final class VehicleService {
         }
         World w = v.body.root().getWorld();
         Player pilot = v.auto ? Bukkit.getPlayer(v.owner) : v.body.pilot();
+        v.body.veil(v.auto || v.option(Vehicle.FULL_VIEW) ? null : pilot);
         boolean alone = pilot == null && v.drill && v.alone(); // una planta sigue sin nadie dentro
         if (pilot == null) {
             v.drill = alone;

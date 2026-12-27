@@ -7,9 +7,9 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-/** El panel: energía, luces, bodega, módulos, escáner, cómo gira, la herramienta y cómo se maneja el brazo. */
+/** El panel: energía, luces, bodega, módulos, escáner, cómo gira, la herramienta, cómo se maneja el brazo y la vista del piloto. */
 public final class PanelMenu extends VehicleMenu {
-    static final int ENERGY = 10, LIGHTS = 11, CARGO = 12, MODULES = 13, SCAN = 14, LOOK = 15, DRILL = 16, ARM = 22;
+    static final int ENERGY = 10, LIGHTS = 11, CARGO = 12, MODULES = 13, SCAN = 14, LOOK = 15, DRILL = 16, ARM = 22, VIEW = 23;
 
     public PanelMenu(Player player, Vehicle v, Menus menus) {
         super(player, v, menus, "panel", 27);
@@ -24,6 +24,7 @@ public final class PanelMenu extends VehicleMenu {
         setItem(CARGO, icon(Material.CHEST, "cargo", "cargo", "used", v.cargoUsed(), "size", v.cargo().size()));
         setItem(MODULES, icon(Material.SMITHING_TABLE, "modules", "modules"));
         setItem(LOOK, v.option(Vehicle.LOOK) ? icon(Material.ENDER_EYE, "look_on", "look_on") : icon(Material.COMPASS, "look_off", "look_off"));
+        setItem(VIEW, v.option(Vehicle.FULL_VIEW) ? icon(Material.MINECART, "view_full", "view_full") : icon(Material.SPYGLASS, "view_clear", "view_clear"));
         String mode = v.armMode().key();
         if (tank()) {
             String way = v.option(Vehicle.PUMP_OUT) ? "pump_out" : "pump_in";
@@ -79,8 +80,8 @@ public final class PanelMenu extends VehicleMenu {
                 menus.service().changed(v);
                 close();
             }
-            case LOOK -> {
-                v.options ^= Vehicle.LOOK;
+            case LOOK, VIEW -> {
+                v.options ^= slot == LOOK ? Vehicle.LOOK : Vehicle.FULL_VIEW;
                 menus.service().changed(v);
                 player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
                 paint();

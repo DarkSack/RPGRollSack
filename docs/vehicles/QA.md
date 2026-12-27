@@ -23,6 +23,10 @@ Guiones nuevos: `plantas.js`, que carga `tierras.js`; `cortes-planta.js`; y `car
 Fallo que salió al montar la pista de prueba y se arregló: **con el cofre de detrás ya puesto, los camiones no cabían, y un bloque más atrás la cinta no
 llegaba.** Ahora las cintas llegan al cofre pegado a la máquina y al que deja un bloque de hueco (`cofres_antes`, PASS).
 
+Pedido de Sack al probarlas: **las máquinas tapaban mucho la vista en primera persona.** Medido desde el asiento, 24 de las 59 tapaban más del 60 %. Ahora a
+quien conduce no se le manda la carrocería (`vista.js`, PASS: el piloto deja de verla, los demás no, y vuelve con el botón o al bajar). El servidor no
+sabe si alguien juega en primera o en tercera persona, así que en tercera hay que elegir la vista completa.
+
 Límites: las recetas con dos líquidos distintos de entrada, o dos de salida, no se hacen. Tras un reinicio las plantas quedan apagadas. Solo trabajan con su
 chunk cargado. Sin probar: WorldGuard de verdad, MySQL, recetas propias añadidas en Utilities y dos personas en el mismo menú. No se repitieron los
 cortes de las entregas anteriores.

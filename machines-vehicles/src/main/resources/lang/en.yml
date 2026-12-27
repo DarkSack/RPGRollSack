@@ -705,6 +705,7 @@ drive:
   hint_pump: "&7&fSpace &7turns the pump on. The panel sets fill or empty."
   hint_hitch: "&7Look back and press &fSpace &7to hitch or unhitch."
   hint_lift: "&7&fSpace &7lifts the chest you look at; again, sets it down where you look."
+  hint_view: "&7While driving you &fdo not see the bodywork&7; others do. Change it in the panel."
   hint_boost: "&7Hold Ctrl to use the nitro."
   hint_hook: "&7&fSpace &7picks up the blocks, chest or machine you look at; again, sets it down where you look."
   hint_winch: "&7Look at a machine, or at a block to pull yourself out, and press &fSpace &7to throw or release the cable."
@@ -864,6 +865,12 @@ menu:
   modules_help:
     name: "&eModules"
     lore: "&7Click a module in your inventory to fit it."
+  view_clear:
+    name: "&eClear view"
+    lore: "&7You do not see the bodywork while driving; others do. Click to see all of it."
+  view_full:
+    name: "&eFull view"
+    lore: "&7Click so the bodywork does not block you while driving."
   look_on:
     name: "&eSteer by looking"
     lore: "&7Click to steer with A and D."
