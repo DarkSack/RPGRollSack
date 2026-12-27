@@ -37,6 +37,7 @@ final class Processor {
     static final int EVERY = 10;
     /** Cada cuánto busca cofres la clasificadora, cuántos atiende y cuántas pilas distintas mira cada vez. */
     private static final int LOOK_AGAIN = 100, HOMES = 48, KINDS = 3;
+    private static final double NEAR = .8, FAR = 1.4;
     private static final int BUCKET = 1000;
 
     record Job(UtilRecipe recipe, int operations, int duration, long perTick, int progress) {}
@@ -256,7 +257,7 @@ final class Processor {
             service.placed(v);
             out -= n;
         }
-        Block from = in == 0 ? null : chest(v, p, Hauler.tail(w, v, SlotType.FRONT, .8));
+        Block from = in == 0 ? null : end(w, v, p, SlotType.FRONT);
         if (from == null) return;
         ChestStore chests = api.chests();
         List<ItemStack> has = chests.contents(BlockPos.of(from));
@@ -274,16 +275,21 @@ final class Processor {
 
     /** Lo deja en la máquina o el cofre que tenga detrás; cuánto entró. */
     private int give(World w, Vehicle v, Player p, ItemStack s) {
-        Location l = Hauler.tail(w, v, SlotType.REAR, .8);
-        Vehicle o = service.hauler().at(v, l);
+        Vehicle o = service.hauler().at(v, Hauler.tail(w, v, SlotType.REAR, NEAR));
         if (o != null) {
             if (p == null ? !v.owner.equals(o.owner) && !api.trusts(o.owner, v.owner) : !service.arms().allows(p, o)) return 0;
             int n = o.cargo().insert(s, false);
             if (n > 0) service.changed(o);
             return n;
         }
-        Block to = chest(v, p, l);
+        Block to = end(w, v, p, SlotType.REAR);
         return to == null ? 0 : api.chests().insert(BlockPos.of(to), s, false);
+    }
+
+    /** El cofre de ese extremo: pegado a la máquina o dejando el hueco de la cinta. */
+    private Block end(World w, Vehicle v, Player p, SlotType at) {
+        Block b = chest(v, p, Hauler.tail(w, v, at, NEAR));
+        return b != null ? b : chest(v, p, Hauler.tail(w, v, at, FAR));
     }
 
     /** El cofre que hay ahí, a su altura, por encima o por debajo; null si no hay o no se puede tocar. */
@@ -356,7 +362,7 @@ final class Processor {
     private List<Block> homes(World w, Vehicle v, Player p, double reach) {
         Set<BlockPos> mine = new HashSet<>();
         for (SlotType end : new SlotType[] {SlotType.FRONT, SlotType.REAR}) {
-            Block b = chest(v, p, Hauler.tail(w, v, end, .8));
+            Block b = end(w, v, p, end);
             if (b != null) mine.addAll(api.chests().halves(BlockPos.of(b)));
         }
         List<Block> out = new ArrayList<>();

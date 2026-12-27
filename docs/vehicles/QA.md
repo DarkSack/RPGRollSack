@@ -20,6 +20,9 @@ Guiones nuevos: `plantas.js`, que carga `tierras.js`; `cortes-planta.js`; y `car
 | Regresión | PASS: `prueba.js`, `accesorios.js`, `brazo.js`, `extras.js` y doce máquinas de las otras cinco familias. `carga.js`: 20 excavando, 1,81 ms por tick de media |
 | Cliente 26.3 | PASS: las diez por delante y por detrás; colocar, montar, encender desde la flecha del menú, verla trabajar sola, los dos depósitos y los 34 iconos. Capturas `proceso-*.jpg` |
 
+Fallo que salió al montar la pista de prueba y se arregló: **con el cofre de detrás ya puesto, los camiones no cabían, y un bloque más atrás la cinta no
+llegaba.** Ahora las cintas llegan al cofre pegado a la máquina y al que deja un bloque de hueco (`cofres_antes`, PASS).
+
 Límites: las recetas con dos líquidos distintos de entrada, o dos de salida, no se hacen. Tras un reinicio las plantas quedan apagadas. Solo trabajan con su
 chunk cargado. Sin probar: WorldGuard de verdad, MySQL, recetas propias añadidas en Utilities y dos personas en el mismo menú. No se repitieron los
 cortes de las entregas anteriores.
