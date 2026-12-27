@@ -35,6 +35,9 @@ public final class FarChests {
     /** @param path del indexador al cofre; seenAt, cuándo tenía eso */
     public record Far(BlockPos chest, List<ChunkKey> path, long seenAt) {}
 
+    /** Cuántos cofres ve un indexador, y cuántos más recuerda sin tenerlos cargados. */
+    public record Seen(int loaded, int far) {}
+
     private record Turn(Device indexer, long due) {}
 
     private final FarRepository repo;
@@ -136,6 +139,12 @@ public final class FarChests {
 
     public Set<BlockPos> known(Device indexer) {
         return Set.copyOf(known.getOrDefault(indexer.id, Map.of()).keySet());
+    }
+
+    public Seen seen(Device indexer) {
+        Set<BlockPos> here = new HashSet<>();
+        for (NetChests.Found f : nets.of(indexer)) here.add(f.chest());
+        return new Seen(here.size(), (int) known(indexer).stream().filter(p -> !here.contains(p)).count());
     }
 
     private void use(BlockPos p) {

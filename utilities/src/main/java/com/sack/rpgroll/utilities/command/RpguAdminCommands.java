@@ -13,6 +13,7 @@ import com.sack.rpgroll.utilities.device.DeviceService;
 import com.sack.rpgroll.utilities.energy.EnergyService;
 import com.sack.rpgroll.utilities.math.SafeMath;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.index.FarChests;
 import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.FluidRoutes;
 import com.sack.rpgroll.utilities.pipe.LinkType;
@@ -231,9 +232,12 @@ public final class RpguAdminCommands {
     private List<FluidRoutes> liquids = List.of();
     private Collection<DeviceGrid> grids = List.of();
     private Crossings crossings;
+    private java.util.function.Function<Device, FarChests.Seen> seen;
 
     /** Las redes de tuberías y de conductos, y las cuatro con sus puentes y enlaces, para {@code admin network inspect}. */
-    public void pipes(DeviceGrid pipes, PipeStats stats, List<FluidRoutes> liquids, Collection<DeviceGrid> grids, Crossings crossings) {
+    public void pipes(DeviceGrid pipes, PipeStats stats, List<FluidRoutes> liquids, Collection<DeviceGrid> grids, Crossings crossings,
+            java.util.function.Function<Device, FarChests.Seen> seen) {
+        this.seen = seen;
         this.grids = grids;
         this.crossings = crossings;
         this.pipes = pipes;
@@ -305,6 +309,10 @@ public final class RpguAdminCommands {
         if (tubes != null) {
             lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "machines", tubes.machines(),
                     "moved", tubes.ends().stream().mapToLong(pipeStats::lastMinute).sum());
+            for (Device d : tubes.indexers()) {
+                FarChests.Seen sees = seen.apply(d);
+                lang.send(s, "pipe.indexer", "x", d.pos.x(), "y", d.pos.y(), "z", d.pos.z(), "count", sees.loaded(), "far", sees.far());
+            }
         }
         var links = pos == null ? List.<Device>of() : Crossings.touching(grids, pos);
         for (Device d : links) {

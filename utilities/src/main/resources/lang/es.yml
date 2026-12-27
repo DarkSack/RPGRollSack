@@ -256,6 +256,8 @@ menu:
     pipes: "&7Tuberías: &f{count}"
     ends: "&7Extractores, insertadores y nodos: &f{count}"
     machines: "&7Máquinas: &f{count}"
+    chests: "&7Cofres que ve: &f{count}"
+    far_chests: "&7Cofres lejanos que recuerda: &f{count}"
     crossings: "&7Puentes y enlaces: &f{count}"
     end: "&e{type}"
     at: "&7En &f{x} {y} {z}"
@@ -555,6 +557,7 @@ pipe:
   crossing: "&6{type} &7({x} {y} {z}): {why}"
   network: "&6Tuberías: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7ítems"
   liquid: "&6{kind}: tramos &f{pieces}&7, depósitos &f{tanks}&7, válvulas &f{valves}&7, último minuto &f{moved} &7mB"
+  indexer: "&6Indexador en {x} {y} {z}: &f{count} &7cofres cargados y &f{far} &7lejanos"
   kind:
     item: "Objetos"
     energy: "Energía"

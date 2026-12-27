@@ -575,10 +575,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var meter = new com.sack.rpgroll.utilities.energy.EnergyMeter(lang, energy, index);
         admin.extraItem(com.sack.rpgroll.utilities.energy.EnergyMeter.ID, meter::create);
         getServer().getPluginManager().registerEvents(meter, this);
+        Function<Device, FarChests.Seen> seen = d -> farChests != null ? farChests.seen(d) : new FarChests.Seen(netChests.of(d).size(), 0);
         FlowMeter flow = new FlowMeter(lang, grids.values(), index, (p, d) -> new NetMenu(p, d, lang, new NetMenu.Tools(
-                grids.get(Carry.ITEM), ends, pipeStats, liquids, valves, this::stationIcon, fluidIcons, grids.values(), crossings)).open(), signals);
+                grids.get(Carry.ITEM), ends, pipeStats, liquids, valves, this::stationIcon, fluidIcons, grids.values(), crossings, seen)).open(), signals);
         admin.extraItem(FlowMeter.ID, flow::create);
-        admin.pipes(grids.get(Carry.ITEM), pipeStats, liquids, grids.values(), crossings);
+        admin.pipes(grids.get(Carry.ITEM), pipeStats, liquids, grids.values(), crossings, seen);
         getServer().getPluginManager().registerEvents(flow, this);
         MaterialsConfig materialsConfig = MaterialsConfig.load(
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "materials.yml")), Material::isBlock,

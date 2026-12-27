@@ -23,7 +23,7 @@ class TransportPackTest {
     private static final List<String> MODELS = List.of("pipe_item", "transport_switch", "transport_switch_on", "extractor", "extractor_on",
             "inserter", "inserter_on", "transfer_node", "transfer_node_on", "conduit_fluid", "conduit_xp", "conduit_universal", "valve", "valve_on",
             "network_bridge", "network_bridge_on", "wireless_transmitter", "wireless_transmitter_on", "wireless_receiver", "wireless_receiver_on",
-            "dimensional_connector", "dimensional_connector_on", "dimensional_connector_receive", "signal_cable", "signal_cable_on");
+            "dimensional_connector", "dimensional_connector_on", "dimensional_connector_receive", "signal_cable", "signal_cable_on", "indexer", "indexer_on");
 
     private static JsonObject read(Path p) throws IOException {
         assertTrue(Files.isRegularFile(p), "falta " + p);
@@ -80,7 +80,7 @@ class TransportPackTest {
 
     @Test void theTwoStatesLookDifferent() throws IOException {
         for (String id : List.of("transport_switch", "extractor", "inserter", "transfer_node", "valve", "network_bridge", "wireless_transmitter", "wireless_receiver",
-                "dimensional_connector", "signal_cable")) {
+                "dimensional_connector", "signal_cable", "indexer")) {
             assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + id + ".png"), ASSETS.resolve("textures/item/" + id + "_on.png")), id);
         }
     }
@@ -92,7 +92,7 @@ class TransportPackTest {
 
     /** Los fondos de sus menús, que son de la base. */
     @Test void everyMenuHasItsBackground() throws IOException {
-        for (String id : List.of("end_extractor", "end_inserter", "end_node", "pipe_network", "valve", "crossing_link", "crossing_bridge", "receiver", "receivers")) {
+        for (String id : List.of("end_extractor", "end_inserter", "end_node", "pipe_network", "valve", "crossing_link", "crossing_bridge", "receiver", "receivers", "indexer", "indexer_chests")) {
             String file = read(ASSETS.resolve("font/menus/" + id + ".json")).getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString();
             assertEquals(NS + ":menus/" + id + ".png", file);
             assertTrue(Files.isRegularFile(ASSETS.resolve("textures/menus/" + id + ".png")), id);

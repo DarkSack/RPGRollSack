@@ -256,6 +256,8 @@ menu:
     pipes: "&7Pipes: &f{count}"
     ends: "&7Extractors, inserters and nodes: &f{count}"
     machines: "&7Machines: &f{count}"
+    chests: "&7Chests it sees: &f{count}"
+    far_chests: "&7Far chests it remembers: &f{count}"
     crossings: "&7Bridges and links: &f{count}"
     end: "&e{type}"
     at: "&7At &f{x} {y} {z}"
@@ -555,6 +557,7 @@ pipe:
   crossing: "&6{type} &7({x} {y} {z}): {why}"
   network: "&6Pipes: &f{pipes}&7, ends &f{ends}&7, machines &f{machines}&7, last minute &f{moved} &7items"
   liquid: "&6{kind}: pieces &f{pieces}&7, tanks &f{tanks}&7, valves &f{valves}&7, last minute &f{moved} &7mB"
+  indexer: "&6Indexer at {x} {y} {z}: &f{count} &7loaded chests and &f{far} &7far ones"
   kind:
     item: "Items"
     energy: "Energy"

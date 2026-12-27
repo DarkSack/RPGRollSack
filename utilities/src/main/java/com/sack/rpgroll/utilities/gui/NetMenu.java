@@ -7,6 +7,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.fluid.Experience;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.index.FarChests.Seen;
 import com.sack.rpgroll.utilities.pipe.Carry;
 import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.EndWork;
@@ -52,9 +53,10 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
      * @param liquids las de fluidos y experiencia
      * @param grids   las cuatro, para sus puentes y enlaces
      * @param icons   el ítem de un tipo de dispositivo, por su id
+     * @param seen    cuántos cofres ve un indexador
      */
     public record Tools(DeviceGrid grid, EndWork work, PipeStats stats, List<FluidRoutes> liquids, Valves valves,
-                        Function<String, ItemStack> icons, FluidIcons fluids, Collection<DeviceGrid> grids, Crossings crossings) {}
+                        Function<String, ItemStack> icons, FluidIcons fluids, Collection<DeviceGrid> grids, Crossings crossings, Function<Device, Seen> seen) {}
 
     public NetMenu(Player player, Device device, LangManager lang, Tools tools) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.pipe_network.title")), 54);
@@ -83,6 +85,11 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
         if (net != null) {
             net.ends().forEach(d -> all.add(() -> piece(d, List.of(EndMenu.whyLine(lang, d, tools.work()),
                     lang.component("menu.end.moved", "count", tools.stats().lastMinute(d))))));
+            net.indexers().forEach(d -> all.add(() -> {
+                Seen seen = tools.seen().apply(d);
+                return piece(d, List.of(lang.component("menu.pipe_network.chests", "count", seen.loaded()),
+                        lang.component("menu.pipe_network.far_chests", "count", seen.far())));
+            }));
             info.add(lang.component("menu.pipe_network.pipes", "count", net.pipes()));
             info.add(lang.component("menu.pipe_network.ends", "count", net.ends().size()));
             info.add(lang.component("menu.pipe_network.machines", "count", net.machines()));

@@ -13,6 +13,8 @@ import com.sack.rpgroll.utilities.pipe.ConduitType;
 import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.Links;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
+import com.sack.rpgroll.utilities.index.FarChests.Seen;
+import com.sack.rpgroll.utilities.pipe.IndexerType;
 import com.sack.rpgroll.utilities.pipe.Pipes;
 import com.sack.rpgroll.utilities.pipe.Valves;
 import com.sack.rpgroll.utilities.world.FakeWorld;
@@ -54,7 +56,7 @@ class NetMenuTest extends CrossingFixture {
 
     private List<String> see(Device d) {
         new NetMenu(player, d, lang, new NetMenu.Tools(grids.get(Carry.ITEM), null, new PipeStats(() -> 0), List.of(), new Valves(new FakeWorld(), () -> 0),
-                id -> stacks.of("PAPER#" + id, 1), fluidIcons, grids.values(), crossings)).open();
+                id -> stacks.of("PAPER#" + id, 1), fluidIcons, grids.values(), crossings, d1 -> new Seen(31, 4))).open();
         return Arrays.stream(top).limit(45).filter(Objects::nonNull).map(names::get).filter(Objects::nonNull).toList();
     }
 
@@ -82,6 +84,15 @@ class NetMenuTest extends CrossingFixture {
         assertNotNull(to);
     }
 
+    /** Cuántos cofres ve un indexador, sin decir dónde: el medidor lo usa cualquiera. */
+    @Test void anIndexerSaysHowManyChestsItSees() {
+        Device tube = at(TUBE, 10);
+        at(new IndexerType(TestBlocks.def("indexer", "{type: indexer, tier: 4}"), () -> BlockLook.of("indexer")), 11);
+        assertEquals(1, see(tube).size());
+        assertEquals(List.of("menu.pipe_network.chests count 31", "menu.pipe_network.far_chests count 4", "menu.pipe_network.at x 11 y 70 z 7"), lores.get(top[0]));
+        assertTrue(lores.get(top[49]).contains("menu.pipe_network.machines count 0"), "no se cuenta dos veces");
+    }
+
     /** Un puente se ve desde sus dos lados; el de otra red, no. */
     @Test void aBridgeIsSeenFromBehind() {
         Device behind = at(TUBE, 10);
@@ -101,7 +112,7 @@ class NetMenuTest extends CrossingFixture {
     @Test void everyTextExists() {
         for (String l : List.of("es", "en", "pt_BR")) {
             YamlConfiguration y = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + l + ".yml"));
-            for (String k : List.of("menu.pipe_network.crossings", "pipe.crossing")) assertTrue(y.isString(k), l + " " + k);
+            for (String k : List.of("menu.pipe_network.crossings", "pipe.crossing", "menu.pipe_network.chests", "menu.pipe_network.far_chests", "pipe.indexer")) assertTrue(y.isString(k), l + " " + k);
         }
     }
 }

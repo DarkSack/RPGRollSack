@@ -26,7 +26,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b y el de fase5c.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b, el de fase5c y el de fase5d.
 """
 import json
 import sys
@@ -130,6 +130,7 @@ VALVE_COLOR = (200, 152, 60)
 CROSSING = ('forja', 4, rng(9, 17), {}, [1, 3, 5, 7, 18, 20, 24, 27, 29, 31, 35])
 KINDS = {1: (168, 116, 60), 3: (47, 106, 168), 5: (112, 196, 60), 7: (204, 52, 48)}
 LINK, BRIDGE, RECEIVER = (124, 84, 208), (212, 124, 48), (44, 168, 160)
+INDEXER = (60, 192, 104)
 
 
 def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False):
@@ -327,6 +328,27 @@ def receivers(m, color, im):
     waves(m, d, 51, color, out=False)
 
 
+def indexer(m, color, im, chests=False):
+    """Una lupa en el filo del título y, a los lados de los botones, el color de su modelo."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    light = m.mix(color, (255, 255, 255), 0.45)
+    if chests:  # dos cofres vistos de frente, a los lados del botón de volver
+        for slot in (47, 51):
+            x, y = m.center(slot)
+            d.rectangle([x - 7, y - 6, x + 6, y + 5], fill=(138, 96, 42), outline=m.OUT)
+            d.line([(x - 6, y - 5), (x + 5, y - 5)], fill=(186, 136, 66))
+            d.line([(x - 6, y - 1), (x + 5, y - 1)], fill=m.OUT)
+            d.rectangle([x - 2, y - 3, x + 1, y + 1], fill=light, outline=m.OUT)
+        return
+    x, y = m.center(49)  # entre buscar y ordenar: la lupa de sus caras
+    d.ellipse([x - 7, y - 8, x + 3, y + 2], fill=m.mix(color, m.INK, 0.55), outline=m.OUT)
+    d.ellipse([x - 6, y - 7, x + 2, y + 1], outline=(200, 208, 216))
+    d.rectangle([x - 3, y - 4, x - 1, y - 2], fill=light)
+    d.line([(x + 2, y + 1), (x + 6, y + 5)], fill=(216, 104, 28), width=3)
+
+
 def pattern(m, im):
     """La flecha del patrón a lo que se fabrica."""
     from PIL import ImageDraw
@@ -387,6 +409,9 @@ def main(maquinas, preview_dir):
              'receiver': (('forja', 3, [], {}, [10, 13, 16, 20, 22, 26]), OUT_TRANSPORT, partial(receiver, m, RECEIVER)),
              'receivers': (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(receivers, m, LINK))}
     menus.update(links)
+    index = {'indexer': (('forja', 6, rng(0, 44), {}, [45, 47, 48, 50, 51, 53]), OUT_TRANSPORT, partial(indexer, m, INDEXER)),
+             'indexer_chests': (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(indexer, m, INDEXER, chests=True))}
+    menus.update(index)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -410,9 +435,9 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - {'valve'}), ('fase4b2', fluids.keys()),
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - index.keys() - {'valve'}), ('fase4b2', fluids.keys()),
                        ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys()),
-                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys())):
+                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys()), ('fase5d', index.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES} y {OUT_TRANSPORT}')
 

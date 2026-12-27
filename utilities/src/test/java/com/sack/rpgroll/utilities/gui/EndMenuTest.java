@@ -255,7 +255,7 @@ class EndMenuTest extends MachineMenuFixture {
     }
 
     private NetMenu.Tools net(DeviceGrid grid, FluidRoutes... liquids) {
-        return new NetMenu.Tools(grid, work, stats, List.of(liquids), valves, id -> stacks.of("PAPER#" + id, 1), fluidIcons, List.of(), null);
+        return new NetMenu.Tools(grid, work, stats, List.of(liquids), valves, id -> stacks.of("PAPER#" + id, 1), fluidIcons, List.of(), null, null);
     }
 
     private final Valves valves = new Valves(new com.sack.rpgroll.utilities.world.FakeWorld(), () -> now);

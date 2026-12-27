@@ -3,6 +3,7 @@ package com.sack.rpgroll.utilities.pipe;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkKey;
 import com.sack.rpgroll.utilities.device.Device;
+import com.sack.rpgroll.utilities.index.FarChests;
 import com.sack.rpgroll.utilities.index.FarChests.Far;
 import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
@@ -203,6 +204,7 @@ class FarChestsTest extends FarFixture {
         assertEquals(List.of(near, far), s.chests());
         assertEquals(1, s.farChests());
         assertEquals(1_005_000, s.seenAt(far));
+        assertEquals(new FarChests.Seen(1, 1), memory.seen(indexer), "lo que dice el medidor");
         assertEquals(1_005_000, s.seenAt(of(DIRT, 1)));
         read(s);
         assertFalse(s.arrived(), "sin cambios no se vuelve a pedir");

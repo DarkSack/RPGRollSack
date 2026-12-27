@@ -66,7 +66,7 @@ public final class Pipes {
     }
 
     /** Lo que cuelga de las redes de una pieza. */
-    public record View(int pipes, List<Device> ends, int machines) {}
+    public record View(int pipes, List<Device> ends, List<Device> indexers, int machines) {}
 
     /** Las redes que tocan esa posición, juntas; null si no hay ninguna. */
     public static View view(DeviceGrid grid, BlockPos p) {
@@ -81,7 +81,8 @@ public final class Pipes {
         List<Device> ends = hanging.stream().filter(d -> d.type instanceof EndType)
                 .sorted(Comparator.comparing((Device d) -> d.type.id()).thenComparing(d -> d.pos.x()).thenComparing(d -> d.pos.z())
                         .thenComparing(d -> d.pos.y())).toList();
-        return new View(pipes, ends, hanging.size() - ends.size());
+        List<Device> indexers = hanging.stream().filter(d -> d.type instanceof IndexerType).toList();
+        return new View(pipes, ends, indexers, hanging.size() - ends.size() - indexers.size());
     }
 
     /** Un bit por cara cerrada: el frente de un extremo es para su cofre, y un puente es de la red que tiene delante. */

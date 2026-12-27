@@ -242,7 +242,7 @@ En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 
 - Al cargar, una receta que con otras daría una vuelta con ganancia se omite con el motivo `gain`. Ese control conoce las
   recetas de Utilities y las de horno, pero no las de la mesa de crafteo vanilla ni las de otros plugins.
 
-## 3 bis. Transporte (fases 5A, 5B y 5C)
+## 3 bis. Transporte (fases 5A a 5D)
 
 | Pieza | Nivel | Mueve | Receta |
 |---|---|---|---|
@@ -262,13 +262,14 @@ En el banco, la cadena completa (primera mesa, T2, 3 generadores de carbón, 12 
 | Transmisor inalámbrico | T4 | Como el puente; hasta 8 receptores a 512 bloques | 1 carcasa avanzada + 1 circuito cuántico + 2 aleaciones de ender + 2 cristales energéticos |
 | Receptor inalámbrico | T4 | Como el puente | 1 carcasa avanzada + 1 circuito cuántico + 1 aleación de ender + 1 cristal energético |
 | Conector dimensional | T5, se hace en la mesa T4 | Como el puente; hasta 8, entre mundos | 2 carcasas avanzadas + 2 componentes dimensionales + 1 procesador cuántico + 2 cristales energéticos |
+| Indexador | T4 | Al instante, al inventario; ve hasta 512 cofres (`indexer.max-chests`) | 1 carcasa avanzada + 1 circuito cuántico + 2 cristales energéticos + 4 cofres |
 
 Un conducto deja pasar en cada empuje el `fluid-transfer` del nivel de quien da (`energy.yml`), como entre dos pegados: 250, 1 000, 4 000, 16 000 y
 64 000 mB por cara. Cuatro universales cuestan más que cuatro de cada una de sus partes.
 
 Una tolva mueve 2,5 por segundo. Las tuberías no gastan energía. `rate` se cambia en `blocks/extractor.yml` y `blocks/transfer_node.yml`.
-Límites de serie: 300 extremos por jugador y 64 por chunk; tuberías, conductos, válvulas, interruptores y cables de señales cuentan con los cables; puentes y
-enlaces, con los extremos. Puentes y enlaces no gastan energía: su precio es la receta.
+Límites de serie: 300 extremos por jugador y 64 por chunk; tuberías, conductos, válvulas, interruptores y cables de señales cuentan con los cables; puentes,
+enlaces e indexadores, con los extremos. Ninguno de los tres gasta energía: su precio es la receta.
 
 ## 4. Discos de almacenamiento
 
