@@ -1,0 +1,9 @@
+# devices = los bloques de Utilities que tiende, por id (con * al final, todos los que empiecen así); from: -3 = en el fondo de una zanja de tres
+slot: rear
+size: medium
+tier: 2
+kind: pipe
+work: {type: place, width: 1, height: 1, from: -3, devices: ["pipe_*", "conduit_*", "energy_cable_*"]}
+stats: {rate: 5, work-speed: 0.6}
+parts:
+  - {model: "rpgroll_vehicles:pipe_guide_deep", at: [0, -1.5, 0], scale: 2}

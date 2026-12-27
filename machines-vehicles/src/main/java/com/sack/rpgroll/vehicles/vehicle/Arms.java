@@ -73,7 +73,9 @@ public final class Arms {
     boolean tick(World w, Vehicle v, Player p, Input in, int now) {
         boolean pressed = v.pressed, clicked = v.clicked, jump = pressed || in != null && in.isJump();
         v.pressed = v.clicked = false;
-        ArmMode mode = v.lifts() ? ArmMode.HAUL : v.armMode(); // las horquillas solo saben levantar y posar
+        if (pressed) v.level = null; // la manguera vuelve a fijar hasta dónde llena
+        // Las horquillas solo saben levantar y posar, y la manguera no tiene qué cargar
+        ArmMode mode = v.lifts() ? ArmMode.HAUL : v.pours() && v.armMode() == ArmMode.HAUL ? ArmMode.BITE : v.armMode();
         if (v.auto || mode == ArmMode.HOLD) {
             if (!v.auto && !jump) v.aim = null;
             else service.digger().aim(w, v, p);
@@ -140,6 +142,7 @@ public final class Arms {
         v.aim = b;
         v.aimFace = face;
         v.bite = true;
+        v.refused.clear();
         v.biteAt = now;
     }
 
@@ -243,7 +246,7 @@ public final class Arms {
 
     /** Después de cavar un tick: si la palada acabó, recoge el brazo. */
     void after(Vehicle v, int now) {
-        if (!v.bite || v.status.equals("digging")) return;
+        if (!v.bite || v.status.equals("digging") || v.status.equals("pouring")) return;
         end(v, now, v.status.equals("on") ? null : v.status);
     }
 

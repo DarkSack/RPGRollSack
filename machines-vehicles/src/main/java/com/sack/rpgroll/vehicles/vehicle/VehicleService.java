@@ -52,6 +52,7 @@ public final class VehicleService {
     private final Logger log;
     private final Digger digger;
     private final Groundwork groundwork = new Groundwork(this);
+    private final Layer layer;
     private final Lamps lamps = new Lamps();
     private final Extras extras = new Extras(this);
     private final Scanner scanner;
@@ -85,6 +86,7 @@ public final class VehicleService {
         this.dugLog = loaded.dug();
         this.putLog = loaded.puts();
         this.digger = new Digger(this, deny);
+        this.layer = new Layer(this, api);
         this.scanner = new Scanner(lang);
         this.arms = new Arms(this, lang);
         this.boxes = new Boxes(this, arms);
@@ -120,6 +122,8 @@ public final class VehicleService {
     public Scanner scanner() { return scanner; }
     public Arms arms() { return arms; }
     Boxes boxes() { return boxes; }
+
+    Hauler hauler() { return hauler; }
     public VehicleStore store() { return store; }
     public Collection<Vehicle> all() { return Collections.unmodifiableCollection(vehicles.values()); }
     public Vehicle byId(UUID id) { return vehicles.get(id); }
@@ -315,7 +319,7 @@ public final class VehicleService {
             v.aim = null;
         }
         // Las teclas mueven el brazo, lo lleva otro o no anda
-        if (v.levers || v.towedBy != null || v.hungBy != null || v.reeled == v || v.def.fixed()) throttle = steer = 0;
+        if (v.levers || v.towedBy != null || v.hungBy != null || v.reeled == v || v.def.fixed() || v.drill && v.pile != null) throttle = steer = 0;
         if (v.raised > 0 || work != null && work.type() == Work.Type.PLATFORM) on = hauler.raise(w, v, pilot, in, work, tool) && work != null;
         if (v.def.rails() && throttle != 0 && v.towedBy == null && Rails.under(w, v) == null) Arms.note(v, phase, "off_rails");
         long drive = v.driveEnergy();
@@ -347,7 +351,8 @@ public final class VehicleService {
         v.braking = pilot != null && (v.speed < 0 || Math.abs(v.speed) < was - .02);
         lights(w, v, pilot, phase);
         int broken = 0;
-        if (!on || !arm && work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 && throttle < 0) { // marcha atrás no pica
+        // Marcha atrás no pica por delante, ni levanta un muro contra el que iría a chocar
+        if (!on || throttle < 0 && (work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 || work.type() == Work.Type.PLACE && !work.swap())) {
             digger.stop(v);
             if (phase >= v.noteUntil) v.status = v.energy < drive ? "no_energy" : on ? "on" : v.boost ? "boost" : Arms.idle(v);
         } else if (v.overheated) {
@@ -366,6 +371,16 @@ public final class VehicleService {
                 hauler.dump(w, v, pilot, tool, phase);
             } else if (work.type() == Work.Type.PUMP) {
                 hauler.pump(w, v, pilot, tool, phase);
+            } else if (work.type() == Work.Type.PLACE) {
+                broken = layer.lay(w, v, pilot, tool, phase, allowed);
+            } else if (work.type() == Work.Type.MIX) {
+                layer.mix(w, v, tool, phase);
+            } else if (arm && v.pours()) {
+                broken = layer.pour(w, v, pilot, phase, allowed);
+                arms.after(v, phase);
+            } else if (work.level() && v.level != null && Math.floor(v.y + .55) < v.level) { // cayó por debajo de su cota: delante haría un muro
+                v.drill = false;
+                Arms.note(v, phase, "level_lost");
             } else if (work.type() == Work.Type.PLATFORM || work.type() == Work.Type.WINCH) {
                 v.status = "raising";
             } else if (work.type() != Work.Type.CONVERT) {
@@ -375,7 +390,7 @@ public final class VehicleService {
                 v.status = "on";
             }
             if (v.status.equals("on") && (work.fill() || work.type() == Work.Type.CONVERT)) broken += groundwork.work(w, v, pilot, tool, phase, allowed - broken);
-            if (arm && v.aim != null && !v.unload && phase % 3 == 0) outline(w, v, pilot);
+            if (arm && v.aim != null && !v.unload && !v.pours() && phase % 3 == 0) outline(w, v, pilot);
         }
         v.body.follow(Mover.slope(w, v));
         v.body.animate(moved + v.pulled, on && WORKING.contains(v.status), pilot != null);
@@ -402,7 +417,7 @@ public final class VehicleService {
         return broken;
     }
 
-    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching");
+    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing");
 
     /** Se enfría siempre, también aparcado. */
     private static void cool(World w, Vehicle v, int phase) {
@@ -471,7 +486,11 @@ public final class VehicleService {
         }
         v.drill = !v.drill;
         v.drillAt = at;
-        v.opened = null;
+        v.opened = v.laid = null;
+        v.laying = null;
+        v.pile = null;
+        v.refused.clear();
+        v.level = v.drill ? (int) Math.floor(v.y + .55) : null;
         v.body.root().getWorld().playSound(v.body.root().getLocation(), Sound.BLOCK_LEVER_CLICK, .7f, v.drill ? 1.2f : .8f);
     }
 

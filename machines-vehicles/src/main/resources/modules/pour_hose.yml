@@ -1,0 +1,9 @@
+# pour = llena desde el fondo el hueco al que apunta, hasta esa altura; width = lo que se extiende y height, lo más hondo que llega; only = lo que vierte
+slot: tool
+size: medium
+tier: 2
+kind: hose
+work: {type: head, pour: true, width: 9, height: 6, only: ["*_CONCRETE"]}
+stats: {rate: 10}
+parts:
+  - {model: "rpgroll_vehicles:pour_hose", at: [0, 0, 0.625], spin: bucket}

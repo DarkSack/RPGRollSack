@@ -1,0 +1,9 @@
+# level = la altura se fija al encenderla: corta y rellena a esa cota aunque la máquina suba o baje
+slot: front
+size: medium
+tier: 4
+kind: laser
+work: {type: dig, width: 7, height: 6, fill: true, level: true, only: ["#dirt", GRASS_BLOCK, PODZOL, MYCELIUM, DIRT_PATH, FARMLAND, MUD, CLAY, GRAVEL, SAND, RED_SAND, SOUL_SAND, SOUL_SOIL, SNOW, SNOW_BLOCK, STONE, COBBLESTONE, GRANITE, DIORITE, ANDESITE, DEEPSLATE, COBBLED_DEEPSLATE, TUFF, CALCITE, SANDSTONE, RED_SANDSTONE, NETHERRACK, SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN, DEAD_BUSH, VINE, SWEET_BERRY_BUSH, BUSH, FIREFLY_BUSH, SHORT_DRY_GRASS, TALL_DRY_GRASS, LEAF_LITTER, COBWEB, BAMBOO, "#flowers", "#saplings", "#leaves"]}
+stats: {hardness: 5, rate: 30, work-speed: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:blade_laser_wide", at: [0, 1.25, 0], scale: 3}

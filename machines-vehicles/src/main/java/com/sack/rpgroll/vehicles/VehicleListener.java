@@ -187,6 +187,7 @@ final class VehicleListener implements Listener {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
             v.hints().forEach(k -> lang.send(p, "drive.hint_" + k));
+            if (v.pours()) lang.send(p, "drive.hint_pour");
             if (v.lifts()) lang.send(p, v.forks() ? "drive.hint_lift" : "drive.hint_hook");
             else if (v.armSlot() != null) lang.send(p, "arm." + v.armMode().key() + ".hint");
             if (v.module(SlotType.BOOST) != null) lang.send(p, "drive.hint_boost");

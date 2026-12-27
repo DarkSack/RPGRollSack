@@ -1,0 +1,9 @@
+# type: mix = cada mezcla gasta un tinte, lo de with y water mB del depósito (o de un cubo de la bodega), y da amount bloques; rate = bloques por segundo; drain = RE por tick
+slot: front
+size: medium
+tier: 2
+kind: mixer
+work: {type: mix, with: {SAND: 4, GRAVEL: 4}, water: 1000, amount: 8, convert: {WHITE_DYE: WHITE_CONCRETE, ORANGE_DYE: ORANGE_CONCRETE, MAGENTA_DYE: MAGENTA_CONCRETE, LIGHT_BLUE_DYE: LIGHT_BLUE_CONCRETE, YELLOW_DYE: YELLOW_CONCRETE, LIME_DYE: LIME_CONCRETE, PINK_DYE: PINK_CONCRETE, GRAY_DYE: GRAY_CONCRETE, LIGHT_GRAY_DYE: LIGHT_GRAY_CONCRETE, CYAN_DYE: CYAN_CONCRETE, PURPLE_DYE: PURPLE_CONCRETE, BLUE_DYE: BLUE_CONCRETE, BROWN_DYE: BROWN_CONCRETE, GREEN_DYE: GREEN_CONCRETE, RED_DYE: RED_CONCRETE, BLACK_DYE: BLACK_CONCRETE}}
+stats: {rate: 4, drain: 40, tank: 16000}
+parts:
+  - {model: "rpgroll_vehicles:mixer_drum", at: [0, 0, 0], spin: drill, scale: 2}

@@ -27,7 +27,7 @@ class CatalogTest {
         assertEquals(18, v.storage());
         assertEquals(6, v.forward());
         assertEquals(3, c.modules().get("drill_light").stat("hardness", 0));
-        assertEquals(41, c.vehicles().size());
+        assertEquals(49, c.vehicles().size());
         assertFalse(SlotType.BOOST.required() || v.defaults().containsKey(SlotType.BOOST));
         // Todo módulo va en alguna máquina y toda máquina sale con luces delante y detrás
         c.modules().values().forEach(m -> assertTrue(c.vehicles().values().stream().anyMatch(x -> Catalog.incompatible(x, m).isEmpty()), m.id()));
@@ -89,6 +89,27 @@ class CatalogTest {
         Path v = Files.createDirectories(dir.resolve("vehicles")), m = Files.createDirectories(dir.resolve("modules"));
         Files.writeString(m.resolve("greedy.yml"), "slot: accessory\ntier: 1\nturns: {OAK_LOG: OAK_PLANKS 64}\n");
         assertTrue(Catalog.load(v, m).problems().getFirst().contains("OAK_LOG"));
+    }
+
+    @Test void whatIsPlacedPouredAndMixedComesFromTheFiles() throws IOException {
+        Catalog c = stock();
+        Work pile = c.modules().get("pile_auger_heavy").work(), pipe = c.modules().get("pipe_plow").work(), drum = c.modules().get("mixer_drum").work();
+        assertTrue(pile.once() && pile.swap() && pile.height() == 24 && pile.from() == -24);
+        assertTrue(pipe.devices().contains("pipe_*") && pipe.only().empty());
+        assertTrue(c.modules().get("blade_laser").work().level() && c.modules().get("pour_hose").work().pour());
+        assertEquals(new Work.Mix(java.util.Map.of(org.bukkit.Material.SAND, 4, org.bukkit.Material.GRAVEL, 4), 1000, 8), drum.mix());
+        assertEquals(16, drum.convert().size());
+        assertEquals(org.bukkit.Material.CYAN_CONCRETE, drum.convert().get(org.bukkit.Material.CYAN_DYE));
+        Path v = Files.createDirectories(dir.resolve("vehicles")), m = Files.createDirectories(dir.resolve("modules"));
+        String hose = "slot: tool\ntier: 1\nwork: {type: head, pour: true, only: [\"%s\"]}\nparts: []\n";
+        Files.writeString(m.resolve("good.yml"), hose.formatted("*_CONCRETE"));
+        Files.writeString(m.resolve("bad.yml"), hose.formatted("*_CONCRET"));
+        Files.writeString(m.resolve("dry.yml"), "slot: front\ntier: 1\nwork: {type: mix, convert: {RED_DYE: RED_CONCRETE}}\nparts: []\n");
+        Catalog mine = Catalog.load(v, m);
+        assertEquals(java.util.Set.of("good"), mine.modules().keySet(), mine.problems().toString());
+        assertEquals(2, mine.problems().size());
+        assertTrue(mine.modules().get("good").work().only().has(org.bukkit.Material.LIME_CONCRETE));
+        assertFalse(mine.modules().get("good").work().only().has(org.bukkit.Material.LIME_CONCRETE_POWDER));
     }
 
     @Test void aBrokenFileIsSkippedAndTheRestStay() throws IOException {

@@ -2,6 +2,7 @@ package com.sack.rpgroll.vehicles.def;
 
 import org.bukkit.Material;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -20,15 +21,26 @@ import java.util.Map;
  * @param lift    en vez de cavar, levanta un cofre con lo de dentro y lo posa en otro sitio
  * @param load    y también bloques sueltos, en cubos de hasta ese lado; 0 = son horquillas, solo cofres
  * @param hoist   y también otra máquina, entera
+ * @param level   al encenderla se fija la altura: corta y rellena a esa cota, no a la de sus ruedas
+ * @param pour    en vez de cavar, vierte bloques de la bodega y llena desde el fondo el hueco al que apunta
+ * @param swap    para {@code PLACE}: pica lo que haya en el sitio; sin él, solo ocupa huecos
+ * @param once    para {@code PLACE}: una columna y se para
+ * @param devices para {@code PLACE}: los bloques de Utilities que también tiende, por id; con {@code *} al final, todos los que empiecen así
+ * @param mix     lo que gasta cada mezcla de {@code MIX}; el tinte y lo que sale van en {@code convert}
  */
 public record Work(Type type, int width, int height, int from, Materials only, boolean fill, Map<Material, Material> convert, double boom, double stick,
-                   Shape shape, boolean fell, boolean replant, boolean lift, int load, boolean hoist) {
+                   Shape shape, boolean fell, boolean replant, boolean lift, int load, boolean hoist,
+                   boolean level, boolean pour, boolean swap, boolean once, List<String> devices, Mix mix) {
+    /** Cada mezcla gasta {@code with} y {@code water} mB de agua, y da {@code amount} bloques. */
+    public record Mix(Map<Material, Integer> with, int water, int amount) {}
+
     /**
      * {@code DIG}: pica lo de delante. {@code ARM}: un brazo, que lleva a donde mira el piloto el {@code HEAD} de la ranura {@code tool}.
      * {@code CONVERT}: cambia el suelo que pisa. {@code DUMP}: suelta la bodega por detrás. {@code PUMP}: llena y vacía el depósito.
      * {@code HITCH}: engancha otro vehículo. {@code WINCH}: tira de otro, o de sí mismo, con un cable. {@code PLATFORM}: sube al piloto.
+     * {@code PLACE}: pone bloques de la bodega. {@code MIX}: los amasa con lo que lleve.
      */
-    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM }
+    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM, PLACE, MIX }
 
     /**
      * {@code JOINTED}: dos tramos con codo. {@code CABLE}: el segundo es un cable que se estira y la pluma no baja. {@code TELESCOPIC}: el segundo

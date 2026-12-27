@@ -19,7 +19,7 @@ import java.util.List;
 /** Lo que las máquinas le hacen al suelo: tapar huecos con lo que llevan en la bodega y compactarlo. */
 final class Groundwork {
     /** Más hondo no se rellena: es un barranco. */
-    private static final int DEPTH = 3;
+    private static final int DEPTH = 3, LEVEL_DEPTH = 8;
 
     private final VehicleService service;
 
@@ -84,7 +84,7 @@ final class Groundwork {
 
     /** El hueco del suelo más cercano por delante, desde el fondo. */
     private Block hole(World w, Vehicle v, SlotType at, Work work) {
-        int width = work.width() > 0 ? work.width() : v.def.tunnelWidth(), y = (int) Math.floor(v.y - .45);
+        int width = work.width() > 0 ? work.width() : v.def.tunnelWidth(), y = work.level() && v.level != null ? v.level - 1 : (int) Math.floor(v.y - .45), most = work.level() ? LEVEL_DEPTH : DEPTH;
         float yaw = (float) (v.yaw + v.def.slots().get(at).yaw());
         for (List<Section.Cell> layer : Section.layers(v.x, y, v.z, yaw, v.def.drillStart(), v.def.drillReach() + v.stats().sum("reach"), width)) {
             for (Section.Cell c : layer) {
@@ -92,7 +92,7 @@ final class Groundwork {
                 Block b = w.getBlockAt(c.x(), y, c.z());
                 if (!open(b)) continue;
                 int deep = 1;
-                while (deep < DEPTH && open(b.getRelative(BlockFace.DOWN))) {
+                while (deep < most && open(b.getRelative(BlockFace.DOWN))) {
                     b = b.getRelative(BlockFace.DOWN);
                     deep++;
                 }
@@ -102,7 +102,7 @@ final class Groundwork {
         return null;
     }
 
-    private static boolean open(Block b) {
+    static boolean open(Block b) {
         return b.isEmpty() || b.isPassable() && !b.isLiquid() && b.isReplaceable();
     }
 

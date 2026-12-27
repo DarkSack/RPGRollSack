@@ -1,0 +1,27 @@
+tier: 3
+drive: {forward: 5.5, reverse: 3.0, acceleration: 2.0, turn: 45, energy: 16}
+size: {width: 2.8, height: 3.9, length: 6.2, seat: 1.85}
+battery: 1200000
+storage: 54
+cooling: 10
+# todo gira hacia donde trabaja el brazo menos el tren de rodaje y lo que lleve fixed: true
+turret: true
+slots:
+  front: {size: large, at: [0.9, 1.75, 0.95], scale: 1, accepts: [arm]}
+  tool: {size: large, at: [0, 0, 0], scale: 1.1, accepts: [hose, head]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.4, axles: [2.3, -1.15, -2.3], accepts: [wheels]}
+  engine: {size: small, at: [0, 2.65, -1.3], scale: 1.6}
+  battery: {size: small, at: [-0.8, 2.65, -1.3], scale: 1.44}
+  boost: {size: small, at: [0, 0.9, -3], scale: 1.6}
+  cooling: {size: small, at: [0, 2.1, -2.76], scale: 1.44, yaw: 180}
+  storage: {size: medium, at: [0, 2.65, -1.5], scale: 1.2}
+  lights_front: {size: small, at: [0, 1.75, 1.3], scale: 1.6}
+  lights_rear: {size: small, at: [0, 1.7, -2.86], scale: 1.6, yaw: 180}
+  top: {size: small, at: [0, 3.95, 0.2], scale: 1.6}
+  side: {size: small, at: [0, 2.1, -1.3], scale: 2.35}
+  chassis: {size: small, at: [0, 0.95, 0], scale: 2.35}
+  accessory: {size: small, at: [0.5, 3.95, 0.1], scale: 1.28}
+default-modules: {front: arm_pump, tool: pour_hose, motion: wheels_offroad, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:crane_carrier", at: [0, 1, 0], scale: 4, fixed: true}
+  - {model: "rpgroll_vehicles:body_concrete_pump", at: [0, 2.625, 0], scale: 3}

@@ -1,0 +1,9 @@
+# type: place = pone bloques de la bodega en los huecos; only = solo esos (vacío, cualquier bloque macizo)
+slot: rear
+size: medium
+tier: 3
+kind: layer
+work: {type: place, width: 1, height: 6}
+stats: {rate: 16, work-speed: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:layer_wall_tall", at: [0, 3, 0], scale: 3}

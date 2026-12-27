@@ -100,6 +100,14 @@ public final class Vehicle {
     /** La herramienta que se encendió, y el cofre en el que ya se comprobó que puede volcar. */
     SlotType drillAt;
     Block opened;
+    /** Lo que coloca, elegido al empezar; el último sitio, y los que le faltan de un pilote. */
+    ItemStack laying;
+    Block laid;
+    java.util.Deque<Block> pile;
+    /** Donde otro no deja poner: no se le vuelve a preguntar hasta que se apague. */
+    final Set<Block> refused = new java.util.HashSet<>();
+    /** La cota de la niveladora, el suelo que deja (null = la de sus ruedas), o lo más alto que llena la manguera con esa pulsación. */
+    Integer level;
     /** Remolque: a quién lleva, quién lo lleva, si va enganchado por la cola y lo que rodó desde el último tick. */
     public Vehicle tow, towedBy;
     boolean towFlip;
@@ -187,13 +195,14 @@ public final class Vehicle {
     public SlotType working(float look) {
         if (levers || bite) return armSlot();
         SlotType at = looked(look);
-        // Volcando o bombeando, volver la vista no cambia de herramienta; y con otra en marcha, mirar atrás no vuelca
+        // Volcando, bombeando, colocando o amasando, volver la vista no cambia de herramienta; y con otra en marcha, mirar atrás no vuelca
         return drill && drillAt != null && drillAt != at && (hauls(drillAt) || hauls(at)) && fitted.containsKey(drillAt) ? drillAt : at;
     }
 
     private boolean hauls(SlotType at) {
         Work.Type t = at == null || module(at) == null ? null : module(at).work().type();
-        return t == Work.Type.DUMP || t == Work.Type.PUMP || t == Work.Type.HITCH || t == Work.Type.WINCH;
+        return t == Work.Type.DUMP || t == Work.Type.PUMP || t == Work.Type.HITCH || t == Work.Type.WINCH
+                || t == Work.Type.PLACE || t == Work.Type.MIX;
     }
 
     private SlotType looked(float look) {
@@ -268,6 +277,9 @@ public final class Vehicle {
     /** Lo que hace el cabezal del brazo, o null. */
     Work head() { return module(SlotType.TOOL) == null ? null : module(SlotType.TOOL).work(); }
 
+    /** Si el cabezal vierte en vez de cavar. */
+    public boolean pours() { return armSlot() != null && head() != null && head().pour(); }
+
     /** Si en vez de cavar levanta: horquillas o gancho. */
     public boolean lifts() {
         ModuleDef head = module(SlotType.TOOL);
@@ -311,6 +323,9 @@ public final class Vehicle {
                 case HITCH -> "hitch";
                 case WINCH -> "winch";
                 case PLATFORM -> "platform";
+                case MIX -> "mix";
+                case PLACE -> m.work().once() ? "pile" : "place";
+                case DIG -> m.work().level() ? "level" : "tool";
                 default -> "tool";
             });
         }

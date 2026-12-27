@@ -27,7 +27,15 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
 - Cabrestante: un cable de 24 o 40 bloques que saca a otra máquina de un pozo o, echado a un bloque, tira de la propia.
 - Plataforma: mantén Espacio para subir hasta 8 o 15 bloques y mira abajo para bajar. Desde arriba se pica y se coloca con las manos.
 - Quien baja de una máquina alta aparece en la azotea de al lado, si la hay, o al pie de la máquina.
-- 116 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
+- Ocho máquinas de infraestructura: pavimentadora, colocadora de bloques, colocadora de tuberías, niveladora láser, bomba de concreto, mezcladora
+  de concreto, perforadora de pilotes y zanjadora industrial.
+- Colocar: Espacio elige el primer bloque de la bodega que sirva y la máquina lo va poniendo mientras avanza: calzadas de cinco o siete de ancho, muros
+  de tres o seis de alto, suelos, puentes sobre un foso y pilotes de doce o veinticuatro de hondo, también bajo el agua. Si se acaba, se apaga.
+- Tuberías y cables de Utilities: sobre el suelo, en el fondo de una zanja o enterrados sin abrirla. En las curvas no queda ninguna pieza suelta.
+- Concreto: la mezcladora lo hace con arena, grava, tinte y agua y lo vuelca por la canaleta; la bomba lo vierte con su brazo y llena un hueco desde el
+  fondo hasta donde se apunta.
+- Nivelar a láser: la altura es la de donde se enciende, y corta y rellena a ella.
+- 136 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la
   siguiente; clic derecho, la anterior) y se guardan con cada máquina:

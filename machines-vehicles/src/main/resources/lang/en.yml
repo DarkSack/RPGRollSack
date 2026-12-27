@@ -474,6 +474,90 @@ device:
   anchor_base:
     name: "Anchored base"
     lore: "&7The footing of a fixed crane."
+  paver:
+    name: "Paver"
+    lore: "&7Swaps the ground for blocks from its hold as it drives."
+  block_layer:
+    name: "Block layer"
+    lore: "&7Builds walls behind it and bridges ahead of it."
+  pipe_layer:
+    name: "Pipe layer"
+    lore: "&7Lays Utilities pipes and cables as it drives."
+  laser_grader:
+    name: "Laser grader"
+    lore: "&7Leaves the land at one height, the one where you switch it on."
+  concrete_pump:
+    name: "Concrete pump"
+    lore: "&7Its arm pours concrete and fills holes from the bottom."
+  concrete_mixer:
+    name: "Concrete mixer"
+    lore: "&7Makes concrete from sand, gravel, dye and water, and unloads it."
+  pile_driver:
+    name: "Pile driver"
+    lore: "&7Sinks foundation columns downwards, under water too."
+  industrial_trencher:
+    name: "Industrial trencher"
+    lore: "&7Digs trenches three blocks wide and five deep."
+  paver_screed:
+    name: "Paver screed"
+    lore: "&7A road five blocks wide."
+  paver_screed_wide:
+    name: "Wide screed"
+    lore: "&7A road seven blocks wide."
+  layer_wall:
+    name: "Wall mast"
+    lore: "&7A wall three blocks high."
+  layer_wall_tall:
+    name: "Tall wall mast"
+    lore: "&7A wall six blocks high."
+  layer_floor:
+    name: "Floor rail"
+    lore: "&7A layer five wide on top of the ground."
+  layer_bridge:
+    name: "Bridge layer"
+    lore: "&7Lays ground ahead where there is none."
+  pipe_layer_ground:
+    name: "Pipe rollers"
+    lore: "&7Leaves it on the ground."
+  pipe_layer_trench:
+    name: "Trench rollers"
+    lore: "&7Leaves it at the bottom of a three deep trench."
+  pipe_plow:
+    name: "Pipe plow"
+    lore: "&7Buries it two blocks down without a trench."
+  blade_laser:
+    name: "Laser blade"
+    lore: "&7Five wide; cuts and fills to the same height."
+  blade_laser_wide:
+    name: "Wide laser blade"
+    lore: "&7Seven wide, and cuts higher."
+  arm_pump:
+    name: "Pump boom"
+    lore: "&7Long, with the pipe on top."
+  pour_hose:
+    name: "Concrete hose"
+    lore: "&7Fills holes up to nine wide and six deep."
+  pour_hose_wide:
+    name: "Thick hose"
+    lore: "&7Up to fifteen wide and nine deep, and twice as fast."
+  mixer_drum:
+    name: "Mixer drum"
+    lore: "&74 sand, 4 gravel, a dye and a bucket of water: 8 concrete."
+  mixer_drum_large:
+    name: "Large drum"
+    lore: "&7Mixes four times as fast and carries more water."
+  concrete_chute:
+    name: "Concrete chute"
+    lore: "&7Unloads only the concrete, into a chest or another machine."
+  pile_auger:
+    name: "Pile auger"
+    lore: "&7A pile twelve blocks deep."
+  pile_auger_heavy:
+    name: "Heavy pile auger"
+    lore: "&7A 2x2 pile, twenty-four blocks deep."
+  trencher_boom:
+    name: "Industrial digging boom"
+    lore: "&7Three wide and five deep."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energy: &e{stored} / {capacity} RE"
@@ -524,6 +608,11 @@ drive:
   hint_winch: "&7Look at a machine, or at a block to pull yourself out, and press &fSpace &7to throw or release the cable."
   hint_platform: "&7Hold &fSpace &7to go up; looking down, to go down. Click mines and builds; F opens the panel."
   hanging: "&cIt is hanging from a crane."
+  hint_place: "&7&fSpace &7starts placing the first usable block in the hold; again, stops."
+  hint_pile: "&7&fSpace &7sinks a pile right ahead; meanwhile the machine does not move."
+  hint_level: "&7&fSpace &7sets the height here and levels to it; again, stops."
+  hint_mix: "&7&fSpace &7mixes. Looking back, &fSpace &7unloads the concrete."
+  hint_pour: "&7The hose fills the hole you look at, from the bottom up to that height."
   outside: "&cGet in to turn the tool on."
   busy: "&cSomeone is already inside."
   denied: "&cThat vehicle is not yours."
@@ -533,6 +622,14 @@ tank:
   empty: "empty"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  laying: "&alaying"
+  pouring: "&apouring"
+  mixing: "&amixing"
+  no_mix: "&eneeds sand, gravel or dye"
+  no_water: "&eneeds water"
+  no_material: "&eno material left to place"
+  piled: "&apile finished"
+  level_lost: "&cit is below its height: switch it on again"
   no_load: "&eaim at a block that can be lifted"
   busy: "&cit is busy"
   raising: "&aplatform moving"

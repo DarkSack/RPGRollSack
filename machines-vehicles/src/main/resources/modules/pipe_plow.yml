@@ -1,0 +1,9 @@
+# devices = los bloques de Utilities que tiende, por id (con * al final, todos los que empiecen así); swap y from: -2 = enterrados, sin abrir zanja
+slot: rear
+size: medium
+tier: 3
+kind: pipe
+work: {type: place, swap: true, width: 1, height: 1, from: -2, devices: ["pipe_*", "conduit_*", "energy_cable_*"]}
+stats: {hardness: 5, rate: 4, work-speed: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:pipe_plow", at: [0, 0, 0], scale: 2}

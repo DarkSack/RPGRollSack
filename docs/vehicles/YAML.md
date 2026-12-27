@@ -58,19 +58,22 @@ un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_v
 
 | `type` | Ranura | Qué hace | Opciones |
 |---|---|---|---|
-| `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill`, `fell`, `replant` |
+| `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill`, `level`, `fell`, `replant` |
 | `arm` | `front`, `rear` | Un brazo; necesita un cabezal. Cómo se maneja lo elige cada piloto en el panel | `boom`, `stick` (largos en bloques), `shape`: `jointed` (la normal), `cable`, `telescopic`, `mast`, `crane`, `jib` o `gantry` |
-| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only`, `fell`, `replant`, `lift`, `load`, `hoist` |
+| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only`, `fell`, `replant`, `lift`, `load`, `hoist`, `pour` |
 | `convert` | `front`, `rear` | Cambia el suelo que pisa | `width`, `convert: {DIRT: DIRT_PATH}` |
-| `dump` | `front`, `rear` | Suelta la bodega, `rate` pilas por segundo, en la máquina, el cofre o el suelo que tenga a ese lado | |
+| `dump` | `front`, `rear` | Suelta la bodega, `rate` pilas por segundo, en la máquina, el cofre o el suelo que tenga a ese lado | `only`: lo único que suelta |
+| `place` | `front`, `rear` | Pone bloques de la bodega, `rate` por segundo | `width`, `height` (hasta 32), `from` (hasta -32), `only`, `devices`, `swap`, `once` |
+| `mix` | `front`, `rear` | Amasa bloques con lo de la bodega y el agua del depósito; `rate` bloques por segundo y `drain` RE por tick | `convert`, `with`, `water`, `amount` |
 | `pump` | `front`, `rear` | Llena o vacía el depósito, `rate` cubos por segundo. El sentido se elige en el panel | |
 | `hitch` | `front`, `rear` | Engancha y suelta otro vehículo | |
 | `winch` | `front`, `rear` | Echa un cable a otro vehículo, o a un bloque para tirar de sí mismo; `rate` bloques por segundo y `drain` RE por tick | `boom`: el largo del cable |
 | `platform` | `front` | Sube y baja al piloto, que arriba pica y coloca con las manos; `drain` RE por tick al subir | `boom`: lo que sube |
 
-`only` es la lista de lo que toca: nombres de bloque o etiquetas del juego con `#`, como `"#minecraft:logs"`. Sin ella, todo lo que pueda romper. `fill: true`
+`only` es la lista de lo que toca: nombres de bloque, etiquetas del juego con `#`, como `"#minecraft:logs"`, o finales de nombre con `*`, como `"*_CONCRETE"`. Sin ella, todo lo que pueda romper. `fill: true`
 tapa además los huecos del suelo con lo de `only` que lleve en la bodega. `fell: true` se lleva entero el árbol que toque, y `replant: true` planta otro
 en su sitio si lleva el brote. Con `fell`, pon `"#logs"` y `"#leaves"` en `only`.
+`level: true`, con `fill`, fija la altura al encenderla: corta y rellena a esa cota aunque la máquina suba o baje, hasta ocho bloques de hondo.
 `lift: true` son horquillas: levantan un cofre, barril, tolva o caja de shulker con lo de dentro. Con `telescopic`, `boom` es lo que mide recogido y
 `stick` lo que sale; con `mast`, `stick` es lo que sube y `boom` lo que sale hacia delante.
 
@@ -80,6 +83,24 @@ bodega mientras cuelga: un cubo de lado 3 necesita 27 libres. `hoist: true` coge
 
 En las grúas el cable cuelga recto y `stick` es lo largo que es. Con `crane`, la pluma, de `boom` bloques, sube y baja; con `jib` no se inclina y un carro
 la recorre; las dos necesitan `turret: true`. Con `gantry`, un puente va y viene, y `boom` es lo que alcanza a cada lado.
+
+**Colocar** (`place`): al encenderla elige el primer bloque de la bodega que sirva y no cambia hasta que se apague o se acabe. Sin `only` ni
+`devices` vale cualquier bloque macizo que no caiga, no ocupe dos huecos ni guarde nada dentro. Detrás, trabaja justo después de la máquina; delante,
+antes de pisar. `from: -1` es el suelo.
+
+- `swap: true` pica lo que haya en el sitio, hasta la dureza de `hardness`, y lo mete en la bodega. Sin él, solo ocupa huecos y líquidos.
+- `once: true` pone una columna de `width` × `width` y `height` de hondo, de arriba abajo, y se apaga. Mientras tanto la máquina no se mueve.
+- `devices: ["pipe_*", energy_cable_t3]` son los bloques de Utilities que también tiende, por id; con `*` al final, todos los que empiecen así.
+
+**Verter** (`pour: true` en un cabezal): llena desde el fondo el hueco al que apunta el piloto, hasta la altura a la que apuntaba al pulsar. `width` es
+lo que se extiende y `height`, lo más hondo que llega.
+
+**Amasar** (`mix`): cada mezcla gasta un ítem de los de `convert`, lo de `with` y `water` mB de agua, y da `amount` bloques. Si falta agua en el depósito,
+usa los cubos de la bodega. El depósito lo pone la `stats: {tank: …}` de cualquier módulo.
+
+```yaml
+work: {type: mix, with: {SAND: 4, GRAVEL: 4}, water: 1000, amount: 8, convert: {RED_DYE: RED_CONCRETE}}
+```
 
 ## Una máquina nueva
 

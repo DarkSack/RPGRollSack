@@ -1,6 +1,6 @@
 # Las 57 máquinas: mapa por entregas
 
-Fecha: 2026-12-26 · Pide: Sack · Estado: **entregas 1 a 4 programadas**; las demás, por orden («sigue con las demás máquinas»).
+Fecha: 2026-12-26 · Pide: Sack · Estado: **entregas 1 a 5 programadas**; las demás, por orden («sigue con las demás máquinas»).
 
 Cada máquina y cada módulo es un YAML (`docs/vehicles/YAML.md`). Lo caro no es una máquina, sino una **forma de trabajar** nueva: con ella hecha,
 las máquinas que la comparten solo necesitan su YAML, sus modelos y sus recetas. Por eso el orden va por formas de trabajar.
@@ -36,9 +36,9 @@ Reutiliza el brazo y los contenedores. Forma nueva: **izar** (mover bloques o co
 - Fijas: grúa torre y grúa pórtico. No se conducen: son un puesto de mando.
 - De paso salieron otras dos formas: **tirar** con un cable (cabrestante) y **subir** al piloto (plataforma).
 
-## Entrega 5 — Infraestructura (8)
+## Entrega 5 — Infraestructura (8) · hecha
 
-Forma nueva: **colocar** (poner bloques de la bodega siguiendo un ancho y una altura).
+Forma nueva: **colocar** (poner bloques de la bodega siguiendo un ancho y una altura). De paso salieron **verter**, **amasar** y **nivelar a una cota**.
 
 - Pavimentadora, máquina de colocación de bloques, máquina de colocación de tuberías, niveladora láser, bomba de concreto, mezcladora de concreto,
   perforadora de pilotes, zanjadora industrial.
@@ -51,11 +51,22 @@ trituran, lavan, separan y funden. La propuesta es que estas usen **las mismas r
 - Trituradora de mandíbula, trituradora de impacto, molino industrial, criba vibratoria, lavadora, separadora magnética, separadora centrífuga, fundidora
   móvil, planta de refinación, clasificadora automática.
 
+## Propuesta — Carreteras y coches · sin fecha
+
+Idea de Sack (2026-12-27): si se asfalta, hacen falta el asfalto, las carreteras y, por tanto, coches. La pavimentadora ya pone cualquier bloque macizo.
+
+- **Asfalto:** un bloque propio, su receta y su planta o su mezcla; una regla de asfaltar y otra que pinte las líneas.
+- **Carreteras:** que rodar por ellas se note, en velocidad y en consumo.
+- **Coches:** utilitario, camioneta, deportivo, furgoneta. Se conducen como las máquinas de ruedas, pero necesitan más de un asiento.
+
+Antes hay que decidir: si el asfalto es un bloque del juego (gratis para el servidor) o uno de Utilities (con textura propia, pero más caro por
+kilómetro), si los coches van en este módulo o en otro a la venta, y si esto va antes o después del procesamiento.
+
 ## Sistemas
 
 | Sistema | Hoy | Cuándo |
 |---|---|---|
-| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 116 módulos | Entrega 1 |
+| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 136 módulos | Entrega 1 |
 | Mejoras internas: motor, batería, almacén, refrigeración | Hecho | Entrega 1 |
 | Energía y combustible | RE, placa solar, diésel con carbón, biomasa y combustibles líquidos | Hecho |
 | Operador | Hecho: un jugador | Copiloto, si se pide |

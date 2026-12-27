@@ -1006,6 +1006,217 @@ for kind in ('smelter', 'trash_filter', 'torch_layer', 'life_support', 'night_vi
     raw(kind, gadget(kind))
 
 
+# ------------------------------------------------------------------ infraestructura
+
+def paver():
+    """Tolva abierta delante, motor en medio y el puesto con su toldo detrás."""
+    p = bevel('chassis', (0, 13, 0), (22, 8, 60), 'frame', edge=.8) + bevel('hood', (0, 24, -2), (30, 15, 20), 'body', edge=1.4) + grill_side(15.1, 24, -2, 8, 14)
+    p += [box('hopper', (0, 14.6, 21), (38, 2, 22), 'steel'), box('wall', (0, 21, 10.4), (38, 14, 1.8), 'body2'), box('apron', (0, 16.4, 32), (38, 5, 1.6), 'body2')] + [box('flight', (0, 15.9, 13 + i * 4), (24, 1, 1.4), 'black') for i in range(5)]
+    p += both([box('wing', (20.4, 21.4, 21), (1.8, 15, 22), 'body', r=(0, 0, -16)), box('hinge', (18.6, 15, 21), (2.4, 2.4, 20), 'frame'), box('step', (17, 14, -20), (6, 2, 14), 'steel')])
+    p += [box('deck', (0, 18, -20), (34, 2, 18), 'frame'), box('seat', (0, 21.5, -20), (9, 3, 8), 'black'), box('backrest', (0, 27, -23.6), (9, 9, 1.6), 'black'), box('dash', (0, 27, -12), (24, 6, 2.6), 'body2')]
+    p += both([box('pillar', (15.6, 31, z), (1.4, 26, 1.4), 'frame') for z in (-27.4, -11.4)]) + bevel('roof', (0, 44.6, -19.4), (36, 2.4, 22), 'body', edge=.7)
+    return paint(p + hazard(16.4, 33.2, 18, 3) + hazard(13, -30.4, 10, 2.4) + exhaust(12, 30, 4, 9), 'orange')
+
+
+def screed(w):
+    """La regla que extiende y alisa: ancha como la calzada."""
+    p = [box('plate', (0, 1.4, 9), (w, 2, 11), 'bright'), box('beam', (0, 6, 9), (w - 1, 7, 8), 'body2_orange'), box('walk', (0, 10, 12), (w - 2, 1.2, 8), 'steel')]
+    p += both([box('end', (w / 2, 5, 7), (1.6, 10, 16), 'frame'), box('arm', (12, 7, 0), (3, 4, 14), 'frame')] + [box('post', (w / 2 - 4 - i * 14, 14, 15.4), (1, 8, 1), 'yellow') for i in range(int(w / 28))])
+    p += tube('auger', (0, 4, 1.6), w - 3, 2.2, 'steel', axis='x', round=True) + [box('vane', (-w / 2 + 3 + i * 5, 4, 1.6), (1, 6, 6), 'bright', r=(i * 45, 0, 0)) for i in range(int((w - 4) / 5))]
+    return p + [box('rail', (0, 18, 15.4), (w - 8, 1, 1), 'yellow')] + [box('hz', (-w / 2 + 2 + 4 * i, 6, 13.3), (4, 4, .8), 'yellow' if i % 2 else 'black') for i in range(int(w / 4))]
+
+
+def bricks(x, z, y, n):
+    """Un palé cargado."""
+    p = [box('pallet', (x, y + 1, z), (13, 2, 13), 'wood')]
+    for i in range(n):
+        p += [box('brick', (x + (j % 2 - .5) * 6.3, y + 4.2 + i * 4.2, z + (j // 2 - .5) * 6.3), (6, 4, 6), 'body2_red' if (i + j) % 2 else 'body_red') for j in range(4)]
+    return p + [box('strap', (x, y + 2.2 + n * 2.1, z), (12.9, n * 4.2 + .4, 1), 'black')]
+
+
+def block_truck():
+    p = bevel('chassis', (0, 14, 0), (20, 7, 68), 'frame', edge=.8) + cab(23, 16, 28, 27, 18, lamps=0) + bevel('nose', (0, 21, 33), (27, 10, 4.6), 'body', edge=1) + grille(0, 21, 35.5, 18, 7, 5)
+    p += [box('bed', (0, 18.6, -10), (32, 2.4, 44), 'steel'), box('rack', (0, 30, 11), (32, 22, 1.6), 'body2')] + both([box('side', (16, 21, -10), (1.4, 4, 44), 'body'), box('fender', (14, 20, 22), (7, 1.6, 18), 'body')])
+    p += bricks(-7.6, 2, 19.8, 3) + bricks(7.6, 2, 19.8, 2) + bricks(-7.6, -13, 19.8, 1) + bricks(7.6, -13, 19.8, 3)
+    return paint(p + hazard(14, -34.4, 10, 2.4), 'white')
+
+
+def layer_mast(h):
+    """Un mástil con la pinza que sube y baja poniendo hiladas."""
+    p = both([box('rail', (5, h / 2 + 2, 3), (2, h, 3), 'body2_orange')]) + [box('tie', (0, 4 + i * 12, 3), (9, 1.6, 2), 'frame') for i in range(int(h / 12) + 1)] + [box('base', (0, 6, 0), (16, 9, 5), 'frame')]
+    y = h * .55
+    p += [box('carriage', (0, y, 6), (13, 9, 3), 'body_orange'), box('head', (0, y, 10), (15, 4, 6), 'steel')] + both([box('jaw', (7.4, y - 3, 14), (1.4, 9, 9), 'bright')]) + [box('block', (0, y - 3, 14.6), (12.6, 8, 8), 'body_red')]
+    return p + both(ram((3, 6, 5), (3, y - 4, 5), .9))
+
+
+def layer_deck(w, front=False):
+    """Un carril con su carro, que reparte el piso a lo ancho; {@code front}: por debajo de lo que pisa, para un puente."""
+    y = 9 if front else 14
+    p = [box('beam', (0, y, 10), (w, 4, 4), 'body_orange'), box('rail', (0, y - 2.6, 10), (w - 2, 1.2, 5), 'steel'), box('trolley', (w * .18, y - 4, 10), (9, 4, 8), 'frame')] + both([box('arm', (9, y, 3), (3, 4, 14), 'frame'), box('stop', (w / 2, y - 1, 10), (1.6, 7, 6), 'body2_orange')])
+    return p + [box('brick', (w * .18, y - 7.4, 10), (8, 3, 7), 'body_red')] + [box('hz', (-w / 2 + 2 + 4 * i, y, 12.3), (4, 3, .8), 'yellow' if i % 2 else 'black') for i in range(int(w / 4))]
+
+
+def pipe_run(x, y, z, L, r, mat='copper'):
+    return tube('pipe', (x, y, z), L, r, mat, axis='z', round=True) + [q for e in (-1, 1) for q in tube('flange', (x, y, z + e * (L / 2 - 1)), 2, r + .8, 'steel', axis='z', round=True)]
+
+
+def pipe_layer():
+    """Un tractor de orugas con la pluma a un lado, el contrapeso al otro y los tubos encima."""
+    p = bevel('chassis', (0, 13, 0), (22, 9, 52), 'frame', edge=.8) + bevel('hood', (0, 23, 16), (18, 12, 22), 'body', edge=1.2) + grille(0, 22, 27.3, 13, 9, 6) + cab(-4, 17, 20, 25, 18, lamps=0)
+    p += bevel('weight', (-19, 21, -2), (9, 14, 22), 'body2', edge=1) + [box('rail', (-13, 20, -2), (6, 3, 14), 'frame'), box('foot', (15, 19, 0), (6, 4, 26), 'frame')]
+    p += [beam(17, 20, z, 58, 0, 2.6, 2.6, 'body') for z in (-11, 11)] + [box('tie', (17, 34, 0), (2, 2, 14), 'body2'), box('sheave', (17, 57, 0), (4, 5, 5), 'steel'), box('rope', (17, 44, 0), (.8, 26, .8), 'black'), box('sling', (17, 30, 0), (5, 1.6, 2), 'yellow')]
+    p += pipe_run(17, 27, 0, 46, 2.4) + [q for i in range(3) for q in pipe_run(-5 + i * 5, 23, -20, 18, 2.2)] + [box('cradle', (0, 19, -20), (20, 3, 14), 'frame')]
+    return paint(p + hazard(13, -26.4, 10, 2.4), 'green')
+
+
+def pipe_guide(deep):
+    """Los rodillos que dejan el tubo en el suelo, o en el fondo de la zanja."""
+    d = 40 if deep else 0
+    p = [box('mount', (0, 4, 1), (16, 7, 5), 'body2_green'), box('boom', (0, 5, 8), (5, 4, 14), 'body_green')] + both([box('leg', (4, 2 - d / 2, 13), (1.8, 8 + d, 3), 'frame'), box('cheek', (4.6, -5 - d, 13), (1.6, 7, 9), 'steel')])
+    p += [q for z in (10, 16) for q in tube('roller', (0, -8 - d, z), 9, 1.8, 'bright', axis='x', round=True)]
+    return p + pipe_run(0, -3.6 - d, 14, 18, 2.4)
+
+
+def pipe_plow():
+    """Una cuchilla que abre, mete el tubo y vuelve a tapar."""
+    p = [box('mount', (0, 4, 1), (18, 8, 6), 'body2_green'), box('beam', (0, 7, 10), (6, 5, 18), 'body_green'), box('blade', (0, -14, 14), (2.4, 38, 8), 'frame'), box('edge', (0, -14, 9.4), (1.2, 38, 2), 'bright'), box('shoe', (0, -32, 15), (4, 3, 14), 'bright')]
+    p += tube('reel', (0, 20, 12), 7, 9, 'copper', axis='x', round=True) + both(tube('rim', (4.4, 20, 12), 1.4, 11, 'body2_green', axis='x', round=True) + [beam(4.6, 8, 6, 20, 12, 1.6, 2.4, 'frame')])
+    return p + tube('guide', (0, -8, 19.4), 48, 1.6, 'copper', axis='y', round=True)
+
+
+def laser_mast(x, z, y, h):
+    p = tube('mast', (x, y + h / 2, z), h, .9, 'steel', axis='y') + bevel('eye', (x, y + h + 2, z), (4, 5, 4), 'body2', edge=.5) + [box('band', (x, y + h + 2, z), (4.3, 1.6, 4.3), 'red_on')]
+    return p + [box('cap', (x, y + h + 5, z), (3, 1, 3), 'black')]
+
+
+def laser_blade(w):
+    """Una hoja con cajón y un receptor en cada punta."""
+    p = dozer_blade(w, 13) + both(laser_mast(w / 2 - 5, 5, 11, 26) + [box('box', (w / 2 + .8, 6, 14), (1.6, 11, 14), 'frame')])
+    return paint(p, 'white')
+
+
+def pump_house():
+    """El puesto que gira de la bomba, con la tolva detrás."""
+    p = crane_house('green', 22, 40, -44, 18)
+    p += [box('hopper', (0, 21, -46), (26, 2, 11), 'steel'), box('front', (0, 27, -40.6), (26, 12, 1.6), 'body2_green'), box('back', (0, 25.6, -51), (28, 9, 1.6), 'body2_green', r=(-14, 0, 0))] + both([box('side', (13.4, 26, -46), (1.6, 11, 11), 'body2_green')])
+    return p + [box('mix', (0, 27.6, -46), (24, 1.4, 9), 'dull')] + [box('grid', (-10 + i * 4, 29, -46), (.9, .9, 10), 'frame') for i in range(6)]
+
+
+def pump_boom(L, w, last=False):
+    """La pluma con la tubería por encima."""
+    p = (stick if last else boom)(L, w)
+    y = w * 1.55
+    p += tube('line', (w * .75, y if last else y + 2, 0), L - 4, 1.7, 'red_off', axis='z', round=True)
+    return paint(p + [box('clamp', (w * .6, y * .7 + (0 if last else 2), z), (4, y * .7 + 3, 2), 'frame') for z in (-L * .36, -L * .12, L * .12, L * .36)], 'green')
+
+
+def hose(wide):
+    """La manguera del final, que cuelga."""
+    r = 3.4 if wide else 2.4
+    p = [box('elbow', (0, 0, 2), (r * 2 + 3, r * 2 + 3, 6), 'steel')] + tube('hose', (0, 0, 14), 20, r, 'rubber', axis='z', round=True) + [q for i in range(5) for q in tube('ring', (0, 0, 6 + i * 4), 1, r + .5, 'frame', axis='z', round=True)]
+    return p + tube('mouth', (0, 0, 25), 3, r + 1.1, 'yellow', axis='z', round=True) + tube('drip', (0, 0, 27), 1.4, r - .2, 'dull', axis='z', round=True)
+
+
+def mixer_truck():
+    p = bevel('chassis', (0, 14, 0), (18, 6, 84), 'frame', edge=.8) + cab(29, 16, 30, 28, 19, lamps=0) + bevel('nose', (0, 21, 40), (28, 10, 5), 'body', edge=1) + grille(0, 21, 42.7, 18, 7, 5)
+    p += tube('water', (0, 22, 14.6), 26, 4.6, 'body2', axis='x', round=True) + both([box('stand', (8, 21, 9), (3, 10, 4), 'frame'), box('stand', (10, 22, -30), (3, 16, 5), 'frame'), box('fender', (13.6, 20, -20), (7, 1.4, 34), 'body'), box('step', (14, 13, 9), (6, 2, 12), 'steel')])
+    p += both([box('ladder', (13, 26, -40), (1.2, 24, 1.2), 'yellow')]) + [box('rung', (13, 17 + 5 * i, -40), (5, .8, .8), 'yellow') for i in range(5)] + exhaust(16, 30, 16.6, 16)
+    return paint(p + hazard(14, -42.4, 9, 2), 'blue')
+
+
+def mixer_drum(L, r):
+    """El tambor, sobre el eje z: dos conos y las espiras que lo delatan al girar."""
+    p, n = [], 8
+    for i in range(n):
+        t = (i + .5) / n
+        rr = r * (.62 + .38 * min(1, t / .3) if t < .3 else 1 if t < .62 else 1 - (t - .62) * 1.35)
+        p += tube('drum', (0, 0, L / 2 - t * L), L / n + .4, rr, 'white_paint' if i % 3 else 'body2_orange', axis='z', round=True)
+    for i in range(22):
+        t = i / 22
+        rr = r * (.62 + .38 * min(1, t / .3) if t < .3 else 1 if t < .62 else 1 - (t - .62) * 1.35)
+        a = t * 720
+        p.append(box('fin', ((rr + .1) * math.cos(math.radians(a)), (rr + .1) * math.sin(math.radians(a)), L / 2 - t * L), (1.8, 5, L / 22 + 1.6), 'body_orange', r=(0, 0, a)))
+    return p + tube('mouth', (0, 0, -L / 2 - 1.4), 3, r * .52, 'dull', axis='z', round=True)
+
+
+def chute():
+    """La tolva de salida y la canaleta."""
+    p = [box('hopper', (0, 24, 3), (18, 9, 2), 'body2_orange', r=(16, 0, 0))] + both([box('cheek', (9, 23, 5), (1.4, 10, 8), 'body2_orange')])
+    p += [box('trough', (0, 12, 13), (9, 1.4, 26), 'steel', r=(38, 0, 0))] + both([box('lip', (4.6, 13.6, 13), (1.2, 4.6, 26), 'body_orange', r=(38, 0, 0)), box('strut', (3, 8, 4), (1.6, 14, 1.6), 'frame', r=(-24, 0, 0))])
+    return p + [box('slurry', (0, 13, 12.4), (7, 1, 22), 'dull', r=(38, 0, 0))]
+
+
+def pile_mast(h, r, moved):
+    """Un mástil con la barrena de pie; {@code moved}: media espira más arriba."""
+    p = both([box('chord', (6, h / 2, 1), (2.4, h, 2.4), 'body_red')]) + [box('lace', (0, 6 + 12 * i, 1), (13, 1.8, 1.8), 'body2_red') for i in range(int(h / 12))] + [box('foot', (0, 4, 0), (20, 8, 8), 'frame'), box('crown', (0, h, 5), (15, 5, 14), 'body2_red')]
+    z, top = 6 + r, h * .82
+    p += bevel('motor', (0, top + 5, z), (12, 10, 11), 'body_red', edge=1) + [box('guide', (0, top + 5, 3), (17, 7, 3), 'frame')] + tube('shaft', (0, top / 2 + 1, z), top - 2, r * .3, 'steel', axis='y', round=True)
+    for i in range(int(top / 2.2) - 2):
+        a = i * 40 + (180 if moved else 0)
+        p.append(box('flight', (r * .55 * math.cos(math.radians(a)), 4 + i * 2.2, z - r * .55 * math.sin(math.radians(a))), (r * 1.05, 1, r * .9), 'bright', r=(0, a, 0)))
+    return p + [box('bit', (0, 2, z), (r * 1.3, 2, 2), 'hot', r=(0, 90 if moved else 0, 0))]
+
+
+def pile_driver():
+    p = house('red', w=38, y=21, cabw=17, cabh=26, back=-34, front=14, cabz=2, tall=17)
+    return p + both([beam(14, 38, -20, 62, 12, 2.4, 2.4, 'body2_red')]) + [box('winch', (0, 41, -20), (24, 6, 8), 'frame')]
+
+
+def big_trencher():
+    """Largo y pesado: motor delante, cabina en medio y el cabezal de tiro detrás."""
+    p = bevel('chassis', (0, 18, 0), (26, 12, 84), 'frame', edge=1) + bevel('hood', (0, 34, 24), (32, 20, 34), 'body', edge=1.6) + grille(0, 33, 41.4, 24, 13, 7) + grill_side(16.1, 34, 24, 11, 24, 6)
+    p += cab(-6, 25, 28, 28, 22, lamps=0) + bevel('drive', (0, 30, -32), (30, 16, 18), 'body2', edge=1.4) + tube('motor', (0, 30, -32), 38, 6, 'steel', axis='x', round=True)
+    p += both([box('fender', (21, 26, 0), (13, 2, 70), 'body')] + ram((9, 38, -30), (9, 26, -44), 1.5)) + handrail(25, 27, -4, -36)
+    return paint(p + hazard(18, -42.6, 12, 3) + hazard(18, 42.6, 12, 3), 'red')
+
+
+def big_chain(moved):
+    """La espada de una zanja de cinco bloques de hondo, con cuchillas de lado a lado."""
+    L, a = 104, 56
+    p = both([box('bar', (7, 0, L / 2), (3, 12, L), 'frame')]) + [box('web', (0, 0, L * .3), (12, 5, L * .5), 'body2_red')] + tube('nose', (0, 0, L), 22, 8, 'steel', axis='x', round=True) + tube('heel', (0, 0, 0), 26, 9, 'body2_red', axis='x', round=True)
+    n, off = 15, (L / 15 / 2 if moved else 0)
+    for i in range(n):
+        z = i * L / n + off
+        for s in (-1, 1):
+            zz = z if s < 0 else L - z
+            p += [box('bar', (0, s * 8, zz), (42, 1.8, 3), 'black')] + [box('pick', (((i % 4) - 1.5) * 4 + k * 16, s * 10, zz), (2.6, 3.4, 2), 'bright') for k in (-1, 0, 1)]
+    rotate_parts(p, rot(x=a), (0, 0, 0))
+    return p + bevel('mount', (0, 1, -2), (30, 16, 11), 'body_red', edge=1.2)
+
+
+raw('body_paver', paver(), (0, 24, 0), 2)
+raw('paver_screed', screed(78), (0, 6, 0), 2)
+raw('paver_screed_wide', screed(110), (0, 6, 0), 3)
+raw('body_block_layer', block_truck(), (0, 26, 0), 2)
+raw('layer_wall', layer_mast(50), (0, 24, 0), 2)
+raw('layer_wall_tall', layer_mast(98), (0, 48, 0), 3)
+raw('layer_floor', layer_deck(78), (0, 10, 0), 2)
+raw('layer_bridge', layer_deck(46, True), (0, 6, 0))
+raw('body_pipe_layer', pipe_layer(), (0, 32, 0), 2)
+raw('pipe_guide', pipe_guide(False))
+raw('pipe_guide_deep', pipe_guide(True), (0, -20, 0), 2)
+raw('pipe_plow', pipe_plow(), (0, 0, 0), 2)
+raw('body_laser_grader', paint(grader(), 'white') + paint(laser_mast(0, -30, 30, 26), 'white'), (0, 30, 0), 2)
+raw('blade_laser', laser_blade(78), (0, 20, 0), 2)
+raw('blade_laser_wide', laser_blade(110), (0, 20, 0), 3)
+raw('body_concrete_pump', pump_house(), (0, 42, 0), 3)
+raw('arm_pump_boom', pump_boom(8 * 16, 7), k=3)
+raw('arm_pump_stick', pump_boom(7 * 16, 5.6, True), k=3)
+raw('pour_hose', hose(False), (0, 0, 10))
+raw('pour_hose_wide', hose(True), (0, 0, 10))
+raw('body_concrete_mixer', mixer_truck(), (0, 28, 0), 2)
+raw('mixer_drum', mixer_drum(46, 13), k=2)
+raw('mixer_drum_large', mixer_drum(50, 16), k=2)
+raw('concrete_chute', chute(), (0, 14, 8))
+raw('body_pile_driver', pile_driver(), (0, 38, 0), 2)
+for heavy, h, r in (('', 100, 5), ('_heavy', 124, 9)):
+    for on in (False, True):
+        raw('pile_auger' + heavy + ('_on' if on else ''), pile_mast(h, r, on), (0, h / 2, 0), 3)
+raw('body_industrial_trencher', big_trencher(), (0, 32, 0), 2)
+raw('trencher_boom', big_chain(False), (0, 0, 0), 5)
+raw('trencher_boom_on', big_chain(True), (0, 0, 0), 5)
+
+
 # ------------------------------------------------------------------ máquinas enteras, montadas con sus YAML
 
 def arm_pose(work, k, cable, foot=0):

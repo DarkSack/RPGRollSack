@@ -55,9 +55,13 @@ final class Hauler {
     void dump(World w, Vehicle v, Player p, SlotType at, int now) {
         if (now < v.retryAt) return;
         v.status = "dumping";
+        Work work = v.module(at).work();
         if (now % Math.max(1, (int) Math.round(20 / Math.max(.1, v.module(at).stat("rate", 1)))) != 0) return;
         int from = -1;
-        for (int i = 0; i < v.cargo().size() && from < 0; i++) if (!v.cargo().get(i).isEmpty() && !Boxes.lifted(v.cargo().get(i))) from = i;
+        for (int i = 0; i < v.cargo().size() && from < 0; i++) {
+            ItemStack s = v.cargo().get(i);
+            if (!s.isEmpty() && !Boxes.lifted(s) && (work.only().empty() || work.only().has(s.getType()))) from = i;
+        }
         if (from < 0) {
             v.drill = false;
             Arms.note(v, now, "dumped");
@@ -95,7 +99,7 @@ final class Hauler {
     }
 
     /** El vehículo que ocupa ese punto, o null. */
-    private Vehicle at(Vehicle self, Location l) {
+    Vehicle at(Vehicle self, Location l) {
         for (Vehicle o : service.all()) {
             if (o == self || o.body == null || !l.getWorld().getName().equals(o.world) || Math.abs(o.y - l.getY()) > 3) continue;
             double rad = Math.toRadians(o.yaw), dx = l.getX() - o.x, dz = l.getZ() - o.z;

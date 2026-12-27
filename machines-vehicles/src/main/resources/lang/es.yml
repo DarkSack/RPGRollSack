@@ -474,6 +474,90 @@ device:
   anchor_base:
     name: "Base anclada"
     lore: "&7El cimiento de una grúa fija."
+  paver:
+    name: "Pavimentadora"
+    lore: "&7Cambia el suelo por bloques de su bodega mientras avanza."
+  block_layer:
+    name: "Colocadora de bloques"
+    lore: "&7Levanta muros por detrás y tiende puentes por delante."
+  pipe_layer:
+    name: "Colocadora de tuberías"
+    lore: "&7Tiende tuberías y cables de Utilities mientras avanza."
+  laser_grader:
+    name: "Niveladora láser"
+    lore: "&7Deja el terreno a una sola altura, la de donde se enciende."
+  concrete_pump:
+    name: "Bomba de concreto"
+    lore: "&7Su brazo vierte concreto y llena huecos desde el fondo."
+  concrete_mixer:
+    name: "Mezcladora de concreto"
+    lore: "&7Hace concreto con arena, grava, tinte y agua, y lo vuelca."
+  pile_driver:
+    name: "Perforadora de pilotes"
+    lore: "&7Hinca columnas de cimiento hacia abajo, también bajo el agua."
+  industrial_trencher:
+    name: "Zanjadora industrial"
+    lore: "&7Abre zanjas de tres bloques de ancho y cinco de hondo."
+  paver_screed:
+    name: "Regla de pavimentar"
+    lore: "&7Una calzada de cinco bloques de ancho."
+  paver_screed_wide:
+    name: "Regla ancha"
+    lore: "&7Una calzada de siete bloques de ancho."
+  layer_wall:
+    name: "Mástil de muros"
+    lore: "&7Un muro de tres bloques de alto."
+  layer_wall_tall:
+    name: "Mástil alto"
+    lore: "&7Un muro de seis bloques de alto."
+  layer_floor:
+    name: "Carril de suelos"
+    lore: "&7Una capa de cinco de ancho encima del suelo."
+  layer_bridge:
+    name: "Tendedor de puentes"
+    lore: "&7Pone suelo por delante donde no lo hay."
+  pipe_layer_ground:
+    name: "Rodillos de tubería"
+    lore: "&7La deja sobre el suelo."
+  pipe_layer_trench:
+    name: "Rodillos de zanja"
+    lore: "&7La deja en el fondo de una zanja de tres."
+  pipe_plow:
+    name: "Arado de tubería"
+    lore: "&7La entierra a dos bloques sin abrir zanja."
+  blade_laser:
+    name: "Hoja láser"
+    lore: "&7Cinco de ancho; corta y rellena a la misma cota."
+  blade_laser_wide:
+    name: "Hoja láser ancha"
+    lore: "&7Siete de ancho, y corta más alto."
+  arm_pump:
+    name: "Pluma de bombeo"
+    lore: "&7Larga, con la tubería por encima."
+  pour_hose:
+    name: "Manguera de concreto"
+    lore: "&7Llena huecos de hasta nueve de ancho y seis de hondo."
+  pour_hose_wide:
+    name: "Manguera gruesa"
+    lore: "&7Hasta quince de ancho y nueve de hondo, y el doble de rápido."
+  mixer_drum:
+    name: "Tambor mezclador"
+    lore: "&74 de arena, 4 de grava, un tinte y un cubo de agua: 8 de concreto."
+  mixer_drum_large:
+    name: "Tambor grande"
+    lore: "&7Mezcla cuatro veces más rápido y lleva más agua."
+  concrete_chute:
+    name: "Canaleta de concreto"
+    lore: "&7Vuelca solo el concreto, en un cofre o en otra máquina."
+  pile_auger:
+    name: "Barrena de pilotes"
+    lore: "&7Un pilote de doce bloques de hondo."
+  pile_auger_heavy:
+    name: "Barrena pesada"
+    lore: "&7Un pilote de 2x2 y veinticuatro bloques de hondo."
+  trencher_boom:
+    name: "Espada industrial"
+    lore: "&7Tres de ancho y cinco de hondo."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energía: &e{stored} / {capacity} RE"
@@ -524,6 +608,11 @@ drive:
   hint_winch: "&7Mira a una máquina, o a un bloque para sacarte tú, y pulsa &fEspacio &7para echar o soltar el cable."
   hint_platform: "&7Mantén &fEspacio &7para subir; mirando abajo, para bajar. Clic pica y coloca; F abre el panel."
   hanging: "&cEstá colgada de una grúa."
+  hint_place: "&7&fEspacio &7empieza a colocar el primer bloque de la bodega que sirva; otra vez, para."
+  hint_pile: "&7&fEspacio &7hinca un pilote justo delante; mientras, la máquina no se mueve."
+  hint_level: "&7&fEspacio &7fija la altura de aquí y nivela a ella; otra vez, para."
+  hint_mix: "&7&fEspacio &7mezcla. Mirando atrás, &fEspacio &7vuelca el concreto."
+  hint_pour: "&7La manguera llena el hueco al que miras, desde el fondo hasta esa altura."
   outside: "&cSube al vehículo para encender la herramienta."
   busy: "&cYa hay alguien dentro."
   denied: "&cEse vehículo no es tuyo."
@@ -533,6 +622,14 @@ tank:
   empty: "vacío"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  laying: "&acolocando"
+  pouring: "&avertiendo"
+  mixing: "&amezclando"
+  no_mix: "&efaltan arena, grava o tinte"
+  no_water: "&efalta agua"
+  no_material: "&eno queda material que poner"
+  piled: "&apilote terminado"
+  level_lost: "&cestá por debajo de su altura: vuelve a encenderla"
   no_load: "&eapunta a un bloque que se pueda levantar"
   busy: "&cestá ocupada"
   raising: "&aplataforma en marcha"

@@ -1,0 +1,9 @@
+# type: place = pone bloques de la bodega; swap = pica lo que haya en su sitio, que también va a la bodega; from: -1 = el suelo
+slot: rear
+size: large
+tier: 3
+kind: paver
+work: {type: place, swap: true, width: 7, height: 1, from: -1}
+stats: {hardness: 5, rate: 22, work-speed: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:paver_screed_wide", at: [0, 0.375, 0], scale: 3}

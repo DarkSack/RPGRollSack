@@ -1,0 +1,9 @@
+# type: dump = suelta la bodega por detrás; only = nada más que eso
+slot: rear
+size: small
+tier: 2
+kind: chute
+work: {type: dump, only: ["*_CONCRETE"]}
+stats: {rate: 4}
+parts:
+  - {model: "rpgroll_vehicles:concrete_chute", at: [0, -0.025, 0.5]}

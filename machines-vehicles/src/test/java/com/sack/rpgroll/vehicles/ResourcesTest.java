@@ -104,7 +104,7 @@ class ResourcesTest {
         Stats.KEYS.keySet().forEach(k -> assertTrue(es.contains("stat." + k), k));
         for (int i = 0; i < 8; i++) assertTrue(es.contains("scan.way_" + i));
         for (ArmMode m : ArmMode.values()) assertTrue(es.contains("arm." + m.key() + ".hint") && es.contains("menu.arm_" + m.key() + ".lore"), m.key());
-        for (String s : List.of("dump", "pump", "hitch", "tool", "lift")) assertTrue(es.contains("drive.hint_" + s), s);
+        for (String s : List.of("dump", "pump", "hitch", "tool", "lift", "place", "pile", "level", "mix", "pour")) assertTrue(es.contains("drive.hint_" + s), s);
         for (String s : List.of("levers", "loaded", "dumped", "no_room", "locked", "stuck", "aim")) assertTrue(es.contains("status." + s), s);
         c.modules().keySet().forEach(id -> assertTrue(es.contains("device." + id + ".name") && es.contains("device." + id + ".lore"), id));
         for (String s : List.of("kind", "no_slot", "size")) assertTrue(es.contains("module." + s), s);

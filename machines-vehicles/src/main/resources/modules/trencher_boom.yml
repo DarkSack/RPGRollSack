@@ -1,0 +1,9 @@
+# from = desde qué altura pica: -5 es una zanja de cinco bloques de hondo
+slot: rear
+size: large
+tier: 3
+kind: trencher
+work: {type: dig, width: 3, height: 5, from: -5}
+stats: {hardness: 5, rate: 30, work-speed: 0.3}
+parts:
+  - {model: "rpgroll_vehicles:trencher_boom", at: [0, 0, 0], spin: chain, scale: 5}

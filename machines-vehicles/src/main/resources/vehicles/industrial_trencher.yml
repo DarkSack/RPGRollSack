@@ -1,0 +1,23 @@
+tier: 3
+drive: {forward: 3.0, reverse: 2.0, acceleration: 1.8, turn: 40, energy: 18}
+size: {width: 2.9, height: 3.4, length: 5.4, seat: 1.52, seat-z: -0.38}
+battery: 1500000
+storage: 72
+cooling: 36
+slots:
+  rear: {size: large, at: [0, 1.45, -2.75], scale: 1, yaw: 180, accepts: [trencher, pipe]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.9, accepts: [tracks]}
+  engine: {size: small, at: [0, 2.75, 1.2], scale: 1.7}
+  battery: {size: small, at: [0, 2.7, 0.7], scale: 1.53}
+  boost: {size: small, at: [0, 1.6, -2.6], scale: 1.7}
+  cooling: {size: small, at: [0, 2.05, 2.62], scale: 1.53}
+  storage: {size: medium, at: [0, 2.3, -2], scale: 1.4}
+  lights_front: {size: small, at: [0, 2.65, 2.6], scale: 1.7}
+  lights_rear: {size: small, at: [0, 2.3, -2.56], scale: 1.7, yaw: 180}
+  top: {size: small, at: [0, 3.35, -0.4], scale: 1.7}
+  side: {size: small, at: [0, 2.1, 1.5], scale: 2}
+  chassis: {size: small, at: [0, 1.1, 0], scale: 2}
+  accessory: {size: small, at: [0.6, 3.35, -0.5], scale: 1.36}
+default-modules: {rear: trencher_boom, motion: tracks_heavy, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_industrial_trencher", at: [0, 2, 0], scale: 2}

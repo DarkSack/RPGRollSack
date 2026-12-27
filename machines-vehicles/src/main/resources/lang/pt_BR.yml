@@ -474,6 +474,90 @@ device:
   anchor_base:
     name: "Base ancorada"
     lore: "&7A fundação de um guindaste fixo."
+  paver:
+    name: "Pavimentadora"
+    lore: "&7Troca o chão por blocos do porão enquanto avança."
+  block_layer:
+    name: "Assentadora de blocos"
+    lore: "&7Levanta muros atrás e estende pontes à frente."
+  pipe_layer:
+    name: "Assentadora de tubos"
+    lore: "&7Estende tubos e cabos do Utilities enquanto avança."
+  laser_grader:
+    name: "Niveladora a laser"
+    lore: "&7Deixa o terreno em uma só altura, a de onde é ligada."
+  concrete_pump:
+    name: "Bomba de concreto"
+    lore: "&7Seu braço despeja concreto e enche buracos desde o fundo."
+  concrete_mixer:
+    name: "Betoneira"
+    lore: "&7Faz concreto com areia, cascalho, corante e água, e o despeja."
+  pile_driver:
+    name: "Perfuratriz de estacas"
+    lore: "&7Crava colunas de fundação para baixo, também debaixo da água."
+  industrial_trencher:
+    name: "Valetadeira industrial"
+    lore: "&7Abre valas de três blocos de largura e cinco de profundidade."
+  paver_screed:
+    name: "Régua de pavimentar"
+    lore: "&7Uma pista de cinco blocos de largura."
+  paver_screed_wide:
+    name: "Régua larga"
+    lore: "&7Uma pista de sete blocos de largura."
+  layer_wall:
+    name: "Mastro de muros"
+    lore: "&7Um muro de três blocos de altura."
+  layer_wall_tall:
+    name: "Mastro alto"
+    lore: "&7Um muro de seis blocos de altura."
+  layer_floor:
+    name: "Trilho de pisos"
+    lore: "&7Uma camada de cinco de largura sobre o chão."
+  layer_bridge:
+    name: "Lançador de pontes"
+    lore: "&7Põe chão à frente onde não há."
+  pipe_layer_ground:
+    name: "Roletes de tubo"
+    lore: "&7Deixa o tubo sobre o chão."
+  pipe_layer_trench:
+    name: "Roletes de vala"
+    lore: "&7Deixa o tubo no fundo de uma vala de três."
+  pipe_plow:
+    name: "Arado de tubo"
+    lore: "&7Enterra o tubo a dois blocos sem abrir vala."
+  blade_laser:
+    name: "Lâmina a laser"
+    lore: "&7Cinco de largura; corta e preenche na mesma cota."
+  blade_laser_wide:
+    name: "Lâmina a laser larga"
+    lore: "&7Sete de largura, e corta mais alto."
+  arm_pump:
+    name: "Lança de bombeamento"
+    lore: "&7Longa, com o tubo por cima."
+  pour_hose:
+    name: "Mangueira de concreto"
+    lore: "&7Enche buracos de até nove de largura e seis de profundidade."
+  pour_hose_wide:
+    name: "Mangueira grossa"
+    lore: "&7Até quinze de largura e nove de profundidade, e duas vezes mais rápida."
+  mixer_drum:
+    name: "Tambor misturador"
+    lore: "&74 de areia, 4 de cascalho, um corante e um balde de água: 8 de concreto."
+  mixer_drum_large:
+    name: "Tambor grande"
+    lore: "&7Mistura quatro vezes mais rápido e leva mais água."
+  concrete_chute:
+    name: "Calha de concreto"
+    lore: "&7Despeja só o concreto, em um baú ou em outra máquina."
+  pile_auger:
+    name: "Broca de estacas"
+    lore: "&7Uma estaca de doze blocos de profundidade."
+  pile_auger_heavy:
+    name: "Broca pesada"
+    lore: "&7Uma estaca de 2x2 e vinte e quatro blocos de profundidade."
+  trencher_boom:
+    name: "Sabre industrial"
+    lore: "&7Três de largura e cinco de profundidade."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energia: &e{stored} / {capacity} RE"
@@ -524,6 +608,11 @@ drive:
   hint_winch: "&7Olhe para uma máquina, ou para um bloco para tirar a si mesmo, e aperte &fEspaço &7para lançar ou soltar o cabo."
   hint_platform: "&7Segure &fEspaço &7para subir; olhando para baixo, para descer. O clique minera e constrói; F abre o painel."
   hanging: "&cEstá pendurada em um guindaste."
+  hint_place: "&7&fEspaço &7começa a colocar o primeiro bloco do porão que sirva; de novo, para."
+  hint_pile: "&7&fEspaço &7crava uma estaca logo à frente; enquanto isso, a máquina não se move."
+  hint_level: "&7&fEspaço &7fixa a altura daqui e nivela a ela; de novo, para."
+  hint_mix: "&7&fEspaço &7mistura. Olhando para trás, &fEspaço &7despeja o concreto."
+  hint_pour: "&7A mangueira enche o buraco que você olha, do fundo até essa altura."
   outside: "&cEntre no veículo para ligar a ferramenta."
   busy: "&cJá tem alguém dentro."
   denied: "&cEsse veículo não é seu."
@@ -533,6 +622,14 @@ tank:
   empty: "vazio"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  laying: "&acolocando"
+  pouring: "&adespejando"
+  mixing: "&amisturando"
+  no_mix: "&efaltam areia, cascalho ou corante"
+  no_water: "&efalta água"
+  no_material: "&enão resta material para colocar"
+  piled: "&aestaca terminada"
+  level_lost: "&cestá abaixo da sua altura: ligue de novo"
   no_load: "&eaponte para um bloco que dê para levantar"
   busy: "&cestá ocupada"
   raising: "&aplataforma em movimento"

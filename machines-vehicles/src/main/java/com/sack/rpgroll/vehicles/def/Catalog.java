@@ -145,10 +145,17 @@ public final class Catalog {
         if (!slot.tool() || (type == Work.Type.HEAD) != (slot == SlotType.TOOL)) throw new IllegalArgumentException("work: head va en la ranura tool, y los demás en front o rear");
         Map<Material, Material> convert = new HashMap<>();
         if (type == Work.Type.CONVERT) section(y, "convert").getValues(false).forEach((a, b) -> convert.put(block(a), block(String.valueOf(b))));
+        if (type == Work.Type.MIX) section(y, "convert").getValues(false).forEach((a, b) -> convert.put(block(a), block(String.valueOf(b))));
+        Map<Material, Integer> with = new HashMap<>();
+        if (type == Work.Type.MIX) for (String k : section(y, "with").getKeys(false)) with.put(block(k), whole(y, "with." + k, 1, 64));
+        boolean place = type == Work.Type.PLACE;
+        int width = or(y, "width", type == Work.Type.HEAD || place ? 1 : 0, 0, 15);
         boolean arm = type == Work.Type.ARM;
-        return new Work(type, or(y, "width", type == Work.Type.HEAD ? 1 : 0, 0, 15), or(y, "height", type == Work.Type.HEAD ? 1 : 0, 0, 9), or(y, "from", 0, -9, 9), new Materials(y.getStringList("only")),
+        return new Work(type, width, or(y, "height", type == Work.Type.HEAD || place ? 1 : 0, 0, place ? 32 : 9), or(y, "from", 0, place ? -32 : -9, 9), new Materials(y.getStringList("only")),
                 y.getBoolean("fill"), Map.copyOf(convert), arm || type == Work.Type.WINCH || type == Work.Type.PLATFORM ? number(y, "boom", .2, 40) : 0, arm ? number(y, "stick", .2, 40) : 0, constant(Work.Shape.class, y.getString("shape", y.getBoolean("cable") ? "cable" : "jointed")),
-                y.getBoolean("fell"), y.getBoolean("replant"), y.getBoolean("lift"), or(y, "load", 0, 0, 3), y.getBoolean("hoist"));
+                y.getBoolean("fell"), y.getBoolean("replant"), y.getBoolean("lift"), or(y, "load", 0, 0, 3), y.getBoolean("hoist"),
+                y.getBoolean("level"), y.getBoolean("pour"), y.getBoolean("swap"), y.getBoolean("once"), List.copyOf(y.getStringList("devices")),
+                type == Work.Type.MIX ? new Work.Mix(Map.copyOf(with), whole(y, "water", 0, 100_000), whole(y, "amount", 1, 64)) : null);
     }
 
     /** {@code OAK_LOG: OAK_PLANKS 4} */

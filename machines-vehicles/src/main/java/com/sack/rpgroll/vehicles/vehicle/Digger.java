@@ -107,7 +107,7 @@ public final class Digger implements Listener {
         }
     }
 
-    private boolean untouchable(Block b, float hard, double power) {
+    boolean untouchable(Block b, float hard, double power) {
         return hard < 0 || hard > power || deny.contains(b.getType()) || b.getState(false) instanceof TileState || service.isDevice(b);
     }
 
@@ -186,7 +186,8 @@ public final class Digger implements Listener {
         int width = work.width() > 0 ? work.width() : v.def.tunnelWidth(), height = work.height() > 0 ? work.height() : v.def.tunnelHeight();
         List<List<Block>> out = new ArrayList<>();
         float yaw = (float) (v.yaw + v.def.slots().get(at).yaw());
-        for (List<Section.Cell> layer : Section.layers(v.x, (int) Math.floor(v.y + .55) + work.from(), v.z, yaw, v.def.drillStart(), reach, width)) {
+        int floor = work.level() && v.level != null ? v.level : (int) Math.floor(v.y + .55);
+        for (List<Section.Cell> layer : Section.layers(v.x, floor + work.from(), v.z, yaw, v.def.drillStart(), reach, width)) {
             List<Block> blocks = new ArrayList<>();
             for (Section.Cell c : layer) {
                 if (!w.isChunkLoaded(c.x() >> 4, c.z() >> 4)) continue;
@@ -215,7 +216,7 @@ public final class Digger implements Listener {
     }
 
     /** Si esa columna queda bajo la máquina. */
-    private static boolean under(Vehicle v, int x, int z) {
+    static boolean under(Vehicle v, int x, int z) {
         return square(x + .5 - v.x) + square(z + .5 - v.z) < square(Math.max(v.def.width(), v.def.length()) / 2 + .4);
     }
 
@@ -246,7 +247,7 @@ public final class Digger implements Listener {
         v.aimFace = b == null ? null : hit.getHitBlockFace();
     }
 
-    private boolean breakBlock(Vehicle v, Block b, Player pilot, float hard) {
+    boolean breakBlock(Vehicle v, Block b, Player pilot, float hard) {
         Material type = b.getType();
         service.settle(b.getChunk()); // lo de antes de una caída, antes de tocar nada
         if (b.getType() != type) return false; // ese bloque ya estaba picado

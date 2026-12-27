@@ -1,0 +1,24 @@
+tier: 3
+drive: {forward: 2.5, reverse: 2.0, acceleration: 1.6, turn: 40, energy: 16}
+size: {width: 2.9, height: 3.4, length: 3.6, seat: 1.47}
+battery: 1200000
+storage: 54
+cooling: 12
+slots:
+  front: {size: large, at: [0, 0, 1.9], scale: 1, accepts: [pile]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.45, accepts: [tracks]}
+  engine: {size: small, at: [0, 2.55, -1.1], scale: 1.6}
+  battery: {size: small, at: [0, 2.45, -1.45], scale: 1.44}
+  boost: {size: small, at: [0, 2.2, -1.6], scale: 1.6}
+  cooling: {size: small, at: [0, 2.2, -2.1], scale: 1.44, yaw: 180}
+  storage: {size: medium, at: [0, 2.6, -1.6], scale: 1.6}
+  lights_front: {size: small, at: [0, 1.6, 0.95], scale: 1.6}
+  lights_rear: {size: small, at: [0, 1.75, -2.08], scale: 1.6, yaw: 180}
+  top: {size: small, at: [0, 3.35, 0.12], scale: 1.6}
+  side: {size: small, at: [0, 1.9, -0.85], scale: 2.3}
+  chassis: {size: small, at: [0, 0.95, 0], scale: 2.3}
+  accessory: {size: small, at: [0.6, 3.35, 0], scale: 1.28}
+default-modules: {front: pile_auger, motion: tracks_heavy, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:carriage", at: [0, 0.9, 0], scale: 1.2}
+  - {model: "rpgroll_vehicles:body_pile_driver", at: [0, 2.375, 0], scale: 2}

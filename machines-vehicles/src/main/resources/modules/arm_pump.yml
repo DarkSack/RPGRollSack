@@ -1,0 +1,10 @@
+# boom y stick = lo que miden la pluma y el antebrazo, en bloques
+slot: front
+size: large
+tier: 3
+kind: arm
+work: {type: arm, boom: 8, stick: 7}
+stats: {}
+parts:
+  - {model: "rpgroll_vehicles:arm_pump_boom", at: [0, 0, 4], spin: boom, scale: 3}
+  - {model: "rpgroll_vehicles:arm_pump_stick", at: [0, 0, 3.5], spin: stick, scale: 3}

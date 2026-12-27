@@ -1,0 +1,9 @@
+# once = una columna y se apaga; height = lo hondo que llega, from = dónde empieza; swap = saca lo que haya
+slot: front
+size: large
+tier: 4
+kind: pile
+work: {type: place, swap: true, once: true, width: 2, height: 24, from: -24}
+stats: {hardness: 50, rate: 12}
+parts:
+  - {model: "rpgroll_vehicles:pile_auger_heavy", at: [0, 3.875, 0], spin: chain, scale: 3}
