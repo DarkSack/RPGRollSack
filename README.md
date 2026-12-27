@@ -14,7 +14,17 @@ Ya no es un único plugin: es un **ecosistema de 1 core + 24 addons independient
 
 # 🆕 Novedades recientes
 
-## Sin publicar: RPGRoll-Lib 1.1.19 y RPGRoll-Furniture 1.1.15
+## Nuevo módulo: RPGRoll-Utilities-Transport 1.0.0 (acceso anticipado), con RPGRoll-Utilities 1.1.0
+
+Necesita RPGRoll-Utilities 1.1.0 y RPGRoll-Lib 1.1.16 o posterior. Funciona sin el core y sin mods en el cliente.
+
+- 📦 **Tuberías de objetos** — entre máquinas, cofres, barriles y shulkers, con filtros, prioridades, reparto y redstone
+- 💧 **Conductos** — de fluidos, de experiencia y uno universal que lo lleva todo, con válvulas
+- 📡 **Enlaces y señales** — puentes entre redes, transmisores inalámbricos, conector entre dimensiones y cable de redstone
+- 🔎 **Indexador** — un menú con lo que hay en todos los cofres de la red, con buscador, para sacarlo de ahí
+- 🎨 **Modelos 3D y menús dibujados** — tras instalarlo, `/srp publish`
+
+## RPGRoll-Lib 1.1.19 y RPGRoll-Furniture 1.1.15
 
 - 🧩 **Lib** — `ItemContainers`: un plugin con cajones o almacenes propios los ofrece a los demás. Las tuberías y el indexador de RPGRoll-Utilities ya la usan — ejemplo en [`docs/utilities/ARCHITECTURE.md`](docs/utilities/ARCHITECTURE.md)
 - 🗄️ **Furniture** — sus muebles que guardan se ofrecen por ahí. Sigue valiendo la Lib 1.1.16
@@ -318,6 +328,7 @@ Cada addon extiende el core con un sistema completo propio, construido por **com
 | ⚔️ **RPGRoll-Combat** | Combate RPG sin mods: 25 familias de armas con combos, ataques cargados, técnicas, guardia, parry, esquiva, stamina y maestrías con árbol. Trae 34 armas con modelo propio y todo se ajusta en YAML |
 | ⚡ **RPGRoll-Utilities** | Energía y tecnología sin mods: generadores, cables, baterías, tanques, bomba, cuatro mesas, 47 materiales y bloques comprimidos, con recetario y protección por dueño. Es la base de Utilities-Machines |
 | ⚙️ **RPGRoll-Utilities-Machines** | 41 máquinas para RPGRoll-Utilities, cuatro de varios bloques, con mejoras, caras y recetas en YAML. Necesita RPGRoll-Utilities |
+| 📦 **RPGRoll-Utilities-Transport** | Tuberías, conductos, enlaces inalámbricos y entre dimensiones, cable de señales e indexador de cofres para RPGRoll-Utilities. Necesita RPGRoll-Utilities 1.1.0 |
 | 🛒 **RPGRoll-Traders** | Comerciantes con cara propia: tienda con stock y precios que se mueven, aparición por bioma, hora, estructura o evento, reputación y facciones, encargos, puestos de jugador, editor dentro del juego y detector de dinero infinito. Trae 20 comerciantes de fábrica |
 
 Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos) en el sitio de documentación (`UI/`).
@@ -361,6 +372,7 @@ Ver el detalle completo de cada uno (comandos, permisos, formato YAML, ejemplos)
 | RPGRoll-Combat   | `/rpgcombat` (`/combate`)                        | RPGRoll-Lib **1.1.16**  | SackResourcePack, Items, Extras, Effects, Guilds, Magic, PlaceholderAPI | $14.99          |
 | RPGRoll-Utilities | `/rpgu` (`/utilidades`)                         | RPGRoll-Lib **1.1.16**  | SackResourcePack, Recipes, GriefPrevention, WorldGuard                  | $14.99          |
 | RPGRoll-Utilities-Machines | —                                       | RPGRoll-Lib **1.1.16**, RPGRoll-Utilities | SackResourcePack                                      | $4.99           |
+| RPGRoll-Utilities-Transport | —                                      | RPGRoll-Lib **1.1.16**, RPGRoll-Utilities **1.1.0** | SackResourcePack, Furniture                           | $4.99           |
 | RPGRoll-Traders  | `/rpgtraders`                                    | RPGRoll-Lib **1.1.16**  | SackResourcePack, Economy, Vault, Items, NPCs, Mobs, Ascension, Quests, Crafting, Seasons, Dungeons, Structures, FreeMinecraftModels, PlaceholderAPI, ItemsAdder, Oraxen, Nexo | $9.99     |
 
 **Solo Ascension y Magic necesitan el core**: prestigio y hechizos trabajan directamente sobre el

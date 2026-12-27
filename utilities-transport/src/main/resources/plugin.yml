@@ -3,6 +3,6 @@ version: 1.0.0
 main: com.sack.rpgroll.utilities.transport.TransportPlugin
 api-version: "26.1.1"
 author: Sack
-description: Tuberías de objetos para RPGRoll-Utilities
+description: Tuberías, conductos, enlaces, señales e indexador para RPGRoll-Utilities
 depend: [RPGRoll-Lib, RPGRoll-Utilities]
 softdepend: [SackResourcePack]

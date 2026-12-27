@@ -3,7 +3,9 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
-## Sin publicar — RPGRoll-Utilities 1.1.0 y RPGRoll-Utilities-Transport
+## 2026-12-27 — RPGRoll-Utilities 1.1.0 y RPGRoll-Utilities-Transport 1.0.0
+
+Primera versión de Transport en la tienda, en acceso anticipado. Pide RPGRoll-Utilities 1.1.0. RPGRoll-Utilities-Machines sigue en la 1.0.0.
 
 ### Fase 5A: tuberías de objetos
 
