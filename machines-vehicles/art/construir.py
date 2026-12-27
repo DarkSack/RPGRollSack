@@ -80,7 +80,7 @@ def plant(m, im):
     d.rectangle([5, 5, 6, 14], fill=YELLOW)
     for first, last, color in ((0, 39, CYAN), (5, 44, GREEN)):
         (x0, y0), (x1, y1) = m.slot_xy(first), m.slot_xy(last)
-        d.rectangle([x0 - 2, y0 - 2, x1 + 19, y1 + 19], outline=color)
+        d.rectangle([x0 - (1 if first else 2), y0 - 2, x1 + (17 if color == CYAN else 19), y1 + 19], outline=color)  # sin pisar la columna de en medio
     x, y = m.slot_xy(13)
     d.polygon([(x + 5, y + 4), (x + 9, y + 9), (x + 5, y + 14)], fill=CYAN)
     d.polygon([(x + 10, y + 4), (x + 14, y + 9), (x + 10, y + 14)], fill=GREEN)
