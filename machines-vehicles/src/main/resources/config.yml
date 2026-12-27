@@ -20,6 +20,13 @@ dock:
   capacity: 20000
   transfer: 200
 
+# Los maquinistas de RPGRoll-Workers, si está puesto: atienden las plantas con los cofres que se eligen en su bodega.
+workers:
+  # A cuántos bloques de su hogar atienden máquinas, y a cuántos de la máquina puede estar cada cofre.
+  reach: 24
+  # Cuántas cosas lleva en cada viaje.
+  load: 64
+
 # Mundos donde no se pueden colocar.
 disabled-worlds: []
 

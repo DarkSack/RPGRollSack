@@ -41,6 +41,9 @@ Necesita RPGRoll-Utilities 1.2.0. RPGRoll-Machines no cambia.
   Apárcala con un cofre delante y otro detrás, enciéndela con Espacio o desde su panel y sigue sola aunque te bajes.
 - La bodega de una planta tiene dos mitades, la de lo que entra y la de lo hecho, y dos depósitos. Una planta puede entregar a otra que tenga detrás.
 - Clasificar: lleva cada cosa al cofre cercano que ya tenga de lo mismo; lo demás sale por la cinta de detrás.
+- Maquinistas: con RPGRoll-Workers puesto hay un oficio nuevo, `machinist`. En la bodega de una planta se elige con el botón del casco de qué cofre
+  toma y en cuál deja, y el maquinista que contrates le lleva material, la enciende y la vacía, también contigo desconectado. No hacen falta cintas ni
+  cofres pegados. Las plantas también las atiende de quien confíe en ti. Workers no cambia y sigue siendo opcional.
 - 160 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la

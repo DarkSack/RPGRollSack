@@ -129,6 +129,8 @@ public final class VehicleService {
 
     Hauler hauler() { return hauler; }
     Processor processor() { return processor; }
+    /** Quien atiende las plantas sin ser un jugador. */
+    public Attendant attendant(double reach, int load) { return new Attendant(this, api, reach, load); }
     public VehicleStore store() { return store; }
     public Collection<Vehicle> all() { return Collections.unmodifiableCollection(vehicles.values()); }
     public Vehicle byId(UUID id) { return vehicles.get(id); }
@@ -184,6 +186,7 @@ public final class VehicleService {
         if (v.body != null) v.body.remove();
         v.body = null;
         v.world = null;
+        v.takeFrom = v.leaveIn = null; // en otro sitio serán otros
         relist();
         save(v);
     }
@@ -498,14 +501,21 @@ public final class VehicleService {
             hauler.winch(v.body.root().getWorld(), v, p, at, age + (v.id.hashCode() & 0xff));
             return;
         }
-        v.drill = !v.drill;
+        power(v, at, !v.drill, p.getUniqueId());
+    }
+
+    /** La enciende quien la atiende por {@code boss}. */
+    void start(Vehicle v, UUID boss) { power(v, SlotType.FRONT, true, boss); }
+
+    private void power(Vehicle v, SlotType at, boolean on, UUID by) {
+        v.drill = on;
         v.drillAt = at;
         v.opened = v.laid = null;
         v.laying = null;
         v.pile = null;
         v.refused.clear();
         v.granted.clear();
-        v.operator = p.getUniqueId();
+        v.operator = by;
         v.homesAt = 0;
         v.awake = true; // una planta se enciende también desde fuera
         v.level = v.drill ? (int) Math.floor(v.y + .55) : null;

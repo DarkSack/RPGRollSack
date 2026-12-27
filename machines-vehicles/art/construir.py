@@ -144,6 +144,14 @@ def icons():
             d.rectangle([1, 8, 8, 9], fill=CYAN)
         if not seen:
             d.line([(1, 14), (14, 1)], fill=RED, width=2)
+    d = new('staff')  # el maquinista, con su casco
+    d.rectangle([3, 11, 12, 15], fill=(38, 92, 106), outline=ink)
+    d.rectangle([4, 5, 11, 11], fill=(214, 160, 120), outline=ink)
+    d.rectangle([7, 8, 8, 11], fill=(176, 120, 86))
+    d.point([(5, 8), (10, 8)], fill=ink)
+    d.pieslice([2, 0, 13, 11], 180, 360, fill=YELLOW, outline=ink)
+    d.rectangle([1, 5, 14, 6], fill=YELLOW, outline=ink)
+    d.rectangle([7, 1, 8, 4], fill=white)
     d = new('look_off')  # las dos teclas
     for x, bits in ((0, ('010', '101', '111', '101', '101')), (8, ('110', '101', '101', '101', '110'))):
         d.rectangle([x, 3, x + 7, 12], fill=(68, 73, 80), outline=ink)
@@ -290,7 +298,7 @@ def menus(maquinas, preview):
     # En la vista previa, cada icono en su casilla
     shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (0, 23, 'view_cab'), (1, 49, 'help'), (2, 40, 'help')]
     names = ('front', 'tool', 'rear', 'motion', 'chassis', 'engine', 'battery', 'boost', 'cooling', 'storage', 'lights_front', 'lights_rear', 'top', 'side', 'accessory')
-    shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)] + [(3, 4, 'pump_in'), (3, 22, 'plant_4'), (3, 31, 'energy'), (3, 40, 'pump_out'), (3, 49, 'help')]
+    shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)] + [(3, 4, 'pump_in'), (3, 22, 'plant_4'), (3, 31, 'energy'), (3, 40, 'pump_out'), (3, 49, 'help'), (3, 53, 'staff')]
     for n, slot, name in shown:
         x, y = m.slot_xy(slot)
         sheet.alpha_composite(drawn[name].resize((32, 32), Image.NEAREST), (6 + n * (m.W * 2 + 12) + (x + 1) * 2, 6 + (y + 1) * 2))

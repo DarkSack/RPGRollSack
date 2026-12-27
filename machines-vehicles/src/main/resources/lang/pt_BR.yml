@@ -790,6 +790,15 @@ module:
   cargo: "&cEsvazie antes parte da carga ou do tanque."
   moving: "&cPare o veículo antes de trocar módulos."
   kind: "&cEsta máquina não aceita esse tipo de ferramenta."
+staff:
+  pick_from: "&eClique com o direito no baú de onde ele vai pegar o material."
+  pick_to: "&eClique com o direito no baú onde ele vai deixar o que ficar pronto."
+  from_set: "&aEle vai pegar o material dali."
+  to_set: "&aEle vai deixar ali o que ficar pronto."
+  no_chest: "&cIsso não é um baú, barril, caixa ou funil. Tente outro."
+  far: "&cEstá a mais de {reach} blocos da máquina. Tente outro."
+  not_yours: "&cVocê não pode usar esse baú. Tente outro."
+  same: "&cEsse já é o outro baú dela. Tente outro."
 menu:
   plant:
     title: "&8Planta"
@@ -865,6 +874,14 @@ menu:
   modules_help:
     name: "&eMódulos"
     lore: "&7Clique em um módulo do seu inventário para colocá-lo."
+  staff:
+    name: "&eMaquinista"
+    lore: "&7Um trabalhador leva material, esvazia e liga a máquina."
+    from: "&7Pega de: &f{chest}"
+    to: "&7Deixa em: &f{chest}"
+    none: "nenhum"
+    how: "&7Clique: de onde pega. Direito: onde deixa. Shift: nenhum."
+    how_sorter: "&7Clique: de onde pega. Shift: nenhum."
   view_how: "&7Clique: próxima visão. Clique direito: a anterior."
   view_cab:
     name: "&eVisão: &fborda da cabine"

@@ -62,20 +62,26 @@ Idea de Sack (2026-12-27): si se asfalta, hacen falta el asfalto, las carreteras
 Antes hay que decidir: si el asfalto es un bloque del juego (gratis para el servidor) o uno de Utilities (con textura propia, pero más caro por
 kilómetro), si los coches van en este módulo o en otro a la venta, y si esto va antes o después del procesamiento.
 
-## Propuesta — Los trabajadores usan las máquinas · sin fecha
+## Los trabajadores usan las máquinas
 
 Idea de Sack (2026-12-27): que los trabajadores de RPGRoll-Workers puedan usar esta maquinaria.
 
-- **Qué harían:** el minero, con una perforadora o una excavadora; el leñador, con la taladora; y cualquiera podría atender una planta: llevarle material,
-  vaciarla y encenderla.
-- **Lo que hay:** Workers ya tiene un comportamiento por oficio, su zona de trabajo, almacenes y sueldos,
-  y otro módulo puede registrar los suyos con `WorkersAPI.registerBehavior`. Las plantas ya trabajan sin piloto. Las demás
-  máquinas solo obedecen a un jugador: sus teclas, su mirada y sus permisos.
-- **Lo que falta:** que una máquina acepte a un piloto que no sea un jugador, y órdenes sencillas para él: ir a un sitio, trabajar una zona, descargar y volver.
+### Hecho: atender plantas (2026-12-27)
 
-Antes hay que decidir: por qué oficio se empieza, con qué permisos trabaja (los del dueño del trabajador, conectado o no), qué pasa si el dueño se
-desconecta, cuántas máquinas a la vez y quién paga la energía. Es la automatización más cara para el servidor, así que se mide antes de ampliarla.
-Atender plantas es el primer paso más barato: no hay que conducir nada.
+Un oficio nuevo, el maquinista, que lleva material a las plantas, las enciende y las vacía. Lo decidido, y por qué:
+
+- **Vive en Vehicles.** Lo registra con `WorkersAPI.registerBehavior`; Workers no cambia y sigue siendo opcional.
+- **No lleva nada encima.** Va al cofre, enseña en la mano un dibujo de lo que cogerá, camina a la máquina y es al llegar cuando lo del cofre pasa a ella
+  de una vez, por el mismo camino que las cintas. El inventario de un trabajador solo guarda material y cantidad: perdería los ítems de
+  Utilities, y un corte a medio viaje perdería o duplicaría la carga.
+- **Trabaja con los permisos de quien lo contrató,** conectado o no. Los cofres los elige un jugador, y ahí se pregunta a las protecciones.
+- **La energía la paga la máquina.** Un viaje es de una sola máquina, y dos maquinistas no hacen el mismo.
+
+### Falta: conducir · sin fecha
+
+El minero con una perforadora o una excavadora, y el leñador con la taladora. Hace falta que una máquina acepte a un piloto que no sea un jugador
+(hoy obedece a sus teclas, su mirada y sus permisos) y órdenes sencillas: ir a un sitio, trabajar una zona, descargar y volver. Es la automatización
+más cara para el servidor: 20 máquinas excavando cuestan unos 2 ms por tick.
 
 ## Sistemas
 

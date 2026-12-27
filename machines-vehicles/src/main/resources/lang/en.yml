@@ -790,6 +790,15 @@ module:
   cargo: "&cEmpty some of the cargo or the tank first."
   moving: "&cStop the vehicle before changing modules."
   kind: "&cThis machine does not take that kind of tool."
+staff:
+  pick_from: "&eRight-click the chest it will take material from."
+  pick_to: "&eRight-click the chest where it will leave the products."
+  from_set: "&aIt will take material from there."
+  to_set: "&aIt will leave the products there."
+  no_chest: "&cThat is not a chest, barrel, box or hopper. Try another one."
+  far: "&cThat is more than {reach} blocks from the machine. Try another one."
+  not_yours: "&cYou cannot use that chest. Try another one."
+  same: "&cThat is already its other chest. Try another one."
 menu:
   plant:
     title: "&8Plant"
@@ -865,6 +874,14 @@ menu:
   modules_help:
     name: "&eModules"
     lore: "&7Click a module in your inventory to fit it."
+  staff:
+    name: "&eMachinist"
+    lore: "&7A worker brings material, empties it and turns it on."
+    from: "&7Takes from: &f{chest}"
+    to: "&7Leaves in: &f{chest}"
+    none: "none"
+    how: "&7Click: where to take from. Right: where to leave. Shift: none."
+    how_sorter: "&7Click: where to take from. Shift: none."
   view_how: "&7Click: next view. Right click: the previous one."
   view_cab:
     name: "&eView: &fcab edge"

@@ -1,0 +1,20 @@
+# El maquinista: atiende las plantas de procesamiento de RPGRoll-Vehicles de quien lo contrata.
+# RPGRoll-Vehicles copia este archivo a la carpeta de RPGRoll-Workers si no está; edítalo allí.
+id: machinist
+display-name: "&6Maquinista"
+icon: MINECART
+description: "Lleva material a tus plantas, las vacía y las enciende. Elige sus cofres en la bodega de cada planta."
+entity-type: VILLAGER
+skills: []
+wage-amount: 60
+wage-type: HOURLY
+ai-rules:
+  - condition: HUNGRY
+    action: EAT
+    priority: 10
+  - condition: NIGHT
+    action: GO_HOME
+    priority: 40
+  - condition: ALWAYS
+    action: WORK
+    priority: 100

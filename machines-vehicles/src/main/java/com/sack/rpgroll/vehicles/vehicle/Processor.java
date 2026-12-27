@@ -258,19 +258,41 @@ final class Processor {
             out -= n;
         }
         Block from = in == 0 ? null : end(w, v, p, SlotType.FRONT);
-        if (from == null) return;
+        if (from != null) feed(v, from, in, false);
+    }
+
+    /** Pasa de ese cofre a la bodega hasta {@code in} de lo que le sirva; cuánto. */
+    int feed(Vehicle v, Block from, int in, boolean simulate) {
         ChestStore chests = api.chests();
         List<ItemStack> has = chests.contents(BlockPos.of(from));
-        for (int i = 0; i < has.size() && in > 0; i++) {
+        int moved = 0;
+        for (int i = 0; i < has.size() && moved < in; i++) {
             ItemStack s = has.get(i);
             if (s == null || s.isEmpty()) continue;
             int room = 2 * s.getMaxStackSize() - v.cargo().count(s, v.inputs()); // que una cosa no ocupe el sitio de las demás
-            int n = room <= 0 ? 0 : v.cargo().insert(s.asQuantity(Math.min(Math.min(in, room), s.getAmount())), false);
+            int n = room <= 0 ? 0 : v.cargo().insert(s.asQuantity(Math.min(Math.min(in - moved, room), s.getAmount())), simulate);
             if (n == 0) continue;
+            moved += n;
+            if (simulate) continue;
             chests.take(BlockPos.of(from), i, n);
             service.placed(v);
-            in -= n;
         }
+        return moved;
+    }
+
+    /** Pasa a ese cofre hasta {@code out} de lo hecho; cuánto. */
+    int empty(Vehicle v, Block to, int out, boolean simulate) {
+        int moved = 0;
+        for (int i = v.inputs(); i < v.cargo().size() && moved < out; i++) {
+            ItemStack s = v.cargo().get(i);
+            int n = s.isEmpty() ? 0 : api.chests().insert(BlockPos.of(to), s.asQuantity(Math.min(out - moved, s.getAmount())), simulate);
+            if (n == 0) continue;
+            moved += n;
+            if (simulate) continue;
+            v.cargo().extract(i, n, false);
+            service.placed(v);
+        }
+        return moved;
     }
 
     /** Lo deja en la máquina o el cofre que tenga detrás; cuánto entró. */
@@ -303,10 +325,10 @@ final class Processor {
         return null;
     }
 
-    private boolean ready(Block b) { return api.chests().ready(BlockPos.of(b)) == ChestStore.Ready.YES; }
+    boolean ready(Block b) { return api.chests().ready(BlockPos.of(b)) == ChestStore.Ready.YES; }
 
     /** Se pregunta una vez por cofre, con quien la encendió; si no está conectado, solo valen los que ya se le permitieron. */
-    private static boolean may(Vehicle v, Player p, Container box) {
+    static boolean may(Vehicle v, Player p, Container box) {
         Block b = box.getBlock();
         if (v.granted.contains(b)) return true;
         if (p == null || v.refused.contains(b)) return false;

@@ -119,6 +119,22 @@ stats: {dig-rate: 1.5, tank: 32000}
 - Una planta y una clasificadora siguen trabajando sin nadie dentro mientras su chunk esté cargado. Tras reiniciar el servidor quedan apagadas.
 - Las cintas (`feed` y `outlet`) usan los cofres y máquinas que pueda abrir quien la encendió. Con él desconectado, solo los que ya usaba.
 
+## Los maquinistas de RPGRoll-Workers
+
+Con RPGRoll-Workers puesto, este plugin copia el oficio a `plugins/RPGRoll-Workers/professions/machinist.yml` si no está. Edítalo allí: sueldo,
+aspecto, horario y reglas, como cualquier otro oficio. No le cambies el `id`. Para quitarlo, no contrates ninguno: si borras el archivo, vuelve al arrancar.
+
+- **Ponerlo:** `/workersadmin spawn machinist` (administrador) y `/workers hire` mirándolo. Su hogar es donde aparece.
+- **Qué atiende:** las plantas de quien lo contrató, y las de quien confíe en él en Utilities, que estén aparcadas, a menos de `workers.reach`
+  bloques de su hogar y con algún cofre elegido. Las demás máquinas necesitan un jugador.
+- **Los cofres:** botón del casco en la bodega de la planta. Clic, de cuál toma; clic derecho, en cuál deja; con Mayús, ninguno. Se preguntan a las
+  protecciones al elegirlos y otra vez cuando su dueño está conectado. Recoger la máquina los olvida.
+- **Encender:** si la planta tiene material y energía, la enciende aunque la hayas apagado tú. Para dejarla parada, quítale los cofres.
+- **Sin nadie cerca** también trabaja, con su chunk cargado. A más de 32 bloques de un jugador el servidor congela a los aldeanos, así que el viaje cuenta
+  su tiempo (unos 16 segundos) sin caminar y él espera en su hogar.
+- **La energía** la paga la máquina, como siempre. Él no la recarga.
+- **config.yml:** `workers.reach` (24 bloques) y `workers.load` (64 cosas por viaje).
+
 ## Una máquina nueva
 
 Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloques por segundo y el giro en grados por segundo.

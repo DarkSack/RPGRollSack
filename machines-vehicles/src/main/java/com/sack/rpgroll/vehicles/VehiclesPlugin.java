@@ -9,6 +9,9 @@ import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.utilities.api.ExpansionTexts;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.vehicles.def.Catalog;
+import com.sack.rpgroll.vehicles.gui.ChestPick;
+import com.sack.rpgroll.vehicles.staff.Machinist;
+import com.sack.rpgroll.vehicles.vehicle.Attendant;
 import com.sack.rpgroll.vehicles.gui.Menus;
 import com.sack.rpgroll.vehicles.gui.PanelMenu;
 import com.sack.rpgroll.vehicles.gui.VehicleMenu;
@@ -102,7 +105,7 @@ public final class VehiclesPlugin extends JavaPlugin {
 
         BiPredicate<Player, Vehicle> access = (p, v) -> v.owner.equals(p.getUniqueId()) || api.trusts(v.owner, p.getUniqueId()) || p.hasPermission("rpgvehicles.admin");
         service.arms().access(access);
-        Menus menus = new Menus(this, service, items, catalog, texts, access, f -> api.fluidName(f, texts.locale));
+        Menus menus = new Menus(this, service, items, catalog, texts, access, f -> api.fluidName(f, texts.locale), staff(texts));
         var events = getServer().getPluginManager();
         events.registerEvents(service.digger(), this);
         events.registerEvents(new VehicleListener(this, service, items, catalog, menus, texts, getConfig().getInt("limits.per-player", 2),
@@ -125,6 +128,28 @@ public final class VehiclesPlugin extends JavaPlugin {
         service.removeBodies();
         api.storage().flush(); // va detrás de lo que ya esté en la cola de la base, que Utilities vacía al apagarse
         api.storage().companion(this, null);
+    }
+
+    /** Con RPGRoll-Workers, sus maquinistas atienden las plantas; null sin él, o si algo suyo no encaja. */
+    private ChestPick staff(Texts texts) {
+        Plugin workers = getServer().getPluginManager().getPlugin("RPGRoll-Workers");
+        if (workers == null || !workers.isEnabled()) return null;
+        Attendant plants = service.attendant(getConfig().getDouble("workers.reach", 24), getConfig().getInt("workers.load", 64));
+        try {
+            File job = new File(workers.getDataFolder(), "professions/" + Machinist.ID + ".yml");
+            boolean fresh = !job.exists();
+            if (fresh) try (java.io.InputStream in = getResource("professions/" + Machinist.ID + ".yml")) {
+                java.nio.file.Files.createDirectories(job.toPath().getParent());
+                java.nio.file.Files.copy(in, job.toPath());
+            }
+            Machinist.register(plants, fresh);
+        } catch (java.io.IOException | RuntimeException | LinkageError e) { // sin maquinistas, las máquinas siguen valiendo
+            getLogger().log(java.util.logging.Level.WARNING, "RPGRoll-Workers está, pero no se pudo dar de alta el maquinista", e);
+            return null;
+        }
+        ChestPick pick = new ChestPick(plants, texts);
+        getServer().getPluginManager().registerEvents(pick, this);
+        return pick;
     }
 
     /** Saca del jar los archivos de vehicles/ y modules/ que falten; lo que ya esté en la carpeta no se toca. */

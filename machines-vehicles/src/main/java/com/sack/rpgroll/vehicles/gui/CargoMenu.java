@@ -2,19 +2,24 @@ package com.sack.rpgroll.vehicles.gui;
 
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.vehicles.vehicle.Vehicle;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * La bodega: un clic saca la pila (el derecho, la mitad) y un clic en algo tuyo lo mete. La de una planta se parte: a la izquierda lo
  * que entra, a la derecha lo hecho y en medio cómo va.
  */
 public final class CargoMenu extends VehicleMenu {
-    static final int PAGE = 45, BACK = 45, PREVIOUS = 48, INFO = 49, NEXT = 50;
+    static final int PAGE = 45, BACK = 45, PREVIOUS = 48, INFO = 49, NEXT = 50, STAFF = 53;
     /** Las columnas de cada mitad de una planta, y las casillas de en medio: líquido, flecha, energía y líquido hecho. */
     private static final int SIDE = 4, TANK = 4, ARROW = 22, POWER = 31, MADE = 40, STEPS = 6;
     private int page;
@@ -46,6 +51,22 @@ public final class CargoMenu extends VehicleMenu {
         setItem(TANK + 9, closed);
     }
 
+    /** Con RPGRoll-Workers, los cofres de quien la atiende. */
+    private boolean staffed() { return menus.pick() != null && v.alone(); }
+
+    private ItemStack staff() {
+        ItemStack s = icon(Material.VILLAGER_SPAWN_EGG, "staff", "staff");
+        List<Component> lore = new ArrayList<>(List.of(lang.component("menu.staff.lore"), chest("menu.staff.from", v.takeFrom)));
+        if (v.plant()) lore.add(chest("menu.staff.to", v.leaveIn));
+        lore.add(lang.component(v.plant() ? "menu.staff.how" : "menu.staff.how_sorter"));
+        s.editMeta(m -> m.lore(lore));
+        return s;
+    }
+
+    private Component chest(String key, BlockPos p) {
+        return lang.component(key, "chest", p == null ? lang.raw("menu.staff.none") : p.x() + " " + p.y() + " " + p.z());
+    }
+
     private ItemStack tank(String drawing, String key, String fluid, long mB) {
         return icon(Material.BUCKET, drawing, key, "fluid", fluid == null ? lang.raw("tank.empty") : menus.fluidName(fluid), "stored", PanelMenu.buckets(mB), "capacity", PanelMenu.buckets(v.tank()));
     }
@@ -61,6 +82,7 @@ public final class CargoMenu extends VehicleMenu {
         else setItem(PREVIOUS, MenuSkin.get(MODULE).filler(ItemBuilder.createFiller()));
         if (more()) setItem(NEXT, icon(Material.SPECTRAL_ARROW, "next", "cargo_next"));
         else setItem(NEXT, MenuSkin.get(MODULE).filler(ItemBuilder.createFiller()));
+        if (staffed()) setItem(STAFF, staff());
         setItem(INFO, icon(Material.CHEST, "help", v.plant() ? "plant_help" : "cargo_help", "used", v.cargoUsed(), "size", v.cargo().size()));
     }
 
@@ -72,6 +94,16 @@ public final class CargoMenu extends VehicleMenu {
         if (slot == PREVIOUS && page > 0 || slot == NEXT && more()) {
             page += slot == NEXT ? 1 : -1;
             paint();
+            return;
+        }
+        if (slot == STAFF && staffed()) { // izquierdo, de dónde toma; derecho, dónde deja; con Mayús, ninguno
+            if (event.isShiftClick()) {
+                menus.pick().plants().forget(v);
+                paint();
+            } else if (v.plant() || event.isLeftClick()) {
+                menus.pick().ask(player, v, event.isLeftClick());
+                close();
+            }
             return;
         }
         if (slot >= PAGE) return;

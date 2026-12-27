@@ -71,7 +71,7 @@ class VehicleStoreTest {
                     break;
                 }
             }
-            put(new VehicleRow(r.id(), r.type(), r.owner(), r.world(), r.x(), r.y(), r.z(), r.yaw(), r.energy(), r.modules(), r.options(), cargo, r.fluid(), r.mB(), r.made(), r.madeMb(), r.lastUsed()));
+            put(new VehicleRow(r.id(), r.type(), r.owner(), r.world(), r.x(), r.y(), r.z(), r.yaw(), r.energy(), r.modules(), r.options(), cargo, r.fluid(), r.mB(), r.made(), r.madeMb(), r.chests(), r.lastUsed()));
         }
 
         void put(VehicleRow r) {
@@ -121,7 +121,7 @@ class VehicleStoreTest {
     @AfterEach void close() { db.close(); }
 
     private static VehicleRow row(UUID id) {
-        return new VehicleRow(id, "light_drill", new UUID(1, 2), "w", 1.5, 60, -3.25, 90, 1234, "front=drill_light", 3, new byte[18][], "lava", 2500, "fuel", 1500, 77);
+        return new VehicleRow(id, "light_drill", new UUID(1, 2), "w", 1.5, 60, -3.25, 90, 1234, "front=drill_light", 3, new byte[18][], "lava", 2500, "fuel", 1500, "-3,64,7|", 77);
     }
 
     private World fresh(int blocks) {
@@ -174,7 +174,7 @@ class VehicleStoreTest {
         Session a = new Session();
         UUID id = UUID.randomUUID();
         VehicleRow r = row(id);
-        a.put(new VehicleRow(id, r.type(), r.owner(), null, 0, 0, 0, 0, 5, "", 0, new byte[0][], null, 0, null, 0, 0));
+        a.put(new VehicleRow(id, r.type(), r.owner(), null, 0, 0, 0, 0, 5, "", 0, new byte[0][], null, 0, null, 0, null, 0));
         a.save();
         assertNull(new Session().vehicles.get(id).world());
     }

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.vehicles.vehicle;
 
+import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.vehicles.def.Catalog;
@@ -46,6 +47,8 @@ public final class Vehicle {
     /** Lo que sale de procesar, en su propio depósito y de la misma capacidad. */
     public String made;
     public long madeMb;
+    /** Los cofres de los que toma y en los que deja quien atiende la planta; null = ninguno. */
+    public BlockPos takeFrom, leaveIn;
     public long lastUsed;
     private final Map<SlotType, String> modules = new EnumMap<>(SlotType.class);
     private final Catalog catalog;
@@ -178,6 +181,8 @@ public final class Vehicle {
         v.mB = r.mB();
         v.made = r.made();
         v.madeMb = r.madeMb();
+        v.takeFrom = VehicleRow.chest(r.chests(), 0, r.world());
+        v.leaveIn = VehicleRow.chest(r.chests(), 1, r.world());
         v.held = Boxes.held(v);
         return v;
     }
@@ -185,7 +190,8 @@ public final class Vehicle {
     public VehicleRow row() {
         StringJoiner m = new StringJoiner(";");
         modules.forEach((slot, id) -> m.add(slot.key() + "=" + id));
-        return new VehicleRow(id, def.id(), owner, world, x, y, z, yaw, energy, m.toString(), options, cargo.snapshot(), fluid, mB, made, madeMb, lastUsed);
+        return new VehicleRow(id, def.id(), owner, world, x, y, z, yaw, energy, m.toString(), options, cargo.snapshot(), fluid, mB, made, madeMb,
+                VehicleRow.chests(takeFrom, leaveIn), lastUsed);
     }
 
     /** Por fuera, en una planta solo se mete lo que sirve y en su mitad de entrada; lo hecho lo pone ella en la otra. */

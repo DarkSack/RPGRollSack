@@ -16,12 +16,12 @@ import java.util.UUID;
 import java.util.function.BiPredicate;
 import java.util.function.UnaryOperator;
 
-/** Lo que comparten los menús. {@code fluids}: el nombre de un líquido por su id. */
+/** Lo que comparten los menús. {@code fluids}: el nombre de un líquido por su id. {@code pick}: null sin RPGRoll-Workers. */
 public record Menus(Plugin plugin, VehicleService service, VehicleItems items, Catalog catalog, LangManager lang, BiPredicate<Player, Vehicle> access,
-                    UnaryOperator<String> fluids, Set<UUID> moving) {
+                    UnaryOperator<String> fluids, ChestPick pick, Set<UUID> moving) {
     public Menus(Plugin plugin, VehicleService service, VehicleItems items, Catalog catalog, LangManager lang, BiPredicate<Player, Vehicle> access,
-                 UnaryOperator<String> fluids) {
-        this(plugin, service, items, catalog, lang, access, fluids, new HashSet<>());
+                 UnaryOperator<String> fluids, ChestPick pick) {
+        this(plugin, service, items, catalog, lang, access, fluids, pick, new HashSet<>());
     }
 
     String fluidName(String fluid) { return fluids.apply(fluid); }
