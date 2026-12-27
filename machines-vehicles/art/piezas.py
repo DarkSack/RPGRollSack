@@ -50,6 +50,8 @@ def mats(paint):
         'green': material('energy', ramp('#04351a', '#28c860', '#c8ffd8'), glow=11),
         'solar': material('metal', ramp('#081430', '#1c3f8a', '#6aa0f0')),
         'white_paint': material('metal', ramp('#6a727c', '#cdd4dc', '#ffffff')),
+        'wood': material('metal', ramp('#3b2612', '#7a5230', '#b98a55')),
+        'woodcut': material('flat', ramp('#8a6a3c', '#caa56a', '#ecd3a0')),
         'violet': material('energy', ramp('#2a0050', '#a040ff', '#f0d0ff'), glow=14),
     }
     for name, colors in PAINTS.items():

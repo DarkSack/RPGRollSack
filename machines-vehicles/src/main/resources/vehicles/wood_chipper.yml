@@ -1,0 +1,23 @@
+tier: 2
+drive: {forward: 3.5, reverse: 3.0, acceleration: 3.0, turn: 55, energy: 12}
+size: {width: 2.5, height: 3.0, length: 3.6, seat: 1.02}
+battery: 600000
+storage: 36
+cooling: 20
+slots:
+  front: {size: medium, at: [0, 0, 1.7], scale: 1, accepts: [mulcher, feller]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.5, accepts: [tracks]}
+  engine: {size: small, at: [0.45, 2.2, -0.2], scale: 1}
+  battery: {size: small, at: [0, 1.55, 1.2], scale: 1.26}
+  boost: {size: small, at: [0, 1.5, -1.2], scale: 1.4}
+  cooling: {size: small, at: [0, 1.5, -1.76], scale: 1.26, yaw: 180}
+  storage: {size: medium, at: [0, 2.2, -1], scale: 1.4}
+  lights_front: {size: small, at: [0, 2.5, 1.45], scale: 1.4}
+  lights_rear: {size: small, at: [0, 1, -1.72], scale: 1.4, yaw: 180}
+  top: {size: small, at: [0, 2.85, 0.7], scale: 1.4}
+  side: {size: small, at: [0, 1.5, -0.8], scale: 2.38095}
+  chassis: {size: small, at: [0, 0.95, 0], scale: 2.38095}
+  accessory: {size: small, at: [0.5, 2.85, 0.6], scale: 1.12}
+default-modules: {front: chipper_drum, motion: tracks_light, engine: engine_biomass, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_chipper", at: [0, 1.5, 0], scale: 2}

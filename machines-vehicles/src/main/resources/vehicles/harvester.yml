@@ -1,0 +1,27 @@
+tier: 3
+drive: {forward: 6.0, reverse: 4.5, acceleration: 4.0, turn: 70, energy: 14}
+size: {width: 2.4, height: 3.4, length: 3.4, seat: 1.52}
+battery: 900000
+storage: 36
+cooling: 20
+# todo gira hacia donde trabaja el brazo menos el tren de rodaje y lo que lleve fixed: true
+turret: true
+slots:
+  front: {size: large, at: [0.72, 1.6, 0.75], scale: 1.05, accepts: [arm]}
+  tool: {size: medium, at: [0, 0, 0], scale: 1.05, accepts: [head]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.2, axles: [1.15, -1.15]}
+  engine: {size: small, at: [0, 2.45, -1], scale: 1.4}
+  battery: {size: small, at: [0, 2.35, -1.3], scale: 1.26}
+  boost: {size: small, at: [0, 2.05, -1.3], scale: 1.4}
+  cooling: {size: small, at: [0, 2.29695, -1.74], scale: 1.26, yaw: 180}
+  storage: {size: medium, at: [0, 2.45, -1.45], scale: 1.4}
+  lights_front: {size: small, at: [0, 1.55, 0.95], scale: 1.4}
+  lights_rear: {size: small, at: [0, 1.8, -1.72], scale: 1.4, yaw: 180}
+  top: {size: small, at: [0, 3.41, 0.12], scale: 1.4}
+  side: {size: small, at: [0, 1.85, -0.75], scale: 2.19048}
+  chassis: {size: small, at: [0, 0.8, 0], scale: 2.19048}
+  accessory: {size: small, at: [0.45, 3.41, 0.02], scale: 1.12}
+default-modules: {front: arm_standard, tool: harvester_head, motion: wheels_forestry, accessory: sawmill, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:carriage_long", at: [0, 0.95, 0], scale: 2, fixed: true}
+  - {model: "rpgroll_vehicles:body_harvester", at: [0, 2, 0], scale: 2}

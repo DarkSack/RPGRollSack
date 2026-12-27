@@ -1,0 +1,8 @@
+slot: front
+size: small
+tier: 1
+kind: blade
+work: {type: dig, width: 3, height: 2, only: [SNOW, SNOW_BLOCK, SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN, DEAD_BUSH, VINE, SWEET_BERRY_BUSH, BUSH, FIREFLY_BUSH, SHORT_DRY_GRASS, TALL_DRY_GRASS, LEAF_LITTER, COBWEB, BAMBOO, "#flowers", "#saplings", "#leaves"]}
+stats: {hardness: 1, rate: 12, work-speed: 0.7}
+parts:
+  - {model: "rpgroll_vehicles:blade_stacker", at: [0, 0, 0], scale: 2}

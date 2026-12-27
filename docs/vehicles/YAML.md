@@ -46,6 +46,8 @@ Ranuras: `front`, `rear`, `tool` (cabezal del brazo), `engine`, `battery`, `moti
 | `work-speed` | Velocidad con la herramienta encendida |
 | `dig-rate`, `dig-energy`, `heat` | Rapidez, gasto y calor al trabajar |
 
+`turns: {OAK_LOG: OAK_PLANKS 4}` convierte lo que entra en la bodega: cada tronco, en cuatro tablones (de 1 a 16).
+
 `armor` es la parte del daño que para (0.3 = 30 %, tope 80 % entre todos). `in-place`, `silk`, `trash` y `beep` se activan con 1. Los números de
 un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_vision: 1}` da pociones al piloto.
 
@@ -53,13 +55,14 @@ un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_v
 
 | `type` | Ranura | Qué hace | Opciones |
 |---|---|---|---|
-| `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill` |
+| `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill`, `fell`, `replant` |
 | `arm` | `front`, `rear` | Un brazo; necesita un cabezal. Cómo se maneja lo elige cada piloto en el panel | `boom`, `stick` (largos en bloques), `cable` |
-| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only` |
+| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only`, `fell`, `replant` |
 | `convert` | `front`, `rear` | Cambia el suelo que pisa | `width`, `convert: {DIRT: DIRT_PATH}` |
 
 `only` es la lista de lo que toca: nombres de bloque o etiquetas del juego con `#`, como `"#minecraft:logs"`. Sin ella, todo lo que pueda romper. `fill: true`
-tapa además los huecos del suelo con lo de `only` que lleve en la bodega.
+tapa además los huecos del suelo con lo de `only` que lleve en la bodega. `fell: true` se lleva entero el árbol que toque, y `replant: true` planta otro
+en su sitio si lleva el brote. Con `fell`, pon `"#logs"` y `"#leaves"` en `only`.
 
 ## Una máquina nueva
 
@@ -70,6 +73,7 @@ Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloque
 - `tunnel: {width, height, start, reach}` — lo que abre por defecto y desde dónde. Puede faltar.
 - `battery`, `storage` (pilas), `cooling` (calor que quita sin módulos; 100 de calor la para).
 - `turret: true` — la cabina gira con el brazo, menos el tren de rodaje y las piezas con `fixed: true`.
+- `arm: bite` — cómo se maneja su brazo hasta que el piloto elija otra forma: `bite`, `hold`, `levers` o `haul`.
 - `slots` — cada ranura con `size`, `at: [x, y, z]`, `scale`, `yaw`, y `accepts` si solo admite ciertos `kind`. En `motion`, `axles` son los ejes.
   Una ranura que no pongas no existe en esa máquina. `motion` es obligatoria.
 - `default-modules` — con lo que sale de fábrica. Obligatorio para `motion` y para cada herramienta.

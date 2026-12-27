@@ -25,8 +25,19 @@ recipes:
   wheeled_excavator: {tier: 2, ingredients: {casing_industrial: 2, motor: 3, plate_industrial: 8, piston_industrial: 4, circuit_advanced: 2, LEATHER: 16}}
   crawler_excavator: {tier: 3, ingredients: {casing_advanced: 2, motor: 4, alloy_reinforced: 12, piston_industrial: 6, processor: 2, plate_industrial: 16}}
   dragline: {tier: 3, ingredients: {casing_advanced: 4, motor: 6, alloy_reinforced: 16, piston_industrial: 4, processor: 2, IRON_CHAIN: 32}}
+  # Forestal y demolición
+  brush_cutter: {tier: 1, ingredients: {casing_basic: 2, coil: 4, plate_metal: 10, gear: 6, circuit_basic: 2, SHEARS: 2}}
+  feller_buncher: {tier: 2, ingredients: {casing_industrial: 2, motor: 2, plate_industrial: 10, ingot_steel: 8, circuit_advanced: 1, IRON_AXE: 2}}
+  forwarder: {tier: 2, ingredients: {casing_industrial: 2, motor: 2, plate_industrial: 8, piston_industrial: 3, circuit_advanced: 1, CHEST: 4}}
+  skidder: {tier: 2, ingredients: {casing_industrial: 2, motor: 3, plate_industrial: 8, piston_industrial: 3, circuit_advanced: 1, IRON_CHAIN: 8}}
+  wood_chipper: {tier: 2, ingredients: {casing_industrial: 2, motor: 3, plate_industrial: 10, ingot_steel: 10, circuit_advanced: 1, HOPPER: 2}}
+  concrete_cutter: {tier: 2, ingredients: {casing_industrial: 1, motor: 2, plate_industrial: 6, ingot_steel: 4, circuit_advanced: 1, DIAMOND: 4}}
+  harvester: {tier: 3, ingredients: {casing_advanced: 2, motor: 4, alloy_reinforced: 8, piston_industrial: 5, processor: 2, DIAMOND_AXE: 1}}
+  forestry_excavator: {tier: 3, ingredients: {casing_advanced: 2, motor: 4, alloy_reinforced: 12, piston_industrial: 6, processor: 2, IRON_BARS: 16}}
+  demolition_machine: {tier: 4, ingredients: {core_advanced: 1, material_dense: 4, circuit_quantum: 2, motor: 6, piston_industrial: 8, alloy_reinforced: 16}}
   # Módulos
   arm_backhoe: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, piston_industrial: 2}}
+  arm_demolition: {tier: 4, ingredients: {core_advanced: 1, material_dense: 2, circuit_quantum: 2, piston_industrial: 4}}
   arm_dragline: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, IRON_CHAIN: 8, piston_industrial: 2}}
   arm_heavy: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, piston_industrial: 2}}
   arm_long: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, piston_industrial: 2}}
@@ -43,6 +54,7 @@ recipes:
   blade_dozer: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, piston_industrial: 1}}
   blade_grader: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, piston_industrial: 1}}
   blade_rock: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, piston_industrial: 1}}
+  blade_stacker: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, PISTON: 1}}
   bucket_dragline: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, IRON_CHAIN: 8, piston_industrial: 2}}
   bucket_loader: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, piston_industrial: 1, HOPPER: 1}}
   bucket_loader_rock: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, piston_industrial: 1, HOPPER: 1}}
@@ -52,33 +64,43 @@ recipes:
   bucket_wide: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, gear: 4}}
   bullbar: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, IRON_BLOCK: 2, IRON_BARS: 8}}
   chassis_reinforced: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, IRON_BLOCK: 2}}
+  chipper_drum: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 1, IRON_AXE: 2}}
+  concrete_saw: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 1, DIAMOND: 2}}
   cooling_cryo: {tier: 4, ingredients: {core_advanced: 1, material_dense: 2, circuit_quantum: 2, wire: 6, COPPER_INGOT: 8}}
   cooling_fans: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, wire: 6, COPPER_INGOT: 8}}
   cooling_liquid: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, wire: 6, COPPER_INGOT: 8}}
   counterweight: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, IRON_BLOCK: 2}}
   crate_double: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, CHEST: 3}}
+  crusher_jaws: {tier: 4, ingredients: {core_advanced: 1, material_dense: 2, circuit_quantum: 2, piston_industrial: 2, NETHERITE_SCRAP: 1}}
   drill_crystal: {tier: 4, ingredients: {core_advanced: 1, material_dense: 2, circuit_quantum: 2, motor: 2, DIAMOND: 3, AMETHYST_BLOCK: 4}}
   drill_heavy: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, motor: 1, DIAMOND: 3}}
   drill_precision: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 1, DIAMOND: 3, AMETHYST_SHARD: 6}}
+  engine_biomass: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, CAMPFIRE: 1, FURNACE: 1}}
   engine_diesel: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 2, BLAST_FURNACE: 1}}
   engine_electric: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, coil: 2}}
   engine_quantum: {tier: 4, ingredients: {core_advanced: 1, material_dense: 2, circuit_quantum: 2, motor: 4}}
   engine_torque: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, motor: 2}}
   engine_turbo: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, motor: 2}}
+  felling_head: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 1, IRON_AXE: 1}}
   grapple: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, gear: 4, SHEARS: 1}}
   hammer: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, gear: 4, motor: 1}}
+  harvester_head: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, motor: 1, DIAMOND_AXE: 1}}
   headlights_halogen: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, GLOWSTONE: 2, GLASS_PANE: 2}}
   headlights_led: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, GLOWSTONE: 2, GLASS_PANE: 2}}
   headlights_projector: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, GLOWSTONE: 2, GLASS_PANE: 2}}
   ion_thruster: {tier: 4, ingredients: {core_advanced: 1, material_dense: 2, circuit_quantum: 2, BLAZE_POWDER: 6}}
   life_support: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, circuit_advanced: 1, TURTLE_HELMET: 1}}
   light_tower: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, electronic_component: 1, GLOWSTONE: 4}}
+  log_bunk: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, IRON_CHAIN: 4, CHEST: 2}}
   lubricator: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, circuit_advanced: 1, SLIME_BALL: 4}}
+  mulcher: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, SHEARS: 1}}
   night_visor: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, circuit_advanced: 1, GOLDEN_CARROT: 4}}
   nitro_double: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, BLAZE_POWDER: 6}}
   radiator: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, wire: 6, COPPER_INGOT: 8}}
   roller_padfoot: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, SMOOTH_STONE: 8}}
   roller_vibratory: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, SMOOTH_STONE: 8}}
+  saw_grapple: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, gear: 4, motor: 1, SHEARS: 1}}
+  sawmill: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, circuit_advanced: 1, STONECUTTER: 1}}
   scanner_advanced: {tier: 4, ingredients: {core_advanced: 1, material_dense: 2, circuit_quantum: 2, electronic_component: 2, ECHO_SHARD: 4}}
   scanner_basic: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, electronic_component: 1, COMPASS: 1}}
   scanner_industrial: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, electronic_component: 1, RECOVERY_COMPASS: 1}}
@@ -95,5 +117,6 @@ recipes:
   trash_filter: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, circuit_basic: 1, HOPPER: 1}}
   trencher_chain: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 1, IRON_CHAIN: 6}}
   trencher_wheel: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, motor: 1, IRON_CHAIN: 6}}
+  wheels_forestry: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, LEATHER: 8, IRON_CHAIN: 4}}
   wheels_heavy: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, LEATHER: 8}}
   wheels_offroad: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, LEATHER: 8}}

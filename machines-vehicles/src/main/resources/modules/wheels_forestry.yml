@@ -1,0 +1,8 @@
+# step = bloques de más que sube de un escalón
+slot: motion
+size: medium
+tier: 2
+kind: wheels
+stats: {speed: 0.9, acceleration: 1.2, turn: 1.1, step: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:wheels_forestry", at: [0, 0.5, 0], spin: wheel, radius: 0.5}

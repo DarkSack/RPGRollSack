@@ -15,9 +15,11 @@ import java.util.Map;
  * @param convert en qué cambia cada bloque del suelo
  * @param boom    para {@code ARM}, en bloques y sin escalar: largo de la pluma y del segundo tramo
  * @param cable   el segundo tramo es un cable que se estira y la pluma no baja
+ * @param fell    al tocar un tronco o una hoja se lleva el árbol entero
+ * @param replant y planta otro igual, si lleva el brote en la bodega
  */
 public record Work(Type type, int width, int height, int from, Materials only, boolean fill, Map<Material, Material> convert, double boom, double stick,
-                   boolean cable) {
+                   boolean cable, boolean fell, boolean replant) {
     /**
      * {@code DIG}: pica lo de delante. {@code ARM}: un brazo, que lleva a donde mira el piloto el {@code HEAD} de la ranura {@code tool}.
      * {@code CONVERT}: cambia el suelo que pisa.

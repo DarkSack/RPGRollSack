@@ -1,6 +1,6 @@
 # Las 57 máquinas: mapa por entregas
 
-Fecha: 2026-12-26 · Pide: Sack · Estado: **entrega 1 programada**; las demás, propuesta sin aprobar.
+Fecha: 2026-12-26 · Pide: Sack · Estado: **entregas 1 y 2 programadas**; las demás, por orden («sigue con las demás máquinas»).
 
 Cada máquina y cada módulo es un YAML (`docs/vehicles/YAML.md`). Lo caro no es una máquina, sino una **forma de trabajar** nueva: con ella hecha,
 las máquinas que la comparten solo necesitan su YAML, sus modelos y sus recetas. Por eso el orden va por formas de trabajar.
@@ -10,9 +10,9 @@ las máquinas que la comparten solo necesitan su YAML, sus modelos y sus recetas
 Formas nuevas: quitar por delante o por detrás, rellenar, brazo con cabezales, compactar. Aplanadora, excavadora hidráulica, miniexcavadora, cargadora
 frontal, retroexcavadora, motoniveladora, compactadora, rodillo vibratorio, zanjadora, dragalina, excavadora de ruedas y de orugas.
 
-## Entrega 2 — Forestal y demolición (9)
+## Entrega 2 — Forestal y demolición (9) · hecha
 
-Casi todo existe ya: brazo, cabezales y listas `only`. Falta **talar**: cortar el árbol entero desde abajo y replantar.
+Forma nueva: **talar**, el árbol entero y replantar. Lo demás ya existía: brazo, cabezales y listas `only`.
 
 - Forestal: taladora industrial, procesadora forestal, trituradora de madera, desbrozadora, excavadora forestal, autocargador, arrastrador.
 - Infraestructura: máquina de demolición, cortadora de concreto.

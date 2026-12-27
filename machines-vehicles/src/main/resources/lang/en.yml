@@ -276,6 +276,72 @@ device:
     lore: "&7Digging costs less and heats less."
   vehicle_dock:
     name: "Vehicle Dock"
+  feller_buncher:
+    name: "Feller buncher"
+    lore: "&7Fells whole trees ahead and plants them again."
+  harvester:
+    name: "Harvester"
+    lore: "&7Fells where you look, saws planks and replants."
+  forwarder:
+    name: "Forwarder"
+    lore: "&7A big hold and a grapple to load and dump logs."
+  skidder:
+    name: "Skidder"
+    lore: "&7Fast, with a blade ahead and a grapple behind."
+  wood_chipper:
+    name: "Wood chipper"
+    lore: "&7Shreds logs and brush, and runs on them."
+  brush_cutter:
+    name: "Brush cutter"
+    lore: "&7Clears grass, bushes and leaves. Small and nimble."
+  forestry_excavator:
+    name: "Forestry excavator"
+    lore: "&7Armoured, with a grapple that also fells."
+  demolition_machine:
+    name: "Demolition machine"
+    lore: "&7Reaches the highest and bites even obsidian."
+  concrete_cutter:
+    name: "Concrete cutter"
+    lore: "&7Cuts a slot in the ground and keeps the blocks whole."
+  felling_head:
+    name: "Felling head"
+    lore: "&7Cuts the whole tree and replants it."
+  harvester_head:
+    name: "Harvester head"
+    lore: "&7Fells, strips and replants from an arm."
+  saw_grapple:
+    name: "Grapple saw"
+    lore: "&7Grabs a log and takes the whole tree."
+  crusher_jaws:
+    name: "Demolition jaws"
+    lore: "&7Bite three by three, even the hardest."
+  arm_demolition:
+    name: "Demolition arm"
+    lore: "&7The longest of the jointed ones."
+  chipper_drum:
+    name: "Chipper drum"
+    lore: "&7Shreds logs, leaves and brush."
+  mulcher:
+    name: "Mulcher"
+    lore: "&7Only touches plants and leaves."
+  blade_stacker:
+    name: "Stacking blade"
+    lore: "&7Pushes snow and brush out of the way."
+  concrete_saw:
+    name: "Cutting disc"
+    lore: "&7A one-block slot. What it cuts comes out whole."
+  log_bunk:
+    name: "Log bunk"
+    lore: "&7More room, in plain sight."
+  sawmill:
+    name: "On-board sawmill"
+    lore: "&7Turns logs into planks as they come in."
+  engine_biomass:
+    name: "Biomass boiler"
+    lore: "&7Burns logs, leaves and saplings from the hold."
+  wheels_forestry:
+    name: "Forestry wheels"
+    lore: "&7Wide and chained, for rough woods."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energy: &e{stored} / {capacity} RE"

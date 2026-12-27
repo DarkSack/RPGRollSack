@@ -1,5 +1,7 @@
 package com.sack.rpgroll.vehicles.def;
 
+import org.bukkit.Material;
+
 import java.util.List;
 import java.util.Map;
 
@@ -10,10 +12,14 @@ import java.util.Map;
  * @param item    modelo del ítem
  * @param work    lo que hace si es una herramienta; null = no lo es
  * @param items   los materiales de los que habla su función: lo que funde, tira o quema
+ * @param turns   en qué convierte cada material según entra en la bodega
  * @param effects efectos de poción para el piloto, con su nivel desde 1
  */
 public record ModuleDef(String id, SlotType slot, Size size, int tier, String kind, String item, List<Part> parts, Map<String, Double> stats, Work work,
-                        Materials items, Map<String, Integer> effects) {
+                        Materials items, Map<Material, Turn> turns, Map<String, Integer> effects) {
+    /** Cada pieza da {@code amount} de {@code to}. */
+    public record Turn(Material to, int amount) {}
+
     public enum Size { SMALL, MEDIUM, LARGE }
 
     public double stat(String key, double missing) {

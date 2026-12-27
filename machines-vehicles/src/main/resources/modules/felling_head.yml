@@ -1,0 +1,10 @@
+# fell = al tocar un árbol se lo lleva entero; replant = planta otro igual si lleva el brote en la bodega
+slot: front
+size: medium
+tier: 2
+kind: feller
+work: {type: dig, width: 3, height: 4, only: ["#logs", "#leaves", VINE], fell: true, replant: true}
+stats: {hardness: 3, rate: 14, work-speed: 0.6}
+parts:
+  - {model: "rpgroll_vehicles:felling_head", at: [0, 0, 0], scale: 2}
+  - {model: "rpgroll_vehicles:felling_disc", at: [0, 0.15, 1.05], spin: radar}

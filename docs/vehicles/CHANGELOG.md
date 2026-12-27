@@ -8,7 +8,11 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
   su bodega. Cada bloque cuesta energía RE según su dureza.
 - Doce máquinas de movimiento de tierras: aplanadora, excavadora hidráulica, miniexcavadora, cargadora frontal, retroexcavadora, motoniveladora,
   compactadora, rodillo vibratorio, zanjadora, dragalina, excavadora de ruedas y excavadora de orugas.
-- 78 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
+- Nueve máquinas forestales y de demolición: taladora industrial, procesadora forestal, trituradora de madera, desbrozadora, excavadora
+  forestal, autocargador, arrastrador, máquina de demolición y cortadora de concreto.
+- Talar: al tocar un árbol se lo lleva entero, hojas incluidas, y con el brote en la bodega planta otro igual. No toca los de al lado ni derriba
+  casas de troncos: sin hojas que hayan crecido solas, solo quita lo que alcanza. Si se queda sin energía o sin sitio, después sigue con el mismo.
+- 91 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la
   siguiente; clic derecho, la anterior) y se guardan con cada máquina:
@@ -20,8 +24,9 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
 - Luces delanteras y traseras. Alumbran de verdad para quien está cerca, se encienden solas de noche y bajo tierra, y se pueden dejar fijas o
   apagadas desde el panel. Las traseras brillan más al frenar.
 - Calor: excavar calienta la máquina. Caliente va más despacio y al llegar a 100 para hasta enfriarse.
-- Accesorios: horno de a bordo, filtro de escombro, ponedor de antorchas, soporte vital, visor nocturno, engrasador, placa solar y escáner de
+- Accesorios: aserradero, que convierte los troncos en tablones al recogerlos, horno de a bordo, filtro de escombro, ponedor de antorchas, soporte vital, visor nocturno, engrasador, placa solar y escáner de
   mineral, que da la dirección pero nunca el sitio exacto.
+- Caldera de biomasa: quema los troncos, las hojas y los brotes de la bodega.
 - Las herramientas sin brazo se encienden y se apagan con Espacio o desde el panel, y siguen solas hasta que se apagan o baja el piloto. Marcha atrás no pican.
 - Nitro: con el módulo puesto, mantener Ctrl da 1,8 veces la velocidad por 60 RE más por tick.
 - Muelle de vehículos: a menos de cuatro bloques, recarga el vehículo parado, vacía su bodega y pasa lo que saca a las máquinas y tuberías

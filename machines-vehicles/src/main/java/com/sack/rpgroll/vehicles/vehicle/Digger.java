@@ -12,6 +12,7 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -74,6 +75,7 @@ public final class Digger implements Listener {
             if (v.energy < cost) {
                 v.status = "no_energy";
                 stop(v);
+                v.retryAt = age + 10;
                 return broken;
             }
             if (!v.status.equals("full") && !v.status.equals("protected")) v.status = "digging"; // esos duran hasta que rompa uno o suelte
@@ -88,7 +90,9 @@ public final class Digger implements Listener {
                 if (age % 4 == 2) crack(v, b, (float) v.progress);
                 return broken;
             }
+            Material was = b.getType();
             if (!breakBlock(v, b, pilot, hard)) {
+                if (v.status.equals("protected")) v.tree.clear(); // por falta de sitio o de energía, en cambio, lo retoma
                 stop(v);
                 v.retryAt = age + 10;
                 return broken;
@@ -97,6 +101,7 @@ public final class Digger implements Listener {
             v.progress -= 1;
             v.target = null;
             v.status = "digging";
+            if (tool.work().replant()) Forester.plant(service, v, b, was, pilot);
             broken++;
         }
     }
@@ -120,6 +125,8 @@ public final class Digger implements Listener {
     /** El bloque que toca ahora; sigue con el que ya tenía si aún vale. Null si no hay nada que picar. */
     private Block next(World w, Vehicle v, SlotType at, Work work, double power) {
         blocked = false;
+        Block log = work.fell() ? standing(w, v, power) : null;
+        if (log != null) return log;
         List<List<Block>> layers = work.type() == Work.Type.HEAD ? List.of(volume(w, v, work)) : ahead(w, v, at, work);
         for (List<Block> layer : layers) {
             Block best = null;
@@ -141,10 +148,32 @@ public final class Digger implements Listener {
                 }
             }
             if (best == null) continue;
-            if (v.target != null) crack(v, v.target, 0);
-            v.progress = v.target == null ? v.progress : 0;
-            v.target = best;
-            return best;
+            Block trunk = work.fell() ? Forester.trunk(best) : null;
+            if (trunk != null) {
+                v.trunk = trunk;
+                v.tree.addAll(Forester.tree(trunk));
+                log = standing(w, v, power);
+                if (log != null) return log;
+            }
+            return take(v, best);
+        }
+        return null;
+    }
+
+    private static Block take(Vehicle v, Block b) {
+        if (b.equals(v.target)) return b;
+        if (v.target != null) crack(v, v.target, 0);
+        v.progress = v.target == null ? v.progress : 0;
+        v.target = b;
+        return b;
+    }
+
+    /** Lo siguiente del árbol a medio talar, o null si no hay o si la máquina ya se fue. */
+    private Block standing(World w, Vehicle v, double power) {
+        if (!v.tree.isEmpty() && (!v.trunk.getWorld().equals(w) || square(v.trunk.getX() + .5 - v.x) + square(v.trunk.getZ() + .5 - v.z) > square(v.def.drillReach() + v.armReach() + 3))) v.tree.clear();
+        for (Block b; (b = v.tree.peek()) != null; v.tree.poll()) {
+            Material m = b.getType();
+            if ((Tag.LOGS.isTagged(m) || Tag.LEAVES.isTagged(m)) && !untouchable(b, m.getHardness(), power)) return take(v, b);
         }
         return null;
     }
@@ -267,10 +296,12 @@ public final class Digger implements Listener {
         return best;
     }
 
-    /** Lo que hacen el filtro y el horno con lo recién picado: null = se tira. */
+    /** Lo que hacen el filtro, el horno y la sierra con lo recién picado: null = se tira. */
     private ItemStack refine(Vehicle v, ItemStack s, int[] smelted) {
         if (s.hasItemMeta()) return s; // lo de otro plugin no se toca
         for (ModuleDef m : v.fitted()) {
+            ModuleDef.Turn turn = m.turns().get(s.getType());
+            if (turn != null) return new ItemStack(turn.to(), s.getAmount() * turn.amount());
             if (!m.items().has(s.getType())) continue;
             if (m.stat("trash", 0) > 0) return null;
             double cost = m.stat("smelt", 0);

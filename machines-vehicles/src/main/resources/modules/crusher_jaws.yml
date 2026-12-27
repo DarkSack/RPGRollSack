@@ -1,0 +1,8 @@
+slot: tool
+size: large
+tier: 4
+kind: head
+work: {type: head, width: 3, height: 3}
+stats: {hardness: 50, rate: 24, dig-energy: 1.2}
+parts:
+  - {model: "rpgroll_vehicles:crusher_jaws", at: [0, 0, 0.35], spin: bucket, scale: 2}

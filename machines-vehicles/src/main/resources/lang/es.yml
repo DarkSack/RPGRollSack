@@ -276,6 +276,72 @@ device:
     lore: "&7Excavar gasta y calienta menos."
   vehicle_dock:
     name: "Muelle de vehículos"
+  feller_buncher:
+    name: "Taladora industrial"
+    lore: "&7Tala árboles enteros de frente y los vuelve a plantar."
+  harvester:
+    name: "Procesadora forestal"
+    lore: "&7Tala donde miras, saca tablones y replanta."
+  forwarder:
+    name: "Autocargador"
+    lore: "&7Mucha bodega y una garra para cargar y volcar troncos."
+  skidder:
+    name: "Arrastrador"
+    lore: "&7Rápido, con hoja delante y garra detrás."
+  wood_chipper:
+    name: "Trituradora de madera"
+    lore: "&7Tritura troncos y maleza, y se mueve quemándolos."
+  brush_cutter:
+    name: "Desbrozadora"
+    lore: "&7Limpia hierba, arbustos y hojas. Pequeña y ágil."
+  forestry_excavator:
+    name: "Excavadora forestal"
+    lore: "&7Blindada, con una garra que también tala."
+  demolition_machine:
+    name: "Máquina de demolición"
+    lore: "&7Llega a lo más alto y muerde hasta la obsidiana."
+  concrete_cutter:
+    name: "Cortadora de concreto"
+    lore: "&7Abre una ranura en el suelo y saca los bloques enteros."
+  felling_head:
+    name: "Cabezal talador"
+    lore: "&7Corta el árbol entero y lo replanta."
+  harvester_head:
+    name: "Cabezal procesador"
+    lore: "&7Tala, desrama y replanta desde un brazo."
+  saw_grapple:
+    name: "Garra con sierra"
+    lore: "&7Agarra un tronco y se lleva el árbol entero."
+  crusher_jaws:
+    name: "Mandíbulas de demolición"
+    lore: "&7Muerden de tres en tres hasta lo más duro."
+  arm_demolition:
+    name: "Brazo de demolición"
+    lore: "&7El más largo de los articulados."
+  chipper_drum:
+    name: "Tambor triturador"
+    lore: "&7Tritura troncos, hojas y maleza."
+  mulcher:
+    name: "Rotor desbrozador"
+    lore: "&7Solo toca plantas y hojas."
+  blade_stacker:
+    name: "Hoja apiladora"
+    lore: "&7Aparta nieve y maleza del camino."
+  concrete_saw:
+    name: "Disco de corte"
+    lore: "&7Una ranura de un bloque. Lo que corta sale entero."
+  log_bunk:
+    name: "Caja de troncos"
+    lore: "&7Más bodega, a la vista."
+  sawmill:
+    name: "Aserradero de a bordo"
+    lore: "&7Convierte los troncos en tablones al recogerlos."
+  engine_biomass:
+    name: "Caldera de biomasa"
+    lore: "&7Quema troncos, hojas y brotes de la bodega."
+  wheels_forestry:
+    name: "Ruedas forestales"
+    lore: "&7Anchas y con cadenas, para el monte."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energía: &e{stored} / {capacity} RE"

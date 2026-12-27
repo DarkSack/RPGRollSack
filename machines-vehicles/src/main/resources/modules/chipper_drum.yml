@@ -1,0 +1,9 @@
+slot: front
+size: medium
+tier: 2
+kind: mulcher
+work: {type: dig, width: 3, height: 4, only: ["#logs", SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN, DEAD_BUSH, VINE, SWEET_BERRY_BUSH, BUSH, FIREFLY_BUSH, SHORT_DRY_GRASS, TALL_DRY_GRASS, LEAF_LITTER, COBWEB, BAMBOO, "#flowers", "#saplings", "#leaves"]}
+stats: {hardness: 3, rate: 18, work-speed: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:chipper_drum", at: [0, 0.8, 0.6], spin: wheel, radius: 0.75, scale: 2}
+  - {model: "rpgroll_vehicles:chipper_hood", at: [0, 0.8, 0.6], scale: 2}

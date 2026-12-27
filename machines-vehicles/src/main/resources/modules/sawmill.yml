@@ -1,0 +1,17 @@
+# turns = en qué convierte cada cosa según entra en la bodega: MATERIAL cantidad
+slot: accessory
+size: small
+tier: 2
+stats: {dig-energy: 1.1}
+turns:
+  OAK_LOG: OAK_PLANKS 4
+  SPRUCE_LOG: SPRUCE_PLANKS 4
+  BIRCH_LOG: BIRCH_PLANKS 4
+  JUNGLE_LOG: JUNGLE_PLANKS 4
+  ACACIA_LOG: ACACIA_PLANKS 4
+  DARK_OAK_LOG: DARK_OAK_PLANKS 4
+  MANGROVE_LOG: MANGROVE_PLANKS 4
+  CHERRY_LOG: CHERRY_PLANKS 4
+  PALE_OAK_LOG: PALE_OAK_PLANKS 4
+parts:
+  - {model: "rpgroll_vehicles:sawmill", at: [0, 0, 0]}

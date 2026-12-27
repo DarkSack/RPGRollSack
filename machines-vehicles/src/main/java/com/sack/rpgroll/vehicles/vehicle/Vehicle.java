@@ -71,6 +71,9 @@ public final class Vehicle {
     boolean pressed, clicked, levers, bite, unload;
     int biteAt, armRest, noteUntil;
     double leverTurn, leverR, leverH;
+    /** Lo que queda por cortar del árbol que está talando, y por dónde empezó. */
+    final java.util.Deque<Block> tree = new java.util.ArrayDeque<>();
+    Block trunk;
     /** Lo que hay en el cucharón. Está guardado en la bodega: un corte solo olvida que estaba aparte. */
     final java.util.List<ItemStack> load = new java.util.ArrayList<>();
     Vehicle unloadTo;
@@ -91,6 +94,7 @@ public final class Vehicle {
         this.catalog = catalog;
         this.stacks = stacks;
         modules.putAll(def.defaults());
+        options = def.arm().in(0);
         refit();
         cargo = new DeviceInventory(room(), stacks);
     }

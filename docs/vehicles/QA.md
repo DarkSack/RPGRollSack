@@ -1,5 +1,29 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, forestal y demolición: 9 máquinas y 13 módulos (2026-12-26)
+
+Guiones nuevos: `forestal.js`, que carga `tierras.js`, y `cortes-forestal.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Bots en 26.1.2, las nueve | PASS: cada una hace su trabajo. Tala robles, abedules y un abeto gigante de una vez; replanta; tablones; biomasa; volcar troncos en un cofre; obsidiana a diez de alto; ranura de un bloque con los bloques enteros |
+| Casa de troncos delante de la taladora | PASS: solo quita lo que toca (12 de 78) |
+| Árbol con medio tronco en una región ajena | PASS: de la región no quita nada y lo dice |
+| Quedarse sin energía a medio árbol | PASS: al cargarla lo acaba |
+| `cortes-forestal.js`: apagar mientras tala | PASS, 4 de 4: 50 troncos antes y después; de 64 brotes se perdieron 2 plantados justo antes del corte, y nunca aparece uno de más |
+| Regresión: `prueba.js`, `brazo.js`, `extras.js`, `accesorios.js` y las máquinas sin brazo | PASS |
+| Cliente 26.3 | PASS: las nueve y la taladora trabajando. Capturas `forestal-*.jpg` y `talar-*.jpg` |
+
+Fallos que salieron y se arreglaron:
+
+- **El árbol a medias quedaba en el aire.** Al soltar o acabarse la energía olvidaba el árbol; ya sin hojas, no lo reconocía. Ahora lo retoma.
+- **Solo talaba si tocaba el tronco.** Con las hojas por delante las iba quitando y se quedaba sin saber que era un árbol. Ahora basta una hoja.
+- **La cortadora abría una ranura de dos bloques** al colocarse entre dos columnas. Ahora se coloca centrada en una.
+- **Cuatro se calentaban** con lo que traen de serie: autocargador, arrastrador, excavadora forestal y máquina de demolición.
+
+Límites: un árbol que comparte hojas con lo que toca la máquina cae aunque su tronco quede a un lado. Si un árbol entra en una región ajena, se queda
+sin talar o a medias. Tope por árbol: 256 troncos y 12 bloques a cada lado.
+
 ## 0.1.0, movimiento de tierras: 12 máquinas y 78 módulos (2026-12-26)
 
 Mismo banco. Los guiones nuevos son `tierras.js`, `accesorios.js` y `cortes-tierra.js`.

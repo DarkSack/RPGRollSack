@@ -1,0 +1,10 @@
+# from: -1 y un solo bloque de ancho = una ranura en el suelo; silk = lo que corta sale entero
+slot: rear
+size: medium
+tier: 2
+kind: trencher
+work: {type: dig, width: 1, height: 1, from: -1}
+stats: {hardness: 5, rate: 12, work-speed: 0.6, silk: 1}
+parts:
+  - {model: "rpgroll_vehicles:concrete_saw_disc", at: [0, 0, 0.8], spin: wheel, radius: 0.875}
+  - {model: "rpgroll_vehicles:concrete_saw_guard", at: [0, 0, 0.8], scale: 2}

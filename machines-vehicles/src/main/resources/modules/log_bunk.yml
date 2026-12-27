@@ -1,0 +1,6 @@
+slot: storage
+size: medium
+tier: 2
+stats: {slots: 18}
+parts:
+  - {model: "rpgroll_vehicles:log_bunk", at: [0, 0, 0]}

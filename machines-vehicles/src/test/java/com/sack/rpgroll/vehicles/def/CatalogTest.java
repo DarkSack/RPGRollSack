@@ -27,7 +27,7 @@ class CatalogTest {
         assertEquals(18, v.storage());
         assertEquals(6, v.forward());
         assertEquals(3, c.modules().get("drill_light").stat("hardness", 0));
-        assertEquals(13, c.vehicles().size());
+        assertEquals(22, c.vehicles().size());
         assertFalse(SlotType.BOOST.required() || v.defaults().containsKey(SlotType.BOOST));
         // Todo módulo va en alguna máquina y toda máquina sale con luces delante y detrás
         c.modules().values().forEach(m -> assertTrue(c.vehicles().values().stream().anyMatch(x -> Catalog.incompatible(x, m).isEmpty()), m.id()));
@@ -78,6 +78,17 @@ class CatalogTest {
         assertEquals("Corre", c.text("my_engine.lore", "en"));
         assertEquals(1, c.problems().size());
         assertTrue(c.problems().getFirst().contains("sped"), c.problems().toString());
+    }
+
+    @Test void whatFellsAndWhatTurnsComesFromTheFiles() throws IOException {
+        Catalog c = stock();
+        assertTrue(c.modules().get("felling_head").work().fell() && c.modules().get("felling_head").work().replant());
+        assertTrue(c.modules().get("saw_grapple").work().fell() && !c.modules().get("saw_grapple").work().replant());
+        assertEquals(new ModuleDef.Turn(org.bukkit.Material.CHERRY_PLANKS, 4), c.modules().get("sawmill").turns().get(org.bukkit.Material.CHERRY_LOG));
+        assertEquals(com.sack.rpgroll.vehicles.vehicle.ArmMode.HAUL, c.vehicles().get("forwarder").arm());
+        Path v = Files.createDirectories(dir.resolve("vehicles")), m = Files.createDirectories(dir.resolve("modules"));
+        Files.writeString(m.resolve("greedy.yml"), "slot: accessory\ntier: 1\nturns: {OAK_LOG: OAK_PLANKS 64}\n");
+        assertTrue(Catalog.load(v, m).problems().getFirst().contains("OAK_LOG"));
     }
 
     @Test void aBrokenFileIsSkippedAndTheRestStay() throws IOException {

@@ -137,7 +137,140 @@ def dragline():
     return paint(p, 'blue')
 
 
+def cage(z, y, w, h, d):
+    """La reja que protege una cabina de lo que cae: barrotes delante y un techo encima."""
+    p = [box('bar', (x, y + h * .56, z + d / 2 + 1.4), (.9, h * .84, .9), 'steel') for x in (-w * .3, -w * .1, w * .1, w * .3)] + [box('brow', (0, y + h * .97, z + d / 2 + 1.4), (w + 1, 1.6, 1.6), 'frame')]
+    p += [box('guard', (0, y + h + 3.2, z), (w + 4, 1.2, d + 5), 'frame')] + [box('slat', (x, y + h + 4.1, z), (1.4, .8, d + 4), 'steel') for x in (-w * .36, -w * .12, w * .12, w * .36)]
+    return p + both([box('post', (w / 2 + 1.4, y + h * .5, z - d / 2 - .6), (1.4, h + 5, 1.4), 'frame')])
+
+
+def feller():
+    p = bevel('chassis', (0, 13, 0), (22, 9, 48), 'frame', edge=.8) + bevel('engine', (0, 26, -14), (24, 17, 22), 'body', edge=1.4)
+    p += grille(0, 26, -25.4, 16, 10, 6) + grill_side(12.1, 26, -14, 9, 14) + cab(8, 17, 21, 26, 19, lamps=0) + cage(8, 17, 21, 26, 19)
+    p += both([beam(12.4, 24, 6, 9, 27, 3, 5, 'body2')] + ram((7, 17, 20), (7, 9, 29)) + [box('fender', (14.6, 18.6, -3), (9, 1.6, 40), 'body')])
+    return paint(p + hazard(18.4, -24.6, 10, 2), 'green')
+
+
+def forwarder():
+    """La cabina delante, la grúa detrás de ella y la caja para los troncos."""
+    p = bevel('chassis', (0, 15, -2), (17, 6, 66), 'frame', edge=.8) + bevel('hood', (0, 22, 27), (19, 13, 12), 'body', edge=1.2) + grille(0, 21, 33.3, 13, 8, 5)
+    p += cab(14, 17, 21, 25, 16, lamps=0) + cage(14, 17, 21, 25, 16) + [box('column', (0, 23, 1.6), (9, 14, 6), 'body2')]
+    p += [box('floor', (0, 19, -18), (27, 2, 34), 'frame'), box('head', (0, 27, -2.6), (27, 16, 1.4), 'body')] + [box('mesh', (x, 27, -3.6), (1, 15, .8), 'steel') for x in (-10, -5, 0, 5, 10)]
+    p += both([box('stake', (13.2, 28, z), (2, 18, 2), 'body') for z in (-10, -20, -32)] + [box('fender', (13.6, 20.6, 22), (7, 1.4, 16), 'body')])
+    return paint(p + hazard(17, -35.4, 11, 2), 'green')
+
+
+def skidder():
+    p = bevel('chassis', (0, 15, 0), (18, 8, 50), 'frame', edge=.8) + bevel('hood', (0, 26, 14), (17, 14, 22), 'body', edge=1.2) + grille(0, 25, 25.4, 12, 9, 6) + grill_side(8.6, 26, 15, 8, 13)
+    p += cab(-5, 18, 21, 26, 17, lamps=0) + cage(-5, 18, 21, 26, 17) + [box('arch', (0, 22, -20), (10, 14, 8), 'body2')] + both([box('leg', (7, 24, -19), (2.4, 18, 4), 'frame', r=(0, 0, 12))])
+    return p + both([box('fender', (13.4, 26, z), (9, 1.4, 17), 'body') for z in (16, -16)] + ram((6, 18, 20), (6, 9, 29), 1)) + hazard(15, -25.6, 8, 2)
+
+
+def chipper():
+    """La cabina delante y detrás la tolva, con el caño por donde salen las astillas."""
+    p = bevel('chassis', (0, 13, 0), (22, 8, 52), 'frame', edge=.8) + bevel('hall', (0, 26, -14), (25, 18, 26), 'body', edge=1.4) + grille(0, 24, -27.4, 16, 9, 6) + grill_side(12.6, 25, -14, 9, 16)
+    p += cab(11, 17, 21, 24, 17, lamps=0) + cage(11, 17, 21, 24, 17)
+    p += both([box('hopper', (9, 39, -16), (1.6, 9, 18), 'body2', r=(0, 0, -16))]) + [box('hopper', (0, 39, -16 + s * 8.4), (17, 9, 1.6), 'body2', r=(s * 16, 0, 0)) for s in (-1, 1)] + [box('chips', (0, 36, -16), (15, 3, 15), 'woodcut')]
+    p += tube('spout', (-9, 40, -25), 16, 2, 'steel', axis='y', round=True) + [box('spout', (-9, 48.4, -29), (4.4, 3.4, 13), 'steel', r=(-14, 0, 0))]
+    return paint(p + hazard(18, -27.8, 11, 2), 'red')
+
+
+def brush():
+    p = bevel('chassis', (0, 11, 0), (15, 6, 36), 'frame', edge=.6) + bevel('engine', (0, 19, -11.5), (18, 12, 13), 'body', edge=1.2) + grille(0, 19, -18.2, 12, 7, 5) + bevel('nose', (0, 15, 13), (14, 7, 9), 'body', edge=1)
+    p += [box('seat', (0, 15.5, -1), (9, 3, 8), 'black'), box('backrest', (0, 20.5, -4.2), (9, 9, 1.6), 'black'), box('dash', (0, 20, 7.6), (11, 6, 2), 'body')]
+    for sx in (-1, 1):
+        p += [box('pillar', (sx * 8.4, 26, z), (1.4, 24, 1.4), 'frame') for z in (-5, 8)]
+    p += bevel('roof', (0, 38.4, 1.5), (20, 2.2, 18), 'body', edge=.6) + [box('screen', (0, 27, 8.6), (15.4, 9, .6), 'glass')]
+    return paint(p, 'orange')
+
+
+def cutter():
+    """Baja y pesada, con el depósito de agua que enfría el disco."""
+    p = bevel('chassis', (0, 11, 0), (17, 7, 38), 'frame', edge=.6) + bevel('hood', (0, 19, 12), (17, 11, 14), 'body', edge=1.2) + grille(0, 18, 19.2, 12, 7, 5)
+    p += [box('seat', (0, 15.5, -2), (9, 3, 8), 'black'), box('backrest', (0, 20.5, -5.6), (9, 9, 1.6), 'black'), box('dash', (0, 24, 5.4), (11, 5, 2), 'frame')]
+    p += tube('water', (0, 19, -12.5), 17, 5.4, 'cell', axis='x', round=True) + both(tube('strap', (5, 19, -12.5), 1.4, 5.9, 'frame', axis='x', round=True) + [box('pillar', (8.4, 26, -7), (1.4, 24, 1.4), 'frame'), box('pillar', (8.4, 29, 6), (1.4, 18, 1.4), 'frame')])
+    return paint(p + bevel('roof', (0, 38.4, -.5), (20, 2.2, 18), 'body', edge=.6) + hazard(12, -19.4, 8, 2), 'white')
+
+
 # ------------------------------------------------------------------ herramientas
+
+def felling_head():
+    """Una torre con dos brazos que abrazan el tronco; el disco va aparte, porque gira."""
+    p = [box('tower', (0, 20, 5), (20, 36, 4), 'frame'), box('cap', (0, 38.6, 6), (21, 3, 7), 'body'), box('base', (0, 5, 9), (27, 3, 13), 'body')] + hazard(5, 15.8, 13, 2.4)
+    for y in (15, 30):
+        p += both([box('hinge', (10.6, y, 6), (4, 6, 5), 'steel'), box('claw', (13, y, 13), (2.4, 4, 13), 'body', r=(0, -10, 0)), box('claw', (9.4, y, 21), (9, 3.4, 2.4), 'body2', r=(0, 24, 0))])
+    return p + both(ram((6, 34, 2), (6, 12, 2), 1.2))
+
+
+def saw_disc(r, axis, thick=1.4, teeth=16, mat='bright'):
+    p = tube('disc', (0, 0, 0), thick, r, mat, axis=axis, round=True) + tube('hub', (0, 0, 0), thick + 1.4, r * .3, 'body2', axis=axis, round=True)
+    for i in range(teeth):
+        a = i * 360 / teeth
+        c, s = (r + .4) * math.cos(math.radians(a)), (r + .4) * math.sin(math.radians(a))
+        p.append(box('tooth', (0, c, s) if axis == 'x' else (s, 0, c), (thick + .8, 2.2, 1.6) if axis == 'x' else (1.6, thick + .8, 2.2), 'yellow' if i % 4 == 0 else 'steel', r=(a + 20, 0, 0) if axis == 'x' else (0, a + 20, 0)))
+    return p
+
+
+def harvester_head():
+    """Procesador: agarra el tronco, lo pasa entre los rodillos y lo corta con la espada."""
+    p = bevel('head', (0, 0, 3.4), (10, 8, 7), 'body', edge=.8) + tube('rotor', (0, 0, 7.6), 2, 3.2, 'steel', axis='z', round=True) + [box('spine', (0, 4, 18), (9, 4, 21), 'body'), box('plate', (0, 6.4, 18), (6, 1, 16), 'frame')]
+    p += both(tube('roller', (5.6, -1, 17), 7, 3, 'black', axis='y', round=True) + [box('spike', (5.6 + 3 * math.cos(a), -1, 17 + 3 * math.sin(a)), (1.2, 6, 1.2), 'yellow') for a in (0, 1.57, 3.14, 4.71)])
+    for z in (11, 24.5):
+        p += both([box('knife', (5.4, 0, z), (1.6, 9, 1.8), 'frame', r=(0, 0, 14)), box('knife', (3, -5.4, z), (6, 1.4, 1.8), 'bright', r=(0, 0, -20))])
+    return p + [box('sawbox', (5, 4, 28.6), (5, 5, 4), 'body2'), box('blade', (0, -1, 29.4), (1.2, 13, 3), 'bright', r=(0, 0, 24)), box('gauge', (-3.2, 5, 27.8), (2, 2, 2), 'cell')]
+
+
+def saw_grapple():
+    return grapple() + [box('sawbox', (6.2, 0, 9), (4.4, 7, 7), 'body2'), box('rail', (6.2, 0, 19), (1.6, 3.4, 15), 'frame'), box('chain', (6.2, 1.9, 19), (1, .8, 15), 'bright'), box('chain', (6.2, -1.9, 19), (1, .8, 15), 'bright'), box('nose', (6.2, 0, 26.8), (1.2, 2.4, 1.4), 'yellow')]
+
+
+def crusher():
+    p = bevel('head', (0, 0, 5), (14, 13, 10), 'body', edge=1.2) + tube('rotor', (0, 0, 11), 3, 5, 'steel', axis='z', round=True)
+    for s in (-1, 1):
+        p += [box('jaw', (0, s * 6.4, 18), (8, 6, 15), 'frame', r=(-s * 14, 0, 0)), box('jaw', (0, s * 5.4, 29), (6.4, 5, 10), 'body2', r=(s * 16, 0, 0)), box('tip', (0, s * 2.6, 34.4), (4, 3, 3.4), 'bright', r=(s * 30, 0, 0))]
+        p += [box('tooth', (x, s * 3.6, z), (1.8, 2, 2.4), 'bright', r=(0, 0, 45)) for z in (17, 21, 25) for x in (-2, 2)]
+    return p + both(ram((5.4, 5, 8), (5.4, 9, 20), 1.1) + ram((5.4, -5, 8), (5.4, -9, 20), 1.1))
+
+
+def hood(length, r):
+    """La carcasa de un tambor: lo tapa por arriba y por detrás."""
+    p = [box('top', (0, r + 2.4, -1), (length + 3, 1.8, r * 1.8), 'body', r=(-8, 0, 0)), box('back', (0, r * .3, -r - 1.6), (length + 3, r * 1.9, 1.8), 'body')]
+    p += both([box('cheek', (length / 2 + 1.8, r * .4, -.6), (1.6, r * 1.9, r * 2), 'frame'), box('push', (6, r * .4, -r - 5), (3, 4, 6), 'frame')])
+    return p + hazard(r + 1.6, r * .9, length / 2, 2) + [box('flap', (-length / 2 + (i + .5) * length / 8, r * .2, r + 1), (length / 8 - .6, r * .8, .5), 'black') for i in range(8)]
+
+
+def saw_guard():
+    p = [box('arm', (0, 8, -13), (5, 5, 16), 'body2')] + both([box('plate', (2.4, 8, 0), (1.2, 12, 25), 'body')])
+    return p + [box('top', (0, 14.6, 0), (6, 1.8, 26), 'body'), box('hose', (3.6, 10, 3), (1, 1, 16), 'cell'), box('nozzle', (3.4, 5.6, 11), (1.4, 5, 1.4), 'copper')] + hazard(14.6, 13.4, 3, 1.6)
+
+
+def log_pile():
+    p = [box('bunk', (0, .6, 0), (24, 1.2, 30), 'frame')]
+    for i, (x, y) in enumerate(((-8.4, 5), (0, 5), (8.4, 5), (-4.2, 12), (4.2, 12), (0, 19))):
+        z = (i * 5 % 3 - 1) * 1.2
+        p += tube('log', (x, y, z), 32, 4, 'wood', axis='z', round=True) + tube('cut', (x, y, z), 32.6, 3, 'woodcut', axis='z', round=True)
+    return p
+
+
+def sawmill():
+    p = bevel('case', (0, 2.6, 0), (8, 5, 9), 'body2', edge=.6) + [box('table', (0, 5.4, 0), (9, .8, 10), 'steel'), box('plank', (2.4, 6.4, 0), (2.6, 1.2, 12), 'woodcut')]
+    return p + move_parts(saw_disc(3.4, 'x', .7, 10), (-1.4, 6, 0))
+
+
+def biomass():
+    p = bevel('boiler', (0, 2.4, 0), (12, 5, 7), 'body2', edge=.6) + [box('door', (0, 2, 3.7), (4, 2.6, .5), 'hot')] + tube('pipe', (4, 8, -1.4), 8, 1.3, 'steel', axis='y', round=True) + tube('cap', (4, 12.2, -1.4), 1.4, 1.8, 'black', axis='y', round=True)
+    return p + [q for x in (-4, -1.4) for q in tube('log', (x, 6.4, 0), 6, 1.3, 'wood', axis='z', round=True) + tube('cut', (x, 6.4, 0), 6.3, .9, 'woodcut', axis='z', round=True)]
+
+
+def chained():
+    p = [q for x in (10.6, -10.6) for q in wheel(x, 0, 8, 8)]
+    for sx in (-1, 1):
+        for i in range(12):
+            a = math.radians(i * 30)
+            p.append(box('chain', (sx * 10.6, 8 + 8.5 * math.cos(a), 8.5 * math.sin(a)), (9, .8, 1.1), 'steel', r=(i * 30, 0, 0)))
+    return p
+
+
 
 def dozer_blade(w, h, mat='body', teeth=False):
     p = [box('low', (0, h * .17, 9.5), (w, h * .4, 2), mat, r=(-20, 0, 0)), box('mid', (0, h * .5, 8), (w, h * .42, 2), mat), box('high', (0, h * .83, 9), (w, h * .4, 2), mat, r=(18, 0, 0)),
@@ -439,6 +572,11 @@ for ident, parts, pivot in (('body_bulldozer', bulldozer(), 20), ('body_excavato
                             ('body_crawler', house('red', w=48, y=27, cabw=20, cabh=30, back=-37, front=19, cabz=3, tall=21), 40)):
     raw(ident, parts, (0, pivot, 0), 2)
 raw('body_mini', mini(), (0, 22.4, 0), 2)
+for ident, parts, pivot in (('body_feller', feller(), 24), ('body_harvester', house('green', y=21) + cage(2, 24, 17, 26, 18), 32), ('body_forwarder', forwarder(), 24), ('body_skidder', skidder(), 24),
+                            ('body_chipper', chipper(), 24), ('body_brush', brush(), 20), ('body_cutter', cutter(), 20),
+                            ('body_forestry', house('orange', w=44, y=25, cabw=18, cabh=28, back=-34, front=17, cabz=3, tall=19) + cage(3, 28, 18, 28, 18), 38),
+                            ('body_demolition', house('white', w=52, y=29, cabw=20, cabh=30, back=-42, front=21, cabz=5, tall=25) + cage(5, 32, 20, 30, 18), 44)):
+    raw(ident, parts, (0, pivot, 0), 3 if ident in ('body_demolition', 'body_forwarder') else 2)
 raw('carriage', carriage(), density=1)
 raw('carriage_long', carriage(46), k=2)
 
@@ -470,6 +608,24 @@ raw('hammer', hammer(), (0, 0, 5.6), 2)
 raw('auger', auger(), (0, 0, 5.6), 2)
 raw('grapple', grapple(), (0, 0, 5.6), 2)
 
+raw('felling_head', felling_head(), k=2)
+raw('felling_disc', saw_disc(12, 'y'), k=1)
+raw('harvester_head', harvester_head(), (0, 0, 5.6), 2)
+raw('saw_grapple', saw_grapple(), (0, 0, 5.6), 2)
+raw('crusher_jaws', crusher(), (0, 0, 5.6), 2)
+raw('chipper_drum', drum(38, 11, True), k=2)
+raw('chipper_hood', hood(38, 11), k=2)
+raw('mulcher_drum', drum(38, 7, True), k=2)
+raw('mulcher_hood', hood(38, 7), k=2)
+raw('blade_stacker', dozer_blade(42, 13), k=2)
+raw('concrete_saw_disc', saw_disc(14, 'x', 1.2, 20))
+raw('concrete_saw_guard', saw_guard(), k=2)
+raw('arm_demolition_boom', boom(7 * 16, 8), k=3)
+raw('arm_demolition_stick', stick(4.8 * 16, 6.4), k=2)
+raw('log_bunk', log_pile())
+raw('sawmill', sawmill())
+raw('engine_biomass', biomass())
+raw('wheels_forestry', chained(), (0, 8, 0))
 raw('wheels_offroad', offroad(), (0, 7, 0))
 raw('wheels_heavy', [q for x in (10.2, -10.2) for q in wheel(x, 0, 7.5, 7)], (0, 7.5, 0))
 raw('tracks_rubber', rubber_tracks(False), (0, 5.5, 0))

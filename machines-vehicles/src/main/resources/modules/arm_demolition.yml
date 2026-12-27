@@ -1,0 +1,9 @@
+slot: front
+size: large
+tier: 4
+kind: arm
+work: {type: arm, boom: 7, stick: 4.8}
+stats: {drive-energy: 1.2, speed: 0.9}
+parts:
+  - {model: "rpgroll_vehicles:arm_demolition_boom", at: [0, 0, 3.5], spin: boom, scale: 3}
+  - {model: "rpgroll_vehicles:arm_demolition_stick", at: [0, 0, 2.4], spin: stick, scale: 2}

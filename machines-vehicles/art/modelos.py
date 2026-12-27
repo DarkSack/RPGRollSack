@@ -85,7 +85,12 @@ def centre(parts):
 def fitted(ident, parts, most=44, density=2):
     """Un ítem que cabe en un modelo: centrado y a la escala que haga falta."""
     c, side = centre(parts)
-    return piece(ident, scale_parts(parts, min(1, most / side), c), c, density)
+    try:
+        return piece(ident, scale_parts(copy.deepcopy(parts), min(1, most / side), c), c, density)
+    except ValueError:  # una pieza inclinada mide más, sin girar, que lo que ocupa
+        if most < 30:
+            raise
+        return fitted(ident, parts, most - 5, density)
 
 
 # Lo que ya se ve en los modelos de arriba, para montar las máquinas enteras
@@ -107,7 +112,7 @@ _known = {m.id for m in MODELS}
 for _id, _m in MODULES.items():
     if _id not in _known:
         _bench = {'body': [], 'default-modules': {_m['slot']: _id}, 'slots': {_m['slot']: {'at': (0, 0, 0)}}}
-        MODELS.append(fitted(_id, assemble(_bench, MODULES), 30))  # un brazo inclinado mide más que lo que ocupa
+        MODELS.append(fitted(_id, assemble(_bench, MODULES), 30))
 
 # En el inventario se ven por detrás: a los que tienen la cara delante se les da media vuelta
 for _m in MODELS:

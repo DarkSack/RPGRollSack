@@ -276,6 +276,72 @@ device:
     lore: "&7Escavar gasta e esquenta menos."
   vehicle_dock:
     name: "Doca de veículos"
+  feller_buncher:
+    name: "Derrubadora florestal"
+    lore: "&7Derruba árvores inteiras à frente e as replanta."
+  harvester:
+    name: "Colheitadeira florestal"
+    lore: "&7Derruba onde você olha, serra tábuas e replanta."
+  forwarder:
+    name: "Autocarregador"
+    lore: "&7Muito espaço e uma garra para carregar e despejar toras."
+  skidder:
+    name: "Arrastador florestal"
+    lore: "&7Rápido, com lâmina na frente e garra atrás."
+  wood_chipper:
+    name: "Triturador de madeira"
+    lore: "&7Tritura toras e mato, e anda queimando tudo."
+  brush_cutter:
+    name: "Roçadeira"
+    lore: "&7Limpa capim, arbustos e folhas. Pequena e ágil."
+  forestry_excavator:
+    name: "Escavadeira florestal"
+    lore: "&7Blindada, com uma garra que também derruba."
+  demolition_machine:
+    name: "Máquina de demolição"
+    lore: "&7Alcança o mais alto e morde até obsidiana."
+  concrete_cutter:
+    name: "Cortadora de concreto"
+    lore: "&7Abre uma fenda no chão e tira os blocos inteiros."
+  felling_head:
+    name: "Cabeçote derrubador"
+    lore: "&7Corta a árvore inteira e replanta."
+  harvester_head:
+    name: "Cabeçote processador"
+    lore: "&7Derruba, desgalha e replanta com um braço."
+  saw_grapple:
+    name: "Garra com serra"
+    lore: "&7Agarra uma tora e leva a árvore inteira."
+  crusher_jaws:
+    name: "Mandíbulas de demolição"
+    lore: "&7Mordem de três em três até o mais duro."
+  arm_demolition:
+    name: "Braço de demolição"
+    lore: "&7O mais longo dos articulados."
+  chipper_drum:
+    name: "Tambor triturador"
+    lore: "&7Tritura toras, folhas e mato."
+  mulcher:
+    name: "Rotor roçador"
+    lore: "&7Só mexe em plantas e folhas."
+  blade_stacker:
+    name: "Lâmina empilhadora"
+    lore: "&7Tira neve e mato do caminho."
+  concrete_saw:
+    name: "Disco de corte"
+    lore: "&7Uma fenda de um bloco. O que corta sai inteiro."
+  log_bunk:
+    name: "Caixa de toras"
+    lore: "&7Mais espaço, à vista."
+  sawmill:
+    name: "Serraria de bordo"
+    lore: "&7Transforma toras em tábuas ao recolher."
+  engine_biomass:
+    name: "Caldeira de biomassa"
+    lore: "&7Queima toras, folhas e mudas do compartimento."
+  wheels_forestry:
+    name: "Rodas florestais"
+    lore: "&7Largas e com correntes, para o mato."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energia: &e{stored} / {capacity} RE"

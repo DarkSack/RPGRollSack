@@ -1,0 +1,27 @@
+tier: 3
+drive: {forward: 3.5, reverse: 3.0, acceleration: 2.5, turn: 60, energy: 14}
+size: {width: 3.0, height: 3.8, length: 3.9, seat: 1.79}
+battery: 1000000
+storage: 36
+cooling: 26
+# todo gira hacia donde trabaja el brazo menos el tren de rodaje y lo que lleve fixed: true
+turret: true
+slots:
+  front: {size: large, at: [0.95, 1.88, 0.95], scale: 1.1, accepts: [arm]}
+  tool: {size: large, at: [0, 0, 0], scale: 1.15, accepts: [head]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.5, accepts: [tracks]}
+  engine: {size: small, at: [0, 2.9, -1.06], scale: 1.6}
+  battery: {size: small, at: [0, 2.8, -1.65], scale: 1.44}
+  boost: {size: small, at: [0, 2.5, -1.6], scale: 1.6}
+  cooling: {size: small, at: [0, 2.4, -2.12], scale: 1.44, yaw: 180}
+  storage: {size: medium, at: [0, 2.9, -1.75], scale: 1.6}
+  lights_front: {size: small, at: [0, 1.82, 1.14], scale: 1.6}
+  lights_rear: {size: small, at: [0, 2, -2.1], scale: 1.6, yaw: 180}
+  top: {size: small, at: [0, 3.78, 0.19], scale: 1.6}
+  side: {size: small, at: [0, 2.1, -0.9], scale: 2.66667}
+  chassis: {size: small, at: [0, 1, 0], scale: 2.66667}
+  accessory: {size: small, at: [0.58, 3.78, 0.1], scale: 1.28}
+default-modules: {front: arm_heavy, tool: saw_grapple, motion: tracks_heavy, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:carriage", at: [0, 1.15, 0], scale: 1.25, fixed: true}
+  - {model: "rpgroll_vehicles:body_forestry", at: [0, 2.375, 0], scale: 2}

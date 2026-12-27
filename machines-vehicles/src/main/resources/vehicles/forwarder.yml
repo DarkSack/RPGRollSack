@@ -1,0 +1,26 @@
+tier: 2
+drive: {forward: 6.0, reverse: 4.5, acceleration: 3.5, turn: 60, energy: 10}
+size: {width: 2.2, height: 3.0, length: 4.3, seat: 1.02}
+battery: 600000
+storage: 27
+cooling: 17
+# cómo se maneja el brazo hasta que el piloto elija otra forma: bite, hold, levers o haul
+arm: haul
+slots:
+  rear: {size: medium, at: [0, 1.95, 0.1], scale: 1.25, yaw: 180, accepts: [arm]}
+  tool: {size: medium, at: [0, 0, 0], scale: 1.1, accepts: [head]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.15, axles: [1.4, -0.7, -1.65]}
+  engine: {size: small, at: [0, 1.78, 1.85], scale: 1.2}
+  battery: {size: small, at: [0, 1.78, 1.5], scale: 1.08}
+  boost: {size: small, at: [0, 1, -1.9], scale: 1.2}
+  cooling: {size: small, at: [0, 1.55, -2.2], scale: 1.08, yaw: 180}
+  storage: {size: medium, at: [0, 1.25, -1.15], scale: 1}
+  lights_front: {size: small, at: [0, 1.6, 2.15], scale: 1.2}
+  lights_rear: {size: small, at: [0, 1.05, -2.24], scale: 1.2, yaw: 180}
+  top: {size: small, at: [0, 2.91, 0.88], scale: 1.2}
+  side: {size: small, at: [0, 1.2, 1], scale: 1.80952}
+  chassis: {size: small, at: [0, 0.85, 0.3], scale: 1.80952}
+  accessory: {size: small, at: [0.42, 2.91, 0.78], scale: 0.96}
+default-modules: {rear: arm_backhoe, tool: grapple, motion: wheels_forestry, storage: log_bunk, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_forwarder", at: [0, 1.5, 0], scale: 3}
