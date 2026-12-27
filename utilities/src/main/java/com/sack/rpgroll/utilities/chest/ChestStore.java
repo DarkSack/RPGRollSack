@@ -86,6 +86,7 @@ public final class ChestStore implements DeviceService.ChestMoves {
     private final Set<BlockPos> retryBoxes = new HashSet<>();
     private long loads;
 
+    private long keep = 20 * 60_000L;
     private Consumer<ChunkKey> chunkLeaving = k -> { };
     private Consumer<BlockPos> boxLeaving = p -> { };
 
@@ -391,7 +392,8 @@ public final class ChestStore implements DeviceService.ChestMoves {
             List<Row> rows = h == null ? List.of() : h.rows();
             adopt(m, rows);
             if (h != null && h.gone()) repo.gone(m.id(), null);
-            if (h != null) repo.forget(m.id(), m.base()); // el mundo ya las tiene guardadas
+            // Las tiene el mundo, pero quizá aún no el disco: un chunk recién descargado vuelve de la memoria del juego.
+            if (h != null && world.autosaves(p.world())) repo.forget(m.id(), m.base(), clock.getAsLong() - keep);
         });
         histories.forEach((id, h) -> {
             BlockPos p = h.pos();
@@ -501,12 +503,17 @@ public final class ChestStore implements DeviceService.ChestMoves {
         again.stream().filter(world::loaded).forEach(k -> onChunk(k, false));
     }
 
-    /** Olvida lo que cada cofre cargado ya llevaba apuntado hace {@code keep} ms: el mundo lo ha guardado desde entonces. */
-    public void clean(long keep) {
+    /** Milisegundos en los que el mundo ya habrá guardado cualquier cosa. */
+    public void keep(long ms) {
+        keep = ms;
+    }
+
+    /** Olvida lo que cada cofre cargado ya llevaba apuntado hace {@link #keep} ms: el mundo lo ha guardado desde entonces. */
+    public void clean() {
         long now = clock.getAsLong();
         for (Half h : live.values()) {
             if (h.checkedBase >= 0 && now - h.checkedAt < keep || !world.autosaves(h.pos.world())) continue;
-            if (h.checkedBase > 0) repo.forget(h.id, h.checkedBase);
+            if (h.checkedBase > 0) repo.forget(h.id, h.checkedBase, Long.MAX_VALUE);
             write(h);
             h.checkedBase = h.ledger.mark().base();
             h.checkedAt = now;

@@ -1328,7 +1328,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         long keep = Math.max(5, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))
                 .getLong("chest-history-minutes", 20)) * 60_000L;
         scheduler.addSystemTask("chests", 20, now -> chests.second());
-        scheduler.addSystemTask("chests-old", 12_000, now -> chests.clean(keep));
+        chests.keep(keep);
+        scheduler.addSystemTask("chests-old", 12_000, now -> chests.clean());
     }
 
     /** Lo que cada indexador recuerda de los cofres sin cargar. Antes de cargar el primer dispositivo. */

@@ -131,12 +131,13 @@ public final class ChestRepository {
         });
     }
 
-    /** El cofre ya está guardado en el mundo con esas tandas. */
-    public CompletableFuture<Void> forget(UUID chest, long upto) {
+    /** El cofre ya está guardado en el mundo con esas tandas. @param before solo las de antes de ese momento */
+    public CompletableFuture<Void> forget(UUID chest, long upto, long before) {
         return db.transaction(c -> {
-            try (PreparedStatement ps = c.prepareStatement("DELETE FROM u_chest_move WHERE chest = ? AND seq <= ?")) {
+            try (PreparedStatement ps = c.prepareStatement("DELETE FROM u_chest_move WHERE chest = ? AND seq <= ? AND at < ?")) {
                 ps.setString(1, chest.toString());
                 ps.setLong(2, upto);
+                ps.setLong(3, before);
                 ps.executeUpdate();
             }
             clean(c);

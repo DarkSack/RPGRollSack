@@ -127,6 +127,7 @@ class ChestStoreTest {
     /** Un arranque: la memoria se pierde, el mundo y la base se quedan. */
     private void start() {
         store = new ChestStore(world, repo, stacks, main, () -> send(), new AuditLog(db), () -> now, repo.chunks().join());
+        store.keep(1_000);
     }
 
     private void load(BlockPos... in) {
@@ -163,6 +164,27 @@ class ChestStoreTest {
     private void take(int n) {
         assertEquals(n, store.take(at, 0, n));
         store.endTick();
+    }
+
+    /** El juego guarda en otro hilo: un chunk recién descargado puede volver de su memoria, y una caída dejar en el disco lo de antes. */
+    @Test void aChunkThatComesStraightBackIsNotOnTheDiskYet() {
+        world.put(at, stacks.of("STONE", 64));
+        World.Disk disk = world.save();
+        load(at);
+        for (int i = 0; i < 3; i++) {
+            take(3);
+            send();
+            settle();
+        }
+        store.onUnload(at.chunk());
+        load(at);
+        take(2);
+        send();
+        settle();
+        world.restore(disk);
+        start();
+        load(at);
+        assertEquals(64 - 11, amount(at, "STONE"));
     }
 
     private List<String> audited() {
@@ -485,27 +507,27 @@ class ChestStoreTest {
         send();
         settle();
         World.Disk disk = world.save();                  // con la tanda 1 abierta en su marca
-        store.clean(1_000);
+        store.clean();
         settle();
         now += 999;
-        store.clean(1_000);
+        store.clean();
         settle();
         world.restore(disk);
         start();
         load(at);
         assertEquals(54, amount(at, "iron"));
-        store.clean(1_000);
+        store.clean();
         take(4);
         send();
         settle();
-        store.clean(1_000);
+        store.clean();
         now += 2_000;
         world.autosaves = false;
-        store.clean(1_000);
+        store.clean();
         settle();
         assertEquals(2, rows());
         world.autosaves = true;
-        store.clean(1_000);                              // olvida hasta la 1, que es lo que llevaba entonces
+        store.clean();                              // olvida hasta la 1, que es lo que llevaba entonces
         settle();
         assertEquals(1, rows());
     }
