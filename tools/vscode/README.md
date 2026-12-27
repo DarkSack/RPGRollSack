@@ -16,10 +16,12 @@ como en el repositorio (`items/src/main/resources/packs/…`).
   degradados como se ven en el juego.
 - **Avisos** mientras escribes: claves mal escritas, valores que no existen, referencias a contenido que no está, ids
   repetidos y modelos que faltan, con el arreglo a un clic (`Ctrl+.`).
-- **Formulario para ítems y mobs** (icono de arriba a la derecha, o en el panel): los campos a la derecha del YAML, con el
-  tooltip y el nombre del mob dibujados como en el juego. Cada cambio toca solo su línea: los comentarios, el orden y las
-  comillas se quedan como estaban, y se deshace con `Ctrl+Z`. Las armas y armaduras llevan además en el juego los datos
-  de su material, que aquí solo se avisan.
+- **Formulario para todos los módulos** (icono de arriba a la derecha, o en el panel): los campos a la derecha del YAML, tanto
+  del contenido como de los ajustes (`config.yml` y compañía, en «Ajustes» de cada plugin). Cada cambio toca solo su línea:
+  los comentarios, el orden y las comillas se quedan como estaban, y se deshace con `Ctrl+Z`. Si el archivo lleva varias
+  fichas, como los muebles, se abre la del cursor. Los ítems enseñan su tooltip, los mobs su nombre flotante y lo demás sus
+  textos, dibujados con la letra del juego. Las armas y armaduras llevan además en el juego los datos de su material, que
+  aquí solo se avisan. Los idiomas (`lang/`) y los datos guardados no tienen formulario.
 - **Mazmorras sin colocar**: en un servidor, avisa si una mazmorra sigue con las coordenadas de ejemplo o si ocupa el
   mismo sitio que otra.
 - **Cambiar un id** (`F2`, o clic derecho en el panel): lo cambia en su archivo, en el nombre del archivo y en todo lo que lo

@@ -245,3 +245,22 @@ test("el formulario dibuja el ítem y el mob, y su cambio vuelve como una edici�
   assert.ok((await c.sendRequest("rpgroll/formChange", { uri: q.u, change: { op: "set", path: ["material"], value: "STONE" } })).error);
   q.close();
 });
+
+test("cualquier módulo tiene formulario: varias fichas, ajustes y contenido", async () => {
+  const ask = (d, more = {}) => c.sendRequest("rpgroll/form", { uri: d.u, extra: [], ...more });
+  const two = 'zz_silla:\n  name: "&eSilla"\n  model: "a:b"\nzz_mesa:\n  name: "Mesa"\n';
+  const k = await open("furniture/src/main/resources/furniture/prueba.yml", two);
+  assert.equal((await ask(k, { line: 1 })).id, "zz_silla");
+  const f = await ask(k, { line: 4 });
+  assert.equal(f.id, "zz_mesa");
+  assert.equal((await ask(k, { line: 4, at: "zz_silla" })).preview.lines[0][0].color, "#FFFF55");
+  assert.deepEqual(f.sections[0].fields.map((x) => x.path[0]), ["zz_silla", "zz_mesa"]);
+  assert.equal(f.sections[0].free, "key");
+  k.close();
+  const g = await open("quests/src/main/resources/config.yml", "language: es\n"), s = await ask(g);
+  assert.match(s.label, /^Ajustes de RPGRoll-Quests$/);
+  assert.ok(!s.preview.icon && !s.preview.images.length);
+  g.close();
+  const configs = await c.sendRequest("rpgroll/configs");
+  assert.ok(configs.some((x) => x.plugin === "RPGRoll" && x.name === "config/database.yml") && configs.length > 60, String(configs.length));
+});

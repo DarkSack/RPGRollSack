@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.4.0
+
+- Formulario para todos los módulos: contenido, archivos con varias fichas y ajustes.
+- «Ajustes» en el panel, con los archivos de configuración de cada plugin.
+- Los textos en bloque (`|`) también se editan desde el formulario.
+
 ## 0.3.0
 
 - Formulario para ítems y mobs junto al YAML, con el tooltip y el nombre del mob dibujados con la letra del juego.

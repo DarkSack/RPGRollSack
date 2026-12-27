@@ -1,4 +1,4 @@
-// El formulario no puede estropear un archivo: se prueba con cada ítem y cada mob de verdad.
+// El formulario no puede estropear un archivo: se prueba con cada archivo de verdad, de todos los módulos.
 // RPGROLL_EXTRA=carpeta añade más archivos y RPGROLL_STEP=1 prueba todos los valores, no una muestra.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,19 +8,22 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import YAML from "yaml";
 import { yamlOptions } from "../src/server/yamlOptions.mjs";
-import { analyse, applyChange, AssetStore, CannotEdit, ContentIndex, FormBuilder, hasForm, minimal, Previewer, SchemaStore } from "../dist/core.mjs";
+import { analyse, applyChange, AssetStore, CannotEdit, ContentIndex, detect, FormBuilder, minimal, Previewer, SchemaStore } from "../dist/core.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..").replaceAll("\\", "/");
+const store = SchemaStore.load(new URL("../data/schema.json", import.meta.url)), seen = new Set();
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
-const files = [...execFileSync("git", ["-C", repo, "ls-files", "*/packs/*.yml", "*/mobs/*.yml"], { encoding: "utf8" }).split("\n").filter(Boolean).map((f) => `${repo}/${f}`),
-  ...(process.env.RPGROLL_EXTRA ? walk(process.env.RPGROLL_EXTRA).filter((f) => /\/(packs|mobs)\/.*\.yml$/.test(f)) : [])]
-  .map((f) => [f, fs.readFileSync(f, "utf8")]).filter(([, t], i, all) => /^(material|base-entity-type):/m.test(t) && all.findIndex((x) => x[1] === t) === i);
-const step = Number(process.env.RPGROLL_STEP ?? 13); // 1: todos los valores
+const files = [...execFileSync("git", ["-C", repo, "ls-files", "*.yml"], { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter((f) => /src\/main\/resources|^packs\//.test(f)).map((f) => `${repo}/${f}`),
+  ...(process.env.RPGROLL_EXTRA ? walk(process.env.RPGROLL_EXTRA).filter((f) => f.endsWith(".yml")) : [])]
+  .map((f) => [f, fs.readFileSync(f, "utf8")]).filter(([f, t]) => detect(store, f, t)?.type && !seen.has(t) && seen.add(t));
+const step = Number(process.env.RPGROLL_STEP ?? 97); // 1: todos los valores
 const [part, parts] = (process.env.RPGROLL_PART ?? "0/1").split("/").map(Number);
 
 const lines = (t) => t.split("\n");
+const mixed = (t) => /\r\n/.test(t) && /[^\r]\n/.test(t);
+const bare = (l) => l.replace(/ ?(\[\]|\{\})/, "").replace(/\r$/, "");
 const isSub = (small, big) => { let i = 0; for (const l of big) if (l === small[i]) i++; return i === small.length; };
-const comments = (t) => (t.match(/(^|\s)#(?![0-9a-fA-F]{6}\b)/g) ?? []).length;
+const comments = (t) => [...new YAML.Lexer().lex(t)].filter((x) => x[0] === "#").length;
 
 test(`cambia, añade y quita sin tocar nada más (${files.length} archivos)`, () => {
   const refused = new Map(), n = { set: 0, add: 0, remove: 0, key: 0, lines: 0 };
@@ -40,8 +43,8 @@ test(`cambia, añade y quita sin tocar nada más (${files.length} archivos)`, ()
         ops.push(["add", { op: "set", path: [...p, node.items.length], value: node.items.every(YAML.isMap) ? { type: "ITEM", amount: 2 } : "otro" }]);
         node.items.forEach((i, k) => { ops.push(["remove", { op: "remove", path: [...p, k] }]); visit(i, [...p, k]); });
         const all = node.items.map((i) => i?.value);
-        if (all.every((v) => typeof v === "string")) ops.push(["lines", { op: "lines", path: p, value: [all[0], "&7Línea: nueva", ...all.slice(1)] }], ["lines", { op: "lines", path: p, value: ["", ...all.slice(1), "&cFin"] }]);
-      } else if (node) ops.push(["set", { op: "set", path: p, value: typeof node.value === "number" ? 41.5 : typeof node.value === "boolean" ? !node.value : `&aOtro "valor" ${node.value}` }]);
+        if (all.length && all.every((v) => typeof v === "string")) ops.push(["lines", { op: "lines", path: p, value: [all[0], "&7Línea: nueva", ...all.slice(1)] }], ["lines", { op: "lines", path: p, value: ["", ...all.slice(1), "&cFin"] }]);
+      } else if (node) ops.push(["set", { op: "set", path: p, value: node.type === "BLOCK_LITERAL" ? `${node.value.replace(/\n$/, "")} y más${node.value.endsWith("\n") ? "\n" : ""}` : typeof node.value === "number" ? 41.5 : typeof node.value === "boolean" ? !node.value : `&aOtro "valor" ${node.value}` }]);
     };
     visit(YAML.parseDocument(text, yamlOptions).contents, []);
     const some = ops.filter((_, i) => i % step === num % step);
@@ -55,12 +58,14 @@ test(`cambia, añade y quita sin tocar nada más (${files.length} archivos)`, ()
       }
       n[kind]++;
       const a = lines(text), b = lines(out);
-      assert.equal(/\r\n/.test(out) && /[^\r]\n/.test(out), /\r\n/.test(text) && /[^\r]\n/.test(text), `${where}: mezcla saltos de línea`);
+      assert.ok(mixed(text) || !mixed(out), `${where}: mezcla saltos de línea`);
       if (kind === "set" || kind === "key") {
         assert.equal(a.length, b.length, where);
         assert.ok(a.filter((l, i) => l !== b[i]).length <= 1, `${where}: cambia más de una línea`);
-      } else if (kind === "add") assert.ok(isSub(a, b) || a.length === b.length && a.filter((l, i) => l !== b[i]).length === 1, `${where}: cambia lo que había\n${out}`);
-      else if (kind === "remove") assert.ok(b.length < a.length ? a.length - b.length < 400 : a.filter((l, i) => l !== b[i]).length <= 1, where);
+      } else if (kind === "add") {
+        // «clave: []» pasa a «clave:» con lo nuevo debajo.
+        assert.ok(isSub(a.map(bare), b.map(bare)) || a.length === b.length && a.filter((l, i) => l !== b[i]).length === 1, `${where}: cambia lo que había\n${out}`);
+      } else if (kind === "remove") assert.ok(b.length < a.length ? a.length - b.length < 400 : a.filter((l, i) => l !== b[i]).length <= 1, where);
       if (kind !== "remove") assert.equal(comments(out), comments(text), `${where}: pierde comentarios`);
       const m = minimal(text, out);
       assert.equal(text.slice(0, m.start) + m.text + text.slice(m.end), out, where);
@@ -90,21 +95,22 @@ test("casos sueltos", () => {
 });
 
 test("el formulario enseña todo lo que hay en cada archivo", () => {
-  const store = SchemaStore.load(new URL("../data/schema.json", import.meta.url)), index = new ContentIndex(store), forms = new FormBuilder(store, index);
+  const index = new ContentIndex(store), forms = new FormBuilder(store, index);
   const assets = new AssetStore(), look = new Previewer(store, index, assets, () => null);
   let n = 0;
   files.forEach(([file, text], num) => {
     const a = analyse(store, file, text);
-    if (num % parts !== part || !hasForm(a.where?.type) || a.doc.errors.length) return;
+    if (num % parts !== part || a.doc.errors.length) return;
     n++;
     const seen = new Map(), visit = (f) => { assert.ok(!seen.has(JSON.stringify(f.path)), `${file}: ${f.path} repetido`); seen.set(JSON.stringify(f.path), f); f.fields?.forEach(visit); };
     forms.build(a, new Set()).forEach((s) => s.fields.forEach(visit));
     const js = a.doc.toJS(), check = (v, p) => {
-      if (["id", "translations"].includes(p[0])) return;
+      if (!a.type.keyed && !a.type.single && ["id", "translations"].includes(p[0])) return;
       const f = seen.get(JSON.stringify(p));
       if (p.length && !f) assert.fail(`${path.basename(file)}: falta ${p.join(".")}`);
       if (f) assert.ok(f.set, `${path.basename(file)}: ${p.join(".")} sale sin poner`);
       if (f?.kind === "lines") assert.deepEqual(f.value, v.map((x) => String(x ?? "")));
+      else if (f?.kind === "area") assert.equal(f.value, v.replace(/\n$/, ""), `${file}: ${p}`);
       else if (v && typeof v === "object") for (const k of Object.keys(v)) check(v[k], [...p, Array.isArray(v) ? Number(k) : k]);
       else if (f && f.kind !== "select" && v !== null && f.kind !== "group" && f.kind !== "list") {
         assert.equal(typeof v === "string" || typeof v === "boolean" ? f.value : Number(f.value), v, `${file}: ${p}`);
@@ -114,15 +120,15 @@ test("el formulario enseña todo lo que hay en cada archivo", () => {
       }
     };
     check(js, []);
-    const l = a.where.type === "mobs/mobs" ? look.mob(js) : look.item(js);
-    assert.ok(l.lines[0].map((r) => r.text).join("").trim(), `${file}: sin nombre`);
+    const mine = ["mobs/mobs", "items/packs"].includes(a.where.type), l = a.where.type === "mobs/mobs" ? look.mob(js) : mine ? look.item(js) : look.any(js ?? {});
+    if (mine) assert.ok(l.lines[0].map((r) => r.text).join("").trim(), `${file}: sin nombre`);
     assert.ok(!l.lines.flat().some((r) => /undefined|NaN|\[object/.test(r.text)), `${file}: ${JSON.stringify(l.lines)}`);
   });
-  assert.ok(n > 200 / parts, `solo ${n} archivos`);
+  assert.ok(n > 1000 / parts, `solo ${n} archivos`);
 });
 
 test("lo escrito en el formulario llega con su tipo", () => {
-  const store = SchemaStore.load(new URL("../data/schema.json", import.meta.url)), forms = new FormBuilder(store, new ContentIndex(store));
+  const forms = new FormBuilder(store, new ContentIndex(store));
   const run = (text, c) => { const a = analyse(store, "/plugins/RPGRoll-Items/packs/x/a.yml", text), p = forms.prepare(a, c); return p ? applyChange(text, p, Object.keys(a.type.schema.p)) : text; };
   const base = "id: a\nmaterial: STICK\nrarity: EPIC\n";
   assert.equal(run(base, { op: "set", path: ["stats", "damage"], value: "5" }), base + "stats:\n  damage: 5\n");

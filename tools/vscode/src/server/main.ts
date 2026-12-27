@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  analyse, applyChange, assetOf, assetOfFile, AssetStore, badId, bare, complete, ContentIndex, contextAt, detect, diagnose, encodePng, entryAt, fillExample, findUses, Font, format, FormBuilder, hasForm, hover, locate, minimal, orphans, pickable, Previewer, rename,
+  analyse, applyChange, assetOf, assetOfFile, AssetStore, badId, bare, complete, ContentIndex, contextAt, detect, diagnose, encodePng, entryAt, fillExample, findUses, Font, format, FormBuilder, hover, locate, minimal, orphans, pickable, Previewer, rename,
   SchemaStore, spans, TOKEN_TYPES, tokens, type Analysis, type AssetRef, type Change, type Field, type Item, type Path, type Problem, type SNode,
 } from "./core.js";
 
@@ -488,25 +488,29 @@ let font: { jar: string; font: Font | null } | undefined;
 const inline = (t: Parameters<typeof encodePng>[0]) => ({ src: "data:image/png;base64," + encodePng(t).toString("base64"), width: t.width, height: t.height });
 
 /** Todo lo que pinta el formulario: secciones con sus campos, y cómo se verá en el juego. */
-connection.onRequest("rpgroll/form", async (p: { uri: string; extra: string[] }): Promise<object | null> => {
+connection.onRequest("rpgroll/form", async (p: { uri: string; extra: string[]; line?: number; at?: string }): Promise<object | null> => {
   await ready;
   const doc = docs.get(p.uri);
   if (!doc) return null;
   const a = get(doc), version = doc.version;
-  if (!hasForm(a.where?.type)) return { version, sections: null };
+  if (!a.type) return { version, sections: null };
   const bad = a.doc.errors[0];
   if (bad) return { version, error: `El YAML tiene un error en la línea ${a.lines.linePos(bad.pos[0]).line}. Corrígelo para seguir con el formulario.` };
-  const js = a.doc.toJS() ?? {}, mob = a.where!.type === "mobs/mobs";
+  const js = a.doc.toJS() ?? {}, type = a.where!.type!, mob = type === "mobs/mobs", file = toPath(doc.uri);
+  // Con varias fichas en el archivo, la del cursor.
+  const roots = a.type.keyed && YAML.isMap(a.doc.contents) ? a.doc.contents.items.map((i) => i.key as Ranged & { value: unknown }) : [];
+  const at = roots.length ? String((roots.find((k) => String(k.value) === p.at) ?? roots.filter((k) => k.range && doc.positionAt(k.range[0]).line <= (p.line ?? 0)).at(-1) ?? roots[0]).value) : undefined;
   const sections = forms.build(a, new Set(p.extra));
   const paint = async (f: Field): Promise<unknown> => { if (f.ref) f.icon = await assets.icon(f.ref, 32); return f.fields && Promise.all(f.fields.map(paint)); };
   await Promise.all(sections.flatMap((s) => s.fields.map(paint)));
   if (font?.jar !== assets.jarFile) font = { jar: assets.jarFile, font: assets.hasVanilla ? Font.load(assets) : null };
-  const look = mob ? previewer.mob(js) : previewer.item(js), ref = assetOfFile(a.text), f = font.font;
+  const look = mob ? previewer.mob(js) : type === "items/packs" ? previewer.item(js) : a.type.single ? { lines: [], notes: [] } : previewer.any(at === undefined ? js : js[at] ?? {}), f = font.font;
+  const own = at === undefined ? undefined : index.list(type, file).find((i) => i.id === at), ref = a.type.single ? null : at === undefined ? assetOfFile(a.text) : own ? lookOf(own) : null;
   return {
-    version, id: String(js.id ?? path.posix.basename(toPath(doc.uri)).replace(/\.ya?ml$/i, "")), type: a.where!.type, label: a.type!.label, sections,
+    version, id: at ?? (a.type.single ? path.posix.basename(file) : String(js.id ?? path.posix.basename(file).replace(/\.ya?ml$/i, ""))), at, label: a.type.single ? `Ajustes de ${store.data.modules[a.type.module].plugin}` : a.type.label, sections,
     preview: {
       ref, icon: ref && await assets.icon(ref, 160), lines: look.lines, notes: look.notes, mob,
-      images: !f ? [] : mob ? look.lines.map((l) => inline(f.tag(l))) : [inline(f.tooltip(look.lines))],
+      images: !f || !look.lines.length ? [] : mob ? look.lines.map((l) => inline(f.tag(l))) : [inline(f.tooltip(look.lines))],
     },
   };
 });
@@ -531,6 +535,14 @@ connection.onRequest("rpgroll/types", async () => {
     id, label: t.label, folder: t.folder, module: t.module, plugin: store.data.modules[t.module].plugin, keyed: !!t.keyed, reference: !!t.reference,
     count: index.list(id).length, roots: [...(index.roots.get(t.module) ?? [])],
   }));
+});
+/** Los archivos de ajustes de cada módulo, para el panel. */
+connection.onRequest("rpgroll/configs", async () => {
+  await ready;
+  return index.every().flatMap((file) => {
+    const w = detect(store, file), t = w?.type ? store.data.types[w.type] : undefined;
+    return t?.single ? [{ plugin: store.data.modules[t.module].plugin, name: w!.type!.split("/").slice(1).join("/"), file }] : [];
+  }).sort((a, b) => a.name.localeCompare(b.name) || a.file.localeCompare(b.file));
 });
 connection.onRequest("rpgroll/items", async (p: { type: string }) => Promise.all(index.list(p.type).sort((a, b) => a.id.localeCompare(b.id)).map(async (i) => {
   const ref = lookOf(i);

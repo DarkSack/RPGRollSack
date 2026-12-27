@@ -4,6 +4,7 @@ import type { Analysis } from "./analysis.js";
 import type { ContentIndex } from "./index.js";
 import type { AssetKind, AssetRef } from "./assets.js";
 import type { Change, Path } from "./edit.js";
+import { LABELS } from "./labels.js";
 import { keepCase } from "./diagnostics.js";
 import { assetOf, pickable } from "./hover.js";
 
@@ -11,7 +12,7 @@ export interface Field {
   path: Path;
   label: string;
   doc?: string;
-  kind: "text" | "number" | "bool" | "select" | "lines" | "group" | "list";
+  kind: "text" | "area" | "number" | "bool" | "select" | "lines" | "group" | "list";
   /** Está escrito en el archivo. */
   set: boolean;
   value?: string | boolean | string[];
@@ -33,9 +34,9 @@ export interface Field {
   /** Qué se añade a la lista: un texto, o una ficha de uno de estos tipos. */
   grow?: { kind: "value" } | { kind: "item"; types: string[] };
 }
-export interface Section { title: string; fields: Field[]; add?: Field["add"] }
+export interface Section { title: string; fields: Field[]; add?: Field["add"]; free?: Field["free"] }
 
-/** Lo que más se toca va primero y siempre a la vista. Lo demás sale en «Más» cuando está puesto. */
+/** Los dos que más se editan llevan las secciones elegidas a mano. Los demás se reparten solos: ver auto(). */
 const LAYOUT: Record<string, [string, string[]][]> = {
   "items/packs": [
     ["Aspecto", ["display-name", "material", "item-model", "rarity", "lore", "glow"]],
@@ -49,21 +50,11 @@ const LAYOUT: Record<string, [string, string[]][]> = {
     ["Habilidades y botín", ["skills", "loot"]],
   ],
 };
-export const hasForm = (type: string | null | undefined) => !!type && type in LAYOUT;
+/** Lo que identifica al contenido va delante; el resto, en el orden del esquema. */
+const FIRST = ["display-name", "name", "title", "description", "lore", "icon", "material", "item-model", "enabled", "language", "category", "type", "rarity", "tier", "level"];
 
-const LABELS: Record<string, string> = {
-  "display-name": "Nombre", material: "Material", "item-model": "Modelo", rarity: "Rareza", lore: "Descripción", glow: "Brillo", stats: "Estadísticas", attributes: "Atributos de Minecraft",
-  durability: "Durabilidad", max: "Máximo", repairable: "Se puede reparar", "degrade-per-use": "Gasto por uso", "auto-repair-per-minute": "Se repara por minuto", enchantments: "Encantamientos de Minecraft",
-  "custom-enchantments": "Encantamientos de RPGRoll", requirements: "Requisitos", level: "Nivel", race: "Raza", class: "Clase", profession: "Oficio", skill: "Habilidad", trait: "Rasgo", permission: "Permiso", money: "Dinero",
-  "completed-quests": "Misiones completadas", economy: "Precio", sell: "Venta", buy: "Compra", sockets: "Huecos para gemas", flags: "Ocultar del tooltip", unbreakable: "Irrompible", "hide-attributes": "Ocultar atributos",
-  color: "Color", "skull-texture": "Textura de cabeza", "custom-model-data": "CustomModelData", "equipment-model": "Modelo puesto", trim: "Adorno", pattern: "Dibujo", effects: "Efectos", recipes: "Recetas", upgrades: "Mejoras",
-  abilities: "Habilidades", skins: "Aspectos", "custom-data": "Datos propios", "base-entity-type": "Criatura base", category: "Categoría", "name-color": "Color del nombre", model: "Modelo", scale: "Tamaño", invisible: "Invisible",
-  "model-engine-id": "Modelo 3D", equipment: "Equipo", resistances: "Resistencias", weaknesses: "Debilidades", ai: "Comportamiento", skills: "Habilidades", loot: "Botín", phases: "Fases", description: "Descripción", tags: "Etiquetas",
-  chance: "Probabilidad", cooldown: "Espera", amount: "Cantidad", "amount-min": "Cantidad mínima", "amount-max": "Cantidad máxima", type: "Tipo", reference: "Qué suelta", trigger: "Cuándo", conditions: "Condiciones", actions: "Acciones",
-  attacks: "Ataques", dialogue: "Diálogos", "boss-bar": "Barra de jefe", spawn: "Aparición", parts: "Partes del cuerpo", flight: "Vuelo", pack: "Pack",
-};
-const LONG = /^(lore|description)$/;
-const HIDDEN = new Set(["id", "translations"]);
+const LONG = /^(lore|description|lines)$/;
+const HIDDEN = ["id", "translations"];
 
 export class FormBuilder {
   constructor(private readonly store: SchemaStore, private readonly index: ContentIndex) {}
@@ -71,7 +62,9 @@ export class FormBuilder {
   /** `extra`: claves sin poner que el usuario ha abierto para rellenarlas. */
   build(a: Analysis, extra: Set<string>): Section[] {
     const root = a.doc.contents as Node | null, schema = a.type!.schema, used = new Set<string>(HIDDEN);
-    const out: Section[] = LAYOUT[a.where!.type!].map(([title, keys]) => ({
+    const layout = LAYOUT[a.where!.type!];
+    if (!layout) return this.auto(a, root, schema, extra);
+    const out: Section[] = layout.map(([title, keys]) => ({
       title, fields: keys.filter((k) => schema.p?.[k]).map((k) => { used.add(k); return this.field(schema.p![k], valueOf(root, k), [k], k, extra); }),
     }));
     const g = this.group(schema, root, [], extra, used, false);
@@ -79,15 +72,33 @@ export class FormBuilder {
     return out;
   }
 
-  private group(s: SNode | undefined, node: Node | null | undefined, path: Path, extra: Set<string>, skip = new Set<string>(), all = true): Pick<Field, "fields" | "add"> {
+  /** General: los campos sueltos. Detalles: lo que lleva cosas dentro. Lo poco usado, en «Añadir campo…». */
+  private auto(a: Analysis, root: Node | null, s: SNode, extra: Set<string>): Section[] {
+    const { type: t } = a, p = s.p ?? {}, most = Math.max(0, ...Object.values(p).map((x) => x.n ?? 0)), free = this.free(s);
+    if (t!.keyed) return [{ title: "Fichas", fields: this.group(s, root, [], extra, new Set(), false).fields!, free: "key" }];
+    const usual = Object.keys(p).filter((k) => t!.req.includes(k) || (p[k].n ?? 0) >= most / 2);
+    const g = this.group(s, root, [], extra, new Set(t!.single ? [] : HIDDEN), usual);
+    const rank = (f: Field) => { const i = FIRST.indexOf(String(f.path[0])); return i < 0 ? FIRST.length : i; };
+    const all = g.fields!.map((f, i) => ({ f, i })).sort((x, y) => rank(x.f) - rank(y.f) || x.i - y.i).map((x) => x.f), deep = (f: Field) => f.kind === "group" || f.kind === "list";
+    const out: Section[] = [{ title: t!.single ? "Ajustes" : "General", fields: all.filter((f) => !deep(f)) }, { title: t!.single ? "Secciones" : "Detalles", fields: all.filter(deep) }].filter((x) => x.fields.length);
+    if (!out.length) out.push({ title: "Ajustes", fields: [] });
+    Object.assign(out.at(-1)!, { add: g.add, free: Object.keys(p).length ? undefined : free });
+    return out;
+  }
+  private free(s?: SNode): Field["free"] { const any = s?.any; return any && (/object|list/.test((any.t ?? []).join()) || any.p ? "key" : "pair"); }
+
+  private group(s: SNode | undefined, node: Node | null | undefined, path: Path, extra: Set<string>, skip = new Set<string>(), all: boolean | string[] = true): Pick<Field, "fields" | "add"> {
     const type = s?.types && YAML.isMap(node) ? String(node.get("type") ?? "") : undefined, props = this.store.props(s ?? {}, type);
     const present = YAML.isMap(node) ? node.items.map((p) => String((p.key as Scalar).source ?? (p.key as Scalar).value)) : [];
     const plain = Object.keys(props).filter((k) => !skip.has(k) && !/object|list/.test((props[k].t ?? []).join()));
     // Con pocas opciones se enseñan todas, aunque estén sin poner.
-    const always = all && plain.length <= 9 ? plain : [];
+    const always = Array.isArray(all) ? all : all && plain.length <= 9 ? plain : [];
     const keys = [...new Set([...Object.keys(props).filter((k) => present.includes(k) || always.includes(k) || extra.has(JSON.stringify([...path, k]))), ...present])].filter((k) => !skip.has(k));
+    const fields = keys.map((k) => this.field(this.store.child(s, k, type), valueOf(node, k), [...path, k], k, extra)), names = fields.map((f) => f.label);
+    // «lore» y «description» son las dos Descripción: si coinciden, se dice cuál es cuál.
+    fields.forEach((f, i) => { if (names.indexOf(f.label) !== names.lastIndexOf(f.label)) f.label += ` (${keys[i]})`; });
     return {
-      fields: keys.map((k) => this.field(this.store.child(s, k, type), valueOf(node, k), [...path, k], k, extra)),
+      fields,
       add: Object.keys(props).filter((k) => !keys.includes(k) && !skip.has(k)).map((k) => ({ key: k, label: LABELS[k] ?? k, doc: props[k].doc })),
     };
   }
@@ -96,12 +107,11 @@ export class FormBuilder {
     const t = s?.t ?? [], base = { path, label: this.label(path, key), doc: s?.doc, set: node !== undefined };
     const empty = node == null || YAML.isScalar(node) && node.value === null;
     if (YAML.isMap(node) || empty && t.includes("object")) {
-      const g = this.group(s, node, path, extra), any = s?.any;
-      return { ...base, kind: "group", ...g, free: any && (/object|list/.test((any.t ?? []).join()) || any.p ? "key" : "pair") };
+      return { ...base, kind: "group", ...this.group(s, node, path, extra), free: this.free(s) };
     }
     if (YAML.isSeq(node) || empty && t.includes("list")) {
       const items = YAML.isSeq(node) ? node.items as Node[] : [], si = s?.items;
-      if (LONG.test(key) && items.every((i) => YAML.isScalar(i))) return { ...base, kind: "lines", value: items.map((i) => String((i as Scalar).value ?? "")) };
+      if (LONG.test(key) && items.every((i) => YAML.isScalar(i) && !String(i.value).includes("\n"))) return { ...base, kind: "lines", value: items.map((i) => String((i as Scalar).value ?? "")) };
       const types = Object.keys(si?.types ?? {}), cards = !!types.length || !!si?.p || items.some((i) => YAML.isMap(i));
       return {
         ...base, kind: "list", suggest: suggests(si), grow: cards ? { kind: "item", types } : { kind: "value" },
@@ -113,13 +123,15 @@ export class FormBuilder {
     if (t[0] === "boolean" && (v == null || typeof v === "boolean")) return { ...base, kind: "bool", value: (v as boolean | null) ?? undefined, hint: s?.d };
     const closed = s && !s.mixed && !s.r ? [...this.store.enumValues(s), ...(s.v ?? []).flatMap((n) => this.store.data.vanilla[n] ?? [])] : [];
     if (closed.length && closed.length <= 40 && (raw === undefined || closed.includes(constant(raw)))) return { ...base, kind: "select", value: raw && constant(raw), options: closed, hint: s?.d };
+    // Un texto en bloque: el último salto lo pone YAML, no quien escribe.
+    if (raw?.includes("\n") || YAML.isScalar(node) && /^BLOCK_/.test(node.type ?? "")) return { ...base, kind: "area", value: (raw ?? "").replace(/\n$/, "") };
     const f: Field = { ...base, kind: /int|number/.test(t[0] ?? "") && (raw === undefined || !Number.isNaN(Number(raw))) ? "number" : "text", value: raw, hint, suggest: suggests(s), ref: assetOf(this.store, s, v) };
     if (s && pickable(s)) f.pick = { kinds: s.m ? [s.m] : s.v?.includes("Material") ? ["material"] : [], refs: s.r ?? [], lower: /^[a-z]/.test(raw ?? ""), prefix: !!raw?.startsWith("minecraft:") };
     return f;
   }
 
   /** En stats, el nombre que se lee en el tooltip. */
-  private label(path: Path, key: string) { return (path.at(-2) === "stats" ? this.store.data.tooltip.stats[key] : undefined) ?? LABELS[key] ?? key; }
+  private label(path: Path, key: string) { return (/(^|-)(stats|attributes)$/.test(String(path.at(-2))) ? this.store.data.tooltip.stats[key] : undefined) ?? LABELS[key] ?? key; }
 
   /** El esquema de un punto del archivo, según lo que ya hay escrito. */
   at(a: Analysis, path: Path): SNode | undefined {
@@ -149,6 +161,10 @@ export class FormBuilder {
     const s = this.at(a, c.path), old = jsAt(a, c.path), item = typeof c.path.at(-1) === "number";
     if (c.blank) return { ...c, value: item ? this.starter(s, c.value, c.path.at(-1) as number) : {} };
     const at = c.path.reduce<Node | null | undefined>((n, k) => (typeof k === "number" ? (YAML.isSeq(n) ? n.items[k] as Node : undefined) : valueOf(n, k)), a.doc.contents);
+    if (typeof c.value === "string" && typeof old === "string" && YAML.isScalar(at) && at.type === "BLOCK_LITERAL" && c.value) {
+      const v = old.endsWith("\n") ? c.value.replace(/\n+$/, "") + "\n" : c.value;
+      return v === old ? null : { ...c, value: v };
+    }
     // «1.0» y «1» son lo mismo: sin cambios, se queda como estaba escrito.
     if (typeof c.value === "string" && c.value === written(at)) return null;
     if (c.value === "" && !item) return old === undefined ? null : { op: "remove", path: c.path };

@@ -34,7 +34,8 @@ export function applyChange(text: string, c: Change, order?: string[]): string {
   return out;
 }
 
-const plain = (v: unknown) => (v === undefined ? null : structuredClone(v));
+/** Un archivo sin nada vale lo mismo que uno con {}. */
+const plain = (v: unknown) => (v == null || typeof v === "object" && !Object.keys(v).length ? null : structuredClone(v));
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function expected(root: any, c: Change): unknown {
@@ -71,19 +72,23 @@ function expected(root: any, c: Change): unknown {
 const eol = (t: string, at: number) => { const n = t.indexOf("\n", at); return n < 0 ? t.length : t[n - 1] === "\r" && n > at ? n - 1 : n; };
 const lineStart = (t: string, at: number) => t.lastIndexOf("\n", at - 1) + 1;
 const column = (t: string, at: number) => at - lineStart(t, at);
-const newline = (t: string) => (t.includes("\r\n") ? "\r\n" : "\n");
+/** El salto de línea que más usa el archivo: alguno los lleva mezclados. */
+const newline = (t: string) => ((t.split("\r\n").length - 1) * 2 > t.split("\n").length - 1 ? "\r\n" : "\n");
 const cut = (t: string, a: number, b: number, s = "") => t.slice(0, a) + s + t.slice(b);
 const start = (n: any): number => n?.range?.[0] ?? fail();
 /** Dónde acaba de verdad: el rango de un bloque puede llevarse comentarios y líneas en blanco de detrás. */
-function end(n: any): number {
+function end(t: string, n: any): number {
   if ((YAML.isMap(n) || YAML.isSeq(n)) && !n.flow && n.items.length) {
     const last: any = n.items.at(-1);
-    return YAML.isPair(last) ? pairEnd(last) : end(last);
+    return YAML.isPair(last) ? pairEnd(t, last) : end(t, last);
   }
-  if (YAML.isAlias(n) || /^BLOCK_/.test(n?.type ?? "")) fail();
+  if (YAML.isAlias(n)) fail();
+  // Un texto en bloque acaba en su última línea con letras.
+  if (isBlock(n)) return t.slice(0, n.range[1]).trimEnd().length;
   return n?.range?.[1] ?? fail();
 }
-const pairEnd = (p: Pair) => Math.max((p.key as any).range[1], p.value ? end(p.value) : 0);
+const pairEnd = (t: string, p: Pair) => Math.max((p.key as any).range[1], p.value ? end(t, p.value) : 0);
+const isBlock = (n: any) => /^BLOCK_/.test(n?.type ?? "");
 const isEmpty = (n: any) => !n || YAML.isScalar(n) && n.value === null || (YAML.isMap(n) || YAML.isSeq(n)) && !n.items.length;
 
 function child(n: any, k: string | number): Node | undefined {
@@ -126,7 +131,8 @@ function set(text: string, doc: Document.Parsed, path: Path, value: unknown, ord
   const rest = path.slice(i);
 
   if (!rest.length) {
-    if (YAML.isAlias(node) || node && !YAML.isScalar(node) && !isEmpty(node) || /^BLOCK_/.test(node?.type ?? "")) fail();
+    if (YAML.isAlias(node) || node && !YAML.isScalar(node) && !isEmpty(node) || node?.type === "BLOCK_FOLDED") fail();
+    if (isBlock(node)) return block(text, node, owner, value);
     const at = node?.range?.[0] ?? (owner?.key as any).range[1] + 1, stop = node?.range?.[1] ?? at;
     const out = value !== null && typeof value === "object" ? dump(value, true) : scalar(value, text[at] === '"' || text[at] === "'" ? text[at] : undefined);
     // «clave:» sin valor: hace falta el espacio.
@@ -135,7 +141,7 @@ function set(text: string, doc: Document.Parsed, path: Path, value: unknown, ord
 
   if (isEmpty(node)) {
     // «stats:» o «stats: {}»: pasa a ser una sección de verdad.
-    const inner = nest(rest, value), at = node?.range?.[0] ?? pairEnd(owner!), stop = node?.range?.[1] ?? at;
+    const inner = nest(rest, value), at = node?.range?.[0] ?? pairEnd(text, owner!), stop = node?.range?.[1] ?? at;
     if (holder?.flow) return cut(text, at, stop, dump(inner, true));
     if (!owner) return cut(text, at, stop, indent(dump(inner), column(text, at), nl).trimStart());
     const from = text.slice(0, at).replace(/[ \t]+$/, "").length, bare = cut(text, from, stop), e = eol(bare, from);
@@ -146,15 +152,23 @@ function set(text: string, doc: Document.Parsed, path: Path, value: unknown, ord
   if (YAML.isSeq(coll) ? typeof rest[0] !== "number" || rest[0] !== coll.items.length : !YAML.isMap(coll) || typeof rest[0] === "number") fail();
   const inner = nest(rest, value);
   if (coll.flow) {
-    const s = dump(inner, true).slice(1, -1), at = Math.max(...coll.items.map((it: any) => (YAML.isPair(it) ? pairEnd(it) : end(it))));
+    const s = dump(inner, true).slice(1, -1), at = Math.max(...coll.items.map((it: any) => (YAML.isPair(it) ? pairEnd(text, it) : end(text, it))));
     return cut(text, at, at, ", " + s);
   }
   const s = indent(dump(inner), column(text, start(coll)), nl);
   if (YAML.isMap(coll) && order) {
     // Detrás de la clave que suele ir antes.
-    for (let k = order.indexOf(String(rest[0])) - 1; k >= 0; k--) { const p = pairOf(coll, order[k]); if (p) return line(pairEnd(p), s); }
+    for (let k = order.indexOf(String(rest[0])) - 1; k >= 0; k--) { const p = pairOf(coll, order[k]); if (p) return line(pairEnd(text, p), s); }
   }
-  return line(end(coll), s);
+  return line(end(text, coll), s);
+}
+
+/** Un texto en bloque (|): se cambian sus renglones y se conserva la sangría. */
+function block(text: string, node: any, owner: Pair | undefined, value: unknown): string {
+  if (typeof value !== "string") return fail();
+  const nl = newline(text), head = eol(text, start(node)), stop = Math.max(head, end(text, node));
+  const pad = text.slice(head, stop).match(/\n([ \t]+)\S/)?.[1] ?? " ".repeat((owner ? column(text, start(owner.key)) : 0) + 2);
+  return cut(text, head, stop, value.replace(/\n$/, "").split("\n").map((l) => nl + (l && pad + l)).join(""));
 }
 
 function remove(text: string, doc: Document.Parsed, path: Path): string {
@@ -165,9 +179,9 @@ function remove(text: string, doc: Document.Parsed, path: Path): string {
   up = chain.at(-1);
   const items = (holder as Coll).items as any[], n = YAML.isSeq(holder) ? k as number : items.indexOf(pairOf(holder, k));
   const it = items[n] ?? fail();
-  const a = YAML.isPair(it) ? start(it.key) : start(it), b = YAML.isPair(it) ? pairEnd(it) : end(it);
-  const next = items[n + 1], at = (x: any) => (YAML.isPair(x) ? start(x.key) : start(x)), stop = (x: any) => (YAML.isPair(x) ? pairEnd(x) : end(x));
-  if (items.length === 1 && (up || (holder as Coll).flow)) return cut(text, start(holder), Math.max(b, (holder as Coll).flow ? end(holder) : b), YAML.isSeq(holder) ? "[]" : "{}");
+  const a = YAML.isPair(it) ? start(it.key) : start(it), b = YAML.isPair(it) ? pairEnd(text, it) : end(text, it);
+  const next = items[n + 1], at = (x: any) => (YAML.isPair(x) ? start(x.key) : start(x)), stop = (x: any) => (YAML.isPair(x) ? pairEnd(text, x) : end(text, x));
+  if (items.length === 1 && (up || (holder as Coll).flow)) return cut(text, start(holder), Math.max(b, (holder as Coll).flow ? end(text, holder) : b), YAML.isSeq(holder) ? "[]" : "{}");
   if ((holder as Coll).flow) return next ? cut(text, a, at(next)) : cut(text, stop(items[n - 1]), b);
   // Primera clave de «- clave: valor»: la siguiente sube a su sitio.
   if (YAML.isMap(holder) && text.slice(lineStart(text, a), a).trim()) return next ? cut(text, a, at(next)) : fail();

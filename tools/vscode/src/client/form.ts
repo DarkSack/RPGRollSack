@@ -5,22 +5,23 @@ import { openPicker, type AssetRef, type Custom } from "./picker.js";
 interface Model { version: number; sections?: unknown[] | null; error?: string }
 type Path = (string | number)[];
 type FromView = { type: "ready" } | { type: "change"; uri: string; change: { op: string; path: Path; value?: unknown } } | { type: "open"; path: Path }
-  | { type: "options"; path: Path; keys: boolean } | { type: "pick"; path: Path; pick: Omit<Custom, "use" | "column"> } | { type: "view3d"; ref: AssetRef };
+  | { type: "at"; at: string } | { type: "options"; path: Path; keys: boolean } | { type: "pick"; path: Path; pick: Omit<Custom, "use" | "column"> } | { type: "view3d"; ref: AssetRef };
 
+const lineOf = (uri: vscode.Uri) => vscode.window.visibleTextEditors.find((e) => e.document.uri.toString() === uri.toString())?.selection.active.line ?? 0;
 let panel: vscode.WebviewPanel | undefined;
 let follow: (uri: vscode.Uri) => void = () => {};
 
-/** El formulario: a la derecha del YAML, y siempre del ítem o mob que tengas delante. */
+/** El formulario: a la derecha del YAML, y siempre del archivo que tengas delante. */
 export function openForm(context: vscode.ExtensionContext, client: LanguageClient, uri: vscode.Uri) {
   if (panel) { follow(uri); panel.reveal(undefined, true); return; }
   const media = vscode.Uri.joinPath(context.extensionUri, "dist");
   const p = panel = vscode.window.createWebviewPanel("rpgroll.form", "Formulario", { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, { enableScripts: true, localResourceRoots: [media], retainContextWhenHidden: true });
   const w = p.webview;
-  let current = uri, extra = new Set<string>(), timer: NodeJS.Timeout | undefined, queue: Promise<unknown> = Promise.resolve();
+  let current = uri, entry: string | undefined, line = lineOf(uri), extra = new Set<string>(), timer: NodeJS.Timeout | undefined, queue: Promise<unknown> = Promise.resolve();
 
   const refresh = async () => {
     const at = current, doc = await vscode.workspace.openTextDocument(at);
-    const m = await client.sendRequest<Model | null>("rpgroll/form", { uri: at.toString(), extra: [...extra] });
+    const m = await client.sendRequest<Model | null>("rpgroll/form", { uri: at.toString(), extra: [...extra], line, at: entry });
     // Llegó tarde: ya hay otra petición en camino.
     if (at !== current || m && m.version !== doc.version) { if (at === current) soon(); return; }
     if (!m) { soon(150); return; }
@@ -28,7 +29,7 @@ export function openForm(context: vscode.ExtensionContext, client: LanguageClien
     w.postMessage({ type: "model", uri: at.toString(), model: m });
   };
   const soon = (ms = 40) => { clearTimeout(timer); timer = setTimeout(() => refresh().catch((e) => w.postMessage({ type: "error", text: String(e.message ?? e) })), ms); };
-  follow = (u) => { if (u.toString() === current.toString()) return; current = u; extra = new Set(); soon(0); };
+  follow = (u) => { if (u.toString() === current.toString()) return; current = u; entry = undefined; line = lineOf(u); extra = new Set(); soon(0); };
 
   /** Uno detrás de otro: cada cambio se calcula sobre el texto que dejó el anterior. */
   const change = (c: { op: string; path: Path; value?: unknown }, at = current) => (queue = queue.then(async () => {
@@ -49,6 +50,14 @@ export function openForm(context: vscode.ExtensionContext, client: LanguageClien
   }).catch((e) => { w.postMessage({ type: "error", text: String(e.message ?? e) }); }));
 
   const subs = [
+    // Con el formulario delante, el cursor solo se mueve por los cambios que hace él.
+    // Mover el cursor a otra ficha del mismo archivo la abre en el formulario.
+    vscode.window.onDidChangeTextEditorSelection((e) => {
+      if (e.textEditor.document.uri.toString() !== current.toString() || e.kind === undefined && p.active || e.selections[0].active.line === line) return;
+      line = e.selections[0].active.line;
+      entry = undefined;
+      soon(150);
+    }),
     vscode.workspace.onDidChangeTextDocument((e) => { if (e.document.uri.toString() === current.toString()) soon(); }),
     vscode.window.onDidChangeActiveTextEditor(async (ed) => {
       if (ed?.document.languageId !== "rpgroll" || ed.document.uri.scheme !== "file") return;
@@ -65,6 +74,7 @@ export function openForm(context: vscode.ExtensionContext, client: LanguageClien
   w.onDidReceiveMessage(async (m: FromView) => {
     if (m.type === "ready") soon(0);
     else if (m.type === "change") change(m.change, vscode.Uri.parse(m.uri));
+    else if (m.type === "at") { entry = m.at; soon(); }
     else if (m.type === "open") { extra.add(JSON.stringify(m.path)); soon(0); }
     else if (m.type === "options") w.postMessage({ type: "options", path: m.path, keys: m.keys, options: await client.sendRequest("rpgroll/formOptions", { uri: current.toString(), path: m.path, keys: m.keys }) });
     else if (m.type === "view3d") openPicker(context, client, undefined, m.ref);
@@ -82,9 +92,9 @@ export function openForm(context: vscode.ExtensionContext, client: LanguageClien
 #all{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;padding:0 16px 40px;max-width:1100px}
 #look{min-width:0;padding:12px 0;position:sticky;top:0;z-index:1;max-height:46vh;overflow:auto;background:var(--vscode-editor-background);border-bottom:1px solid var(--vscode-panel-border)}#form{padding-top:14px}
 @media(min-width:860px){#all{grid-template-columns:minmax(0,1fr) minmax(0,440px)}#look{grid-column:2;grid-row:1/span 9;align-self:start;max-height:100vh;border:0}}
-h1{font-size:1.25em;margin:0 0 2px;overflow-wrap:anywhere}#kind,.note{color:var(--vscode-descriptionForeground)}#kind{margin:0 0 8px}.note{font-size:.92em;margin:8px 0 0}details>.note{margin:0 0 8px}
+h1{font-size:1.25em;margin:0 0 2px;overflow-wrap:anywhere}#kind,.note{color:var(--vscode-descriptionForeground)}#kind{margin:0 0 8px}.note{font-size:.92em;margin:8px 0 0}details .note{margin:0 0 8px}
 #stage{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}#stage>button{padding:0;background:var(--vscode-editorWidget-background);border-radius:4px;line-height:0}#stage>button img{width:112px;height:112px;object-fit:contain}
-#tips{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;max-width:100%}#tips img{max-width:100%;height:auto;image-rendering:pixelated}
+#tips{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;max-width:100%;overflow-x:auto}#tips img{flex:none;max-width:none;max-height:none;image-rendering:pixelated}
 #tips pre{margin:0;padding:8px 10px;background:#140a18;color:#fff;border-radius:3px;white-space:pre-wrap;font:inherit}
 #msg{position:sticky;top:0;z-index:2;margin:0;padding:8px 16px;color:var(--vscode-inputValidation-errorForeground,var(--vscode-foreground));background:var(--vscode-inputValidation-errorBackground);border-bottom:1px solid var(--vscode-inputValidation-errorBorder)}#msg:empty{display:none}
 h2{font-size:1.05em;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--vscode-panel-border)}#form>section:first-child h2{margin-top:0}

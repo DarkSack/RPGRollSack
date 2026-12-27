@@ -21,6 +21,8 @@ export const roman = (n: number) => { let s = ""; for (const [v, r] of ROMAN) wh
 export const colorOf = (raw: unknown) => { const s = String(raw ?? "").trim(); return /^#[0-9a-f]{6}$/i.test(s) ? s : CODES[NAMES[s.toLowerCase()]]?.[0] ?? WHITE; };
 const text = (v: unknown) => (v == null ? "" : String(v));
 const map = (v: unknown): [string, Json][] => (v && typeof v === "object" && !Array.isArray(v) ? Object.entries(v) : []);
+/** Una descripción larga en varios renglones, como en un menú. */
+const wrap = (s: string) => s.split(" ").reduce<string[]>((out, w) => { const l = out.at(-1)!; if (l && l.length + w.length > 48) out.push(w); else out[out.length - 1] = l ? `${l} ${w}` : w; return out; }, [""]);
 const num = (n: number) => String(Number(n));
 
 export class Previewer {
@@ -91,6 +93,15 @@ export class Previewer {
       }
     }
     return { lines, notes };
+  }
+
+  /** Lo demás: su nombre y sus textos, con los colores del juego. Vacío si no tiene ninguno. */
+  any(js: Json): Look {
+    js = { ...js, ...js?.translations?.es };
+    const collect = (v: Json): string[] => (typeof v === "string" ? v.replace(/\n$/, "").split("\n") : Array.isArray(v) ? v.flatMap(collect) : v && typeof v === "object" ? collect(v.lines ?? v.text) : []);
+    const one = ["display-name", "name", "title", "display", "text-format", "format", "text"].map((k) => collect(js[k])[0]).find((x) => x?.trim());
+    const body = ["header", "lore", "description", "lines", "footer", "message"].flatMap((k) => collect(js[k]).flatMap((l) => (k === "description" ? wrap(l) : [l]))).slice(0, 24);
+    return { lines: [...(one ? [runs(one, js.color || js["name-color"] ? colorOf(js["name-color"] ?? js.color) : WHITE)] : []), ...body.map((l) => runs(l, GRAY))], notes: [] };
   }
 
   /** Lo que se lee encima de una criatura: su nombre, y con la barra de vida cuando la golpean. */

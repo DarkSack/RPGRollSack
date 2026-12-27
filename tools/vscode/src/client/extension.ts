@@ -30,8 +30,6 @@ function choose<T extends vscode.QuickPickItem>(all: T[], title: string, placeho
     q.show();
   });
 }
-/** Los tipos con formulario (LAYOUT en src/server/form.ts). */
-const FORMS = new Set(["items/packs", "mobs/mobs"]);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -131,13 +129,13 @@ export async function activate(context: vscode.ExtensionContext) {
   });
   cmd("view3d", (ref?: AssetRef) => openPicker(context, client, undefined, ref));
   cmd("form", async (n?: Node | vscode.Uri) => {
-    const uri = n instanceof vscode.Uri ? n : n?.item ? vscode.Uri.file(n.item.file) : vscode.window.activeTextEditor?.document.uri;
+    const uri = n instanceof vscode.Uri ? n : n?.item ? vscode.Uri.file(n.item.file) : n?.config ? vscode.Uri.file(n.config) : vscode.window.activeTextEditor?.document.uri;
     if (!uri) return;
     // El YAML a la izquierda y el formulario a su lado.
-    if (vscode.window.activeTextEditor?.document.uri.toString() !== uri.toString()) await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), { viewColumn: vscode.ViewColumn.One });
+    if (n instanceof Node && n.item || vscode.window.activeTextEditor?.document.uri.toString() !== uri.toString()) await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), { viewColumn: vscode.ViewColumn.One, selection: n instanceof Node && n.item ? new vscode.Range(n.item.line, 0, n.item.line, 0) : undefined });
     const d = await client.sendRequest<{ type: string | null } | null>("rpgroll/detect", { uri: uri.toString() });
-    if (d?.type && FORMS.has(d.type)) openForm(context, client, uri);
-    else vscode.window.showInformationMessage("El formulario es para ítems y mobs. Abre uno y prueba otra vez.");
+    if (d?.type) openForm(context, client, uri);
+    else vscode.window.showInformationMessage("Este archivo no tiene formulario: los idiomas y los datos guardados se cambian en el YAML.");
   });
   cmd("format", () => vscode.commands.executeCommand("editor.action.formatDocument"));
 
@@ -282,7 +280,7 @@ export async function activate(context: vscode.ExtensionContext) {
     const ours = ed?.document.languageId === LANG;
     if (!ours) { status.hide(); vscode.commands.executeCommand("setContext", "rpgroll.form", false); return; }
     const d = await client.sendRequest<{ type: string | null; module: string } | null>("rpgroll/detect", { uri: ed.document.uri.toString() });
-    vscode.commands.executeCommand("setContext", "rpgroll.form", !!d?.type && FORMS.has(d.type));
+    vscode.commands.executeCommand("setContext", "rpgroll.form", !!d?.type);
     status.text = `$(book) ${d?.type ?? d?.module ?? "RPGRoll"}`;
     status.tooltip = "Tipo de contenido de RPGRoll. Pulsa para ver el ejemplo completo.";
     status.command = "rpgroll.reference";
@@ -300,6 +298,9 @@ class Node extends vscode.TreeItem {
   type?: TypeInfo;
   item?: ItemInfo;
   children?: TypeInfo[];
+  /** Un archivo de ajustes. */
+  config?: string;
+  configs?: { name: string; file: string }[];
 }
 
 class Tree implements vscode.TreeDataProvider<Node> {
@@ -307,19 +308,40 @@ class Tree implements vscode.TreeDataProvider<Node> {
   readonly onDidChangeTreeData = this.change.event;
   refresh() { this.change.fire(); }
   getTreeItem(n: Node) { return n; }
+  private settings(n: Node): Node {
+    const node = new Node("Ajustes", vscode.TreeItemCollapsibleState.Collapsed);
+    node.id = `${n.id}/ajustes`;
+    node.iconPath = new vscode.ThemeIcon("settings-gear");
+    node.description = String(n.configs!.length);
+    node.configs = n.configs;
+    return node;
+  }
 
   async getChildren(n?: Node): Promise<Node[]> {
     if (!n) {
       const types = (await client.sendRequest<TypeInfo[]>("rpgroll/types")).filter((t) => t.roots.length);
-      return [...new Set(types.map((t) => t.plugin))].sort().map((p) => {
+      const configs = await client.sendRequest<{ plugin: string; name: string; file: string }[]>("rpgroll/configs");
+      return [...new Set([...types.map((t) => t.plugin), ...configs.map((c) => c.plugin)])].sort().map((p) => {
         const node = new Node(p, vscode.TreeItemCollapsibleState.Collapsed);
         node.id = p;
         node.iconPath = new vscode.ThemeIcon("package");
+        node.configs = configs.filter((c) => c.plugin === p);
         node.children = types.filter((t) => t.plugin === p).sort((a, b) => a.label.localeCompare(b.label));
         return node;
       });
     }
-    if (n.children) return n.children.map((t) => {
+    if (n.configs && !n.children) return n.configs.map((c) => {
+      const node = new Node(c.name);
+      node.config = c.file;
+      // El mismo archivo puede estar en el servidor y en el código.
+      if (n.configs!.filter((x) => x.name === c.name).length > 1) node.description = vscode.workspace.asRelativePath(c.file).split("/").slice(0, -1).join("/");
+      node.tooltip = c.file;
+      node.contextValue = "config";
+      node.resourceUri = vscode.Uri.file(c.file);
+      node.command = { title: "Abrir", command: "vscode.open", arguments: [vscode.Uri.file(c.file)] };
+      return node;
+    });
+    if (n.children) return [...(n.configs?.length ? [this.settings(n)] : []), ...n.children.map((t) => {
       const node = new Node(cap(t.label), t.count ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
       node.id = t.id;
       node.type = t;
@@ -327,7 +349,7 @@ class Tree implements vscode.TreeDataProvider<Node> {
       node.tooltip = `${t.plugin}/${t.folder}/`;
       node.contextValue = "type";
       return node;
-    });
+    })];
     if (!n.type || n.item) return [];
     return (await client.sendRequest<ItemInfo[]>("rpgroll/items", { type: n.type.id })).map((i) => {
       const node = new Node(i.id);
@@ -335,7 +357,7 @@ class Tree implements vscode.TreeDataProvider<Node> {
       node.item = i;
       node.description = i.name;
       node.tooltip = i.file;
-      node.contextValue = n.type && FORMS.has(n.type.id) ? "item form" : "item";
+      node.contextValue = "item";
       node.iconPath = i.icon ? vscode.Uri.parse(i.icon) : new vscode.ThemeIcon("symbol-field");
       const at = new vscode.Range(i.line, 0, i.line, 0);
       node.command = { title: "Abrir", command: "vscode.open", arguments: [vscode.Uri.file(i.file), { selection: at }] };
