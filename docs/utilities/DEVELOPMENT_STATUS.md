@@ -1,11 +1,43 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-26.
+Última actualización: 2026-12-27.
 
-## Fase actual: 5B · Conductos de fluidos y experiencia — probada en el banco y vista en el cliente
+## Fase actual: 5D · Indexador — probada en el banco y vista en el cliente
+
+Plan `docs/superpowers/plans/2026-12-26-utilities-fase5d-indexador.md` (spec `2026-12-26-utilities-fase5d-indexador-design.md`, aprobada por Sack).
+A la venta desde el 2026-12-27 con Transport 1.0.0 (4.99 USD / 99.99 MXN) y la base 1.1.0 y en el servidor de Sack desde ese día. Detalle en `QA.md`, «Fase 5D» y «Jars de venta 1.1.0».
+
+| Criterio | Estado |
+|---|---|
+| Todos los cofres de la red en un menú, con buscador, y sacar de ahí | Hecho: banco `almacen` e `idioma` |
+| Cofres dobles, shulkers, almacenes de Furniture y contenedores de otros plugins | Hecho: banco `muebles`, `shulker` y `cajon` |
+| Lo de lejos se ve y se saca sin ir, y su chunk se suelta | Hecho: banco `lejos`, `cortado` y `apagado` |
+| Nadie ve ni saca lo que no es suyo | Hecho: banco `amigo` y `gp` |
+| Ni una caída pierde o duplica más que lo del último segundo | Hecho: banco `cortes5d` |
+| Actualizar no cambia nada | Hecho: desde la 1.0.0 en 26.3 y desde la 5C |
+| 512 cofres dobles llenos: menos de 5 ms en un tick con el menú abierto y de 0,1 ms con él cerrado | Hecho: 5,0 y 0,05. La primera apertura tras arrancar, dos ticks de 25-35 ms |
+| Modelo y dos menús dibujados | Hecho; vistos en el cliente 26.3 |
+
+## Fase 5C · Enlaces y señales — probada en el banco
+
+Plan `docs/superpowers/plans/2026-12-26-utilities-fase5c-enlaces.md` (spec `2026-12-26-utilities-fase5c-enlaces-design.md`, aprobada por Sack).
+A la venta y desplegada el 2026-12-27. Detalle en `QA.md`, «Fase 5C».
+
+| Criterio | Estado |
+|---|---|
+| Una mina del Nether surte una fábrica del mundo principal | Hecho: banco `mina` |
+| Con un lado sin cargar se para, lo dice y sigue solo | Hecho: banco `parar` |
+| Ni una caída pierde o duplica nada entre los dos mundos, energía incluida | Hecho: banco `cortes5c`, 25 exactos, y 5 más con la fábrica |
+| Nadie ve las coordenadas de otro | Hecho: banco `amigo` |
+| Actualizar no cambia nada | Hecho: desde la 1.0.0 en 26.3 y desde la 5B |
+| 100 enlaces y 1 000 cables de señales suben los ticks menos de 2 ms | Hecho, justo: +1,98 ms |
+| Quietos, menos de 0,1 ms nuestros | No: 0,15 ms con los 1 000 cables apagados |
+| Modelos y cuatro menús dibujados | Hecho |
+
+## Fase 5B · Conductos de fluidos y experiencia — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5b-fluidos.md` (spec `2026-12-26-utilities-fase5b-fluidos-design.md`, aprobada por Sack).
-Sin publicar ni desplegar: Transport sale a la venta con la 5C, que es lo siguiente. Detalle en `QA.md`, «Fase 5B».
+A la venta y desplegada el 2026-12-27. Detalle en `QA.md`, «Fase 5B».
 
 | Criterio | Estado |
 |---|---|
@@ -20,7 +52,9 @@ Sin publicar ni desplegar: Transport sale a la venta con la 5C, que es lo siguie
 ## Fase 5A · Tuberías de objetos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5a-objetos.md` (spec `2026-12-25-utilities-fase5-transporte-design.md`, aprobada por Sack).
-Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, sin publicar ni desplegar: Transport sale a la venta con la 5B y la 5C. Detalle en `QA.md`, «Fase 5A».
+Base 1.1.1 a la venta desde el 2026-12-27 (buscar sin salir del indexador; sección `indexer` del config al actualizar) y en el servidor de Sack desde ese día.
+
+Base 1.1.0 y RPGRoll-Utilities-Transport 1.0.0, a la venta y desplegadas el 2026-12-27. Detalle en `QA.md`, «Fase 5A».
 
 | Criterio | Estado |
 |---|---|

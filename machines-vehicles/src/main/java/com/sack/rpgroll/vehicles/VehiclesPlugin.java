@@ -68,7 +68,7 @@ public final class VehiclesPlugin extends JavaPlugin {
         Plugin base = getServer().getPluginManager().getPlugin(BASE);
         api = getServer().getServicesManager().load(UtilitiesApi.class);
         if (api == null || base == null || !enough(base.getPluginMeta().getVersion())) {
-            getLogger().severe(getName() + " necesita " + BASE + " 1.1.0 o posterior activo; se desactiva.");
+            getLogger().severe(getName() + " necesita " + BASE + " 1.2.0 o posterior activo; se desactiva.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -175,12 +175,12 @@ public final class VehiclesPlugin extends JavaPlugin {
                         "capacity", PanelMenu.buckets(v.tank())) + " " + (v.made == null ? "" : lang.raw("tank.hud", "fluid", api.fluidName(v.made, lang.locale), "stored", PanelMenu.buckets(v.madeMb), "capacity", PanelMenu.buckets(v.tank())) + " ")) + lang.raw("status." + v.status) + (v.heat < 50 ? "" : lang.raw("drive.heat", "heat", Math.round(v.heat)))));
     }
 
-    /** 1.1 o más: la que deja guardar a las expansiones junto con los dispositivos. */
+    /** 1.2 o más: la que deja guardar a las expansiones junto con los dispositivos. */
     static boolean enough(String version) {
         String[] n = version.split("[.-]");
         try {
             int major = Integer.parseInt(n[0]);
-            return major > 1 || major == 1 && n.length > 1 && Integer.parseInt(n[1]) >= 1;
+            return major > 1 || major == 1 && n.length > 1 && Integer.parseInt(n[1]) >= 2;
         } catch (NumberFormatException e) {
             return false;
         }

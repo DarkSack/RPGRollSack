@@ -96,11 +96,13 @@ class ChestRepositoryTest {
 
     @Test void withoutItsFirstBatchTheHistoryIsNotComplete() {
         devices.saveBatch(List.of(), List.of(row(1, Map.of("iron", -16)), row(2, Map.of("iron", -4)))).join();
-        chests.forget(chest, 1).join();
+        chests.forget(chest, 1, 1_000).join();                 // recientes: puede que el disco no las tenga
+        assertEquals(2, chests.load(here, Set.of()).join().get(chest).rows().size());
+        chests.forget(chest, 1, Long.MAX_VALUE).join();
         History h = chests.load(here, Set.of()).join().get(chest);
         assertFalse(h.complete());
         assertEquals(List.of(row(2, Map.of("iron", -4))), h.rows());
-        chests.forget(chest, 2).join();
+        chests.forget(chest, 2, Long.MAX_VALUE).join();
         assertEquals(Map.of(), chests.load(here, Set.of(chest)).join()); // sin historia no hay nada que recordar
     }
 

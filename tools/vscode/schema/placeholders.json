@@ -1,0 +1,298 @@
+[
+ [
+  "%rpgroll_level%",
+  "Nivel actual."
+ ],
+ [
+  "%rpgroll_xp%",
+  "Experiencia actual / requerida para el próximo nivel."
+ ],
+ [
+  "%rpgroll_xp_next%",
+  "Experiencia actual / requerida para el próximo nivel."
+ ],
+ [
+  "%rpgroll_xp_percent%",
+  "Progreso hacia el próximo nivel, en %."
+ ],
+ [
+  "%rpgroll_race%",
+  "Raza/clase actual, o - si no tiene."
+ ],
+ [
+  "%rpgroll_class%",
+  "Raza/clase actual, o - si no tiene."
+ ],
+ [
+  "%rpgroll_health%",
+  "Salud del pool propio de RPGRoll (no los corazones vanilla)."
+ ],
+ [
+  "%rpgroll_health_max%",
+  "Salud del pool propio de RPGRoll (no los corazones vanilla)."
+ ],
+ [
+  "%rpgroll_mana%",
+  "Maná actual/máximo."
+ ],
+ [
+  "%rpgroll_mana_max%",
+  "Maná actual/máximo."
+ ],
+ [
+  "%rpgroll_armor%",
+  "Stats de combate derivados."
+ ],
+ [
+  "%rpgroll_evasion%",
+  "Stats de combate derivados."
+ ],
+ [
+  "%rpgroll_critical_chance%",
+  "Stats de combate derivados."
+ ],
+ [
+  "%rpgroll_strength%",
+  "Los 6 atributos D&D."
+ ],
+ [
+  "%rpgroll_charisma%",
+  "Los 6 atributos D&D."
+ ],
+ [
+  "%rpgroll_stat_points%",
+  "Puntos de atributo sin gastar."
+ ],
+ [
+  "%rpgroll_job_<id>_level%",
+  "Nivel en ese trabajo (0 si no lo tiene)."
+ ],
+ [
+  "%rpgroll_has_skill_<id>%",
+  "si/no."
+ ],
+ [
+  "%rpgroll_has_trait_<id>%",
+  "si/no."
+ ],
+ [
+  "%rpgrollitems_stat_<nombre>%",
+  "Total de ese stat sumando armadura + mano principal/secundaria + gemas."
+ ],
+ [
+  "%rpgrollitems_helditem_name%",
+  "Nombre del ítem en mano, o - si no es un ítem de RPGRoll."
+ ],
+ [
+  "%rpgrollitems_helditem_rarity%",
+  "Id de rareza del ítem en mano."
+ ],
+ [
+  "%rpgrollitems_helditem_upgrade_level%",
+  "Nivel de mejora actual."
+ ],
+ [
+  "%rpgrollitems_helditem_durability%",
+  "Durabilidad propia (no la barra vanilla)."
+ ],
+ [
+  "%rpgrollenchantments_helditem_count%",
+  "Cantidad de encantamientos custom en el ítem."
+ ],
+ [
+  "%rpgrollenchantments_helditem_<id>_level%",
+  "Nivel de ese encantamiento en el ítem (0 si no lo tiene)."
+ ],
+ [
+  "%rpgrollenchantments_helditem_has_<id>%",
+  "si/no."
+ ],
+ [
+  "%rpgrollquests_active_count%",
+  "Cantidad de misiones activas."
+ ],
+ [
+  "%rpgrollquests_completed_count%",
+  "Cantidad de misiones completadas en total."
+ ],
+ [
+  "%rpgrollquests_is_active_<id>%",
+  "si/no."
+ ],
+ [
+  "%rpgrollquests_has_completed_<id>%",
+  "si/no."
+ ],
+ [
+  "%rpgrollquests_active_<id>_stage%",
+  "Id de la etapa actual de esa misión, o - si no está activa."
+ ],
+ [
+  "%rpgrollascension_evolution%",
+  "Id actual, o - si no eligió ninguna."
+ ],
+ [
+  "%rpgrollascension_prestige%",
+  "Rangos de prestigio/legado alcanzados."
+ ],
+ [
+  "%rpgrollascension_exp_bonus%",
+  "% de bono de experiencia total (prestigio + legado)."
+ ],
+ [
+  "%rpgrollascension_talent_points%",
+  "Puntos de talento sin gastar."
+ ],
+ [
+  "%rpgrollascension_affinity_<id>_level%",
+  "Nivel de esa afinidad (0-100)."
+ ],
+ [
+  "%rpgrollascension_reputation_%",
+  "Reputación acumulada con esa facción."
+ ],
+ [
+  "%rpgrollascension_title%",
+  "Título activo, o -."
+ ],
+ [
+  "%rpgrollmobs_active_count%",
+  "Mobs RPGRoll vivos ahora mismo, en todos los mundos."
+ ],
+ [
+  "%rpgrollmobs_active_count_%",
+  "Igual, filtrado por categoría (NORMAL, MINI_BOSS, etc.)."
+ ],
+ [
+  "%rpgrollmobs_definitions_count%",
+  "Cantidad de definiciones de mob cargadas."
+ ],
+ [
+  "%rpgrollmobs_nearest_name%",
+  "Nombre del mob RPGRoll más cercano al jugador."
+ ],
+ [
+  "%rpgrollmobs_nearest_health%",
+  "Su vida actual/máxima."
+ ],
+ [
+  "%rpgrollmobs_nearest_distance%",
+  "Distancia en bloques."
+ ],
+ [
+  "%rpgrollchat_channels_count%",
+  "Cantidad de canales definidos (único placeholder que no necesita un jugador)."
+ ],
+ [
+  "%rpgrollchat_active_channel%",
+  "Nombre del canal activo del jugador, o -."
+ ],
+ [
+  "%rpgrollchat_speaking_language%",
+  "Idioma en el que está hablando actualmente."
+ ],
+ [
+  "%rpgrollchat_known_languages_count%",
+  "Cantidad de idiomas que conoce."
+ ],
+ [
+  "%rpgrollchat_ignored_players_count%",
+  "Cantidad de jugadores que tiene ignorados."
+ ],
+ [
+  "%rpgrollguilds_guilds_count%",
+  "Cantidad total de guilds (único que no necesita jugador)."
+ ],
+ [
+  "%rpgrollguilds_in_team%",
+  "si/no."
+ ],
+ [
+  "%rpgrollguilds_team_name%",
+  "Datos de tu equipo actual, o -/0."
+ ],
+ [
+  "%rpgrollguilds_team_rank%",
+  "Nombre de tu rol en el equipo o en el gremio, en el idioma del servidor (o -)."
+ ],
+ [
+  "%rpgrollguilds_guild_balance%",
+  "Tesorería compartida de tu gremio, en la moneda de Vault."
+ ],
+ [
+  "%rpgrollguilds_guild_name%",
+  "Datos de tu guild actual, o -/0."
+ ],
+ [
+  "%rpgrollguilds_guild_name_colored%",
+  "Nombre de tu gremio con los colores de /guild color (o el color del gremio); el animado los mueve una letra cada 0,5 s. Para la TAB."
+ ],
+ [
+  "%rpgrolldungeons_active_count%",
+  "Instancias activas / mazmorras definidas (globales al servidor)."
+ ],
+ [
+  "%rpgrolldungeons_occupied_<id>%",
+  "si/no — si esa mazmorra tiene una instancia corriendo ahora."
+ ],
+ [
+  "%rpgrolldungeons_in_dungeon%",
+  "si/no para el jugador."
+ ],
+ [
+  "%rpgrolldungeons_current_dungeon%",
+  "Mazmorra y número de sala actual del jugador, o -."
+ ],
+ [
+  "%rpgrolldungeons_cooldown_<id>%",
+  "Segundos restantes de cooldown para esa mazmorra."
+ ],
+ [
+  "%rpgeconomy_balance%",
+  "Saldo del jugador en la moneda por defecto."
+ ],
+ [
+  "%rpgeconomy_balance_<moneda>%",
+  "Saldo en una moneda específica."
+ ],
+ [
+  "%rpgeconomy_bank%",
+  "Suma de todas sus cuentas bancarias (moneda por defecto)."
+ ],
+ [
+  "%rpgeconomy_currency%",
+  "Nombre de la moneda por defecto."
+ ],
+ [
+  "%rpgeconomy_inflation%",
+  "% de inflación de la moneda por defecto."
+ ],
+ [
+  "%rpgeconomy_market_price_<producto>%",
+  "Precio actual de mercado."
+ ],
+ [
+  "%rpgeconomy_tax_rate_<tipo>%",
+  "% total configurado para ese tipo de impuesto."
+ ],
+ [
+  "%rpgrolleffects_count%",
+  "Cuántos efectos visibles tiene el jugador."
+ ],
+ [
+  "%rpgrolleffects_active%",
+  "Nombres de sus efectos visibles, separados por comas (vacío si no tiene)."
+ ],
+ [
+  "%rpgrolleffects_has_<id>%",
+  "true/false: si tiene ese efecto."
+ ],
+ [
+  "%rpgrolleffects_time_<id>%",
+  "Segundos que le quedan a ese efecto (0 si no lo tiene; -1 si es permanente)."
+ ],
+ [
+  "%rpgrolleffects_stacks_<id>%",
+  "Cargas de ese efecto (0 si no lo tiene)."
+ ]
+]

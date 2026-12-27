@@ -5,7 +5,9 @@ import com.sack.rpgroll.utilities.chest.ChestListener;
 import com.sack.rpgroll.utilities.chest.ChestRepository;
 import com.sack.rpgroll.utilities.chest.ChestStore;
 import com.sack.rpgroll.utilities.device.Absorbed;
+import com.sack.rpgroll.utilities.gui.CrossingMenu;
 import com.sack.rpgroll.utilities.gui.DetectorMenu;
+import com.sack.rpgroll.utilities.gui.ReceiverMenu;
 import com.sack.rpgroll.utilities.recipe.Brewing;
 import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.utilities.machine.SorterType;
@@ -67,14 +69,35 @@ import com.sack.rpgroll.utilities.pipe.ChestPermit;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FlowMeter;
+import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.pipe.ChestArms;
+import com.sack.rpgroll.utilities.pipe.Crossing;
+import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.ConduitType;
 import com.sack.rpgroll.utilities.pipe.FluidRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeFx;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
 import com.sack.rpgroll.utilities.pipe.PipeType;
+import com.sack.rpgroll.utilities.pipe.LinkType;
+import com.sack.rpgroll.utilities.pipe.Links;
+import com.sack.rpgroll.utilities.index.ChunkLoads;
+import com.sack.rpgroll.utilities.index.FarChests;
+import com.sack.rpgroll.utilities.index.FarFetch;
+import com.sack.rpgroll.utilities.index.FarRepository;
+import com.sack.rpgroll.utilities.index.GameNames;
+import com.sack.rpgroll.utilities.index.IndexerListener;
+import com.sack.rpgroll.utilities.index.Session;
+import com.sack.rpgroll.utilities.index.Stock;
+import com.sack.rpgroll.utilities.index.Withdraw;
+import com.sack.rpgroll.utilities.gui.IndexerMenu;
+import com.sack.rpgroll.utilities.gui.IndexerMenus;
+import com.sack.rpgroll.utilities.pipe.IndexerType;
+import com.sack.rpgroll.utilities.pipe.NetChests;
 import com.sack.rpgroll.utilities.pipe.Pipes;
+import com.sack.rpgroll.utilities.pipe.SignalType;
+import com.sack.rpgroll.utilities.pipe.Signals;
 import com.sack.rpgroll.utilities.pipe.SwitchType;
 import com.sack.rpgroll.utilities.pipe.ValveType;
 import com.sack.rpgroll.utilities.pipe.Valves;
@@ -139,6 +162,7 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
+import com.sack.rpgroll.utilities.gui.SearchDialog;
 import com.sack.rpgroll.utilities.gui.TableMenu;
 import com.sack.rpgroll.utilities.gui.ValveMenu;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
@@ -222,6 +246,16 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Añade un ítem de una expansión a las recetas, a /rpgu give y a /dar. */
     private java.util.function.BiConsumer<String, Supplier<ItemStack>> newItem;
     private boolean pipeFx;
+    /** Lo que leen por tick entre todos los menús de indexador abiertos. */
+    private static final long INDEXER_NANOS = 2_000_000;
+    private int indexerMax;
+    private NetChests netChests;
+    /** Null si no se pudo leer qué cofres ve cada indexador: hasta reiniciar, solo se ven los cargados. */
+    private FarChests farChests;
+    private FarFetch farFetch;
+    /** Si ya aparecieron los dispositivos de un chunk. */
+    private java.util.function.Predicate<com.sack.rpgroll.utilities.device.ChunkKey> activeChunks;
+    private GameNames gameNames;
     private DeviceGuardListener guard;
     private DeviceListener deviceListener;
     private DeviceService devices;
@@ -238,7 +272,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         for (Carry c : Carry.values()) if (c != Carry.ENERGY) out.put(c, new DeviceGrid(d -> Pipes.part(d, c, () -> fluidsConfig), Pipes::closed, Pipes::apart));
         return out;
     }
+    /** La del cable de señales; aparte de las demás porque no lleva nada. */
+    private final DeviceGrid wires = new DeviceGrid(Signals::part);
+    /** Todas las que siguen a los dispositivos. */
+    private final List<DeviceGrid> networks = java.util.stream.Stream.concat(grids.values().stream(), java.util.stream.Stream.of(wires)).toList();
+    private final Signals signals = new Signals(wires, BukkitFrontWorld::vanilla);
     private Ghost ghost;
+    private java.util.function.BiConsumer<Player, Device> openDevice;
+    private Links.Rules linkRules;
     private ItemEnergyRepository itemEnergy;
     private CompressionRecipes compression;
     /** Los fluidos de la última lectura buena de fluids.yml; las máquinas y las recetas lo leen cada vez. */
@@ -338,18 +379,24 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         this.devices = devices;
         energy = new EnergyService(energyConfig);
         energy.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version);
-        grids.values().forEach(g -> g.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version));
+        networks.forEach(g -> g.access((who, owner, access) -> DeviceListener.canAccess(who, owner, access, trust, true), trust::version));
         devices.lifecycle(d -> {
             energy.onActivate(d);
-            grids.values().forEach(g -> g.activate(d));
+            networks.forEach(g -> g.activate(d));
+            if (farChests != null && d.type instanceof IndexerType) farChests.arrived(d);
         }, d -> {
             energy.onDeactivate(d);
-            grids.values().forEach(g -> g.deactivate(d));
+            networks.forEach(g -> g.deactivate(d));
+            if (farChests != null && d.type instanceof IndexerType) farChests.left(d);
         });
-        CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig);
+        CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig, BukkitChestWorld::isChest);
+        ChestArms chestArms = new ChestArms(index, arms::refresh, () -> {
+            if (netChests != null) netChests.forget(); // las redes se montan después
+        }, BukkitChestWorld::isChest);
         energy.onChange(arms::refresh); // también al cargar el chunk: es una activación
-        grids.values().forEach(g -> g.onChange(arms::refresh));
-        scheduler.addSystemTask("pipes", 10, now -> grids.values().forEach(DeviceGrid::recheck));
+        networks.forEach(g -> g.onChange(arms::refresh));
+        scheduler.addSystemTask("pipes", 10, now -> networks.forEach(DeviceGrid::recheck));
+        scheduler.addSystemTask("signals", 1, now -> signals.tick());
         PortableBattery battery = new PortableBattery(lang, energyConfig.tier(1).capacity());
         itemEnergy = new ItemEnergyRepository(database, main);
         itemEnergy.registerType(PortableBattery.ID, battery.capacity());
@@ -361,6 +408,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             }
         });
         var prompts = new ChatPromptManager(this, lang);
+        gameNames = new GameNames(getLogger()::warning);
+        gameNames.load(getDataFolder().toPath().resolve("names"), Bukkit.getMinecraftVersion(), getConfig().getBoolean("indexer.download-names", true));
         getServer().getPluginManager().registerEvents(prompts, this);
         // La única sección del núcleo en la fase 1: administrar dispositivos, solo para admins.
         registry.registerSection(this, new MenuSection("admin", 900,
@@ -398,13 +447,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             getLogger().log(Level.WARNING, "No se pudo limpiar u_absorbed; se reintenta en diez minutos.", ex);
             return null;
         }));
-        chests(devices, audit);
+        chests(devices, audit, chestArms);
         devices.registerJournalHandlers(journal);
         BiPredicate<Player, Device> canUse = (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use");
         BiPredicate<Device, Device> mutual = (a, b) -> DeviceListener.canAccess(a.owner, b.owner, b.access, trust, true)
                 && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true);
         MachineMenu.Blueprint blueprint = multiblocks(devices, displays, mutual);
-        BukkitFrontWorld front = new BukkitFrontWorld();
+        BukkitFrontWorld front = new BukkitFrontWorld(signals::on);
         PipeFx fx = new PipeFx(() -> pipeFx && scheduler.level() == DegradeLevel.NORMAL, front::now);
         PipeStats pipeStats = new PipeStats(front::now);
         PipeRoutes[] routing = new PipeRoutes[1]; // los extremos envían por ella y ella les entrega
@@ -415,17 +464,40 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     fx.moved(end, out);
                 });
         Valves valves = new Valves(front, front::now);
-        PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT);
+        linkRules = linkRules();
+        Links links = new Links(index, () -> linkRules, mutual);
+        Crossings crossings = new Crossings(front, front::now, () -> recipeItems, Stacks.BUKKIT, links, grids.get(Carry.ITEM)::crossings, energy::loops);
+        energy.crossings(links::receivers, d -> crossings.lets(d, Carry.ENERGY), (from, to, n) -> crossings.passed(from, to, Carry.ENERGY, n));
+        energy.onMoved(d -> devices.moved(d, d));
+        PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
+        netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, () -> indexerMax, front::now);
+        farChests();
+        IndexerMenus indexerMenus = new IndexerMenus();
+        Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, devices::flushMoves);
+        if (farChests != null) {
+            farFetch = new FarFetch(ChunkLoads.bukkit(this), withdraw, farChests, netChests, chests, activeChunks,
+                    (p, d) -> IndexerMenu.usable(p, d, index, canUse), System::currentTimeMillis);
+            scheduler.addSystemTask("indexer-far", 5, now -> farFetch.tick());
+        }
+        IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p, d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
+                s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime, farChests),
+                withdraw, farFetch, Stacks.BUKKIT,
+                (p, d, current, then) -> SearchDialog.show(p, lang, items.create(d.type, 1), current, main, then), indexerMenus);
+        scheduler.addSystemTask("indexer", 1, elapsed -> {
+            indexerMenus.tick(elapsed, INDEXER_NANOS);
+            if (farChests != null) farChests.turn();
+        });
+        scheduler.addSystemTask("indexer-players", 20, now -> withdraw.second());
         List<FluidRoutes> liquids = List.of(
-                new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves),
-                new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves));
+                new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),
+                new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves, crossings));
         pusher = new ItemPusher(index, mutual, devices::moved,
                 new FluidPusher(() -> fluidsConfig, tier -> energyConfig.tier(tier).fluidTransfer(), liquids), routes::send);
         loadFluids();
         machineTypes = (spec, look) -> new MachineType(spec, energyConfig, () -> recipeLoader.machines(), () -> recipeItems,
                 pusher::push, look, () -> fluidsConfig, java.util.random.RandomGenerator::getDefault);
         getServer().getPluginManager().registerEvents(front, this);
-        BukkitZoneWorld zone = new BukkitZoneWorld();
+        BukkitZoneWorld zone = new BukkitZoneWorld(signals::on);
         blockTypes = (d, look) -> switch (d.type()) {
             case "miner" -> new ItemMachineType(d, energyConfig, new MinerWork(d, front, p -> index.at(p).isPresent()),
                     () -> recipeItems, pusher::push, look);
@@ -456,6 +528,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "extractor", "inserter", "transfer_node" -> new EndType(d, look, ends::tick,
                     s -> Upgrades.FILTER.equals(recipeItems.keyOf(s)));
             case "valve" -> new ValveType(d, look, valves);
+            case "link" -> new LinkType(d, energyConfig, look, crossings::works);
+            case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
+            case "signal" -> new SignalType(d, look);
+            case "indexer" -> new IndexerType(d, look);
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
                 grids.get(Carry.ITEM).activate(x);
@@ -466,27 +542,34 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         };
         fluidIcons = new FluidIcons(lang, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, this::locale, new Emptying(front::now,
                 (who, d, what) -> audit.record(who.getName(), "device.tank.emptied", d.id.toString(), what)));
+        CrossingMenu.Tools crossingTools = new CrossingMenu.Tools(crossings, links, () -> recipeItems, Stacks.BUKKIT,
+                d -> grids.values().forEach(g -> g.refresh(d)), d -> rows.byOwner(d.owner, receiverTypes((LinkType) d.type), Links.of(d)),
+                registry::get, (p, d) -> openDevice.accept(p, d));
         // recipeLoader y recipeItems se leen al abrir el menú: se crean más abajo, con los materiales.
+        openDevice = (p, d) -> {
+            if (d.type instanceof SwitchType t) { // sin menú: el clic es la palanca
+                t.toggle(d);
+                p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_LEVER_CLICK, 0.6f, SwitchType.open(d) ? 1.2f : 0.8f);
+                p.sendActionBar(lang.component(SwitchType.open(d) ? "device.switch.open" : "device.switch.closed"));
+                return;
+            }
+            (switch (d.type) {
+            case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
+                    recipeItems, Stacks.BUKKIT, prompts, s -> gameNames.text(s, p.locale()), "");
+            case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
+            case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
+                    new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
+            case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
+            case LinkType t when t.receives(d) -> new ReceiverMenu(p, d, lang, index, trust, main, canUse, crossingTools);
+            case Crossing t -> new CrossingMenu(p, d, lang, index, trust, main, canUse, crossingTools);
+            case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
+            case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
+            case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
+            default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
+            }).open();
+        };
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
-                (p, d) -> {
-                    if (d.type instanceof SwitchType t) { // sin menú: el clic es la palanca
-                        t.toggle(d);
-                        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_LEVER_CLICK, 0.6f, SwitchType.open(d) ? 1.2f : 0.8f);
-                        p.sendActionBar(lang.component(SwitchType.open(d) ? "device.switch.open" : "device.switch.closed"));
-                        return;
-                    }
-                    (switch (d.type) {
-                    case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
-                            recipeItems, Stacks.BUKKIT, prompts, "");
-                    case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
-                    case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
-                            new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
-                    case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
-                    case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
-                    case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
-                    default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
-                    }).open();
-                },
+                openDevice,
                 Bukkit.getPluginManager()::callEvent);
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
@@ -499,10 +582,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var meter = new com.sack.rpgroll.utilities.energy.EnergyMeter(lang, energy, index);
         admin.extraItem(com.sack.rpgroll.utilities.energy.EnergyMeter.ID, meter::create);
         getServer().getPluginManager().registerEvents(meter, this);
+        Function<Device, FarChests.Seen> seen = d -> farChests != null ? farChests.seen(d) : new FarChests.Seen(netChests.of(d).size(), 0);
         FlowMeter flow = new FlowMeter(lang, grids.values(), index, (p, d) -> new NetMenu(p, d, lang, new NetMenu.Tools(
-                grids.get(Carry.ITEM), ends, pipeStats, liquids, valves, this::stationIcon, fluidIcons)).open());
+                grids.get(Carry.ITEM), ends, pipeStats, liquids, valves, this::stationIcon, fluidIcons, grids.values(), crossings, seen)).open(), signals);
         admin.extraItem(FlowMeter.ID, flow::create);
-        admin.pipes(grids.get(Carry.ITEM), pipeStats, liquids);
+        admin.pipes(grids.get(Carry.ITEM), pipeStats, liquids, grids.values(), crossings, seen);
         getServer().getPluginManager().registerEvents(flow, this);
         MaterialsConfig materialsConfig = MaterialsConfig.load(
                 YamlConfiguration.loadConfiguration(new File(getDataFolder(), "materials.yml")), Material::isBlock,
@@ -582,10 +666,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
             @Override public void formed(Device c, java.util.Set<BlockPos> pieces, boolean now) {
                 energy.extent(c, pieces);
-                grids.values().forEach(g -> g.extent(c, pieces));
+                networks.forEach(g -> g.extent(c, pieces));
                 if (inPlay(c)) {
                     energy.onActivate(c);
-                    grids.values().forEach(g -> g.activate(c));
+                    networks.forEach(g -> g.activate(c));
                 }
                 World w = now ? Bukkit.getWorld(c.pos.world()) : null;
                 if (w == null) return;
@@ -598,7 +682,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             @Override public void waiting(Device c) {
                 energy.onDeactivate(c);
                 energy.extent(c, java.util.Set.of());
-                grids.values().forEach(g -> {
+                networks.forEach(g -> {
                     g.deactivate(c);
                     g.extent(c, java.util.Set.of());
                 });
@@ -610,6 +694,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         });
         ghost[0] = new Ghost(all::missing, all::piece, d -> index.byId(d.id).orElse(null) == d, new BukkitGhost(this, this::stationIcon));
         this.ghost = ghost[0];
+        activeChunks = all::active;
         devices.presence(all);
         scheduler.addSystemTask("multiblocks", 100, now -> all.sweep());
         scheduler.addSystemTask("multiblock-ghost", 20, now -> ghost[0].tick());
@@ -705,18 +790,82 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private static final String FX_NOTE = "Un destello donde un extractor o un insertador mueve algo; se apaga solo si el servidor va justo.";
 
-    /** Pone en un config.yml de antes de la 1.1.0 los destellos y los límites de extractores, insertadores y nodos; si ya estaba todo, falso. */
+    /** Pone en un config.yml de antes de la 1.1.0 los destellos, los límites de Transport, los enlaces y el indexador; si ya estaba todo, falso. */
     static boolean addTransportLimits(org.bukkit.configuration.file.FileConfiguration c) {
-        boolean fx = !c.contains("effects.pipes", true);
-        if (fx) {
+        boolean added = false;
+        if (!c.contains("effects.pipes", true)) {
             c.set("effects.pipes", true);
             c.setComments("effects.pipes", java.util.List.of(FX_NOTE));
+            added = true;
         }
-        if (c.contains("limits.transport-per-player", true) || c.contains("limits.transport-per-chunk", true)) return fx;
-        c.set("limits.transport-per-player", TRANSPORT_PLAYER);
-        c.set("limits.transport-per-chunk", TRANSPORT_CHUNK);
-        c.setComments("limits.transport-per-player", java.util.List.of("Extractores, insertadores y nodos de transferencia; las tuberías cuentan como cables."));
-        return true;
+        if (!c.contains("limits.transport-per-player", true) && !c.contains("limits.transport-per-chunk", true)) {
+            c.set("limits.transport-per-player", TRANSPORT_PLAYER);
+            c.set("limits.transport-per-chunk", TRANSPORT_CHUNK);
+            c.setComments("limits.transport-per-player", java.util.List.of("Extractores, insertadores, nodos, enlaces y puentes; las tuberías cuentan como cables."));
+            added = true;
+        }
+        if (!c.contains("links.wireless-range", true)) {
+            c.set("links.wireless-range", WIRELESS_RANGE);
+            c.setComments("links.wireless-range", java.util.List.of("Bloques que alcanza un transmisor inalámbrico, en el mismo mundo; -1 = sin límite."));
+            added = true;
+        }
+        if (!c.contains("links.dimensional-worlds", true)) {
+            c.set("links.dimensional-worlds", "auto");
+            c.setComments("links.dimensional-worlds", java.util.List.of("Mundos entre los que pasa un conector dimensional. auto = el principal, su Nether y su End.",
+                    "Con otros, una lista: [world, world_nether, minas]. Ojo con los que lleven inventario aparte."));
+            added = true;
+        }
+        if (!c.contains("indexer.max-chests", true)) {
+            c.set("indexer.max-chests", INDEXER_CHESTS);
+            c.setComments("indexer.max-chests", java.util.List.of("Cuántos cofres ve cada indexador; pasado el máximo, los más cercanos."));
+            added = true;
+        }
+        if (!c.contains("indexer.download-names", true)) {
+            c.set("indexer.download-names", true);
+            c.setComments("indexer.download-names", java.util.List.of(
+                    "Baja de Mojang, una sola vez, los nombres del juego en español y portugués para buscar en ellos. No envía nada.",
+                    "false = se busca por el nombre en inglés y por el id."));
+            added = true;
+        }
+        return added;
+    }
+
+    private static final long WIRELESS_RANGE = 512;
+    private static final int INDEXER_CHESTS = 512;
+
+    /** Los tipos que pueden recibir de ese. */
+    private java.util.Set<String> receiverTypes(LinkType from) {
+        return registry.ids().stream().filter(id -> registry.get(id).orElseThrow() instanceof LinkType l && l.role() != LinkType.Role.SEND
+                && l.dimensional() == from.dimensional()).collect(java.util.stream.Collectors.toSet());
+    }
+
+    private Links.Rules linkRules() {
+        return linkRules(getConfig(), key -> {
+            org.bukkit.World w = Bukkit.getWorld(org.bukkit.NamespacedKey.minecraft(key));
+            return w == null ? null : w.getName();
+        }, getLogger()::warning);
+    }
+
+    /** @param world el nombre del mundo con esa clave de Minecraft, o null si no está */
+    static Links.Rules linkRules(org.bukkit.configuration.ConfigurationSection c, java.util.function.Function<String, String> world,
+                                 java.util.function.Consumer<String> warn) {
+        Object range = c.get("links.wireless-range", WIRELESS_RANGE);
+        if (!(range instanceof Integer || range instanceof Long) || ((Number) range).longValue() < -1) {
+            warn.accept("config.yml: 'links.wireless-range: " + range + "' no es válido; se usa " + WIRELESS_RANGE + ".");
+            range = WIRELESS_RANGE;
+        }
+        java.util.Set<String> worlds = new HashSet<>();
+        Object raw = c.get("links.dimensional-worlds", "auto");
+        if (raw instanceof List<?> list) {
+            list.forEach(w -> worlds.add(String.valueOf(w)));
+        } else {
+            if (!"auto".equals(raw)) warn.accept("config.yml: 'links.dimensional-worlds: " + raw + "' no es válido (auto o una lista); se usa auto.");
+            for (String key : List.of("overworld", "the_nether", "the_end")) {
+                String name = world.apply(key);
+                if (name != null) worlds.add(name);
+            }
+        }
+        return new Links.Rules(((Number) range).longValue(), java.util.Set.copyOf(worlds));
     }
 
     private ExplosionPolicy explosionPolicy() {
@@ -758,6 +907,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 thresholds(perf));
         guard.policy(explosionPolicy());
         deviceListener.rules(placementRules());
+        linkRules = linkRules();
         EnergyConfig energyConfig = energyConfig();
         energy.reconfigure(energyConfig);
         scheduler.addSystemTask("energy", energyConfig.intervalTicks(), energy::cycle); // mismo nombre: la reemplaza
@@ -837,10 +987,17 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
+    /** El id de un ítem de RPGRoll, o el material del juego. */
+    private String itemKey(ItemStack s) {
+        String key = recipeItems.keyOf(s);
+        return key == null ? s.getType().name() : key;
+    }
+
     /** Lo mismo desde {@code /rpgu recipes} y desde el menú: RPGRoll-Recipes si puede, y si no, el visor básico. */
     private void openRecipes(Player p, String text, ChatPromptManager prompts) {
         if (!openInRecipes(p, text)) {
-            new RecipeViewerMenu(p, lang, () -> recipeLoader.current(), recipeItems, this::stationIcon, fluidIcons::notes, prompts, text).open();
+            new RecipeViewerMenu(p, lang, () -> recipeLoader.current(), recipeItems, this::stationIcon, fluidIcons::notes, prompts,
+                    s -> gameNames.text(s, p.locale()), text).open();
         }
     }
 
@@ -974,6 +1131,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Lee {@code menus.pack} y lo registra, y si hay destellos; también para el recargo de la config. */
     public void registerMenuSkin() {
         pipeFx = getConfig().getBoolean("effects.pipes", true);
+        indexerMax = Math.clamp(getConfig().getInt("indexer.max-chests", INDEXER_CHESTS), 1, 4_096);
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
                 MenuSkin.of(getConfig().getString("menus.pack", ""), JAR_MENUS, embeddedPack));
     }
@@ -1142,6 +1300,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         step("planos", () -> {
             if (ghost != null) ghost.clear();
         });
+        step("cofres lejanos", () -> {
+            if (farFetch != null) farFetch.stop();
+            if (farChests != null) farChests.stop();
+        });
         step("entregas en vuelo", () -> {
             if (main != null) {
                 main.drain();
@@ -1197,7 +1359,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     /** Los cofres del juego que usan las tuberías, con lo que una caída pudo dejar distinto. */
-    private void chests(DeviceService devices, AuditLog audit) {
+    private void chests(DeviceService devices, AuditLog audit, ChestArms arms) {
         ChestRepository repo = new ChestRepository(database);
         java.util.Set<com.sack.rpgroll.utilities.device.ChunkKey> known = null;
         try {
@@ -1207,12 +1369,30 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         }
         chests = new ChestStore(new BukkitChestWorld(), repo, Stacks.BUKKIT, main, devices::flushMoves, audit, System::currentTimeMillis, known);
         devices.chests(chests);
-        getServer().getPluginManager().registerEvents(new ChestListener(chests, lang), this);
+        getServer().getPluginManager().registerEvents(new ChestListener(chests, lang, arms), this);
+        if (BukkitChestWorld.CUSTOM_CHESTS) {
+            getServer().getPluginManager().registerEvents(new com.sack.rpgroll.utilities.chest.CustomChestListener(chests, arms), this);
+        }
         for (var w : Bukkit.getWorlds()) for (var c : w.getLoadedChunks()) chests.onChunk(ChestListener.key(c), false);
         long keep = Math.max(5, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))
                 .getLong("chest-history-minutes", 20)) * 60_000L;
         scheduler.addSystemTask("chests", 20, now -> chests.second());
-        scheduler.addSystemTask("chests-old", 12_000, now -> chests.clean(keep));
+        chests.keep(keep);
+        scheduler.addSystemTask("chests-old", 12_000, now -> chests.clean());
+    }
+
+    /** Lo que cada indexador recuerda de los cofres sin cargar. Antes de cargar el primer dispositivo. */
+    private void farChests() {
+        FarRepository repo = new FarRepository(database, Stacks.BUKKIT);
+        try {
+            farChests = new FarChests(repo, repo.links().join(), netChests, chests, Stacks.BUKKIT, ItemStack::asOne,
+                    k -> Bukkit.getWorld(k.world()) != null && Bukkit.getWorld(k.world()).isChunkLoaded(k.cx(), k.cz()), main, System::currentTimeMillis);
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "No se pudo leer u_index_link; los indexadores solo enseñan los cofres cargados hasta reiniciar.", e);
+            return;
+        }
+        chests.leaving(farChests::onUnload, farChests::onBoxUnload);
+        getServer().getPluginManager().registerEvents(new IndexerListener(farChests), this);
     }
 
     private void step(String what, Runnable r) {

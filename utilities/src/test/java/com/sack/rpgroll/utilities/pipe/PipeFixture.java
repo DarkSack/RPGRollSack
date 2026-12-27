@@ -41,7 +41,35 @@ final class PipeFixture {
     /** Como el encantador: solo experiencia. */
     static final DeviceType ENCHANTER = wet(18, Experience.FLUID::equals, new TankSpec(FluidRole.INPUT, 8_000));
 
+    static final LinkType SENDER = link("wireless_transmitter", 4, "send", "world");
+    static final LinkType RECEIVER = link("wireless_receiver", 4, "receive", "world");
+    static final LinkType PORTAL = link("dimensional_connector", 5, "both", "dimensional");
+    static final BridgeType BRIDGE = new BridgeType(TestBlocks.def("network_bridge", "{type: bridge, tier: 2}"), EnergyConfig.DEFAULTS,
+            () -> BlockLook.of("network_bridge"), d -> true);
+    static final SignalType SIGNAL = new SignalType(TestBlocks.def("signal_cable", "{type: signal, tier: 2}"), () -> BlockLook.of("signal_cable"));
+
+    static final IndexerType INDEXER = new IndexerType(TestBlocks.def("indexer", "{type: indexer, tier: 4}"), () -> BlockLook.of("indexer"));
+
+    static final com.sack.rpgroll.utilities.recipe.RecipeItems ITEMS = new com.sack.rpgroll.utilities.recipe.RecipeItems(id -> java.util.Optional.empty(),
+            s -> java.util.Optional.of(STACKS.kind(s)), s -> false, m -> STACKS.of(m.name(), 1), STACKS);
+
     private PipeFixture() {}
+
+    static Crossings crossings(com.sack.rpgroll.utilities.world.WorldAccess world, java.util.function.LongSupplier now) {
+        return crossings(world, now, new com.sack.rpgroll.utilities.device.ChunkIndex());
+    }
+
+    /** Con sus enlaces: 512 bloques y los mundos «w» y «w_nether». */
+    static Crossings crossings(com.sack.rpgroll.utilities.world.WorldAccess world, java.util.function.LongSupplier now,
+                               com.sack.rpgroll.utilities.device.ChunkIndex index) {
+        return new Crossings(world, now, () -> ITEMS, STACKS, new Links(index, () -> new Links.Rules(512, java.util.Set.of("w", "w_nether")),
+                (a, b) -> a.owner.equals(b.owner)), index::all, d -> false);
+    }
+
+    static LinkType link(String id, int tier, String role, String reach) {
+        return new LinkType(TestBlocks.def(id, "{type: link, tier: " + tier + ", role: " + role + ", reach: " + reach + "}"),
+                EnergyConfig.DEFAULTS, () -> BlockLook.of(id), d -> true);
+    }
 
     private static FluidDef fluid(String id) { return new FluidDef(id, Map.of(), 0, null, null); }
 

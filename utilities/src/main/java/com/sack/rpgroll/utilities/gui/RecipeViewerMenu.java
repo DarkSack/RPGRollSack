@@ -50,6 +50,7 @@ public final class RecipeViewerMenu extends InventoryGUI {
     private final Function<String, ItemStack> stationIcon;
     private final Function<UtilRecipe, List<Component>> notes;
     private final ChatPromptManager prompts;
+    private final Function<ItemStack, String> names;
     private String query;
     private int page;
     /** La clave de cada casilla clicable, tal como se dibujó: nunca se deduce del icono. */
@@ -59,9 +60,13 @@ public final class RecipeViewerMenu extends InventoryGUI {
     private String detailKey;
     private boolean uses;
 
-    /** @param notes los fluidos y las salidas con suerte de una receta de máquina */
+    /**
+     * @param notes los fluidos y las salidas con suerte de una receta de máquina
+     * @param names los demás nombres por los que se encuentra un objeto
+     */
     public RecipeViewerMenu(Player player, LangManager lang, Supplier<RecipeRegistry> recipes, RecipeItems items,
-            Function<String, ItemStack> stationIcon, Function<UtilRecipe, List<Component>> notes, ChatPromptManager prompts, String query) {
+            Function<String, ItemStack> stationIcon, Function<UtilRecipe, List<Component>> notes, ChatPromptManager prompts,
+            Function<ItemStack, String> names, String query) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.recipes.title")), 54);
         this.lang = lang;
         this.recipes = recipes;
@@ -69,6 +74,7 @@ public final class RecipeViewerMenu extends InventoryGUI {
         this.stationIcon = stationIcon;
         this.notes = notes;
         this.prompts = prompts;
+        this.names = names;
         this.query = query == null ? "" : query.trim();
     }
 
@@ -146,7 +152,7 @@ public final class RecipeViewerMenu extends InventoryGUI {
             }
             ItemStack icon = items.icon(main);
             if (!STACKS.empty(icon) && RecipeRegistry.matches(query,
-                    PlainTextComponentSerializer.plainText().serialize(TableMenu.name(STACKS, icon, key)), key)) {
+                    PlainTextComponentSerializer.plainText().serialize(TableMenu.name(STACKS, icon, key)) + " " + names.apply(icon), key)) {
                 out.put(key, icon);
             }
         }

@@ -161,6 +161,45 @@ class EndWorkTest extends EndFixture {
         assertTrue(count(to, IRON_INGOT) > 0);
     }
 
+    private void custom(BlockPos p, ItemStack has) {
+        chest(p, has);
+        customs.put(p, p);
+        world.uses.put(p, true);
+    }
+
+    @Test void betweenContainersOfOtherPlugins() {
+        custom(from, of(IRON_INGOT, 5_000));
+        Device d = line();
+        boxes.remove(to);
+        custom(to, null);
+        for (int i = 0; i < 4; i++) tick(d);
+        assertEquals(List.of(4_936, 64), List.of(count(from, IRON_INGOT), count(to, IRON_INGOT)));
+        assertEquals(Why.WORKING, work.why(d));
+    }
+
+    /** El extremo mira a otro de sus bloques: es el mismo contenedor. */
+    @Test void byAnyOfItsBlocks() {
+        BlockPos anchor = at(-1, 1, 0);
+        custom(anchor, of(IRON_INGOT, 20));
+        customs.put(from, anchor);
+        tick(line());
+        assertEquals(16, count(to, IRON_INGOT));
+    }
+
+    /** Quién usa el contenedor lo dice su plugin, no si se puede romper el bloque. */
+    @Test void itsPluginSaysWhoMayUseIt() {
+        custom(from, of(IRON_INGOT, 64));
+        world.locked.add(from);
+        Device d = line();
+        tick(d);
+        assertEquals(16, count(to, IRON_INGOT));
+        world.uses.put(from, false);
+        world.now += 1_200;
+        tick(d);
+        assertEquals(Why.NO_PERMISSION, work.why(d));
+        assertEquals(16, count(to, IRON_INGOT));
+    }
+
     @Test void whyItStands() {
         Device d = line();
         assertEquals(Why.NO_CHEST, work.why(d));

@@ -46,6 +46,8 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
     private final Map<String, Device> systemTasks = new HashMap<>();
     private int cursor;
     private boolean running;
+    /** Si en la cola queda alguno que ya no está registrado. */
+    private boolean stale;
 
     private DegradeLevel level = DegradeLevel.NORMAL;
     private int calm;
@@ -83,6 +85,7 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
             return;
         }
         sleeping.remove(id);
+        stale = true;
         if (!running) { // dentro de run() la cola se compacta al final
             compact();
         }
@@ -169,6 +172,8 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
     }
 
     private void compact() {
+        if (!stale) return;
+        stale = false;
         int before = cursor;
         int removedBefore = 0;
         for (int i = 0; i < queue.size(); i++) {
@@ -205,11 +210,11 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
             for (int k = 0; k < n && !queue.isEmpty(); k++) {
                 int idx = (first + k) % n; // n fijo: lo registrado durante el recorrido va al final y espera al próximo tick
                 Device d = queue.get(idx);
-                if (registered.get(d.id) != d || sleeping.contains(d.id)) {
-                    continue;
-                }
                 long interval = (long) d.type.tickInterval() * (level == DegradeLevel.SLOW ? 2 : 1);
                 if (level == DegradeLevel.PAUSE && !d.type.essential() || now - d.lastTick < interval) {
+                    continue; // lo primero, que es lo barato: a casi ninguno le toca en este tick
+                }
+                if (registered.get(d.id) != d || sleeping.contains(d.id)) {
                     continue;
                 }
                 if (ops >= maxOpsPerTick || nanoTime.getAsLong() - start >= budgetNanos) {
@@ -241,6 +246,7 @@ public final class UtilitiesScheduler implements Runnable, TickRegistry {
     private void fail(Device d, Throwable t) {
         registered.remove(d.id);
         sleeping.remove(d.id);
+        stale = true;
         try {
             d.setState(DeviceState.ERROR);
             audit.record("-", "device.tick.error", d.id.toString(), t.getClass().getName() + ": " + t.getMessage());

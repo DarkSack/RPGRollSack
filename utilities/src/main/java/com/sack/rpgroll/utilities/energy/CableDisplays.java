@@ -7,15 +7,20 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceDisplays;
+import com.sack.rpgroll.utilities.machine.Faces;
+import com.sack.rpgroll.utilities.pipe.Crossing;
 import com.sack.rpgroll.utilities.pipe.Pipes;
+import com.sack.rpgroll.utilities.pipe.SignalType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -23,7 +28,7 @@ import java.util.logging.Logger;
 /**
  * Los brazos de los cables y de las tuberías: 6 flags de {@code custom_model_data} en orden N, S, E, W, UP, DOWN (el índice que usa la
  * condición del modelo). Un brazo de cable sale hacia cada cara con un cable o un dispositivo con energía; uno de tubería,
- * hacia lo que dice {@link Pipes#arm}. Solo hilo principal.
+ * hacia lo que dice {@link Pipes#arm} y, si lleva objetos, hacia los cofres. Solo hilo principal.
  * <p>
  * Cargar un chunk activa cada pieza por separado y cada activación toca 7 posiciones; por eso se apuntan y se dibujan
  * juntas en la vuelta siguiente del hilo principal, una vez cada una, y un cable cuyos brazos no cambian no se toca:
@@ -35,6 +40,7 @@ public final class CableDisplays {
     private final Executor main;
     private final Logger log;
     private final Supplier<FluidsConfig> fluids;
+    private final Predicate<BlockPos> chest;
     private final Set<BlockPos> pending = new LinkedHashSet<>();
     /** Lo último dibujado en cada posición; por objeto: un cable recolocado o recargado trae otro display. */
     private final Map<BlockPos, Drawn> drawn = new HashMap<>();
@@ -49,6 +55,13 @@ public final class CableDisplays {
 
     /** @param fluids los de fluids.yml: de ellos depende a qué llega un conducto */
     public CableDisplays(ChunkIndex index, DeviceDisplays displays, Executor main, Logger log, Supplier<FluidsConfig> fluids) {
+        this(index, displays, main, log, fluids, p -> false);
+    }
+
+    /** @param chest si ahí hay un cofre; falso si su chunk no está cargado */
+    public CableDisplays(ChunkIndex index, DeviceDisplays displays, Executor main, Logger log, Supplier<FluidsConfig> fluids,
+                         Predicate<BlockPos> chest) {
+        this.chest = chest;
         this.fluids = fluids;
         this.index = index;
         this.displays = displays;
@@ -77,7 +90,7 @@ public final class CableDisplays {
     }
 
     private void draw(BlockPos p) {
-        Device d = index.at(p).filter(x -> role(x) == EnergyRole.CABLE || Pipes.pipe(x)).orElse(null);
+        Device d = index.at(p).filter(x -> !(x.type instanceof Crossing) && (role(x) == EnergyRole.CABLE || tube(x))).orElse(null);
         if (d == null) {
             drawn.remove(p);
             return;
@@ -93,9 +106,13 @@ public final class CableDisplays {
 
     /** Uno ocupado se está rompiendo: ya salió de la red aunque siga en el índice hasta que termine. De uno de varios bloques, cualquier pieza. */
     private boolean connects(Device from, BlockPos q, int face) {
-        return index.whole(q).filter(d -> !d.busy && d.usable()
-                && (Pipes.pipe(from) ? Pipes.arm(from, d, face, fluids) : role(d) != null)).isPresent();
+        Device to = index.whole(q).orElse(null);
+        if (to == null) return Pipes.reachesChests(from) && chest.test(q);
+        return Optional.of(to).filter(d -> !d.busy && d.usable()
+                && (tube(from) ? Pipes.arm(from, d, face, fluids) : role(d) != null && Pipes.meets(d, Faces.opposite(face)))).isPresent();
     }
+
+    private static boolean tube(Device d) { return d.type instanceof SignalType || Pipes.pipe(d); }
 
     private static EnergyRole role(Device d) {
         EnergySpec e = d.type.energy();

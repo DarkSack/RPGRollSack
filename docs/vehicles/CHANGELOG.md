@@ -2,7 +2,7 @@
 
 ## Sin publicar — 0.1.0
 
-Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
+Necesita RPGRoll-Utilities 1.2.0. RPGRoll-Machines no cambia.
 
 - Perforadora ligera (T1): se fabrica, se coloca con un clic y se conduce con W, A, S y D. Hace túneles de dos por dos y lo que pica va a
   su bodega. Cada bloque cuesta energía RE según su dureza.

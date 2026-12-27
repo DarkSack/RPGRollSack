@@ -578,4 +578,18 @@ class BlockFileTest {
         assertNotEquals(def("x", BIG).restart(), def("x", BIG + "hide-pieces: false\n").restart());
         assertEquals(def("x", BIG).restart(), def("x", BIG.replace("from: [furnace_electric]", "from: [crusher]")).restart());
     }
+
+    @Test void linkBridgeAndSignalFiles() {
+        for (String role : List.of("send", "receive", "both")) for (String reach : List.of("world", "dimensional")) {
+            assertNotNull(parse("x", "{type: link, tier: 4, role: " + role + ", reach: " + reach + "}").def());
+        }
+        assertEquals("role", reason("{type: link, tier: 4, reach: world}"));
+        assertEquals("role", reason("{type: link, tier: 4, role: all, reach: world}"));
+        assertEquals("role", reason("{type: link, tier: 4, role: 1, reach: world}"));
+        assertEquals("reach", reason("{type: link, tier: 4, role: send}"));
+        assertEquals("reach", reason("{type: link, tier: 4, role: send, reach: far}"));
+        assertNotNull(parse("x", "{type: bridge, tier: 2}").def());
+        assertNotNull(parse("x", "{type: indexer, tier: 4}").def());
+        assertNotNull(parse("x", "{type: signal, tier: 2}").def());
+    }
 }

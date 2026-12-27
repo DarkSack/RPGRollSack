@@ -26,10 +26,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /** {@link ZoneWorld} de verdad. */
 public final class BukkitZoneWorld extends BukkitWorldAccess implements ZoneWorld {
+    /** @param signal si a esa pieza le llega una señal por un cable de señales */
+    public BukkitZoneWorld(Predicate<BlockPos> signal) {
+        super(signal);
+    }
+
     /** Donde GriefPrevention apunta de quién es lo que soltó alguien al morir. */
     private static final String GRIEF_PREVENTION = "GP_ITEMOWNER";
 

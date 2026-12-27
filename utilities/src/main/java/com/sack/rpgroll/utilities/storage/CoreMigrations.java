@@ -43,6 +43,11 @@ public final class CoreMigrations implements ModuleMigrations {
                                 + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, gone_at BIGINT)",
                         "CREATE TABLE IF NOT EXISTS u_chest_move(chest " + t + " NOT NULL, seq BIGINT NOT NULL, item_hash " + t
                                 + " NOT NULL, item " + d.blob() + " NOT NULL, amount INTEGER NOT NULL, at BIGINT NOT NULL,"
-                                + " PRIMARY KEY(chest, seq, item_hash))"));
+                                + " PRIMARY KEY(chest, seq, item_hash))"),
+                // v5 (fase 5D): los cofres que recuerda cada indexador y lo que tenían al descargarse
+                List.of("CREATE TABLE IF NOT EXISTS u_index_chest(world " + t + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL,"
+                                + " z INTEGER NOT NULL, contents " + d.blob() + " NOT NULL, seen_at BIGINT NOT NULL, PRIMARY KEY(world, x, y, z))",
+                        "CREATE TABLE IF NOT EXISTS u_index_link(world " + t + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL,"
+                                + " z INTEGER NOT NULL, indexer " + t + " NOT NULL, path TEXT NOT NULL, PRIMARY KEY(world, x, y, z, indexer))"));
     }
 }

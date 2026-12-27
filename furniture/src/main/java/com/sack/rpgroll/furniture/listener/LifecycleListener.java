@@ -3,6 +3,7 @@ package com.sack.rpgroll.furniture.listener;
 import com.sack.rpgroll.furniture.FurnitureKeys;
 import com.sack.rpgroll.furniture.gui.StorageView;
 import com.sack.rpgroll.furniture.placed.FurnitureIndex;
+import com.sack.rpgroll.furniture.placed.FurnitureService;
 import com.sack.rpgroll.furniture.placed.PlacedFurniture;
 import com.sack.rpgroll.furniture.seat.SeatService;
 import com.sack.rpgroll.furniture.storage.StorageService;
@@ -30,15 +31,17 @@ public class LifecycleListener implements Listener {
 
     private final Plugin plugin;
     private final FurnitureKeys keys;
+    private final FurnitureService service;
     private final FurnitureIndex index;
     private final SeatService seats;
     private final StorageService storage;
 
-    public LifecycleListener(Plugin plugin, FurnitureKeys keys, FurnitureIndex index, SeatService seats,
+    public LifecycleListener(Plugin plugin, FurnitureKeys keys, FurnitureService service, SeatService seats,
             StorageService storage) {
         this.plugin = plugin;
         this.keys = keys;
-        this.index = index;
+        this.service = service;
+        this.index = service.index();
         this.seats = seats;
         this.storage = storage;
     }
@@ -49,7 +52,7 @@ public class LifecycleListener implements Listener {
             for (ItemDisplay display : world.getEntitiesByClass(ItemDisplay.class)) {
                 PlacedFurniture furniture = PlacedFurniture.of(display, keys);
                 if (furniture != null) {
-                    index.add(furniture);
+                    service.appear(furniture);
                 }
             }
         }
@@ -61,7 +64,7 @@ public class LifecycleListener implements Listener {
         for (Entity entity : event.getEntities()) {
             PlacedFurniture furniture = PlacedFurniture.of(entity, keys);
             if (furniture != null) {
-                index.add(furniture);
+                service.appear(furniture);
             } else if (seats.isSeat(entity)) {
                 // Los asientos no se guardan; si alguno llegó al disco (un cierre brusco), sobra.
                 entity.remove();
@@ -75,6 +78,7 @@ public class LifecycleListener implements Listener {
         for (Entity entity : event.getEntities()) {
             PlacedFurniture furniture = PlacedFurniture.of(entity, keys);
             if (furniture != null) {
+                service.unloading(furniture);
                 storage.flush(furniture);
                 seats.ejectAll(furniture);
                 index.remove(furniture.uuid());

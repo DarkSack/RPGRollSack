@@ -37,13 +37,14 @@ abstract class FluidLine {
     long now;
     final FakeWorld world = new FakeWorld();
     final Valves valves = new Valves(world, () -> now);
+    final Crossings crossings = crossings(world, () -> now);
     BiPredicate<Device, Device> mutual = (a, b) -> a.owner.equals(b.owner);
     final List<FluidRoutes> routes = List.of(routes(Carry.FLUID, grid), routes(Carry.EXPERIENCE, xp));
     final ItemPusher pusher = new ItemPusher(index, (a, b) -> mutual.test(a, b), (a, b) -> moved.add(List.of(a, b)),
             new FluidPusher(() -> CONFIG, tier -> 250, routes));
 
     private FluidRoutes routes(Carry c, DeviceGrid g) {
-        return new FluidRoutes(c, g, (a, b) -> mutual.test(a, b), (a, b) -> moved.add(List.of(a, b)), () -> now, valves);
+        return new FluidRoutes(c, g, (a, b) -> mutual.test(a, b), (a, b) -> moved.add(List.of(a, b)), () -> now, valves, crossings);
     }
 
     Device put(DeviceType t, int x, int z) { return put(device(t, x, 0, z)); }

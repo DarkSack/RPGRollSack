@@ -2,6 +2,13 @@
 
 Una sección por versión publicada, desde la 1.1.14. Cada una dice qué cambia para quien ya tiene contenido montado.
 
+## 1.1.15 (2026-12-27)
+
+- Los muebles que guardan se ofrecen a otros plugins con la interfaz de RPGRoll-Lib 1.1.19: las tuberías y el indexador de RPGRoll-Utilities meten
+  y sacan de ellos, también con el mueble abierto. Uno que comparten varios jugadores solo lo usa quien puede recogerlo.
+- Sigue valiendo RPGRoll-Lib 1.1.16; con una anterior a la 1.1.19 todo funciona menos esto.
+- **Al actualizar** no hay que tocar nada.
+
 ## 1.1.14 (2026-12-23)
 
 Menús dibujados y arreglos del catálogo y el carpintero. **Necesita RPGRoll-Lib 1.1.16 o posterior**: actualízala antes; con

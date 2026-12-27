@@ -260,7 +260,9 @@ for module, commands in T.items():
                 for w in words.values():
                     if w != key and seen.setdefault(w, key) != key:
                         print('PALABRA REPETIDA', cmd, w, key, seen[w]); problems += 1
-                lines.append(f'      {key}: {{' + ', '.join(f'{k}: {v}' for k, v in words.items()) + '}')
+                # on y off sin comillas son true y false para YAML.
+                name = f'"{key}"' if key in ('on', 'off', 'yes', 'no', 'y', 'n', 'true', 'false') else key
+                lines.append(f'      {name}: {{' + ', '.join(f'{k}: {v}' for k, v in words.items()) + '}')
     path = os.path.join(ROOT, module, 'src', 'main', 'resources', 'command-words.yml')
     open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
 print('problemas:', problems)

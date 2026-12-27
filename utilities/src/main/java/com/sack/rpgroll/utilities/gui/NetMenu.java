@@ -7,7 +7,9 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.fluid.Experience;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.index.FarChests.Seen;
 import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.pipe.Crossings;
 import com.sack.rpgroll.utilities.pipe.EndWork;
 import com.sack.rpgroll.utilities.pipe.FluidRoutes;
 import com.sack.rpgroll.utilities.pipe.PipeStats;
@@ -21,6 +23,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -28,7 +31,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Las redes de una pieza: los extremos de la de objetos, los depósitos de las de líquidos y sus válvulas, con lo que movió cada uno
+ * Las redes de una pieza: sus puentes y enlaces, los extremos de la de objetos, los depósitos de las de líquidos y sus válvulas, con lo que movió cada uno
  * en el último minuto y por qué está parado. Solo se mira.
  */
 public final class NetMenu extends InventoryGUI implements DeviceGui {
@@ -48,10 +51,12 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
      *
      * @param grid    la red de objetos, con {@code work} y {@code stats}
      * @param liquids las de fluidos y experiencia
+     * @param grids   las cuatro, para sus puentes y enlaces
      * @param icons   el ítem de un tipo de dispositivo, por su id
+     * @param seen    cuántos cofres ve un indexador
      */
     public record Tools(DeviceGrid grid, EndWork work, PipeStats stats, List<FluidRoutes> liquids, Valves valves,
-                        Function<String, ItemStack> icons, FluidIcons fluids) {}
+                        Function<String, ItemStack> icons, FluidIcons fluids, Collection<DeviceGrid> grids, Crossings crossings, Function<Device, Seen> seen) {}
 
     public NetMenu(Player player, Device device, LangManager lang, Tools tools) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.pipe_network.title")), 54);
@@ -74,10 +79,17 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
         }
         List<Supplier<ItemStack>> all = new ArrayList<>(); // solo se dibujan los de esta página
         List<Component> info = new ArrayList<>();
+        Set<Device> crossings = Crossings.touching(tools.grids(), device.pos);
+        crossings.forEach(d -> all.add(() -> piece(d, CrossingMenu.summary(lang, tools.crossings(), d))));
         Pipes.View net = Pipes.view(tools.grid(), device.pos);
         if (net != null) {
             net.ends().forEach(d -> all.add(() -> piece(d, List.of(EndMenu.whyLine(lang, d, tools.work()),
                     lang.component("menu.end.moved", "count", tools.stats().lastMinute(d))))));
+            net.indexers().forEach(d -> all.add(() -> {
+                Seen seen = tools.seen().apply(d);
+                return piece(d, List.of(lang.component("menu.pipe_network.chests", "count", seen.loaded()),
+                        lang.component("menu.pipe_network.far_chests", "count", seen.far())));
+            }));
             info.add(lang.component("menu.pipe_network.pipes", "count", net.pipes()));
             info.add(lang.component("menu.pipe_network.ends", "count", net.ends().size()));
             info.add(lang.component("menu.pipe_network.machines", "count", net.machines()));
@@ -95,6 +107,9 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
         }
         valves.forEach(d -> all.add(() -> piece(d, List.of(lang.component("menu.valve.why." + tools.valves().why(d).id()),
                 lang.component("menu.valve.moved", "amount", UtilitiesItems.number(tools.valves().lastMinute(d)))))));
+        if (!crossings.isEmpty()) {
+            info.add(lang.component("menu.pipe_network.crossings", "count", crossings.size()));
+        }
         int pages = Math.max(1, (all.size() + PAGE - 1) / PAGE);
         page = Math.clamp(page, 0, pages - 1);
         for (int i = 0; i < PAGE && page * PAGE + i < all.size(); i++) {

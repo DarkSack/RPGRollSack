@@ -13,6 +13,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
@@ -26,8 +28,10 @@ import java.util.List;
 public final class ChestListener implements Listener {
     private final ChestStore store;
     private final LangManager lang;
+    private final ChestWatch watch;
 
-    public ChestListener(ChestStore store, LangManager lang) {
+    public ChestListener(ChestStore store, LangManager lang, ChestWatch watch) {
+        this.watch = watch;
         this.store = store;
         this.lang = lang;
     }
@@ -39,6 +43,7 @@ public final class ChestListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onLoad(ChunkLoadEvent e) {
         store.onChunk(key(e.getChunk()), e.isNewChunk());
+        watch.loaded(key(e.getChunk()));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -47,8 +52,13 @@ public final class ChestListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent e) {
+        if (!Protection.testing()) watch.changed(e.getBlockPlaced());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
-        if (!Protection.testing()) store.onGone(BlockPos.of(e.getBlock())); // una de prueba no rompe nada
+        if (!Protection.testing()) gone(List.of(e.getBlock())); // una de prueba no rompe nada
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -67,8 +77,16 @@ public final class ChestListener implements Listener {
         store.onGone(BlockPos.of(e.getBlock()));
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPiston(BlockPistonExtendEvent e) {
+        gone(e.getBlocks()); // las shulkers que empuja se rompen
+    }
+
     private void gone(List<Block> blocks) {
-        for (Block b : blocks) store.onGone(BlockPos.of(b));
+        for (Block b : blocks) {
+            store.onGone(BlockPos.of(b));
+            watch.changed(b);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

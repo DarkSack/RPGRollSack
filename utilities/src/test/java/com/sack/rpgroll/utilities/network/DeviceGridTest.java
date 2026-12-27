@@ -29,7 +29,7 @@ class DeviceGridTest {
         case "t" -> Optional.of(new DeviceGrid.Part(EnergyRole.CABLE, 0));
         case "d" -> Optional.of(new DeviceGrid.Part(EnergyRole.CONSUMER, 0));
         default -> Optional.empty();
-    }, d -> d.data("shut") == null ? -1 : Integer.parseInt(d.data("shut")));
+    }, d -> d.data("shut") == null ? 0 : 1 << Integer.parseInt(d.data("shut")));
     final List<BlockPos> changes = new ArrayList<>();
 
     private Device put(String kind, int x) {
@@ -98,7 +98,7 @@ class DeviceGridTest {
 
     @Test void whatIsApartKeepsItsOwnNetwork() {
         DeviceGrid g = new DeviceGrid(d -> Optional.of(new DeviceGrid.Part(d.type.id().equals("d") ? EnergyRole.CONSUMER : EnergyRole.CABLE, 0)),
-                d -> -1, d -> d.type.id().equals("v"));
+                d -> 0, d -> d.type.id().equals("v"));
         List<Device> row = new ArrayList<>();
         for (String k : List.of("t", "v", "t", "v", "d")) {
             Device d = new Device(UUID.randomUUID(), new Kind(k), new BlockPos("w", row.size(), 0, 0), new UUID(0, 1), "PRIVATE",
@@ -116,5 +116,25 @@ class DeviceGridTest {
         assertFalse(g.borders(row.get(0).pos, row.get(1).pos));
         g.deactivate(row.get(1));
         assertEquals(Set.of(row.get(3).pos), g.apart());
+    }
+
+    /** Como un puente: une, pero solo por su frente. */
+    @Test void severalFacesCanBeClosed() {
+        DeviceGrid g = new DeviceGrid(d -> Optional.of(new DeviceGrid.Part(EnergyRole.CABLE, 0)),
+                d -> d.data("front") == null ? 0 : 63 & ~(1 << Integer.parseInt(d.data("front"))));
+        List<Device> row = new ArrayList<>();
+        for (int x = 0; x < 3; x++) {
+            Device d = new Device(UUID.randomUUID(), new Kind("t"), new BlockPos("w", x, 0, 0), new UUID(0, 1), "PRIVATE",
+                    DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null));
+            if (x == 1) d.data("front", "2");
+            row.add(d);
+            g.activate(d);
+        }
+        assertEquals(2, g.graph().networks().size());
+        assertEquals(g.graph().networkOf(row.get(2).pos), g.graph().networkOf(row.get(1).pos)); // la de delante
+        row.get(1).data("front", "3");
+        g.recheck();
+        assertEquals(2, g.graph().networks().size());
+        assertEquals(g.graph().networkOf(row.get(0).pos), g.graph().networkOf(row.get(1).pos));
     }
 }

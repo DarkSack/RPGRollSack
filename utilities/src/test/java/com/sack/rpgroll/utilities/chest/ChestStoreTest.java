@@ -54,6 +54,10 @@ class ChestStoreTest {
         final Map<BlockPos, Kind> kinds = new HashMap<>();
         final List<String> dropped = new ArrayList<>();
         boolean autosaves = true;
+        /** Los de otro plugin: su bloque principal según cada uno de los que ocupan. */
+        final Map<BlockPos, BlockPos> customs = new HashMap<>();
+        boolean accounts = true;
+        boolean refusesStone;
 
         record Disk(Map<BlockPos, ItemStack[]> chests, Map<BlockPos, String> marks, Map<ChunkKey, Set<BlockPos>> marked) { }
 
@@ -83,14 +87,31 @@ class ChestStoreTest {
 
         @Override public boolean loaded(ChunkKey k) { return true; }
         @Override public boolean autosaves(String w) { return autosaves; }
-        @Override public Kind kind(BlockPos p) { return kinds.getOrDefault(p, chests.containsKey(p) ? Kind.CHEST : Kind.NONE); }
-        @Override public List<BlockPos> halves(BlockPos p) { return pairs.getOrDefault(p, List.of(p)); }
+        @Override public Kind kind(BlockPos p) { return customs.containsKey(p) ? Kind.CHEST : kinds.getOrDefault(p, chests.containsKey(p) ? Kind.CHEST : Kind.NONE); }
+        @Override public List<BlockPos> halves(BlockPos p) { return customs.containsKey(p) ? List.of(customs.get(p)) : pairs.getOrDefault(p, List.of(p)); }
         @Override public ItemStack[] read(BlockPos half) { return chests.get(half).clone(); }
         @Override public void write(BlockPos half, int slot, ItemStack s) { chests.get(half)[slot] = s; }
         @Override public String mark(BlockPos half) { return marks.get(half); }
         @Override public void mark(BlockPos half, String s) { marks.put(half, s); }
         @Override public Set<BlockPos> marked(ChunkKey k) { return marked.getOrDefault(k, Set.of()); }
         @Override public void marked(ChunkKey k, Set<BlockPos> all) { marked.put(k, Set.copyOf(all)); }
+        @Override public boolean custom(BlockPos p) { return customs.containsKey(p); }
+        @Override public boolean marks(BlockPos p) { return accounts; }
+        @Override public boolean takes(BlockPos p, ItemStack s) { return !refusesStone || !stacks.kind(s).equals("STONE"); }
+        @Override public int push(BlockPos p, ItemStack s, boolean simulate) {
+            ItemStack[] t = chests.get(p);
+            int has = stacks.empty(t[0]) ? 0 : t[0].getAmount();
+            if (has > 0 && !stacks.similar(t[0], s)) return 0;
+            int in = Math.min(s.getAmount(), 100_000 - has);
+            if (!simulate && in > 0) t[0] = stacks.withAmount(s, has + in);
+            return in;
+        }
+        @Override public int pull(BlockPos p, int slot, int n) {
+            ItemStack[] t = chests.get(p);
+            int out = Math.min(n, t[slot].getAmount());
+            t[slot] = stacks.withAmount(t[slot], t[slot].getAmount() - out);
+            return out;
+        }
         @Override public void drop(BlockPos p, ItemStack s) { dropped.add(s.getAmount() + " " + stacks.kind(s)); }
     }
 
@@ -106,6 +127,7 @@ class ChestStoreTest {
     /** Un arranque: la memoria se pierde, el mundo y la base se quedan. */
     private void start() {
         store = new ChestStore(world, repo, stacks, main, () -> send(), new AuditLog(db), () -> now, repo.chunks().join());
+        store.keep(1_000);
     }
 
     private void load(BlockPos... in) {
@@ -142,6 +164,27 @@ class ChestStoreTest {
     private void take(int n) {
         assertEquals(n, store.take(at, 0, n));
         store.endTick();
+    }
+
+    /** El juego guarda en otro hilo: un chunk recién descargado puede volver de su memoria, y una caída dejar en el disco lo de antes. */
+    @Test void aChunkThatComesStraightBackIsNotOnTheDiskYet() {
+        world.put(at, stacks.of("STONE", 64));
+        World.Disk disk = world.save();
+        load(at);
+        for (int i = 0; i < 3; i++) {
+            take(3);
+            send();
+            settle();
+        }
+        store.onUnload(at.chunk());
+        load(at);
+        take(2);
+        send();
+        settle();
+        world.restore(disk);
+        start();
+        load(at);
+        assertEquals(64 - 11, amount(at, "STONE"));
     }
 
     private List<String> audited() {
@@ -464,27 +507,27 @@ class ChestStoreTest {
         send();
         settle();
         World.Disk disk = world.save();                  // con la tanda 1 abierta en su marca
-        store.clean(1_000);
+        store.clean();
         settle();
         now += 999;
-        store.clean(1_000);
+        store.clean();
         settle();
         world.restore(disk);
         start();
         load(at);
         assertEquals(54, amount(at, "iron"));
-        store.clean(1_000);
+        store.clean();
         take(4);
         send();
         settle();
-        store.clean(1_000);
+        store.clean();
         now += 2_000;
         world.autosaves = false;
-        store.clean(1_000);
+        store.clean();
         settle();
         assertEquals(2, rows());
         world.autosaves = true;
-        store.clean(1_000);                              // olvida hasta la 1, que es lo que llevaba entonces
+        store.clean();                              // olvida hasta la 1, que es lo que llevaba entonces
         settle();
         assertEquals(1, rows());
     }
@@ -529,5 +572,227 @@ class ChestStoreTest {
                 disk = world.save();
             }
         }
+    }
+
+    // --- Sacar por objeto ---
+
+    @Test void removingByItemEmptiesTheSmallStacksFirstOnBothHalves() {
+        world.pairs.put(at, List.of(at, right));
+        world.pairs.put(right, List.of(at, right));
+        world.put(at, stacks.of("STONE", 64), stacks.of("DIRT", 5), stacks.of("STONE", 10));
+        world.put(right, stacks.of("STONE", 20));
+        load(at);
+        assertEquals(30, store.remove(right, stacks.of("STONE", 1), 30));
+        assertEquals(64, world.chests.get(at)[0].getAmount(), "la pila grande, intacta");
+        assertTrue(stacks.empty(world.chests.get(at)[2]));
+        assertTrue(stacks.empty(world.chests.get(right)[0]));
+        store.endTick();
+        assertEquals(2, store.take().size(), "cada mitad apunta lo suyo");
+        assertEquals(64, store.remove(at, stacks.of("STONE", 1), 500), "lo que hay, aunque pidan más");
+        assertEquals(0, store.remove(at, stacks.of("STONE", 1), 1));
+        assertEquals(5, amount(at, "DIRT"));
+    }
+
+    @Test void itIsSettledOnceTheBaseHasIt() {
+        world.put(at, stacks.of("STONE", 64));
+        load(at);
+        assertTrue(store.settled(at));
+        store.remove(at, stacks.of("STONE", 1), 1);
+        assertFalse(store.settled(at));
+        send();
+        assertFalse(store.settled(at), "enviado, pero sin confirmar");
+        settle();
+        assertTrue(store.settled(at));
+    }
+
+    /** Una shulker no entra en otra; quién no admite qué lo dice el mundo. */
+    @Test void whatItDoesNotTakeStaysOut() {
+        world.put(at);
+        world.refusesStone = true;
+        load(at);
+        assertEquals(0, store.insert(at, stacks.of("STONE", 5), true));
+        assertEquals(0, store.insert(at, stacks.of("STONE", 5), false));
+        assertEquals(5, store.insert(at, stacks.of("DIRT", 5), false));
+    }
+
+    /** Una caja que se recoge lleva su marca dentro del ítem: al volver a ponerla es otra. */
+    @Test void aBoxPickedUpAndPlacedAgainStartsOver() {
+        world.put(at, stacks.of("STONE", 64));
+        load(at);
+        take(10);
+        send();
+        settle();
+        String mark = world.marks.get(at);
+        store.onGone(at);
+        world.remove(at);
+        settle();
+        world.put(at, stacks.of("STONE", 54));
+        world.marks.put(at, mark);
+        assertEquals(4, store.take(at, 0, 4));
+        store.endTick();
+        assertNotEquals(ChestMark.decode(mark).id(), ChestMark.decode(world.marks.get(at)).id());
+        send();
+        settle();
+        start();
+        load(at);
+        assertEquals(50, amount(at, "STONE"));
+    }
+
+    // --- Contenedores de otros plugins ---
+
+    private void custom(ItemStack... has) {
+        world.put(at, has);
+        world.customs.put(at, at);
+        world.customs.put(right, at);
+    }
+
+    /** Donde nunca se movió nada no hay qué comparar, ni hace falta que avisara al aparecer. */
+    @Test void aCustomOneInAChunkWithoutHistoryIsReadyAtOnce() {
+        load(at);
+        custom(stacks.of("STONE", 64));
+        assertEquals(Ready.YES, store.ready(right));
+        assertEquals(List.of(at), store.halves(right));
+        world.customs.clear();
+        world.remove(at);
+        assertEquals(Ready.NO_CHEST, store.ready(at));
+    }
+
+    @Test void aCustomOneHoldsMoreThanAStack() {
+        load(at);
+        custom(stacks.of("STONE", 99_990));
+        store.onBox(at);
+        settle();
+        assertEquals(99_990, amount(at, "STONE"));
+        assertEquals(10, store.insert(at, stacks.of("STONE", 64), true));
+        assertEquals(10, store.insert(at, stacks.of("STONE", 64), false));
+        assertEquals(100_000, amount(at, "STONE"));
+        assertEquals(0, store.insert(at, stacks.of("DIRT", 1), false));
+        assertEquals(1_000, store.remove(right, stacks.of("STONE", 1), 1_000));
+        assertEquals(99_000, amount(right, "STONE"));
+    }
+
+    /** El corte deja el contenedor como estaba y la base no: se corrige en los dos sentidos. */
+    @Test void aCustomOneIsCorrectedAfterACut() {
+        load(at);
+        custom(stacks.of("STONE", 5_000));
+        store.onBox(at);
+        settle();
+        take(100);
+        World.Disk disk = world.save();
+        send();
+        settle();
+        store.insert(at, stacks.of("STONE", 30), false);
+        take(500);
+        send();
+        settle();
+        world.restore(disk);
+        start();
+        load(at);
+        assertEquals(Ready.WAITING, store.ready(at));
+        settle();
+        assertEquals(5_000 - 100 + 30 - 500, amount(at, "STONE"));
+        assertEquals(-570, sent);
+    }
+
+    /** Se usó por primera vez después de su último guardado: vuelve sin marca, y se le reconoce por el sitio. */
+    @Test void aCustomOneUsedForTheFirstTimeSinceItsLastSaveIsRecognised() {
+        load(at);
+        custom(stacks.of("STONE", 64));
+        World.Disk disk = world.save();
+        store.onBox(at);
+        settle();
+        take(20);
+        send();
+        settle();
+        world.restore(disk);
+        world.customs.clear();
+        start();
+        load(at);                    // el chunk, todavía sin él: no se da por perdido
+        world.customs.put(at, at);
+        store.onBox(at);
+        settle();
+        assertEquals(44, amount(at, "STONE"));
+    }
+
+    @Test void withTheBaseDownACustomOneAsksOnceASecond() {
+        load(at);
+        custom(stacks.of("STONE", 64));
+        take(1);
+        send();
+        settle();
+        store.onBoxUnload(at);
+        ChestRepository down = org.mockito.Mockito.mock(ChestRepository.class);
+        org.mockito.Mockito.when(down.load(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(i -> java.util.concurrent.CompletableFuture.failedFuture(new java.sql.SQLException("caída")));
+        store = new ChestStore(world, down, stacks, main, () -> { }, new AuditLog(db), () -> now, null);
+        store.onChunk(at.chunk(), true);
+        for (int i = 0; i < 5; i++) {
+            assertEquals(Ready.WAITING, store.ready(at));
+            main.drain();
+        }
+        org.mockito.Mockito.verify(down, org.mockito.Mockito.times(1)).load(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+        store.second();
+        main.drain();
+        org.mockito.Mockito.verify(down, org.mockito.Mockito.times(2)).load(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test void aCustomOneWithoutDataWorksAndNotesNothing() {
+        world.accounts = false;
+        load(at);
+        custom(stacks.of("STONE", 64));
+        assertEquals(Ready.YES, store.ready(at));
+        take(20);
+        assertFalse(store.pending());
+        assertTrue(world.marks.isEmpty());
+        assertTrue(store.settled(at));
+    }
+
+    @Test void unloadingACustomOneSendsFirstAndKeepsItsAccount() {
+        load(at);
+        custom(stacks.of("STONE", 64));
+        store.onBox(at);
+        settle();
+        assertEquals(10, store.take(at, 0, 10));
+        store.onBoxUnload(at);
+        assertEquals(-10, sent);
+        assertNotNull(world.marks.get(at), "con la marca puesta antes de guardarse");
+        assertEquals(Ready.WAITING, store.ready(at));
+        settle();
+        assertEquals(Ready.YES, store.ready(at));
+        assertEquals(54, amount(at, "STONE"));
+    }
+
+    @Test void theChunkOfACustomOneLeavesItAlone() {
+        load(at);
+        custom(stacks.of("STONE", 64));
+        store.onBox(at);
+        settle();
+        take(10);
+        store.onUnload(at.chunk());  // sus datos se guardan aparte: aún no se va
+        store.onBoxUnload(at);
+        settle();
+        load(at);
+        store.onBox(at);
+        settle();
+        assertEquals(54, amount(at, "STONE"));
+        assertEquals(-10, sent);
+    }
+
+    @Test void aCustomOneThatIsRemovedDoesNotPassOnItsAccount() {
+        load(at);
+        custom(stacks.of("STONE", 64));
+        store.onBox(at);
+        settle();
+        take(10);
+        store.onGone(at);
+        world.remove(at);
+        settle();
+        custom(stacks.of("DIRT", 7));
+        start();
+        load(at);
+        store.onBox(at);
+        settle();
+        assertEquals(7, amount(at, "DIRT"));
+        assertEquals(0, amount(at, "STONE"));
     }
 }

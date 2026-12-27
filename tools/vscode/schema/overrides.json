@@ -1,0 +1,503 @@
+{
+ "folders": {},
+ "roots": {
+  "cooking/foods": [
+   [
+    "cfg:cooking:ContentParser#item.s",
+    "*"
+   ],
+   [
+    "cfg:cooking:ContentParser#recipe.s",
+    "*/recipe"
+   ],
+   [
+    "cfg:cooking:ContentParser#craft.s",
+    "*/craft"
+   ]
+  ],
+  "cooking/ingredients": [
+   [
+    "cfg:cooking:ContentParser#item.s",
+    "*"
+   ],
+   [
+    "cfg:cooking:ContentParser#recipe.s",
+    "*/recipe"
+   ],
+   [
+    "cfg:cooking:ContentParser#craft.s",
+    "*/craft"
+   ]
+  ],
+  "cooking/stations": [
+   [
+    "cfg:cooking:ContentParser#item.s",
+    "*"
+   ],
+   [
+    "cfg:cooking:ContentParser#recipe.s",
+    "*/recipe"
+   ],
+   [
+    "cfg:cooking:ContentParser#craft.s",
+    "*/craft"
+   ]
+  ],
+  "cooking/utensils": [
+   [
+    "cfg:cooking:ContentParser#item.s",
+    "*"
+   ],
+   [
+    "cfg:cooking:ContentParser#recipe.s",
+    "*/recipe"
+   ],
+   [
+    "cfg:cooking:ContentParser#craft.s",
+    "*/craft"
+   ]
+  ],
+  "cooking/recipes": [
+   [
+    "cfg:cooking:ContentParser#recipe.s",
+    "*"
+   ]
+  ],
+  "cooking/crops": [
+   [
+    "cfg:cooking:ContentParser#crop.s",
+    "*"
+   ]
+  ],
+  "utilities-machines/blocks": [
+   [
+    "cfg:utilities:BlockFile#parse.y",
+    ""
+   ],
+   [
+    "cfg:utilities:Loader#table.r",
+    "craft"
+   ],
+   [
+    "cfg:utilities:Loader#machineRecipe.r",
+    "recipes/*"
+   ]
+  ],
+  "utilities-transport/blocks": [
+   [
+    "cfg:utilities:BlockFile#parse.y",
+    ""
+   ],
+   [
+    "cfg:utilities:Loader#table.r",
+    "craft"
+   ],
+   [
+    "cfg:utilities:Loader#machineRecipe.r",
+    "recipes/*"
+   ]
+  ],
+  "utilities/blocks": [
+   [
+    "cfg:utilities:BlockFile#parse.y",
+    ""
+   ],
+   [
+    "cfg:utilities:Loader#table.r",
+    "craft"
+   ],
+   [
+    "cfg:utilities:Loader#machineRecipe.r",
+    "recipes/*"
+   ]
+  ],
+  "utilities/fluids.yml": [
+   [
+    "cfg:utilities:FluidsConfig#load.y",
+    ""
+   ],
+   [
+    "cfg:utilities:FluidsConfig.f",
+    "fluids/*"
+   ]
+  ],
+  "utilities/recipes.yml": [
+   [
+    "cfg:utilities:Loader#table.r",
+    "recipes/*"
+   ],
+   [
+    "cfg:utilities:Loader#machineRecipe.r",
+    "machines/*/recipes/*"
+   ]
+  ],
+  "utilities-machines/recipes.yml": [
+   [
+    "cfg:utilities:Loader#table.r",
+    "recipes/*"
+   ],
+   [
+    "cfg:utilities:Loader#machineRecipe.r",
+    "machines/*/recipes/*"
+   ]
+  ],
+  "utilities-transport/recipes.yml": [
+   [
+    "cfg:utilities:Loader#table.r",
+    "recipes/*"
+   ],
+   [
+    "cfg:utilities:Loader#machineRecipe.r",
+    "machines/*/recipes/*"
+   ]
+  ],
+  "structures/structures": [
+   [
+    "cfg:structures:StructureLoader.y",
+    ""
+   ]
+  ],
+  "traders/bodies": [
+   [
+    "cfg:mobs:MobParser#parse.config",
+    ""
+   ]
+  ],
+  "worldforge/presets": [],
+  "machines/fishers.yml": [
+   [
+    "cfg:machines:AreaKind#load.config",
+    ""
+   ],
+   [
+    "cfg:machines:FisherKind#loadExtra.config",
+    ""
+   ]
+  ],
+  "machines/lumberjacks.yml": [
+   [
+    "cfg:machines:AreaKind#load.config",
+    ""
+   ],
+   [
+    "cfg:machines:LumberKind#loadExtra.config",
+    ""
+   ]
+  ]
+ },
+ "refNames": {
+  "class": [
+   "core/classes"
+  ],
+  "race": [
+   "core/races"
+  ],
+  "profession": [
+   "core/jobs",
+   "workers/professions"
+  ],
+  "job": [
+   "core/jobs"
+  ],
+  "rarity": [
+   "items/rarities"
+  ],
+  "guard-region": [
+   "mobs/regions"
+  ],
+  "effect-id": [
+   "fx/effects"
+  ],
+  "tree-parent": [
+   "magic/spells"
+  ],
+  "body": [
+   "traders/bodies",
+   "traders/models/skins"
+  ],
+  "profile": [
+   "mobs/ai",
+   "tab/profiles"
+  ],
+  "quest": [
+   "quests/quests"
+  ],
+  "currency": [
+   "economy/currencies"
+  ],
+  "boss": [
+   "mobs/mobs"
+  ],
+  "mob": [
+   "mobs/mobs"
+  ],
+  "item": [
+   "items/packs"
+  ]
+ },
+ "types": {
+  "items/packs": {
+   "label": "ítem",
+   "required": [
+    "id",
+    "material"
+   ],
+   "example": "flame_blade.yml"
+  },
+  "mobs/mobs": {
+   "label": "mob",
+   "required": [
+    "id",
+    "base-entity-type"
+   ],
+   "example": "forest_goblin.yml"
+  },
+  "cooking/foods": {
+   "label": "comida"
+  },
+  "cooking/ingredients": {
+   "label": "ingrediente de cocina"
+  },
+  "cooking/stations": {
+   "label": "estación de cocina"
+  },
+  "cooking/utensils": {
+   "label": "utensilio de cocina"
+  },
+  "cooking/recipes": {
+   "label": "receta de cocina"
+  },
+  "cooking/crops": {
+   "label": "cultivo"
+  },
+  "emotes/emotes": {
+   "label": "emote"
+  },
+  "furniture/furniture": {
+   "label": "mueble",
+   "keyed": true
+  },
+  "structures/structures": {
+   "label": "estructura"
+  },
+  "traders/bodies": {
+   "label": "cuerpo de comerciante"
+  },
+  "traders/factions": {
+   "label": "facción de comerciantes"
+  },
+  "traders/models/skins": {
+   "label": "skin de comerciante"
+  },
+  "traders/traders": {
+   "label": "comerciante"
+  },
+  "traders/trades": {
+   "label": "intercambio"
+  },
+  "utilities/blocks": {
+   "label": "bloque técnico"
+  },
+  "utilities-machines/blocks": {
+   "label": "máquina"
+  },
+  "utilities-transport/blocks": {
+   "label": "bloque de transporte"
+  },
+  "worldforge/presets": {
+   "label": "preset de mundo"
+  },
+  "worldforge/terrains": {
+   "label": "terreno"
+  },
+  "pass/seasons": {
+   "label": "temporada del pase"
+  },
+  "recipes/extra": {
+   "label": "recetas extra"
+  }
+ },
+ "docs": {
+  "id": "Identificador único, en minúsculas y con guiones bajos. Otros archivos lo usan para referirse a este contenido.",
+  "display-name": "Nombre visible. Admite colores con &, &#RRGGBB y etiquetas de MiniMessage.",
+  "lore": "Líneas de descripción que se ven bajo el nombre.",
+  "description": "Texto descriptivo que se ve en menús.",
+  "material": "Material de Minecraft.",
+  "icon": "Material que hace de icono en los menús.",
+  "custom-model-data": "Número de modelo del paquete de recursos.",
+  "item-model": "Modelo del paquete de recursos: espacio:ruta.",
+  "rarity": "Rareza. Debe existir en rarities/ de RPGRoll-Items.",
+  "permission": "Permiso necesario.",
+  "chance": "Probabilidad.",
+  "weight": "Peso en el sorteo: cuanto más alto, más sale.",
+  "cooldown": "Tiempo de espera entre usos.",
+  "sound": "Sonido de Minecraft.",
+  "particle": "Partícula de Minecraft.",
+  "volume": "Volumen del sonido (1.0 = normal).",
+  "pitch": "Tono del sonido, de 0.5 a 2.0.",
+  "enabled": "Actívalo o desactívalo sin borrar la sección.",
+  "amount": "Cantidad.",
+  "type": "Tipo. De él depende qué más claves admite.",
+  "translations": "Textos en otros idiomas (en, pt_BR…). Pisan los campos del mismo nombre cuando ese es el idioma del servidor.",
+  "config-version": "Versión del formato del archivo. No la cambies: la usa el plugin para actualizarlo.",
+  "language": "Idioma del plugin: es, en o pt_BR.",
+  "disabled-worlds": "Mundos donde no funciona.",
+  "worlds": "Mundos donde se aplica.",
+  "level": "Nivel.",
+  "conditions": "Condiciones que se tienen que cumplir todas.",
+  "actions": "Acciones que se ejecutan, en orden.",
+  "trigger": "Qué lo dispara.",
+  "tags": "Etiquetas libres para agrupar o filtrar.",
+  "priority": "Prioridad frente a los demás.",
+  "color": "Color.",
+  "requirements": "Lo que hace falta para poder usarlo.",
+  "rewards": "Recompensas."
+ },
+ "uses": {
+  "utilities-machines": [
+   "utilities"
+  ],
+  "utilities-transport": [
+   "utilities"
+  ],
+  "traders": [
+   "mobs"
+  ]
+ },
+ "refs": [
+  {
+   "in": "dungeons/dungeons",
+   "path": "rooms.[].waves.[].mobs.[].id",
+   "refs": [
+    "mobs/mobs"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.loot.[QUEST].reference",
+   "refs": [
+    "quests/quests"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.conditions.[CLASS].value",
+   "refs": [
+    "core/classes"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.conditions.[RACE].value",
+   "refs": [
+    "core/races"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.conditions.[SEASON].value",
+   "refs": [
+    "seasons/seasons"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.conditions.[JOB_MIN].value",
+   "refs": [
+    "core/jobs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.ingredients.[ITEM_ID].value",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.cost.[ITEM_ID].value",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.costs.[ITEM_ID].value",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "result.value",
+   "refs": [
+    "items/packs"
+   ],
+   "or": "Material"
+  },
+  {
+   "in": "effects/effects",
+   "path": "conflicts.[]",
+   "refs": [
+    "effects/effects"
+   ]
+  },
+  {
+   "in": "npcs/npcs",
+   "path": "actions.[OPEN_GUI].value",
+   "refs": [
+    "npcs/menus"
+   ]
+  },
+  {
+   "in": "extras/menus",
+   "path": "items.[].actions.[OPEN_GUI].value",
+   "refs": [
+    "extras/menus"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[COMPLETE_QUEST].target",
+   "refs": [
+    "quests/quests"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[KILL_MOB].target",
+   "refs": [
+    "mobs/mobs"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[JOB_LEVEL].key",
+   "refs": [
+    "core/jobs"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[REPUTATION].key",
+   "refs": [
+    "ascension/factions"
+   ]
+  },
+  {
+   "in": "ascension/job-evolutions",
+   "path": "unlocked-tools.[]",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "tab/scoreboards",
+   "path": "extends",
+   "refs": [
+    "tab/scoreboards"
+   ]
+  }
+ ]
+}

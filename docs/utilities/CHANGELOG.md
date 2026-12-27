@@ -3,7 +3,30 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
-## Sin publicar — RPGRoll-Utilities 1.1.0 y RPGRoll-Utilities-Transport
+## Sin publicar — RPGRoll-Utilities 1.2.0
+
+### API para expansiones con datos propios
+
+- `UtilitiesApi.storage()`: transacciones en la base de Utilities y un acompañante (`Companion`) que se guarda en la misma transacción que los
+  dispositivos.
+- `registerItem`: ítems de una expansión como resultado de recetas, en `/rpgu give` y en `/dar`. `trusts`: la confianza de `/rpgu trust`.
+  `push`: pasa el inventario de un dispositivo a las máquinas y tuberías pegadas.
+- `machineRecipes`, `recipeItems`, `chests`, `fluidOf`, `fluidIn` y `fluidName`: las recetas de las máquinas, los cofres sin duplicar y los fluidos.
+- La usa RPGRoll-Vehicles. Nada de lo que ya había cambia.
+
+Actualización: cambiar el jar de la base y reiniciar. No migra nada y no hace falta tocar Transport ni Machines.
+
+## 2026-12-27 — RPGRoll-Utilities 1.1.1
+
+- Buscar en el indexador ya no cierra el menú ni pasa por el chat: sale la caja de texto del juego encima y, al pulsar Buscar, el menú está ahí con
+  los resultados. Trae escrita la búsqueda anterior; Volver y Escape la dejan como estaba.
+- Arreglado: al actualizar desde la 1.0.0, `config.yml` no recibía la sección `indexer` (`max-chests` y `download-names`).
+
+Actualización: cambiar el jar de la base y reiniciar. No migra nada y no hace falta tocar Transport ni Machines.
+
+## 2026-12-27 — RPGRoll-Utilities 1.1.0 y RPGRoll-Utilities-Transport 1.0.0
+
+Primera versión de Transport en la tienda, en acceso anticipado. Pide RPGRoll-Utilities 1.1.0. RPGRoll-Utilities-Machines sigue en la 1.0.0.
 
 ### Fase 5A: tuberías de objetos
 
@@ -23,14 +46,6 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Nota de actualización: nada colocado cambia. Se crean dos tablas, `u_chest` y `u_chest_move`, con copia automática antes. Volver a la 1.0.0
   con tuberías puestas no está soportado.
 
-### API para expansiones con datos propios
-
-- `UtilitiesApi.storage()`: transacciones en la base de Utilities y un acompañante (`Companion`) que se guarda en la misma transacción que los
-  dispositivos.
-- `registerItem`: ítems de una expansión como resultado de recetas, en `/rpgu give` y en `/dar`. `trusts`: la confianza de `/rpgu trust`.
-  `push`: pasa el inventario de un dispositivo a las máquinas y tuberías pegadas.
-- La usa RPGRoll-Vehicles. Nada de lo que ya había cambia.
-
 ### Fase 5B: conductos de fluidos y experiencia
 
 - Transport gana el conducto de fluidos, el de experiencia, el universal (los dos, la tubería y un cable T3 en una sola pieza) y la válvula.
@@ -44,6 +59,40 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Por un conducto o una tubería, una máquina solo recibe lo que puede combinar con lo que ya tiene: así no se atasca.
 - Para los archivos de `blocks/`: `type: conduit`, con `carries: [item, fluid, experience, energy]`, y `type: valve`.
 - Nota de actualización: nada colocado cambia y la base no se migra.
+
+### Fase 5C: enlaces y señales
+
+- Transport gana el puente de red, el transmisor y el receptor inalámbricos, el conector dimensional y el cable de señales.
+- Un enlace o un puente pasa objetos, líquidos, experiencia y energía en un sentido, cada cosa con su botón, con nueve marcas y con redstone. No
+  guarda objetos ni líquidos; de energía, lo que pasa en un segundo.
+- El inalámbrico llega a 512 bloques en su mundo; el dimensional, a cualquier distancia entre el mundo principal, su Nether y su End. Las
+  dos cosas se cambian en `config.yml`: `links.wireless-range` y `links.dimensional-worlds`.
+- Cada transmisor envía hasta a ocho receptores de su dueño, que se eligen en una lista. Solo el dueño y los administradores ven las coordenadas.
+- Si el otro extremo no está cargado, el enlace se para y sigue solo cuando vuelve. El menú y el medidor dicen el motivo.
+- El cable de señales lleva la redstone a las máquinas, extremos, válvulas, interruptores y enlaces que toca, sin límite de distancia.
+- Arreglado: la energía que se mueve en un ciclo se guarda toda junta. Antes, una caída justo después de descargarse un chunk podía duplicar la
+  que acababa de pasar de una pieza a otra.
+- Arreglado: los turnos de una red ya no vuelven a empezar cuando otra cambia o se carga un chunk; el primer destino se quedaba con más.
+- Para los archivos de `blocks/`: `type: link` (con `role` y `reach`), `type: bridge` y `type: signal`.
+- Nota de actualización: nada colocado cambia y la base no se migra.
+
+### Fase 5D: indexador
+
+- Transport gana el indexador (T4). Unido por tuberías, enseña en un solo menú lo que hay en todos los cofres de su red, lo busca y lo saca al
+  instante. Ve hasta 512 cofres; se cambia en `config.yml` con `indexer.max-chests`.
+- Se busca por el nombre en el idioma del jugador (español, inglés o portugués), por el nombre puesto en un yunque y por el id. Clic: una
+  pila. Clic derecho: uno. Mayús y clic: todo lo que quepa.
+- Recuerda los cofres que no están cargados y también saca de ellos, sin ir. El menú dice cuánto hay lejos y cuánto hace que se vio.
+- Solo salen los cofres que ese jugador puede usar. Los lejanos y las coordenadas, solo para el dueño del indexador.
+- Las tuberías trabajan también con las shulkers y con contenedores de otros plugins: los almacenes de RPGRoll-Furniture 1.1.15 ya
+  funcionan, y cualquier plugin puede sumarse con la interfaz de RPGRoll-Lib 1.1.19 (ver `ARCHITECTURE.md`).
+- La tubería enseña un brazo hacia los cofres con los que trabaja.
+- Para buscar en español y portugués se bajan una vez de Mojang los nombres del juego. Se apaga con `indexer.download-names: false`; entonces se
+  busca en inglés. No se envía nada.
+- El medidor de flujo y `/rpgu admin network inspect` cuentan los indexadores y sus cofres.
+- Para los archivos de `blocks/`: `type: indexer`.
+- Nota de actualización: nada colocado cambia. Se crean dos tablas, `u_index_chest` y `u_index_link`, con copia automática antes. Sigue valiendo
+  RPGRoll-Lib 1.1.16; los contenedores de otros plugins piden la 1.1.19.
 
 ## 1.0.0 (2026-12-25) — RPGRoll-Utilities y RPGRoll-Utilities-Machines
 

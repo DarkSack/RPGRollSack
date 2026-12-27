@@ -324,10 +324,12 @@ public final class BlockRegistry {
         String whole = d.body() == null ? null : Objects.requireNonNullElseGet(d.yaml().getString("model_whole"),
                 () -> o.jar.has(PACK + "items/" + id + "_whole.json") ? "rpgroll_utilities:" + id + "_whole" : "");
         String big = whole == null || whole.isEmpty() ? null : whole;
+        String receive = !d.type().equals("link") ? null : d.yaml().getString("model_receive",
+                d.model() == null && o.jar.has(PACK + "items/" + id + "_receive.json") ? "rpgroll_utilities:" + id + "_receive" : null);
         String on = Objects.requireNonNullElseGet(d.modelOn(), () -> o.jar.has(PACK + "items/" + id + "_on.json")
                 ? "rpgroll_utilities:" + id + "_on" : big != null ? big : generic.modelOn());
         String menu = Objects.requireNonNullElseGet(d.menu(), () -> o.jar.has(PACK + "font/menus/machine_" + id + ".json")
                 ? "machine_" + id : generic.menu());
-        return new BlockLook(model, on, menu, big);
+        return new BlockLook(model, on, menu, receive == null ? big : receive);
     }
 }

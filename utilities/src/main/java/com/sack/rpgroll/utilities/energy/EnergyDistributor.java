@@ -11,7 +11,8 @@ import java.util.TreeMap;
 
 /**
  * Reparto puro de una red de energía en un ciclo: productores a consumidores (por prioridad y round robin), almacenes
- * cubren el déficit y absorben el sobrante. No toca Bukkit; el servicio le pasa nodos y recoge el resultado.
+ * cubren el déficit y absorben el sobrante. Los enlaces ({@code late}) cobran después de los consumidores, también de los
+ * almacenes, y antes de llenar estos. No toca Bukkit; el servicio le pasa nodos y recoge el resultado.
  * La pérdida se redondea hacia abajo en cada transferencia, así que {@code lost ≤ floor(moved×loss/100)}.
  * La energía se conserva: lo que sale de los emisores es lo que reciben los receptores más la pérdida.
  */
@@ -74,7 +75,7 @@ public final class EnergyDistributor {
     }
 
     /** Ver la descripción de la clase: reparte un ciclo y descuenta los presupuestos de cada nodo. */
-    public static Result distribute(List<Node> producers, List<Node> consumers, List<Node> storages,
+    public static Result distribute(List<Node> producers, List<Node> consumers, List<Node> late, List<Node> storages,
                                     long throughput, long elapsedTicks, int lossPercent, int rrOffset) {
         Ctx ctx = new Ctx(SafeMath.mul(Math.max(0, throughput), Math.max(0, elapsedTicks)),
                 Math.max(0, Math.min(100, lossPercent)), Math.max(0, rrOffset));
@@ -82,20 +83,26 @@ public final class EnergyDistributor {
         if (ctx.loss < 100) {
             transfer(producers, consumers, ctx);
             Set<Node> sources = new HashSet<>();
-            long needy = 0;
-            for (Node c : consumers) needy = SafeMath.add(needy, sendable(c.room(), ctx.loss));
-            if (needy > 0 && ctx.cap > 0) {
-                List<Node> supply = new ArrayList<>();
-                for (Node s : storages) if (s.offer() > 0) supply.add(s);
-                long before = ctx.moved;
-                transfer(supply, consumers, ctx);
-                if (ctx.moved > before) sources.addAll(supply);
-            }
+            cover(consumers, storages, sources, ctx);
+            transfer(producers, late, ctx);
+            cover(late, storages, sources, ctx);
             List<Node> sinks = new ArrayList<>();
             for (Node s : storages) if (!sources.contains(s)) sinks.add(s);
             transfer(producers, sinks, ctx);
         }
         return new Result(ctx.moved, ctx.lost, ctx.rr + ctx.extras & Integer.MAX_VALUE);
+    }
+
+    /** Los almacenes dan lo que aún les falta a esos; los que dan van a {@code sources} y no se llenan en este ciclo. */
+    private static void cover(List<Node> sinks, List<Node> storages, Set<Node> sources, Ctx ctx) {
+        long needy = 0;
+        for (Node c : sinks) needy = SafeMath.add(needy, sendable(c.room(), ctx.loss));
+        if (needy <= 0 || ctx.cap <= 0) return;
+        List<Node> supply = new ArrayList<>();
+        for (Node s : storages) if (s.offer() > 0) supply.add(s);
+        long before = ctx.moved;
+        transfer(supply, sinks, ctx);
+        if (ctx.moved > before) sources.addAll(supply);
     }
 
     /** Mueve de {@code sources} a {@code sinks} lo máximo que permiten ofertas, demanda y el tope restante. */

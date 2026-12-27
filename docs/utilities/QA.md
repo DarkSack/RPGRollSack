@@ -955,6 +955,38 @@ Rehechos ese mismo día de `7960f33a`: `18fd91111c27…9f827` y `cf2bb96a37a4…
 solo estos dos productos arrancan (67 tipos, `/rpgu validate` en orden, 24 dispositivos trabajando). La descarga de comprador entrega los mismos
 sha256, la de otro producto da 403 y, anulada la clave, las dos dan 403. El contenedor necesitó el certificado del antivirus de este PC.
 
+## Utilities 1.1.1: buscar sin salir del indexador (2026-12-27)
+
+| Paso | Resultado |
+|---|---|
+| Pruebas de los tres módulos | PASS: 1 630 |
+| `config.yml` sin la sección `indexer`, arranque en 26.3 | PASS: la añade con sus comentarios y conserva el resto |
+| Cliente 26.3 en Paper 26.3 (`utilities-qa-5d-cliente`): «hierro», Volver, Escape y sacar un lingote después | PASS: el menú sigue debajo de la caja |
+| Cliente 26.3 en Paper 26.1.2 con ViaVersion 5.13.3 (`utilities-qa-5d-a`): «blaze», Escape y sacar uno | PASS |
+| Clientes anteriores a la 1.21.6 y Bedrock | Sin probar: la caja depende de lo que hagan ViaBackwards y Geyser |
+
+- Sabido: la caja no sale con el cursor puesto (hay que hacer clic en ella; Tab va antes al aviso) e Intro no busca. Es del cliente.
+- Trampa: el jar de desarrollo pide `-Prpgroll.dev=true`; con `-Prpgroll.dev` a secas sale el de venta.
+- Jar de venta compilado de `5a119028` en una copia limpia, `DEV_BUILD` a `false`. sha256 `e186f3ab111c…d65233`, 1 880 525 bytes; el de la tienda, bajado, es igual.
+  Sin clave no se activa y dice por qué (el compilado antes del commit, en `utilities-qa-5d-cliente`). No se arrancó con una licencia.
+
+## Jars de venta 1.1.0 y Transport 1.0.0 (2026-12-27)
+
+Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5479c9e23…4a362d` (RPGRoll-Utilities 1.1.0), `9b5cf438378c…1c9742`
+(RPGRoll-Utilities-Transport 1.0.0), `9615eb930db9…0965f5` (RPGRoll-Furniture 1.1.15) y `400cf2783433…1b8baf` (RPGRoll-Lib 1.1.19). Están en
+`E:\Dev\scratchpad\utilities-venta\20261227`. Frente a los de desarrollo probados solo cambian `LicenseBuild`, `LicenseGate` y la descripción del
+`plugin.yml` de Transport. Machines sigue en la 1.0.0, con el jar del 2026-12-25.
+
+| Qué | Resultado |
+|---|---|
+| Base y Transport sin clave, Paper 26.3, con `-Drpgroll.devmode=true` puesto | PASS: no se activan, dicen por qué y en qué archivo va la clave |
+| Los tres con una licencia de prueba de la tienda real | PASS: arrancan sin errores con la Lib 1.1.19; Machines 1.0.0 trabaja con la base 1.1.0 |
+| Actualizar la base 1.0.0 a la 1.1.0 con su base de datos | PASS: migra a las versiones 4 y 5, y fusiona `materials.yml` y los idiomas con copia |
+| Descargar como comprador | PASS: los tres con su sha; un producto que la licencia no cubre, 403; anulada la licencia, 403 en los tres |
+| Furniture 1.1.15 de venta | Sin arrancar con licencia: solo se comparó con el jar probado |
+
+La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
+
 ## Fase 5A: tuberías de objetos (2026-12-26)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-5a-20261226`, Paper 26.1.2: `utilities-qa-5a` (copia del de la 4E, con GriefPrevention y WorldEdit) y dos ligeros,
@@ -1028,3 +1060,80 @@ Banco: `E:\Dev\scratchpad\utilities-qa-5b-20261226`, copia del de la 5A: `utilit
 - La bomba y los recolectores no trabajan sin su dueño conectado: en el banco hace falta el bot dentro.
 - Un anillo de dos tanques iguales no prueba nada al cortar: lo que va vuelve en el mismo tick. Hace falta una válvula en la vuelta.
 - Comparar ticks solo entre arranques iguales: recién arrancado, el mismo mundo cuesta 1 ms más.
+
+## Fase 5D: indexador (2026-12-26)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-5d-20261226`, copia del de la 5C: `utilities-qa-5d`, `-a` y `-b` (Paper 26.1.2) y `-cliente` (26.3). Pasos en
+`scripts/qa5d.js`, `cortes5d.js`, `carga5d.js` y `cliente5d.js`. Dos plugins de prueba: `cajon/` (un contenedor con 100 000 esmeraldas) y `lentos/` (dice en qué
+se va cada tick de más de 20 ms).
+
+| Paso | Resultado |
+|---|---|
+| `almacen`: 40 contenedores, cuatro armarios, un cajón y uno en el Nether; totales contra lo sembrado, buscar, sacar uno, una pila y todo | PASS: 53 objetos y 6 408 unidades exactos |
+| `idioma`: «hierro», «ferro» e «iron», cada uno con su idioma | PASS: los tres objetos de hierro |
+| `cajon`: Mayús y clic con 100 000 dentro | PASS: 2 304, lo que cabe |
+| `shulker`: romperla justo después de sacar; sacar de un armario que otro tiene abierto | PASS |
+| `lejos`: un cofre del Nether y otro a 20 chunks sin nadie allí | PASS: salen marcados, llegan en 0,2-0,3 s y el chunk se suelta |
+| `cortado`: tubería quitada a mitad de camino con el cofre sin cargar | PASS: dice que ya no está unido, no saca nada y desaparece |
+| `apagado`: un armario lejano tras un apagado normal | PASS: se recuerda y se saca |
+| `dos`: dos bots sacando lo mismo a la vez | PASS: 1 728 = 584 + 1 144 |
+| `amigo` y `gp`: alguien de confianza, y un cofre en una reclamación de GriefPrevention | PASS: ni lo lejano, ni coordenadas, ni lo de la reclamación |
+| `medidor` y `/rpgu admin network inspect` | PASS |
+| `cortes5d`: 30 `docker kill` sacando sin parar, 16 de cofres y armarios cargados y 14 de uno lejano | PASS: 23 exactos y 7 con diferencia, toda de lo pedido en el último segundo (como mucho 128 bloques) |
+| Repetido: 5C `mina`, `puente`, `inalambrico` y `senales`, 5B `universal`, y cinco cortes con la fábrica entera | PASS; 5 exactos |
+| Con RPGRoll-Lib 1.1.16 y 1.1.18 y Furniture 1.1.14 | PASS: arranca sin errores; los armarios no salen |
+| Actualizar desde la 1.0.0 vendida (Paper 26.3) y desde el mundo de la 5C | PASS: 5 764 y 254 dispositivos, casillas y depósitos idénticos |
+| Carga: 512 cofres dobles llenos (27 648 casillas) | PASS: con el menú cerrado, 0,05 ms por tick (tope 0,1); abriendo, buscando y sacando sin parar, 5,0 ms en el peor tick (tope 5) |
+| Lo mismo recién arrancado | La primera apertura cuesta dos ticks de 25-35 ms: Java en frío. Leer los 512 tarda 4 s la primera vez y 1 s después |
+| Descargar un chunk con 20 cofres recordados | PASS: unos 1,6 ms de media (tope 2); la primera vez, más |
+| Cliente Java 26.3 en `-cliente` (`cliente5d.js`), 2026-12-27 | PASS: el modelo por todos sus lados, de día y de noche; brazos a cofre, doble, trampa, cobre, barril, shulker y cómoda, también hacia arriba; los dos menús dibujados; «hierro» y «corazon» encuentran por el nombre en español; sacar una pila, uno y lo de la cómoda. Mayús y clic, solo con bots |
+
+- Encontrado y arreglado: el menú abierto no se refrescaba; un cofre ya olvidado seguía en la lista; una caída duplicaba lo sacado de un cofre cuyo chunk
+  se había descargado y vuelto a cargar enseguida (se borraban apuntes que el disco aún no tenía); y mirar 512 cofres costaba 17 ms
+  cada 5 s.
+- Encontrado en el cliente y arreglado: la lupa dibujada no era un botón y la búsqueda iba en un catalejo al lado. Ahora se busca con la lupa.
+- Sabido: el contenedor de otro plugin se puede abrir a mano en los milisegundos en que se compara al cargarse.
+- Sabido: una shulker puesta por un dispensador, o un cofre puesto por un comando, no redibuja el brazo hasta el siguiente cambio al lado.
+- Sabido, de la 1.0.0: `BukkitWorldAccess.powered` puede cargar el chunk vecino de una pieza que está en el borde de lo cargado.
+
+### Trampas nuevas
+
+- El planificador da a cada tarea los ticks transcurridos, no la hora.
+- Los guiones gastan lo sembrado: `almacen` solo vale después de `siembra` y `muebles`. `/fill` no borra los armarios de Furniture, solo su bloque.
+- Un mundo abierto en 26.3 no arranca en 26.1.2: se queda en «Preparing spawn area».
+
+## Fase 5C: enlaces y señales (2026-12-26)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-5c-20261226`, copia del de la 5B: `utilities-qa-5c` y `-a` (Paper 26.1.2), `-b` y `-cliente` (26.3). Pasos en
+`scripts/qa5c.js`, `cortes5c.js`, `carga5c.js` y `cliente5c.js`; `siembra.js` pone también escenas en el Nether.
+
+| Paso | Resultado |
+|---|---|
+| `mina`: cofre, tanques de agua y experiencia y batería en el Nether surten máquinas del mundo principal | PASS: 6 de 6; todo exacto |
+| `parar`: se descarga un lado y luego el otro | PASS: 6 de 6; motivo correcto, nada se pierde y sigue solo |
+| `puente`: sentido, los cuatro botones, marcas y redstone | PASS: 13 de 13 |
+| `inalambrico`: tres receptores, uno a 600 bloques, soltar | PASS: 11 de 11. 60 objetos en tandas de 16: 28, 16 y 16 |
+| `amigo`: menú, lista y medidor de alguien de confianza | PASS: ninguna coordenada en 81 textos |
+| `mundos`: quitar un mundo de la lista con `/rpgu reload` y devolverlo | PASS |
+| `senales`: 200 cables con bloque de redstone, palanca, repetidor y detector; una máquina y una válvula al final | PASS: 15 de 15; como mucho 1,3 s hasta ver el modelo |
+| `medidor` y `/rpgu admin network inspect` con un puente | PASS |
+| `cortes5c`: 25 `docker kill` con los dos mundos trabajando, diez de ellos con la energía a medio pasar | PASS: exactos en mB, puntos, objetos y RE |
+| Repetido de la 5B: `liquidos`, `xp`, `universal`, `valvula` y `menus`, y cinco cortes con la fábrica entera | PASS: 26 de 26 y 5 exactos |
+| Actualizar desde el mundo de la 5B y desde la 1.0.0 vendida (Paper 26.3) | PASS: 1 271 y 5 764 dispositivos, 16 y 12 591 casillas, 62 y 37 depósitos idénticos |
+| Carga: 100 enlaces pasando objetos, agua y energía (1 200 piezas) y 1 007 cables de señales, 40 s | PASS justo: 4,45 ms de media; la misma zona vacía, 2,46 (+1,98; tope 2). Recién arrancado, 4,49 y luego 4,13 |
+| Lo mismo quieto | 4,30 ms; casi todo es enseñar 2 200 modelos. En JFR, las señales gastan 0,15 ms por tick con los 1 007 apagados, el peor caso (tope 0,1): es el juego mirando la redstone |
+| Partir y unir la red de 1 007 cables, y poner y quitar un transmisor, diez veces | PASS: el peor tick, 8,0 ms, 3,7 sobre la media (tope 5) |
+| Cliente Java 26.3 en `-cliente` (`cliente5c.js`) | PASS: las cinco piezas por todos sus lados, de día y de noche; lo que trabaja y la señal encendida brillan, lo parado y lo apagado no; los menús de puente, transmisor, receptores, receptor y los dos del conector, dibujados y alineados |
+
+- Encontrado y arreglado: una caída duplicaba la energía recién pasada por un enlace, porque se guardaba un lado sin el otro; los turnos de una red
+  volvían a empezar al cargar cualquier chunk con tuberías (era de la 5A); y la cola del planificador miraba todos los dispositivos en cada tick.
+- Sabido: el transmisor y el receptor inalámbricos enseñan vacío el hueco del botón enviar o recibir, que solo tiene el conector.
+- Sabido, de la 5A: si un cofre que ya usaban las tuberías se cambia por otro con `/fill` o WorldEdit y el servidor se cae antes del siguiente
+  autoguardado, lo movido en ese rato puede perderse o duplicarse. Romperlo y ponerlo a mano no tiene ese problema.
+
+### Trampas nuevas
+
+- `L.sql` copia la base entera y bloquea a los bots: varias seguidas los desconectan. Tras `guarda()` se copia una sola vez.
+- Remontar la escena de cortes con `/fill` deja apuntados los cofres viejos: hay que hacer `save-all flush` antes de cortar.
+- Cubos morados en el cliente: `public-url` de SackResourcePack apuntaba al puerto del banco anterior; solo se lee al arrancar.
+- El detector necesita su bloque (`target`) y elegir qué cuenta; de fábrica cuenta jugadores.

@@ -203,9 +203,11 @@ class TableMenuTest {
         return new Device(d.id, d.type, d.pos, d.owner, d.access, d.state, new HashMap<>(d.data), d.inventory);
     }
 
+    private java.util.function.Function<ItemStack, String> names = s -> "";
+
     private TableMenu open(Device d, String query) {
         TableMenu menu = new TableMenu(player, d, lang, index, trust, Runnable::run, (p, dev) -> allowed,
-                () -> recipes, items, stacks, prompts, query);
+                () -> recipes, items, stacks, prompts, names, query);
         menu.open();
         return menu;
     }
@@ -465,6 +467,12 @@ class TableMenuTest {
         ArgumentCaptor<Consumer<String>> callback = ArgumentCaptor.forClass(Consumer.class);
         verify(prompts).promptKey(eq(player), eq("menu.table.prompt"), callback.capture());
         return callback.getValue();
+    }
+
+    @Test void searchAlsoLooksAtTheNameInTheirLanguage() {
+        names = s -> stacks.kind(s).endsWith("wire") ? "Hilo de cobre" : "Otra cosa";
+        open(device(2, 0), "cobre");
+        assertEquals(List.of("wire"), shown());
     }
 
     @Test void searchLooksAtTheShownName() {

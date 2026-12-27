@@ -1,0 +1,38 @@
+# Puente de red (network_bridge) de RPGRoll-Utilities-Transport. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Une dos redes en un solo sentido: lo que tiene detrás pasa a lo que tiene delante, y no al revés. La flecha dice hacia dónde.
+#   Pasan objetos, líquidos, experiencia y energía, cada cosa con su botón en el menú, que también elige con qué señal de
+#   redstone. Las señales no lo cruzan. Un puente cuya salida vuelve a su entrada se para y lo dice su menú. Cuenta como un
+#   extremo en los límites de config.yml de RPGRoll-Utilities.
+#
+# Campos
+#   type        bridge (une dos redes en un sentido)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo parado y en marcha (item_model, "pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: bridge
+enabled: true
+tier: 2
+name:
+  es: "Puente de red"
+  en: "Network bridge"
+  pt_BR: "Ponte de rede"
+craft: {tier: 2, ingredients: {plate_industrial: 2, gear: 2, COPPER_INGOT: 4, HOPPER: 1, circuit_advanced: 1}}

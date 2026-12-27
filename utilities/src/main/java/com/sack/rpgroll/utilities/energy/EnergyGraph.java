@@ -183,6 +183,11 @@ public final class EnergyGraph {
         return adjacentNetworks(p);
     }
 
+    /** Si la red con ese id sigue existiendo; al cambiar, la parte mayor conserva el suyo. */
+    public boolean exists(long id) {
+        return networks.containsKey(id);
+    }
+
     public Collection<Network> networks() {
         return Collections.unmodifiableCollection(networks.values());
     }

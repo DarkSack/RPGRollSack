@@ -5,8 +5,8 @@ commands:
     names: {en: sort, pt: organizar}
     subcommands:
       varita: {en: wand, pt: varinha}
-      on: {es: activar, pt: ligar}
-      off: {es: desactivar, pt: desligar}
+      "on": {es: activar, pt: ligar}
+      "off": {es: desactivar, pt: desligar}
   mochila:
     names: {en: backpack, pt: mochila}
   warp:

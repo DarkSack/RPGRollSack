@@ -19,14 +19,22 @@ public final class LibVersion {
 
     /** Si la Lib es {@code min} o más nueva; si no, lo dice en la consola y el módulo debe deshabilitarse. */
     public static boolean atLeast(Plugin module, String min) {
-        Plugin lib = module.getServer().getPluginManager().getPlugin("RPGRoll-Lib");
-        String version = lib == null ? "ninguna" : lib.getPluginMeta().getVersion();
-        if (Arrays.compare(numbers(version), numbers(min)) >= 0) {
+        if (has(module, min)) {
             return true;
         }
-        module.getLogger().severe("✘ " + module.getName() + " necesita RPGRoll-Lib " + min + " o más; hay " + version
+        module.getLogger().severe("✘ " + module.getName() + " necesita RPGRoll-Lib " + min + " o más; hay " + version(module)
                 + ". Se desactiva.");
         return false;
+    }
+
+    /** Si la Lib es {@code min} o más nueva, sin decir nada: para lo que el módulo puede hacer sin ella. */
+    public static boolean has(Plugin module, String min) {
+        return Arrays.compare(numbers(version(module)), numbers(min)) >= 0;
+    }
+
+    private static String version(Plugin module) {
+        Plugin lib = module.getServer().getPluginManager().getPlugin("RPGRoll-Lib");
+        return lib == null ? "ninguna" : lib.getPluginMeta().getVersion();
     }
 
     /** {@code 1.1.15-dev} → 1, 1, 15. */

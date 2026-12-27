@@ -72,7 +72,7 @@ Interfaces en `com.sack.rpgroll.utilities.api`. Más adelante, las de energía p
   (`extra`) están en ese YAML desde la 4B-2.
 - `ExpansionTexts` (fase 4A): los textos de una expansión (`registerTexts`). La base los consulta cuando una clave no es
   suya, así que el nombre de una máquina sale en ítems, menús y comandos.
-- `UtilitiesStorage` (`UtilitiesApi.storage()`, 1.1.0): transacciones en la base para una expansión con tablas propias (`registerMigrations`).
+- `UtilitiesStorage` (`UtilitiesApi.storage()`, 1.2.0): transacciones en la base para una expansión con tablas propias (`registerMigrations`).
   Su `Companion` se guarda en la misma transacción que los dispositivos: `DeviceService.save` pide lo pendiente en el hilo principal, y si el
   lote falla lo repite aparte y se lo dice. Lo usa RPGRoll-Vehicles para el muelle y para lo que pica.
 - `TransportNode`: canales (`ITEM`, `ENERGY`, `FLUID`, `XP`, `SIGNAL`), lados, modo y filtro.
@@ -335,6 +335,47 @@ El código está en la base (`…utilities.pipe`, `chest` y `network`); RPGRoll-
 - **Sin atascos:** `WorkMachine.pipeFluid` y `pipeSlots` solo dejan entrar por la red lo que combina con lo que la máquina ya tiene. A mano entra
   lo de siempre.
 - **Nada en tránsito:** los mB salen de un depósito y entran en otro en el mismo tick, y los dos se guardan en la misma transacción.
+
+### Enlaces, puentes y señales (fase 5C)
+
+- **Cruces:** `Crossing` es lo que comparten `BridgeType` y `LinkType`: une como un cable. Un extremo es una pieza más de su red; el puente, de la
+  de delante, y por detrás solo mira, así que las dos redes no se funden. `Hangers.reach` salta de una a otra en un solo sentido y `Crossings.lets` decide si pasa (botón, marcas, señal, distancia, mundo y permiso);
+  para `PipeRoutes` y `FluidRoutes`, lo del otro lado es un destino más.
+- **Enlaces:** `Links` lee en los datos del que envía los identificadores de sus receptores y los busca entre los cargados. Si falta el otro
+  extremo, no pasa nada y queda el motivo. Los de un dueño, cargados o no, salen de una consulta en el hilo de la base al abrir la lista.
+- **Energía:** cada extremo y el puente llevan una reserva de un segundo en `data["energy"]`. `EnergyService.cycle` reparte las redes y luego pasa de
+  reserva a reserva. Los círculos se buscan solo cuando cambia la lista de caminos.
+- **Guardar la energía junta:** el ciclo avisa de cada dispositivo al que le cambió (`onMoved`) y todos van en el siguiente guardado, aunque lo pida
+  uno solo. Si no, descargar un lado del enlace dejaba su energía en la base sin haberla restado del otro.
+- **Señales:** `Signals` mira en cada tick una décima parte de cada red; de una encendida, solo la pieza por la que le llega. También pone el
+  estado de sus cables, que no se tickean. `BukkitWorldAccess` pregunta por
+  la redstone y por los cables de señales en el mismo sitio, así que cada pieza la oye sin saber de dónde viene.
+
+### Indexador (fase 5D)
+
+- **Qué ve:** `NetChests` recorre la red desde el indexador, tubería a tubería y por los cruces que lo dejan, y apunta cada cofre con los chunks
+  de su camino. Guarda el resultado hasta que la red cambie o pasen 5 s.
+- **Leer:** `Session` es de un jugador. `StockReader` lee cofres con un tope de 2 ms por tick entre todos los menús abiertos y `Stock` junta los
+  objetos iguales. Los cargados se releen solos mientras el menú está abierto.
+- **Sacar:** `Withdraw` va por el mismo camino que un extractor: `ChestStore.take`, el jugador y el guardado en el mismo tick.
+- **Lejos:** `FarChests` guarda en `u_index_link` qué cofres recuerda cada indexador y por qué chunks se llega, y en `u_index_chest` la foto de
+  cada uno al descargarse. `FarFetch` carga los chunks del camino con `ChunkLoads`, comprueba que sigue unido, saca y los suelta.
+- **Apuntes de los cofres:** `u_chest_move` se conserva `keep` ms también cuando el chunk vuelve: puede venir de la memoria del juego y no
+  estar aún en el disco. Borrarlos antes duplicaba lo sacado si el servidor se caía.
+- **Nombres:** `GameNames` baja de Mojang los nombres en español y portugués, comprueba su sha1 y los guarda en `names/`.
+
+### Contenedores de otros plugins
+
+`com.sack.rpgroll.common.block.ItemContainers`, en RPGRoll-Lib 1.1.19. Un plugin publica los suyos y avisa cuando aparecen y desaparecen:
+
+```java
+ItemContainers.register(this, cell -> Optional.ofNullable(drawers.at(cell)).map(DrawerContainer::new));
+// al colocarlo o cargarlo; UNLOADED y REMOVED se lanzan antes, con los objetos aún dentro
+new ItemContainerEvent(new DrawerContainer(drawer), ItemContainerEvent.Change.APPEARED).callEvent();
+```
+
+`at` se llama a menudo: tiene que ser rápido y no cargar chunks. Si `data()` devuelve un `PersistentDataContainer` que se guarda a la vez que lo de
+dentro, una caída se corrige igual que en un cofre. Con una Lib anterior Utilities arranca y no los ve.
 
 ## 7. Configuración en disco
 

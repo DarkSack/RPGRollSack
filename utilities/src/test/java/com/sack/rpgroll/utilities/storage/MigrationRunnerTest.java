@@ -55,9 +55,46 @@ class MigrationRunnerTest {
         }
     }
 
+    /** De la 5A-5C a la 5D: las tablas nuevas se añaden y las de antes no cambian. */
+    @Test void v5ChangesNothingOfAV4() throws Exception {
+        String url = "jdbc:sqlite:" + dir.resolve("v4.db");
+        ModuleMigrations v4 = new ModuleMigrations() {
+            @Override public String module() { return "core"; }
+            @Override public List<List<String>> versions(Dialect d) { return new CoreMigrations().versions(d).subList(0, 4); }
+        };
+        List<String> tables = List.of("u_device", "u_device_inv", "u_device_fluid", "u_chest", "u_chest_move", "u_trust");
+        List<String> before = new java.util.ArrayList<>();
+        try (Database db = Database.open(Dialect.SQLITE, url, "", "", java.util.logging.Logger.getAnonymousLogger(), List.of(v4))) {
+            db.submit(c -> {
+                try (Statement s = c.createStatement()) {
+                    s.executeUpdate("INSERT INTO u_device(id, type, world, x, y, z, owner, created_at, updated_at) VALUES('d','extractor','w',1,2,3,'o',1,1)");
+                    s.executeUpdate("INSERT INTO u_device_inv VALUES('d',0,x'01')");
+                    s.executeUpdate("INSERT INTO u_chest(id, world, x, y, z) VALUES('c','w',1,2,4)");
+                    s.executeUpdate("INSERT INTO u_chest_move VALUES('c',1,'h',x'02',-16,5)");
+                }
+                return null;
+            }).join();
+            for (String t : tables) before.add(dump(db, t));
+        }
+        try (Database db = Database.open(Dialect.SQLITE, url, "", "", java.util.logging.Logger.getAnonymousLogger(), List.of(new CoreMigrations()))) {
+            for (int i = 0; i < tables.size(); i++) assertEquals(before.get(i), dump(db, tables.get(i)));
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM u_index_chest") + count(db, "SELECT COUNT(*) FROM u_index_link"));
+        }
+    }
+
+    private static String dump(Database db, String table) {
+        return db.submit(c -> {
+            StringBuilder out = new StringBuilder();
+            try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery("SELECT * FROM " + table)) {
+                while (rs.next()) for (int i = 1; i <= rs.getMetaData().getColumnCount(); i++) out.append(rs.getString(i)).append('|');
+            }
+            return out.toString();
+        }).join();
+    }
+
     @Test void secondModuleMigratesIndependently() throws Exception {
         try (Database db = open(module("x", List.of(X1)))) {
-            assertEquals(4, count(db, "SELECT version FROM u_schema WHERE module='core'")); // v4: u_chest y u_chest_move
+            assertEquals(5, count(db, "SELECT version FROM u_schema WHERE module='core'")); // v5: u_index_chest y u_index_link
             assertEquals(1, count(db, "SELECT version FROM u_schema WHERE module='x'"));
         }
     }

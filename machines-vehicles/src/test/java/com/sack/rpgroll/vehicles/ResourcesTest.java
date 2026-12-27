@@ -122,7 +122,7 @@ class ResourcesTest {
     }
 
     @Test void itNeedsABaseThatSavesForExpansions() {
-        assertTrue(VehiclesPlugin.enough("1.1.0") && VehiclesPlugin.enough("2.0"));
-        assertFalse(VehiclesPlugin.enough("1.0.9") || VehiclesPlugin.enough("x"));
+        assertTrue(VehiclesPlugin.enough("1.2.0") && VehiclesPlugin.enough("2.0"));
+        assertFalse(VehiclesPlugin.enough("1.1.1") || VehiclesPlugin.enough("x"));
     }
 }

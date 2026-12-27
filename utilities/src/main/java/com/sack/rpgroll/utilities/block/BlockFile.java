@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.block;
 
 import com.sack.rpgroll.utilities.pipe.Carry;
+import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.api.TankSpec;
 import com.sack.rpgroll.utilities.multiblock.Body;
@@ -30,7 +31,8 @@ public final class BlockFile {
     static final List<String> TYPES = List.of("machine", "tank", "pump", "cable", "generator_fuel", "solar",
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
             "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
-            "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve");
+            "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve",
+            "link", "bridge", "signal", "indexer");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -117,7 +119,11 @@ public final class BlockFile {
                             (int) number(y, "interval", 20L, 1, 1_200, "interval"),
                             number(y, "energy", 200L, 0, energy.applyAsLong(tier.intValue()), "energy"));
                 }
-                case "frame", "pipe", "switch", "inserter", "valve" -> { }
+                case "frame", "pipe", "switch", "inserter", "valve", "bridge", "signal", "indexer" -> { }
+                case "link" -> {
+                    check(LinkType.Role.of(y.get("role")) != null, "role");
+                    check("world".equals(y.get("reach")) || "dimensional".equals(y.get("reach")), "reach");
+                }
                 case "conduit" -> {
                     List<?> carries = y.getList("carries", List.of());
                     check(!carries.isEmpty() && carries.stream().allMatch(c -> Carry.of(c) != null)
@@ -171,6 +177,7 @@ public final class BlockFile {
             String model = text(y, "model", MODEL, "model");
             String modelOn = text(y, "model_on", MODEL, "model");
             text(y, "model_whole", MODEL, "model");
+            text(y, "model_receive", MODEL, "model");
             String menu = text(y, "menu", ID, "menu");
             check(!y.contains("craft") || y.isConfigurationSection("craft"), "craft");
             Object enabled = y.get("enabled", true);

@@ -67,7 +67,7 @@ class UtilitiesPluginTest {
                 UUID.randomUUID(), "PUBLIC", DeviceState.OFF, new HashMap<>(), mock(DeviceInventory.class));
         try (var bukkit = mockStatic(Bukkit.class)) {
             GUIListener.registerGUI(p, new TableMenu(p, d, mock(LangManager.class), null, null, null, null, null, null,
-                    null, null, ""));
+                    null, null, null, ""));
         }
         return p;
     }
@@ -76,7 +76,7 @@ class UtilitiesPluginTest {
     private Player withViewer() {
         Player p = player();
         try (var bukkit = mockStatic(Bukkit.class)) {
-            GUIListener.registerGUI(p, new RecipeViewerMenu(p, mock(LangManager.class), null, null, null, null, null, ""));
+            GUIListener.registerGUI(p, new RecipeViewerMenu(p, mock(LangManager.class), null, null, null, null, null, null, ""));
         }
         return p;
     }

@@ -44,7 +44,7 @@ public final class ChestPermit {
         BlockPos at = chest(d);
         if (!world.online(d.owner) || !world.loaded(at)) return;
         // La otra mitad puede estar en el terreno de otro.
-        boolean may = halves.apply(at).stream().allMatch(p -> world.loaded(p) && world.mayBreak(d.owner, p));
+        boolean may = halves.apply(at).stream().allMatch(p -> world.loaded(p) && world.mayUse(d.owner, p));
         String now = where(d) + (may ? "+" : "-");
         if (!now.equals(d.data(KEY))) d.data(KEY, now);
     }

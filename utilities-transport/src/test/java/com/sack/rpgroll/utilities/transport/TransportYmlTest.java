@@ -29,9 +29,14 @@ class TransportYmlTest {
     private static final Path RES = Path.of("src/main/resources");
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel y objetos por pasada. */
-    private static final Map<String, String> BLOCKS = Map.of("conduit_fluid", "conduit 2 null",
+    private static final Map<String, String> BLOCKS = new java.util.HashMap<>(Map.of("conduit_fluid", "conduit 2 null",
             "conduit_xp", "conduit 2 null", "conduit_universal", "conduit 3 null", "valve", "valve 2 null", "pipe_item", "pipe 1 null", "extractor", "extractor 1 16",
-            "inserter", "inserter 1 null", "transfer_node", "transfer_node 2 64", "transport_switch", "switch 1 null");
+            "inserter", "inserter 1 null", "transfer_node", "transfer_node 2 64", "transport_switch", "switch 1 null"));
+
+    static {
+        BLOCKS.putAll(Map.of("network_bridge", "bridge 2 null", "signal_cable", "signal 2 null", "wireless_transmitter", "link 4 null",
+                "wireless_receiver", "link 4 null", "dimensional_connector", "link 5 null", "indexer", "indexer 4 null"));
+    }
 
     private static YamlConfiguration yaml(Path p) {
         File f = p.toFile();
@@ -75,10 +80,25 @@ class TransportYmlTest {
         assertEquals(List.of(), c.problems());
         for (String id : ids()) {
             UtilRecipe r = c.recipes().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
-            assertEquals(def(id).tier(), r.tier(), id);
+            assertEquals(Math.min(def(id).tier(), 4), r.tier(), id); // no hay mesa T5
             assertEquals(id, r.output().key());
         }
         assertTrue(c.recipes().stream().anyMatch(r -> r.id().equals("filter_advanced") && r.tier() == 2));
+    }
+
+    @Test void whatEachLinkDoes() {
+        assertEquals(List.of("send world", "receive world", "both dimensional"), java.util.stream.Stream.of("wireless_transmitter", "wireless_receiver",
+                "dimensional_connector").map(id -> def(id).yaml().get("role") + " " + def(id).yaml().get("reach")).toList());
+        for (String id : List.of("wireless_transmitter", "wireless_receiver")) {
+            assertTrue(yaml(RES.resolve("blocks/" + id + ".yml")).contains("craft.ingredients.circuit_quantum"), id);
+        }
+        assertTrue(yaml(RES.resolve("blocks/dimensional_connector.yml")).getInt("craft.ingredients.component_dimensional") >= 2);
+        assertEquals(4, yaml(RES.resolve("blocks/signal_cable.yml")).getInt("craft.amount"));
+        for (String id : ids()) {                           // ninguna gasta un dispositivo
+            for (String in : yaml(RES.resolve("blocks/" + id + ".yml")).getConfigurationSection("craft.ingredients").getKeys(false)) {
+                assertFalse(ids().contains(in) || Files.exists(BASE.resolve("blocks/" + in + ".yml")), id + " " + in);
+            }
+        }
     }
 
     @Test void whatEachConduitCarries() {

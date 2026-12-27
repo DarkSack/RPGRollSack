@@ -35,6 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -61,13 +62,15 @@ public final class TableMenu extends InventoryGUI implements DeviceGui {
     private final RecipeItems items;
     private final Stacks stacks;
     private final ChatPromptManager prompts;
+    private final Function<ItemStack, String> names;
     private String query;
     private int page;
     private List<UtilRecipe> shown = List.of(); // la receta de cada casilla, tal como se enseñó
 
+    /** @param names los demás nombres por los que se encuentra un objeto */
     public TableMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access, Supplier<RecipeRegistry> recipes, RecipeItems items,
-            Stacks stacks, ChatPromptManager prompts, String query) {
+            Stacks stacks, ChatPromptManager prompts, Function<ItemStack, String> names, String query) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(((TableType) device.type).menu(), lang.component("menu.table.title", "type",
                 UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
@@ -80,6 +83,7 @@ public final class TableMenu extends InventoryGUI implements DeviceGui {
         this.items = items;
         this.stacks = stacks;
         this.prompts = prompts;
+        this.names = names;
         this.query = query;
     }
 
@@ -159,7 +163,7 @@ public final class TableMenu extends InventoryGUI implements DeviceGui {
             String key = r.output().key();
             ItemStack icon = items.icon(r.output());
             if (!stacks.empty(icon) && RecipeRegistry.matches(query,
-                    PlainTextComponentSerializer.plainText().serialize(name(stacks, icon, key)), key)) {
+                    PlainTextComponentSerializer.plainText().serialize(name(stacks, icon, key)) + " " + names.apply(icon), key)) {
                 out.put(r, icon);
             }
         }

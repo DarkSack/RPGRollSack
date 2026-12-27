@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.multiblock.Body;
+import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import org.bukkit.block.BlockFace;
 
@@ -22,7 +23,7 @@ public final class Front {
     private Front() {}
 
     public static boolean has(DeviceType t) {
-        return t instanceof WorkMachine m && m.front() || t instanceof EndType || Body.of(t) != null;
+        return t instanceof WorkMachine m && m.front() || t instanceof EndType || t instanceof BridgeType || Body.of(t) != null;
     }
 
     /** La cara hacia la que mira un jugador. */
