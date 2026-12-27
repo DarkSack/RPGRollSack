@@ -87,6 +87,19 @@ class NetChestsTest extends IndexerFixture {
         assertEquals(List.of(b, edge), found());
     }
 
+    /** Con cientos de cofres, mirar cada uno por cada tubería que lo toca se nota en el tick. */
+    @Test void eachOneIsLookedAtOnce() {
+        for (int x = 1; x <= 4; x++) put(PIPE, at(x, 0, 0));
+        put(PIPE, at(1, 0, 1));
+        put(PIPE, at(1, 1, 1));
+        box(at(1, 1, 0));                          // lo tocan dos tuberías
+        found();
+        nets.forget();
+        halvesAsked = 0;
+        assertEquals(List.of(at(1, 1, 0)), found());
+        assertEquals(2, halvesAsked, "una para saber si está listo y otra para sus mitades");
+    }
+
     @Test void theLockedOnesDoNotCount() {
         put(PIPE, at(1, 0, 0));
         box(at(1, 1, 0));

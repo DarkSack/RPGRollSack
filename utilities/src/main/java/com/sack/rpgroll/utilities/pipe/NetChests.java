@@ -37,8 +37,10 @@ public final class NetChests {
      */
     public record Found(BlockPos chest, List<BlockPos> cells, List<ChunkKey> chunks, Set<EnergyGraph.Network> networks) {}
 
-    /** Un sitio del camino y de cuál se vino. */
-    private record Spot(BlockPos pos, Spot from) {}
+    /** Un sitio y los chunks por los que se llega a él; los vecinos comparten la lista. */
+    private record Spot(BlockPos pos, List<ChunkKey> way) {
+        Spot next(BlockPos p) { return new Spot(p, with(way, p.chunk())); }
+    }
 
     private record Seen(long version, long until, Set<Hangers.Step> steps, List<Found> all) {}
 
@@ -106,6 +108,7 @@ public final class NetChests {
     /** Del indexador hacia atrás, tubería a tubería: así los más cercanos salen antes y se sabe por dónde se llega. */
     private List<Found> walk(Device indexer, Set<Hangers.Step> steps, boolean[] waiting) {
         Map<BlockPos, Found> found = new LinkedHashMap<>();
+        Map<BlockPos, Found> touched = new HashMap<>();
         Map<Device, List<BlockPos>> back = new HashMap<>();
         for (Hangers.Step s : steps) {
             // Un puente se cruza hacia lo que tiene detrás; un receptor, hacia quien le envía.
@@ -114,45 +117,58 @@ public final class NetChests {
         }
         Set<BlockPos> visited = new HashSet<>();
         List<Spot> queue = new ArrayList<>();
-        for (BlockPos p : grid.positions(indexer)) queue.add(new Spot(p, null));
+        for (BlockPos p : grid.positions(indexer)) queue.add(new Spot(p, List.of(p.chunk())));
         for (int i = 0; i < queue.size(); i++) {
             Spot at = queue.get(i);
             Device d = grid.at(at.pos());
             for (BlockPos q : at.pos().neighbours()) {
                 Device t = grid.at(q);
                 if (t == null) {
-                    if (d != indexer && Pipes.reachesChests(d)) add(found, q, at, at.pos(), waiting);
+                    if (d != indexer && Pipes.reachesChests(d)) add(found, touched, q, at, at.pos(), waiting);
                 } else if (grid.linked(at.pos(), q)) {
-                    Spot next = new Spot(q, at);
+                    Spot next = at.next(q);
                     if (Pipes.pipe(t, Carry.ITEM)) {
                         if (visited.add(q)) queue.add(next);
                     } else if (d != indexer && t.type instanceof EndType) {
-                        add(found, ChestPermit.chest(t), next, at.pos(), waiting);
+                        add(found, touched, ChestPermit.chest(t), next, at.pos(), waiting);
                     }
                 }
             }
-            for (BlockPos q : back.getOrDefault(d, List.of())) if (visited.add(q)) queue.add(new Spot(q, at));
+            for (BlockPos q : back.getOrDefault(d, List.of())) if (visited.add(q)) queue.add(at.next(q));
         }
         return List.copyOf(found.values());
     }
 
-    private void add(Map<BlockPos, Found> found, BlockPos touched, Spot last, BlockPos pipe, boolean[] waiting) {
+    private static List<ChunkKey> with(List<ChunkKey> way, ChunkKey next) {
+        if (way.contains(next)) return way;
+        List<ChunkKey> out = new ArrayList<>(way);
+        out.add(next);
+        return List.copyOf(out);
+    }
+
+    private void add(Map<BlockPos, Found> found, Map<BlockPos, Found> known, BlockPos touched, Spot last, BlockPos pipe, boolean[] waiting) {
+        Collection<EnergyGraph.Network> here = grid.graph().networksOf(pipe);
+        Found before = known.get(touched);
+        if (before != null) {
+            before.networks().addAll(here);
+            return;
+        }
         ChestStore.Ready ready = chests.ready(touched);
         waiting[0] |= ready == ChestStore.Ready.WAITING;
         if (ready != ChestStore.Ready.YES) return;
         List<BlockPos> halves = chests.halves(touched);
-        Collection<EnergyGraph.Network> here = grid.graph().networksOf(pipe);
         Found was = found.get(halves.getFirst());
         if (was != null) {
             was.networks().addAll(here);
+            known.put(touched, was);
             return;
         }
         Set<BlockPos> cells = new LinkedHashSet<>(halves);
         cells.add(touched);
-        List<ChunkKey> way = new ArrayList<>();
-        for (Spot s = last; s != null; s = s.from()) way.add(s.pos().chunk());
-        Collections.reverse(way);
-        cells.forEach(c -> way.add(c.chunk()));
-        found.put(halves.getFirst(), new Found(halves.getFirst(), List.copyOf(cells), way.stream().distinct().toList(), new HashSet<>(here)));
+        List<ChunkKey> way = last.way();
+        for (BlockPos c : cells) way = with(way, c.chunk());
+        Found now = new Found(halves.getFirst(), List.copyOf(cells), way, new HashSet<>(here));
+        found.put(halves.getFirst(), now);
+        cells.forEach(c -> known.put(c, now));
     }
 }

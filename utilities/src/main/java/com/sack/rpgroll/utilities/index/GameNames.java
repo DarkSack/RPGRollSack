@@ -71,6 +71,7 @@ public final class GameNames {
     /** Lee los guardados y, si faltan y se puede, los baja. No para a nadie: hasta que acabe se busca en inglés. */
     public CompletableFuture<Void> load(Path folder, String version, boolean download) {
         return CompletableFuture.runAsync(() -> {
+            plain(Component.translatable("item.minecraft.iron_ingot")); // el primero prepara el traductor: decenas de ms, mejor aquí
             Map<String, Map<String, String>> all = new HashMap<>();
             FILES.forEach((lang, file) -> {
                 Map<String, String> saved = read(folder.resolve(name(version, file)));

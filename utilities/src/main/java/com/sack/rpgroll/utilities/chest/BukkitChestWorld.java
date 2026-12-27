@@ -14,8 +14,8 @@ import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
 import org.bukkit.block.Container;
-import org.bukkit.block.DoubleChest;
 import org.bukkit.block.ShulkerBox;
+import org.bukkit.block.data.type.Chest.Type;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -145,11 +145,16 @@ public final class BukkitChestWorld implements ChestWorld {
     @Override public List<BlockPos> halves(BlockPos p) {
         Block b = block(p);
         if (custom(b)) return List.of(BlockPos.of(CUSTOM.anchor(b)));
-        if (container(b) instanceof Chest c && c.getInventory().getHolder(false) instanceof DoubleChest d
-                && d.getLeftSide(false) instanceof Chest left && d.getRightSide(false) instanceof Chest right) {
-            return List.of(BlockPos.of(left.getBlock()), BlockPos.of(right.getBlock()));
+        // Por el estado del bloque: pedirle al juego el inventario doble cuesta diez veces más y se pregunta sin parar.
+        if (!(b.getBlockData() instanceof org.bukkit.block.data.type.Chest c) || c.getType() == Type.SINGLE) return List.of(p);
+        boolean first = c.getType() == Type.RIGHT; // la que el juego enseña arriba
+        int turn = first ? -1 : 1;
+        BlockPos other = new BlockPos(p.world(), p.x() - turn * c.getFacing().getModZ(), p.y(), p.z() + turn * c.getFacing().getModX());
+        if (loaded(other.chunk()) && !(block(other).getBlockData() instanceof org.bukkit.block.data.type.Chest o
+                && o.getMaterial() == c.getMaterial() && o.getFacing() == c.getFacing() && o.getType() != c.getType() && o.getType() != Type.SINGLE)) {
+            return List.of(p); // un comando dejó media
         }
-        return List.of(p);
+        return first ? List.of(p, other) : List.of(other, p);
     }
 
     @Override public ItemStack[] read(BlockPos half) {
