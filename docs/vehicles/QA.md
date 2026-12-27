@@ -1,5 +1,17 @@
 # RPGRoll-Vehicles — Pruebas
 
+## Unión con main (2026-12-27)
+
+Con Utilities 1.2.0 sobre la 1.1.1 de la tienda, Lib 1.1.19 y Paper 26.1.2, en bases nuevas:
+
+- Java: utilities 1580, utilities-machines 40, utilities-transport 14 y machines-vehicles 45, sin fallos. Extensión de VS Code: 36 de 36, con el
+  esquema regenerado (cuatro tipos nuevos de este módulo).
+- Bots: las 72 pruebas de máquinas de `tierras.js`, con las seis de regiones ajenas y `zona.jar`; `prueba`, `accesorios`, `brazo`, `extras` y `vista`, PASS.
+- Cortes de golpe: 4 de 4 en una perforadora y 4 de 4 en dos plantas, sin perder ni duplicar una pieza.
+
+No se repitieron `carga.js`, los cortes de las demás familias ni el cliente 26.3 con los jars ya unidos. Actualizar una base de Utilities 1.1.1 con datos a la
+1.2.0 tampoco se ha probado; no cambia ninguna tabla suya.
+
 ## 0.1.0, procesamiento: 10 máquinas y 24 módulos (2026-12-27)
 
 Guiones nuevos: `plantas.js`, que carga `tierras.js`; `cortes-planta.js`; y `carga-planta.js`. El banco lleva ahora RPGRoll-Utilities-Machines, que trae las recetas.
