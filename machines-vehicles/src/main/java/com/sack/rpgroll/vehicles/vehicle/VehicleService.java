@@ -361,7 +361,7 @@ public final class VehicleService {
         } else {
             if (arm && !v.body.aimed()) {
                 digger.stop(v);
-                v.status = v.aim == null ? "aim" : "on";
+                if (!v.pours() || phase >= v.noteUntil) v.status = v.aim == null ? "aim" : "on"; // con Espacio pulsado repite, y el aviso no se leería
             } else if (v.unload) {
                 if (v.lifts()) boxes.put(w, v, pilot, phase);
                 else arms.unload(w, v, pilot, phase);

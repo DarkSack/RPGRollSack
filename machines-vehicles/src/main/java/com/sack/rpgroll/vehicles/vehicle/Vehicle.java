@@ -108,6 +108,8 @@ public final class Vehicle {
     final Set<Block> refused = new java.util.HashSet<>();
     /** La cota de la niveladora, el suelo que deja (null = la de sus ruedas), o lo más alto que llena la manguera con esa pulsación. */
     Integer level;
+    /** Lo que ocupa el charco de esa pulsación, para que no se corra mientras se llena: x y z mínimas y máximas. */
+    int[] pool;
     /** Remolque: a quién lleva, quién lo lleva, si va enganchado por la cola y lo que rodó desde el último tick. */
     public Vehicle tow, towedBy;
     boolean towFlip;

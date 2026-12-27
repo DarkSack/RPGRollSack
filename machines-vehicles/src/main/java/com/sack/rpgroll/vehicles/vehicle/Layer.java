@@ -291,24 +291,36 @@ final class Layer {
     /** Lo que llenaría un líquido que cae donde mira el piloto, de abajo arriba. */
     private static List<Block> hollow(Vehicle v, Work work) {
         Block start = Groundwork.open(v.aim) || v.aim.isLiquid() ? v.aim : v.aim.getRelative(v.aimFace);
-        if (v.level == null) v.level = start.getY();
-        int half = work.width() / 2;
+        if (v.level == null) {
+            v.level = start.getY();
+            v.pool = null;
+        }
         List<Block> out = new ArrayList<>();
         if (start.getY() > v.level) return out;
+        boolean fresh = v.pool == null || !within(v.pool, start, 0);
+        if (fresh) v.pool = new int[] {start.getX(), start.getZ(), start.getX(), start.getZ()};
         Set<Block> seen = new HashSet<>(Set.of(start));
         ArrayDeque<Block> next = new ArrayDeque<>(seen);
         for (Block b; (b = next.poll()) != null; ) {
             if (!Groundwork.open(b) && !b.isLiquid() || Digger.under(v, b.getX(), b.getZ()) && b.getY() >= v.y - 1) continue;
+            if (fresh && !within(v.pool, b, work.width())) continue; // creció por el otro lado mientras esperaba
+            v.pool = new int[] {Math.min(v.pool[0], b.getX()), Math.min(v.pool[1], b.getZ()), Math.max(v.pool[2], b.getX()), Math.max(v.pool[3], b.getZ())};
             out.add(b);
             for (BlockFace f : new BlockFace[] {BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {
                 Block o = b.getRelative(f);
-                if (Math.abs(o.getX() - start.getX()) <= half && Math.abs(o.getZ() - start.getZ()) <= half && start.getY() - o.getY() < work.height()
+                if (within(v.pool, o, fresh ? work.width() : 0) && start.getY() - o.getY() < work.height()
                         && o.getY() >= o.getWorld().getMinHeight() && o.getWorld().isChunkLoaded(o.getX() >> 4, o.getZ() >> 4) && seen.add(o)) next.add(o);
             }
         }
         Collections.reverse(out); // lo más lejano antes: si no, lo recién vertido cortaría el paso al resto
         out.sort(Comparator.comparingInt(Block::getY));
         return out;
+    }
+
+    /** Si está en ese rectángulo o, con {@code most}, si creciendo hasta él no pasa de ese lado. */
+    private static boolean within(int[] r, Block b, int most) {
+        if (most == 0) return b.getX() >= r[0] && b.getZ() >= r[1] && b.getX() <= r[2] && b.getZ() <= r[3];
+        return Math.max(r[2], b.getX()) - Math.min(r[0], b.getX()) < most && Math.max(r[3], b.getZ()) - Math.min(r[1], b.getZ()) < most;
     }
 
     // --- Amasar ---

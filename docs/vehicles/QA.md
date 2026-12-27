@@ -1,5 +1,38 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, infraestructura: 8 máquinas y 20 módulos (2026-12-27)
+
+Guiones nuevos: `infraestructura.js`, que carga `tierras.js`; `cortes-infra.js`; y `tanda.sh`, que pasa las pruebas generales cada una con su mundo limpio.
+
+| Prueba | Resultado |
+|---|---|
+| Pavimentadora | PASS: cinco de ancho sin huecos, lo puesto más la bodega cuadra, no se hunde y se apaga sin material |
+| Colocadora de bloques | PASS: muro de tres, puente sobre un foso de ocho que ella misma cruza, y una capa de suelo encima del suelo |
+| Colocadora de tuberías | PASS: en recta y en curva no queda ninguna suelta; el arado las entierra a dos de hondo |
+| Niveladora láser | PASS: corta un bulto de tres y rellena un hoyo de tres a la misma cota |
+| Bomba de concreto | PASS: llena desde el borde un foso de 9×9×3, 243 de 243, sin derramar ni tocar otros bloques de la bodega |
+| Mezcladora | PASS: 4 arena, 4 grava, un tinte y un cubo de agua dan 8; para sin agua y vuelca solo el concreto |
+| Perforadora de pilotes | PASS: doce de hondo atravesando piedra, un hueco y agua; para en la roca madre; no se mueve mientras hinca |
+| Zanjadora industrial | PASS: tres de ancho; lo sacado cuadra con la bodega |
+| Región ajena (`region_colocar`, `region_verter`) | PASS: pavimenta y vierte en lo suyo hasta el borde y nada en lo del vecino |
+| `cortes-infra.js`: apagar pavimentando y amasando | PASS, 3 de 3: nada aumenta. Tras un corte se puede perder suelo recién puesto |
+| Regresión: `prueba.js`, `accesorios.js`, `brazo.js`, `extras.js`, y seis máquinas de tierra y transporte | PASS |
+| `carga.js` | 20 excavando, 1,85 ms por tick de media (límite: 2 ms; otra vuelta dio 2,02) y 4,44 en el percentil 99; 100 aparcados, 0,09 ms |
+| Cliente 26.3 | PASS: las ocho por delante y por detrás; pavimentar, verter, abrir zanja y tender un cable; el panel, la bodega y los avisos. Capturas `infra-*.jpg` |
+
+Fallos que salieron y se arreglaron:
+
+- **La bomba dejaba huecos.** Llenaba antes lo cercano y lo recién vertido cortaba el paso al resto. Ahora empieza por lo más lejano.
+- **Manteniendo Espacio, el foso lleno rebosaba.** La altura se fija ahora al pulsar.
+- **Desde el borde solo llenaba la mitad del ancho** (visto en el cliente). Ahora `width` cuenta el hueco entero.
+- **Una casilla protegida paraba toda la fila.** Ahora se salta esa y no se vuelve a preguntar hasta que se apague, para no llenar el chat de avisos.
+- **La bomba no decía que la zona era de otro.** Al mantener Espacio el aviso duraba un instante. Ahora se lee.
+- **Mirar hacia delante apagaba el muro de detrás.** Con la herramienta en marcha, volver la vista ya no la cambia.
+
+Límites: no coloca puertas, camas, cofres ni nada que ocupe dos huecos o guarde algo dentro, y tampoco arena ni grava. Un ítem con nombre o con datos
+propios no se usa. Sin medir: varias máquinas colocando a la vez; el tope de bloques por tick es el mismo que al picar. Sin probar: WorldGuard de verdad,
+MySQL y dos personas en la misma máquina. No se repitieron `cortes.js` ni `cortes-elevacion.js`.
+
 ## 0.1.0, elevación: 8 máquinas y 12 módulos (2026-12-26)
 
 Guiones nuevos: `elevacion.js`, que carga `tierras.js`, y `cortes-elevacion.js`.
