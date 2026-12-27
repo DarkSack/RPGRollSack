@@ -24,9 +24,9 @@ Fallo que salió al montar la pista de prueba y se arregló: **con el cofre de d
 llegaba.** Ahora las cintas llegan al cofre pegado a la máquina y al que deja un bloque de hueco (`cofres_antes`, PASS).
 
 Pedido de Sack al probarlas: **las máquinas tapaban mucho la vista en primera persona.** Medido desde el asiento, 24 de las 59 tapaban más del 60 %. Ahora a
-quien conduce no se le manda la carrocería (`vista.js`, PASS: el piloto deja de verla, los demás no, y vuelve con el botón o al bajar). A petición suya queda a la vista un borde bajo de la cabina, que solo ve el piloto: mirando al frente empieza a unos 25°
-por debajo del horizonte. El servidor no
-sabe si alguien juega en primera o en tercera persona, así que en tercera hay que elegir la vista completa.
+quien conduce no se le manda lo que tapa: el botón de vista del panel recorre seis modos (`ViewMode`), y de serie queda un borde bajo de la cabina que
+empieza a unos 25° por debajo del horizonte. `vista.js`, PASS en una planta y una excavadora: cada modo enseña al piloto las piezas que le tocan, los demás
+la ven siempre entera y al bajar vuelve sola. El servidor no sabe si alguien juega en primera o en tercera persona; en tercera, lo suyo es «todo».
 
 Límites: las recetas con dos líquidos distintos de entrada, o dos de salida, no se hacen. Tras un reinicio las plantas quedan apagadas. Solo trabajan con su
 chunk cargado. Sin probar: WorldGuard de verdad, MySQL, recetas propias añadidas en Utilities y dos personas en el mismo menú. No se repitieron los

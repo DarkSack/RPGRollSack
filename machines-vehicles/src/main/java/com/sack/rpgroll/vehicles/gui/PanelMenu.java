@@ -24,7 +24,8 @@ public final class PanelMenu extends VehicleMenu {
         setItem(CARGO, icon(Material.CHEST, "cargo", "cargo", "used", v.cargoUsed(), "size", v.cargo().size()));
         setItem(MODULES, icon(Material.SMITHING_TABLE, "modules", "modules"));
         setItem(LOOK, v.option(Vehicle.LOOK) ? icon(Material.ENDER_EYE, "look_on", "look_on") : icon(Material.COMPASS, "look_off", "look_off"));
-        setItem(VIEW, v.option(Vehicle.FULL_VIEW) ? icon(Material.MINECART, "view_full", "view_full") : icon(Material.SPYGLASS, "view_clear", "view_clear"));
+        String view = "view_" + v.view().key();
+        setItem(VIEW, icon(Material.SPYGLASS, view, view));
         String mode = v.armMode().key();
         if (tank()) {
             String way = v.option(Vehicle.PUMP_OUT) ? "pump_out" : "pump_in";
@@ -80,8 +81,8 @@ public final class PanelMenu extends VehicleMenu {
                 menus.service().changed(v);
                 close();
             }
-            case LOOK, VIEW -> {
-                v.options ^= slot == LOOK ? Vehicle.LOOK : Vehicle.FULL_VIEW;
+            case LOOK, VIEW -> { // la vista, como el brazo: izquierdo, la siguiente; derecho, la anterior
+                v.options = slot == LOOK ? v.options ^ Vehicle.LOOK : v.view().step(event.isRightClick() ? -1 : 1).in(v.options);
                 menus.service().changed(v);
                 player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
                 paint();

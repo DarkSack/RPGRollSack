@@ -27,7 +27,7 @@ import java.util.UUID;
 /** Un vehículo, fuera o en forma de ítem. Vive siempre en memoria; sus entidades son el {@link VehicleBody}. Solo hilo principal. */
 public final class Vehicle {
     /** Opciones que se guardan: girar con la mirada, las luces siempre encendidas o siempre apagadas (ninguna = solas) y si la bomba vacía. El 8 y el 16 son del {@link ArmMode}. */
-    public static final int LOOK = 1, LIGHTS_ON = 2, LIGHTS_OFF = 4, PUMP_OUT = 32, FULL_VIEW = 64;
+    public static final int LOOK = 1, LIGHTS_ON = 2, LIGHTS_OFF = 4, PUMP_OUT = 32;
     /** Por encima pica a la mitad; al llegar a 100 se para hasta bajar a {@link #COOLED}. */
     public static final double WARM = 80, COOLED = 60;
 
@@ -365,6 +365,8 @@ public final class Vehicle {
     }
 
     public ArmMode armMode() { return ArmMode.of(options); }
+
+    public ViewMode view() { return ViewMode.of(options); }
 
     /** Si lleva una herramienta que no es un brazo: esa se enciende y se apaga. */
     public boolean switched() { return !hints().isEmpty(); }

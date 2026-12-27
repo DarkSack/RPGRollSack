@@ -60,8 +60,9 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
 - Nitro: con el módulo puesto, mantener Ctrl da 1,8 veces la velocidad por 60 RE más por tick.
 - Muelle de vehículos: a menos de cuatro bloques, recarga el vehículo parado, vacía su bodega y pasa lo que saca a las máquinas y tuberías
   pegadas a él.
-- Vista despejada: a quien conduce no se le enseña la carrocería, que en muchas máquinas tapaba más de la mitad de la vista en primera persona. Sigue
-  viendo las ruedas, el brazo, lo de detrás y un borde bajo de la cabina (`cab_rim`), y los demás la ven entera. Se cambia con un botón del panel y se guarda con cada máquina.
+- Vista del piloto: en muchas máquinas la carrocería tapaba más de la mitad de la vista en primera persona. Un botón del panel recorre seis formas de
+  verla: con un borde bajo de la cabina (la de serie), despejada, solo la herramienta, solo el borde, nada o todo. Los demás la ven siempre entera, y se
+  guarda con cada máquina.
 - Panel, bodega y módulos con menús dibujados. Se abren con F o con un clic; un ajuste para girar con la mirada.
 - Cada bloque pasa por las protecciones como si lo rompiera el piloto. Nunca se rompen los irrompibles, los que guardan algo, los
   dispositivos de Utilities ni los de `digging.deny`.

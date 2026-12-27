@@ -48,8 +48,9 @@ public final class VehicleBody {
     /** Las cajas de clic, de encima y de debajo del asiento. */
     private final Interaction above, below;
     private final List<Piece> pieces = new ArrayList<>();
-    /** A quien no se le enseña la carrocería, para que vea por dónde va; null si a nadie. */
+    /** Quien conduce sin verla entera, para que vea por dónde va; null si nadie. */
     private Player veiled;
+    private ViewMode view = ViewMode.FULL;
     /** El borde bajo de la cabina, que solo ve él: con los ojos en su origen. */
     private static final Part RIM = new Part("rpgroll_vehicles:cab_rim", Part.Spin.RISE, 0, 0, 0, 1, 0, false);
     private static final double EYES = 1.02;
@@ -166,7 +167,7 @@ public final class VehicleBody {
                 else hang(h, p, at, y, turns);
             }
         }
-        if (veiled != null) rim();
+        rim();
     }
 
     private void add(Part part, SlotDef slot, double x, double y, double z, double scale, boolean turns) {
@@ -199,34 +200,39 @@ public final class VehicleBody {
         p.entity().setTransformation(pose(p));
         root.addPassenger(p.entity());
         pieces.add(p);
-        if (veiled != null && shell(p)) veiled.hideEntity(plugin(), p.entity());
+        if (veiled != null && hidden(p, view)) veiled.hideEntity(plugin(), p.entity());
     }
 
-    /** Lo que tapa la vista desde el asiento: todo menos las ruedas, lo de detrás y el brazo. */
-    private boolean shell(Piece p) {
-        if (p.part() == RIM) return false;
-        if (p.slot() == null) return true;
-        for (SlotType t : new SlotType[] {SlotType.MOTION, SlotType.REAR, SlotType.TOOL, v.armSlot()}) if (t != null && p.slot() == v.def.slots().get(t)) return false;
-        return true;
+    /** Si esa pieza no se le enseña a quien conduce con esa vista. */
+    private boolean hidden(Piece p, ViewMode view) {
+        if (p.part() == RIM || view == ViewMode.FULL) return false;
+        if (at(p, SlotType.MOTION) || at(p, SlotType.REAR) && v.armSlot() != SlotType.REAR) return !view.running;
+        if (at(p, SlotType.TOOL) || at(p, v.armSlot())) return !view.tool;
+        return !(view == ViewMode.TOOL && at(p, SlotType.FRONT)); // la carrocería, y lo de delante que no es un brazo
     }
 
-    /** Le oculta la carrocería a ese jugador y se la devuelve al anterior; null = la ven todos. */
-    void veil(Player p) {
-        if (p == veiled) return;
+    private boolean at(Piece p, SlotType t) { return t != null && p.slot() != null && p.slot() == v.def.slots().get(t); }
+
+    /** Cómo la ve ese jugador desde el asiento; al anterior se la devuelve entera. null = nadie la conduce. */
+    void veil(Player p, ViewMode now) {
+        if (now == ViewMode.FULL) p = null;
+        if (p == veiled && (p == null || now == view)) return;
         for (Piece k : pieces) {
-            if (!shell(k)) continue;
-            if (veiled != null && veiled.isOnline()) veiled.showEntity(plugin(), k.entity());
-            if (p != null) p.hideEntity(plugin(), k.entity());
+            boolean was = veiled != null && hidden(k, view), is = p != null && hidden(k, now);
+            if (was && (!is || p != veiled) && veiled.isOnline()) veiled.showEntity(plugin(), k.entity());
+            if (is && (!was || p != veiled)) p.hideEntity(plugin(), k.entity());
         }
         pieces.removeIf(k -> {
             if (k.part() == RIM) k.entity().remove();
             return k.part() == RIM;
         });
         veiled = p;
-        if (p != null) rim();
+        view = now;
+        rim();
     }
 
     private void rim() {
+        if (veiled == null || !view.rim) return;
         add(RIM, null, 0, v.def.seat() + EYES, v.def.seatZ(), 1, v.def.turret());
         Display e = pieces.getLast().entity();
         e.setVisibleByDefault(false);
