@@ -104,9 +104,9 @@ final class VehiclesCommand implements TabExecutor {
             s.sendMessage(api.deviceAt(b).map(d -> "items=" + count(d.items()) + " re=" + EnergySpec.stored(d) + " liquido=" + (d.fluids().size() == 0 ? "-" : d.fluids().fluid(0) + ":" + d.fluids().amount(0))).orElse("nada"));
             return true;
         }
-        if (a[1].equals("tank")) { // líquido, mB y, si no son todos, cerca de qué x
+        if (a[1].equals("tank")) { // líquido, mB y, si no son todos, cuáles
             for (Vehicle v : service.all()) {
-                if (a.length > 4 && Math.abs(v.x - Integer.parseInt(a[4])) > 45) continue;
+                if (a.length > 4 && !picked(v, a[4])) continue;
                 v.fluid = a[2];
                 v.mB = Math.min(v.tank(), Long.parseLong(a[3]));
                 if (v.mB == 0) v.fluid = null;
@@ -114,7 +114,7 @@ final class VehiclesCommand implements TabExecutor {
             return true;
         }
         if (a[1].equals("charge")) {
-            for (Vehicle v : service.all()) if (a.length < 4 || Math.abs(v.x - Integer.parseInt(a[3])) <= 45) v.energy = Long.parseLong(a[2]);
+            for (Vehicle v : service.all()) if (a.length < 4 || picked(v, a[3])) v.energy = Math.min(v.battery(), Long.parseLong(a[2]));
             return true;
         }
         for (Vehicle v : List.copyOf(service.all())) if (v.auto) service.discard(v);
@@ -130,6 +130,11 @@ final class VehiclesCommand implements TabExecutor {
             service.place(v, p.getWorld(), Math.round(p.getX()) + (i % 20 - 10) * (a.length > 4 ? Integer.parseInt(a[4]) : 3), p.getY(), Math.round(p.getZ()) + 4 + i / 20 * 4, 0); // load dig|run|park <n> [vehículos,con,comas | all] [separación]
         }
         return true;
+    }
+
+    /** Por el id de la máquina, o por estar a menos de 45 bloques de esa x. */
+    private static boolean picked(Vehicle v, String which) {
+        return which.matches("-?\\d+") ? Math.abs(v.x - Integer.parseInt(which)) <= 45 : v.def.id().equals(which);
     }
 
     private static int count(ItemHandler items) {
