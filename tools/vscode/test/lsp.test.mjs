@@ -3,6 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
@@ -10,26 +11,44 @@ const rpc = createRequire(import.meta.url)("vscode-jsonrpc/node");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../..");
-const uri = (f) => pathToFileURL(path.join(repo, f)).href;
+const uri = (f) => pathToFileURL(path.resolve(repo, f)).href;
 let child, c, version = 0;
-const diags = new Map(), waiting = new Map();
+// Un servidor de mentira con dos carpetas: la del servidor y un pack que trae un mob con el mismo id.
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rpgroll-"));
+const put = (f, text) => { const p = path.join(tmp, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); return pathToFileURL(p).href; };
+const dungeon = (id, x, extra = "") => `${extra}id: ${id}\ndisplay-name: "x"\nbounds:\n  world: world\n  min-x: ${x}\n  min-y: 50\n  min-z: -45\n  max-x: ${x + 60}\n  max-y: 90\n  max-z: 30\nrooms:\n  - id: a\n    type: BOSS\n    entry: {world: world, x: ${x + 1}, y: 60, z: 0}\n    waves:\n      - id: w\n        mobs:\n          - {id: "zz_jefe", amount: 1}\n`;
+const mob = (id, spawn) => `id: ${id}\ndisplay-name: "&cX"\nbase-entity-type: ZOMBIE\nspawn-rules:\n  natural-spawn: ${spawn}\n`;
+const files = {
+  jefe: put("plugins/RPGRoll-Mobs/mobs/bosses/zz_jefe.yml", mob("zz_jefe", false)),
+  solo: put("plugins/RPGRoll-Mobs/mobs/normal/zz_solo.yml", mob("zz_solo", false)),
+  natural: put("plugins/RPGRoll-Mobs/mobs/normal/zz_natural.yml", mob("zz_natural", true)),
+  demo: put("plugins/RPGRoll-Dungeons/dungeons/zz_demo.yml", dungeon("zz_demo", -30)),
+  otra: put("plugins/RPGRoll-Dungeons/dungeons/zz_otra.yml", dungeon("zz_otra", 20)),
+  lejos: put("plugins/RPGRoll-Dungeons/dungeons/zz_lejos.yml", dungeon("zz_lejos", 900)),
+  hecha: put("plugins/RPGRoll-Dungeons/dungeons/_zz_hecha.yml", dungeon("zz_hecha", -30)),
+  mision: put("plugins/RPGRoll-Quests/quests/zz_mision.yml", 'id: zz_mision\ndisplay-name: "x"\nstages:\n  - id: a\n    objectives: []\n    on-complete:\n      - {type: COMMAND, value: "mobadmin spawn zz_jefe"}\n'),
+  copia: put("pack/RPGRoll-Mobs/mobs/bosses/zz_jefe.yml", mob("zz_jefe", false)),
+  copiaDungeon: put("pack/RPGRoll-Dungeons/dungeons/zz_pack.yml", dungeon("zz_pack", 5000)),
+};
+// Los avisos vacíos de un cierre no llevan versión: no son la respuesta que se espera.
+const waiting = new Map();
 
 before(async () => {
   child = spawn(process.execPath, [path.join(here, "../dist/server.cjs"), "--stdio"], { stdio: ["pipe", "pipe", "inherit"] });
   c = rpc.createMessageConnection(new rpc.StreamMessageReader(child.stdout), new rpc.StreamMessageWriter(child.stdin));
-  c.onNotification("textDocument/publishDiagnostics", (p) => { diags.set(p.uri, p.diagnostics); waiting.get(p.uri)?.(p.diagnostics); });
+  c.onNotification("textDocument/publishDiagnostics", (p) => { if (p.version !== undefined) waiting.get(p.uri)?.(p.diagnostics); });
   c.onNotification("window/logMessage", (m) => console.log("  " + m.message));
   c.onRequest("client/registerCapability", () => null);
   c.listen();
   await c.sendRequest("initialize", {
-    processId: process.pid, rootUri: null, workspaceFolders: [{ uri: pathToFileURL(repo).href, name: "repo" }],
-    capabilities: { textDocument: { completion: { completionItem: { snippetSupport: true } }, hover: { contentFormat: ["markdown"] } } },
+    processId: process.pid, rootUri: null, workspaceFolders: [{ uri: pathToFileURL(repo).href, name: "repo" }, { uri: pathToFileURL(tmp).href, name: "servidor" }],
+    capabilities: { workspace: { workspaceEdit: { documentChanges: true, resourceOperations: ["rename"] } }, textDocument: { completion: { completionItem: { snippetSupport: true } }, hover: { contentFormat: ["markdown"] } } },
     initializationOptions: { downloadHeads: false },
   });
   c.sendNotification("initialized", {});
   await c.sendRequest("rpgroll/types"); // espera al primer recorrido
 });
-after(() => { c.dispose(); child.kill(); });
+after(() => { c.dispose(); child.kill(); fs.rmSync(tmp, { recursive: true, force: true }); });
 
 /** Abre un texto con |> donde está el cursor. */
 async function open(file, marked) {
@@ -151,7 +170,8 @@ test("lo que se crea nuevo no tiene ningún aviso", async () => {
     if (!text.includes("zz_prueba") && (t.keyed || /^id:/m.test(text))) bad.push(`${t.id}: sin el id nuevo`);
     const root = t.roots[0] ?? path.join(repo, "zz/plugins", t.plugin);
     const d = await open(path.relative(repo, path.join(root, t.folder, "zz_prueba.yml")), text);
-    for (const x of await d.diagnostics()) bad.push(`${t.id}:${x.range.start.line + 1} ${x.message}`);
+    // Una mazmorra nueva está sin colocar hasta que se le pongan sus coordenadas.
+    for (const x of await d.diagnostics()) if (x.code !== "sin-colocar") bad.push(`${t.id}:${x.range.start.line + 1} ${x.message}`);
     d.close();
   }));
   assert.equal(bad.length, 0, `${bad.length} de ${types.length}\n` + bad.slice(0, 40).join("\n"));
@@ -162,4 +182,43 @@ test("duplicar cambia id y nombre y conserva el resto", async () => {
   const text = await c.sendRequest("rpgroll/template", { type: "items/packs", id: "zz_copia", name: "Copia", from: some.file });
   assert.match(text, /^id: ["']?zz_copia/m);
   assert.ok(Math.abs(text.split("\n").length - fs.readFileSync(some.file, "utf8").replace(/^translations:[\s\S]*?(?=^\S|(?![\s\S]))/m, "").split("\n").length) <= 3);
+});
+
+/** Abre uno de los archivos del servidor de mentira. */
+const live = (u, marked) => open(path.relative(repo, fileURLToPath(u)), marked ?? fs.readFileSync(fileURLToPath(u), "utf8"));
+const codes = async (d) => (await d.diagnostics()).map((x) => x.code).filter((x) => /colocar|sitio/.test(x)).sort();
+
+test("avisa de mazmorras con las coordenadas de ejemplo o encimadas", async () => {
+  const demo = await live(files.demo), otra = await live(files.otra), lejos = await live(files.lejos), off = await live(files.hecha), pack = await live(files.copiaDungeon);
+  assert.deepEqual(await Promise.all([demo, otra, lejos, off, pack].map(codes)), [["mismo-sitio", "sin-colocar"], ["mismo-sitio"], [], [], []]);
+  const bad = (await demo.diagnostics()).find((x) => x.code === "sin-colocar");
+  const [fix] = await demo.ask("textDocument/codeAction", { range: bad.range, context: { diagnostics: [bad] } });
+  [demo, otra, lejos, off, pack].forEach((d) => d.close());
+  const done = await live(files.demo, fix.edit.changes[demo.u][0].newText + demo.text);
+  assert.deepEqual(await codes(done), ["mismo-sitio"]);
+  done.close();
+});
+
+test("cambiar un id llega a todo lo que lo usa, y solo en su servidor", async () => {
+  const text = fs.readFileSync(fileURLToPath(files.jefe), "utf8");
+  const d = await live(files.jefe, text.replace("id: zz_", "id: zz_|>"));
+  assert.equal((await d.ask("textDocument/prepareRename")).placeholder, "zz_jefe");
+  await assert.rejects(d.ask("textDocument/rename", { newName: "zz_solo" }), /Ya hay otro contenido/);
+  await assert.rejects(d.ask("textDocument/rename", { newName: "con espacio" }), /Un id solo lleva/);
+  const said = new Promise((r) => c.onNotification("window/showMessage", r));
+  const { documentChanges: all } = await d.ask("textDocument/rename", { newName: "zz_rey" });
+  const name = (u) => path.basename(fileURLToPath(u)), edits = all.filter((x) => x.edits), move = all.find((x) => x.kind);
+  assert.deepEqual(edits.map((x) => name(x.textDocument.uri)).sort(), ["zz_demo.yml", "zz_jefe.yml", "zz_lejos.yml", "zz_otra.yml", "_zz_hecha.yml"].sort());
+  assert.ok(edits.every((x) => !x.textDocument.uri.includes("/pack/") && x.edits.every((e) => e.newText === "zz_rey")));
+  const used = edits.find((x) => name(x.textDocument.uri) === "zz_demo.yml"), r = used.edits[0].range;
+  assert.equal(fs.readFileSync(fileURLToPath(files.demo), "utf8").split("\n")[r.start.line].slice(r.start.character, r.end.character), "zz_jefe");
+  assert.deepEqual([name(move.oldUri), name(move.newUri)], ["zz_jefe.yml", "zz_rey.yml"]);
+  assert.match((await said).message, /zz_mision\.yml:7/);
+  d.close();
+});
+
+test("encuentra lo que nada usa", async () => {
+  const { list } = await c.sendRequest("rpgroll/orphans");
+  const mine = list.filter((x) => x.uri.includes("/zz_")).map((x) => path.basename(fileURLToPath(x.uri)));
+  assert.deepEqual(mine, ["zz_solo.yml"]);
 });

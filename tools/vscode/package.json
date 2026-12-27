@@ -2,7 +2,7 @@
   "name": "rpgroll-yaml",
   "displayName": "RPGRoll YAML",
   "description": "Autocompletado, validación, colores, formato y asistentes para el contenido YAML de RPGRoll y todos sus módulos.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "darksack",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
@@ -337,6 +337,18 @@
         "title": "Actualizar",
         "category": "RPGRoll",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "rpgroll.orphans",
+        "title": "Buscar contenido que nada usa",
+        "category": "RPGRoll",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "rpgroll.rename",
+        "title": "Cambiar id…",
+        "category": "RPGRoll",
+        "icon": "$(edit)"
       }
     ],
     "keybindings": [
@@ -391,6 +403,11 @@
           "command": "rpgroll.refresh",
           "when": "view == rpgroll.content",
           "group": "navigation@4"
+        },
+        {
+          "command": "rpgroll.orphans",
+          "when": "view == rpgroll.content",
+          "group": "1_revisar@1"
         }
       ],
       "view/item/context": [
@@ -408,6 +425,11 @@
           "command": "rpgroll.duplicate",
           "when": "view == rpgroll.content && viewItem == item",
           "group": "inline"
+        },
+        {
+          "command": "rpgroll.rename",
+          "when": "view == rpgroll.content && viewItem == item",
+          "group": "1_editar@1"
         }
       ],
       "editor/context": [
@@ -444,6 +466,10 @@
         },
         {
           "command": "rpgroll.format",
+          "when": "editorLangId == rpgroll"
+        },
+        {
+          "command": "rpgroll.rename",
           "when": "editorLangId == rpgroll"
         }
       ]

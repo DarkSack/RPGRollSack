@@ -48,6 +48,8 @@ export interface ContentType {
   ids?: string[];
   example?: string;
   reference?: string;
+  /** Sitios con los que se vende cada mazmorra (placeKey). */
+  places?: string[];
   schema: SNode;
 }
 

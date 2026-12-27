@@ -363,5 +363,141 @@
   "traders": [
    "mobs"
   ]
- }
+ },
+ "refs": [
+  {
+   "in": "dungeons/dungeons",
+   "path": "rooms.[].waves.[].mobs.[].id",
+   "refs": [
+    "mobs/mobs"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.loot.[QUEST].reference",
+   "refs": [
+    "quests/quests"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.conditions.[CLASS].value",
+   "refs": [
+    "core/classes"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.conditions.[RACE].value",
+   "refs": [
+    "core/races"
+   ]
+  },
+  {
+   "in": "*",
+   "path": "**.conditions.[SEASON].value",
+   "refs": [
+    "seasons/seasons"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.conditions.[JOB_MIN].value",
+   "refs": [
+    "core/jobs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.ingredients.[ITEM_ID].value",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.cost.[ITEM_ID].value",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "**.costs.[ITEM_ID].value",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "crafting/*",
+   "path": "result.value",
+   "refs": [
+    "items/packs"
+   ],
+   "or": "Material"
+  },
+  {
+   "in": "effects/effects",
+   "path": "conflicts.[]",
+   "refs": [
+    "effects/effects"
+   ]
+  },
+  {
+   "in": "npcs/npcs",
+   "path": "actions.[OPEN_GUI].value",
+   "refs": [
+    "npcs/menus"
+   ]
+  },
+  {
+   "in": "extras/menus",
+   "path": "items.[].actions.[OPEN_GUI].value",
+   "refs": [
+    "extras/menus"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[COMPLETE_QUEST].target",
+   "refs": [
+    "quests/quests"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[KILL_MOB].target",
+   "refs": [
+    "mobs/mobs"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[JOB_LEVEL].key",
+   "refs": [
+    "core/jobs"
+   ]
+  },
+  {
+   "in": "ascension/achievements",
+   "path": "criteria.[REPUTATION].key",
+   "refs": [
+    "ascension/factions"
+   ]
+  },
+  {
+   "in": "ascension/job-evolutions",
+   "path": "unlocked-tools.[]",
+   "refs": [
+    "items/packs"
+   ]
+  },
+  {
+   "in": "tab/scoreboards",
+   "path": "extends",
+   "refs": [
+    "tab/scoreboards"
+   ]
+  }
+ ]
 }

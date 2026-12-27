@@ -16,6 +16,12 @@ como en el repositorio (`items/src/main/resources/packs/…`).
   degradados como se ven en el juego.
 - **Avisos** mientras escribes: claves mal escritas, valores que no existen, referencias a contenido que no está, ids
   repetidos y modelos que faltan, con el arreglo a un clic (`Ctrl+.`).
+- **Mazmorras sin colocar**: en un servidor, avisa si una mazmorra sigue con las coordenadas de ejemplo o si ocupa el
+  mismo sitio que otra.
+- **Cambiar un id** (`F2`, o clic derecho en el panel): lo cambia en su archivo, en el nombre del archivo y en todo lo que lo
+  usa. Lo que solo lo nombra dentro de un texto, como un comando, no lo toca: te dice dónde está.
+- **Contenido que nada usa** (menú `…` del panel): ítems que nada da, criaturas que no aparecen, botines, comportamientos y
+  tratos sueltos. Abre la carpeta `plugins` entera para que cuente todos los módulos.
 - **Formato** (`Shift+Alt+F`): sangría y espacios. No cambia nunca los datos ni los comentarios; si el archivo tiene
   un error de YAML no lo toca y avisa.
 - **Contenido nuevo** (`+` en el panel de RPGRoll): eliges qué, el nombre y la carpeta, y parte de una plantilla que ya

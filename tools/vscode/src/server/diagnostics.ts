@@ -3,6 +3,7 @@ import type { Analysis, Entry } from "./analysis.js";
 import { constant, TYPE_NAMES, type SchemaStore, type SNode } from "./schema.js";
 import type { ContentIndex } from "./index.js";
 import type { AssetStore } from "./assets.js";
+import { places } from "./project.js";
 
 export type Severity = 1 | 2 | 3 | 4;
 export interface Problem {
@@ -45,6 +46,7 @@ export function diagnose(a: Analysis, store: SchemaStore, index: ContentIndex, f
   if (!a.where) return out;
 
   duplicates(a, out);
+  out.push(...places(a, index, file));
   // Los que empiezan por "_" son de ejemplo y no se cargan: sus nombres pueden no existir.
   const sample = /\/_[^/]*$/.test(file);
   for (const e of a.entries) {
@@ -53,7 +55,7 @@ export function diagnose(a: Analysis, store: SchemaStore, index: ContentIndex, f
   }
 
   const type = a.type;
-  if (type && !type.single && !type.keyed && YAML.isMap(a.doc.contents)) {
+  if (type && !sample && !type.single && !type.keyed && YAML.isMap(a.doc.contents)) {
     for (const k of type.req) if (!a.doc.contents.has(k)) {
       out.push({ range: [0, a.text.split("\n")[0].length], severity: 1, code: "falta", message: `Falta «${k}», que es obligatorio en ${type.label}: el plugin no cargará este archivo.` });
     }
@@ -177,7 +179,7 @@ function value(a: Analysis, store: SchemaStore, index: ContentIndex, e: Entry, o
     }
     return;
   }
-  if (s.mixed || s.s?.includes(v)) return;
+  if (s.mixed || v === "*" || s.s?.includes(v)) return;
   if (s.e || s.v) {
     const c = constant(v);
     const all = store.enumValues(s);

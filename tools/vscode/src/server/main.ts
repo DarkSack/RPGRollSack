@@ -1,6 +1,6 @@
 import {
   CodeActionKind, CompletionItemKind, createConnection, DiagnosticSeverity, FileChangeType, InsertTextFormat, MarkupKind, ProposedFeatures,
-  SymbolKind, TextDocuments, TextDocumentSyncKind, type CompletionItem, type Diagnostic, type DocumentSymbol, type InitializeResult, type Position, type Range,
+  LSPErrorCodes, MessageType, ResponseError, ShowMessageNotification, SymbolKind, TextDocuments, TextDocumentSyncKind, type CompletionItem, type Diagnostic, type DocumentSymbol, type InitializeResult, type Position, type Range, type WorkspaceEdit,
 } from "vscode-languageserver/node";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import YAML from "yaml";
@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  analyse, assetOf, assetOfFile, AssetStore, complete, ContentIndex, contextAt, detect, diagnose, entryAt, fillExample, format, hover, locate, pickable,
+  analyse, assetOf, assetOfFile, AssetStore, badId, bare, complete, ContentIndex, contextAt, detect, diagnose, entryAt, fillExample, findUses, format, hover, locate, orphans, pickable, rename,
   SchemaStore, spans, TOKEN_TYPES, tokens, type Analysis, type AssetRef, type Item, type Problem, type SNode,
 } from "./core.js";
 
@@ -22,7 +22,7 @@ const docs = new TextDocuments(TextDocument);
 const cache = new Map<string, { version: number; a: Analysis }>();
 let folders: string[] = [];
 let settings = { validate: true, minecraftJar: "", downloadHeads: true, commands: false };
-let snippets = true, folderEvents = false, markdown = true, refreshTokens = false;
+let snippets = true, folderEvents = false, fileOps = false, markdown = true, refreshTokens = false;
 let ready: Promise<unknown> = Promise.resolve();
 
 const toPath = (uri: string) => {
@@ -53,6 +53,7 @@ connection.onInitialize((p): InitializeResult => {
   if (!folders.length && p.rootUri) folders = [toPath(p.rootUri)];
   configure(p.initializationOptions, true);
   folderEvents = p.capabilities.workspace?.workspaceFolders ?? false;
+  fileOps = (p.capabilities.workspace?.workspaceEdit?.documentChanges && p.capabilities.workspace.workspaceEdit.resourceOperations?.includes("rename")) ?? false;
   snippets = p.capabilities.textDocument?.completion?.completionItem?.snippetSupport ?? false;
   markdown = p.capabilities.textDocument?.hover?.contentFormat?.includes(MarkupKind.Markdown) ?? true;
   refreshTokens = p.capabilities.workspace?.semanticTokens?.refreshSupport ?? false;
@@ -61,7 +62,7 @@ connection.onInitialize((p): InitializeResult => {
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
       completionProvider: { triggerCharacters: [":", " ", "&", "%", "-", "\"", "'", "/"], resolveProvider: true },
-      hoverProvider: true, definitionProvider: true, referencesProvider: true, documentSymbolProvider: true, workspaceSymbolProvider: true,
+      hoverProvider: true, definitionProvider: true, referencesProvider: true, renameProvider: { prepareProvider: true }, documentSymbolProvider: true, workspaceSymbolProvider: true,
       documentFormattingProvider: true, colorProvider: true,
       codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
       semanticTokensProvider: { legend: { tokenTypes: [...TOKEN_TYPES], tokenModifiers: [] }, full: true },
@@ -238,27 +239,78 @@ connection.onDefinition(async (p) => {
   const ref = e?.kind === "value" ? assetOf(store, e.schema, (e.node as { value?: unknown }).value) : null, file = ref && assets.file(ref);
   return file ? [...found, { uri: toUri(file), range: lineRange(0) }] : found;
 });
+/** Lo abierto en el editor manda sobre lo que hay en el disco. */
+const readFile = (file: string): Analysis | string | null => {
+  const open = docs.all().find((d) => toPath(d.uri) === file);
+  if (open) return get(open);
+  try { return fs.readFileSync(file, "utf8"); } catch { return null; }
+};
+const spot = (a: Analysis, [s, e]: [number, number]): Range => {
+  const at = (o: number) => { const p = a.lines.linePos(o); return { line: p.line - 1, character: p.col - 1 }; };
+  return { start: at(s), end: at(e) };
+};
 connection.onReferences(async (p) => {
   await ready;
   const doc = docs.get(p.textDocument.uri);
   const item = doc && targets(doc, doc.offsetAt(p.position))[0];
   if (!item) return [];
-  const out = [];
-  const word = new RegExp(`(?<![\\w-])${item.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, "i");
-  for (const file of index.files()) {
-    const open = docs.all().find((d) => toPath(d.uri) === file);
-    let text: string;
-    try { text = open?.getText() ?? fs.readFileSync(file, "utf8"); } catch { continue; }
-    if (!word.test(text)) continue;
-    const d = open ?? TextDocument.create(toUri(file), "yaml", 0, text);
-    for (const e of (open ? get(open) : analyse(store, file, text)).entries) {
-      const refs = e.kind === "key" ? (e.named ? undefined : e.parent?.keys?.r) : e.schema?.r;
-      const v = e.kind === "key" ? e.path.at(-1) : YAML.isScalar(e.node) ? e.node.value : undefined;
-      if (refs?.includes(item.type) && String(v).toLowerCase() === item.id.toLowerCase()) out.push({ uri: d.uri, range: range(d, e.range) });
-    }
-  }
+  const out = [...findUses(store, index, item, readFile)].flatMap((f) => f.uses.map((e) => ({ uri: toUri(f.file), range: spot(f.analysis, e.range) })));
   if (p.context.includeDeclaration) out.push({ uri: toUri(item.file), range: lineRange(item.line) });
   return out;
+});
+
+/** El contenido cuyo id está bajo el cursor. Si hay varias copias (servidor y pack), la de este archivo o la de su carpeta. */
+function renamable(doc: TextDocument, position: Position) {
+  const offset = doc.offsetAt(position), a = get(doc), e = entryAt(a, offset), file = toPath(doc.uri), found = targets(doc, offset);
+  const item = found.find((i) => i.file === file) ?? found.find((i) => index.group(i.file) === index.group(file)) ?? found[0];
+  return e && item ? { item, range: spot(a, bare(a.text, e.range)) } : null;
+}
+connection.onPrepareRename(async (p) => {
+  await ready;
+  const doc = docs.get(p.textDocument.uri), r = doc && renamable(doc, p.position);
+  if (!r) throw new ResponseError(LSPErrorCodes.RequestFailed, "Pon el cursor en el id de un contenido, en su archivo o donde se use.");
+  return { range: r.range, placeholder: r.item.id };
+});
+connection.onRenameRequest(async (p) => {
+  await ready;
+  const doc = docs.get(p.textDocument.uri), r = doc && renamable(doc, p.position);
+  return r ? renameTo(r.item, p.newName.trim()) : null;
+});
+function renameTo(item: Item, to: string): WorkspaceEdit {
+  const bad = badId(store, index, item, to);
+  if (bad) throw new ResponseError(LSPErrorCodes.RequestFailed, bad);
+  const r = rename(store, index, item, to, readFile);
+  const edits = [...r.edits].map(([file, e]) => ({ uri: toUri(file), edits: e.changes.map((c) => ({ range: spot(e.analysis, c.range), newText: c.text })) }));
+  const uses = [...r.edits.values()].reduce((n, e) => n + e.changes.length, 0);
+  const notes = [`«${item.id}» pasa a ser «${to}»: ${uses} ${uses === 1 ? "cambio" : "cambios"} en ${edits.length} ${edits.length === 1 ? "archivo" : "archivos"}.`];
+  if (r.loose.length) notes.push(`Revisa a mano ${r.loose.slice(0, 3).map((l) => `${path.posix.basename(l.file)}:${l.line + 1}`).join(", ")}${r.loose.length > 3 ? ` y ${r.loose.length - 3} más` : ""}: lo nombran dentro de un texto y no se ha tocado.`);
+  if (/\/plugins\/$/i.test(index.group(item.file))) notes.push("Lo que el servidor ya tenga guardado con el id antiguo (ítems en inventarios, progreso) no cambia.");
+  connection.sendNotification(ShowMessageNotification.type, { type: r.loose.length || notes.length > 1 ? MessageType.Warning : MessageType.Info, message: notes.join(" ") });
+  if (!fileOps) return { changes: Object.fromEntries(edits.map((e) => [e.uri, e.edits])) };
+  return { documentChanges: [
+    ...edits.map((e) => ({ textDocument: { uri: e.uri, version: docs.get(e.uri)?.version ?? null }, edits: e.edits })),
+    ...(r.move && !fs.existsSync(r.move.to) ? [{ kind: "rename" as const, oldUri: toUri(r.move.from), newUri: toUri(r.move.to) }] : []),
+  ] };
+}
+connection.onRequest("rpgroll/checkId", (p: { type: string; file: string; id: string; to: string }) => {
+  const item = index.find(p.type, p.id).find((i) => i.file === p.file.replaceAll("\\", "/"));
+  return item ? badId(store, index, item, p.to) ?? null : "Ese contenido ya no está.";
+});
+connection.onRequest("rpgroll/rename", (p: { type: string; file: string; id: string; to: string }) => {
+  const item = index.find(p.type, p.id).find((i) => i.file === p.file.replaceAll("\\", "/"));
+  return item ? renameTo(item, p.to) : null;
+});
+
+/** Lo que nada da, invoca ni usa. */
+connection.onRequest("rpgroll/orphans", async () => {
+  await rescan();
+  return { modules: index.roots.size, list: orphans(store, index).map(({ item, message }) => {
+    const text = fs.readFileSync(item.file, "utf8").split(/\r?\n/)[item.line] ?? "";
+    return { uri: toUri(item.file), diagnostics: [{
+      range: { start: { line: item.line, character: 0 }, end: { line: item.line, character: text.length } }, severity: DiagnosticSeverity.Information,
+      code: "sin-usar", source: "RPGRoll", message,
+    }] };
+  }) };
 });
 
 type Ranged = { range?: [number, number, number] | null; value?: unknown };

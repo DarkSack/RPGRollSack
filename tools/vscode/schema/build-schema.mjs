@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
+import { placeKey, placeOf } from "../src/server/place.mjs";
 import { yamlOptions } from "../src/server/yamlOptions.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -484,6 +485,8 @@ function describe(n, name) {
 const bbNames = new Set(execFileSync("git", ["-C", repo, "ls-files", "*.bbmodel"], { encoding: "utf8" }).split("\n")
   .filter((f) => f && !f.includes("/blockbench/")).map((f) => path.basename(f, ".bbmodel")));
 function assets(n, key, id) {
+  // En un adorno, «material» es el del adorno (IRON, QUARTZ…), no un ítem.
+  if (n.p?.material && n.p.pattern?.v?.includes("TrimPattern")) Object.assign(n.p.material, { v: ["TrimMaterial"], doc: "Material del adorno: su color." });
   const scalar = !n.t || n.t.includes("string");
   const vals = (n.s ?? []).filter(Boolean);
   if (scalar && !n.v && !n.e && !n.r && key) {
@@ -504,6 +507,40 @@ function assets(n, key, id) {
 
 const schema = { version: 1, paper: path.basename(paper).replace(/^paper-api-|\.jar$/g, ""), modules, enums: {}, vanilla, types: {}, placeholders: [] };
 const usedEnums = new Set();
+
+// Ids de otro contenido que ni el nombre de la clave ni el código dejan ver: van en overrides.json, por ruta.
+// "a.[].b" es un elemento de lista; "a.[QUEST].b", solo los de ese tipo; "**." delante, en cualquier sitio.
+const usedRules = new Set();
+function forceRefs(root, id) {
+  overrides.refs.forEach((rule, i) => {
+    if (!new RegExp(`^${rule.in.replaceAll("*", ".*")}$`).test(id)) return;
+    const deep = rule.path.startsWith("**."), steps = rule.path.replace("**.", "").split(".");
+    const set = (n, k) => {
+      if (k === steps.length) {
+        n.r = rule.refs;
+        delete n.s;
+        if (rule.or) n.v = [rule.or]; else delete n.v;
+        if (rule.mixed) n.mixed = 1;
+        usedRules.add(i);
+        return;
+      }
+      const st = steps[k], kind = st.match(/^\[(.+)\]$/)?.[1];
+      const next = st === "[]" ? n.items : kind ? n.items?.types?.[kind] && { p: n.items.types[kind] } : n.p?.[st] ?? (k === steps.length - 1 && k > 0 && /^\[./.test(steps[k - 1]) ? (n.p[st] = { t: ["string"] }) : undefined);
+      if (next) set(next, k + 1);
+      // Las claves propias de cada tipo tapan a las comunes: también ahí.
+      if (st === "[]") for (const t of Object.values(n.items?.types ?? {})) set({ p: t }, k + 1);
+    };
+    const seen = new Set();
+    (function visit(n) {
+      if (!n || seen.has(n)) return;
+      seen.add(n);
+      set(n, 0);
+      if (!deep) return;
+      for (const c of [...Object.values(n.p ?? {}), n.any, n.items]) visit(c);
+      for (const t of Object.values(n.items?.types ?? {})) Object.values(t).forEach(visit);
+    })(root);
+  });
+}
 
 for (const [id, t] of [...types].sort()) {
   const root = clean(t.tree, "", t.module);
@@ -531,6 +568,8 @@ for (const [id, t] of [...types].sort()) {
     if (pick) o.example = pick[1].replaceAll("\r\n", "\n");
     if (ref) o.reference = fs.readFileSync(path.join(repo, ref), "utf8").replaceAll("\r\n", "\n");
   }
+  forceRefs(root, id);
+  if (id === "dungeons/dungeons") o.places = [...new Set(t.files.map((f) => placeOf(parsed.get(f)?.toJS())).filter(Boolean).map(placeKey))].sort();
   o.schema = root;
   (function used(n) {
     for (const e of n.e ?? []) usedEnums.add(e);
@@ -543,6 +582,8 @@ for (const [id, t] of [...types].sort()) {
   schema.types[id] = o;
 }
 for (const e of [...usedEnums].sort()) schema.enums[e] = facts.enums[e];
+
+overrides.refs.forEach((r, i) => { if (!usedRules.has(i)) console.warn("overrides.refs sin efecto:", r.in, r.path); });
 
 // Claves que aparecen en el código de cada módulo: evitan avisar de una clave que sí se lee por un camino que no se siguió.
 schema.known = {};

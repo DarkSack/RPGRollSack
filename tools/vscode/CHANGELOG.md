@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.2.0
+
+- Avisa de las mazmorras que siguen con las coordenadas de ejemplo y de las que ocupan el mismo sitio.
+- Cambiar un id en todas partes con `F2` o desde el panel.
+- Buscar contenido que nada usa.
+- El material de los adornos de armadura (`IRON`, `QUARTZ`…) ya no da aviso.
+- Lo que empieza por `_` ya no avisa de claves obligatorias.
+
 ## 0.1.0
 
 Primera versión: autocompletado, avisos con arreglo, colores, formato, selector visual con vista previa en 3D y

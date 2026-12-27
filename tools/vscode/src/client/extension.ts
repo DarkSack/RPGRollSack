@@ -145,7 +145,8 @@ export async function activate(context: vscode.ExtensionContext) {
   });
 
   const found = vscode.languages.createDiagnosticCollection("rpgroll-all");
-  sub(found);
+  const unused = vscode.languages.createDiagnosticCollection("rpgroll-unused");
+  sub(found, unused);
   // Al abrir uno, sus avisos ya los da el servidor al momento.
   sub(vscode.workspace.onDidOpenTextDocument((d) => found.delete(d.uri)));
   cmd("validateAll", () => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Revisando el contenido de RPGRoll…" }, async () => {
@@ -164,6 +165,34 @@ export async function activate(context: vscode.ExtensionContext) {
       vscode.commands.executeCommand("workbench.actions.view.problems");
     }
   }));
+
+  cmd("orphans", () => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Buscando contenido que nada usa…" }, async () => {
+    const r = await client.sendRequest<{ modules: number; list: { uri: string; diagnostics: never[] }[] }>("rpgroll/orphans");
+    unused.clear();
+    const byFile = new Map<string, vscode.Diagnostic[]>();
+    for (const f of r.list) byFile.set(f.uri, [...(byFile.get(f.uri) ?? []), ...await client.protocol2CodeConverter.asDiagnostics(f.diagnostics)]);
+    for (const [uri, d] of byFile) unused.set(vscode.Uri.parse(uri), d);
+    // Con pocos módulos a la vista casi todo parece sin usar.
+    const partial = r.modules < 5 ? " Solo hay unos pocos módulos abiertos: abre la carpeta plugins entera para que cuente también lo que lo usa desde los demás." : "";
+    const n = r.list.length;
+    if (!n) vscode.window.showInformationMessage("Todo se usa: no hay ítems, criaturas, botines, comportamientos ni tratos sueltos." + partial);
+    else {
+      vscode.window.showInformationMessage(`${n} ${n === 1 ? "contenido que nada usa" : "contenidos que nada usa"}. Están en Problemas.${partial}`);
+      vscode.commands.executeCommand("workbench.actions.view.problems");
+    }
+  }));
+
+  cmd("rename", async (n?: Node) => {
+    if (!n?.item || !n.type) { vscode.commands.executeCommand("editor.action.rename"); return; }
+    const from = { type: n.type.id, file: n.item.file, id: n.item.id };
+    const to = await vscode.window.showInputBox({
+      title: `Cambiar el id de «${from.id}»`, prompt: "Se cambia en su archivo y en todo lo que lo usa.", value: from.id, ignoreFocusOut: true,
+      validateInput: async (v) => (await client.sendRequest<string | null>("rpgroll/checkId", { ...from, to: v.trim() })) ?? undefined,
+    });
+    if (!to) return;
+    const edit = await client.protocol2CodeConverter.asWorkspaceEdit(await client.sendRequest("rpgroll/rename", { ...from, to: to.trim() }));
+    if (edit && await vscode.workspace.applyEdit(edit, { isRefactoring: true })) tree.refresh();
+  });
 
   async function chooseType(title: string): Promise<TypeInfo | undefined> {
     const types = await client.sendRequest<TypeInfo[]>("rpgroll/types");
