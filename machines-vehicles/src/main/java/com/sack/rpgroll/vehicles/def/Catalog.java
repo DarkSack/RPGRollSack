@@ -147,8 +147,8 @@ public final class Catalog {
         if (type == Work.Type.CONVERT) section(y, "convert").getValues(false).forEach((a, b) -> convert.put(block(a), block(String.valueOf(b))));
         boolean arm = type == Work.Type.ARM;
         return new Work(type, or(y, "width", type == Work.Type.HEAD ? 1 : 0, 0, 15), or(y, "height", type == Work.Type.HEAD ? 1 : 0, 0, 9), or(y, "from", 0, -9, 9), new Materials(y.getStringList("only")),
-                y.getBoolean("fill"), Map.copyOf(convert), arm ? number(y, "boom", .2, 40) : 0, arm ? number(y, "stick", .2, 40) : 0, constant(Work.Shape.class, y.getString("shape", y.getBoolean("cable") ? "cable" : "jointed")),
-                y.getBoolean("fell"), y.getBoolean("replant"), y.getBoolean("lift"));
+                y.getBoolean("fill"), Map.copyOf(convert), arm || type == Work.Type.WINCH || type == Work.Type.PLATFORM ? number(y, "boom", .2, 40) : 0, arm ? number(y, "stick", .2, 40) : 0, constant(Work.Shape.class, y.getString("shape", y.getBoolean("cable") ? "cable" : "jointed")),
+                y.getBoolean("fell"), y.getBoolean("replant"), y.getBoolean("lift"), or(y, "load", 0, 0, 3), y.getBoolean("hoist"));
     }
 
     /** {@code OAK_LOG: OAK_PLANKS 4} */
@@ -190,13 +190,13 @@ public final class Catalog {
         for (SlotType t : slots.keySet()) {
             if (t.required() && !defaults.containsKey(t)) throw new IllegalArgumentException("falta el módulo de serie de " + t.key());
         }
-        double width = number(y, "size.width", 0.5, 9), height = number(y, "size.height", 0.5, 9), length = number(y, "size.length", 0.5, 12);
+        double width = number(y, "size.width", 0.5, 15), height = number(y, "size.height", 0.5, 24), length = number(y, "size.length", 0.5, 12);
         double start = y.contains("tunnel.start") ? number(y, "tunnel.start", 0, 12) : length / 2 - .12;
         VehicleDef def = new VehicleDef(id, whole(y, "tier", 1, 5), model(y, id), number(y, "drive.forward", 0.1, 20), number(y, "drive.reverse", 0, 20),
                 number(y, "drive.acceleration", 0.1, 100), number(y, "drive.turn", 1, 720), whole(y, "drive.energy", 0, 100_000),
-                width, height, length, number(y, "size.seat", 0, 8), y.contains("size.seat-z") ? number(y, "size.seat-z", -6, 6) : 0, or(y, "tunnel.width", (int) Math.ceil(width), 1, 15),
-                or(y, "tunnel.height", (int) Math.ceil(height), 1, 9), start, y.contains("tunnel.reach") ? number(y, "tunnel.reach", 0, 14) : start + 1.35,
-                whole(y, "battery", 1, 1_000_000_000), whole(y, "storage", 1, MAX_STORAGE), number(y, "cooling", 0, 1000), y.getBoolean("turret"), constant(ArmMode.class, y.getString("arm", "bite")), y.getBoolean("rails"),
+                width, height, length, number(y, "size.seat", 0, 24), y.contains("size.seat-z") ? number(y, "size.seat-z", -6, 6) : 0, or(y, "tunnel.width", (int) Math.ceil(width), 1, 15),
+                or(y, "tunnel.height", Math.min(9, (int) Math.ceil(height)), 1, 9), start, y.contains("tunnel.reach") ? number(y, "tunnel.reach", 0, 14) : start + 1.35,
+                whole(y, "battery", 1, 1_000_000_000), whole(y, "storage", 1, MAX_STORAGE), number(y, "cooling", 0, 1000), y.getBoolean("turret"), constant(ArmMode.class, y.getString("arm", "bite")), y.getBoolean("rails"), y.getBoolean("fixed"), y.contains("size.legs") ? number(y, "size.legs", .1, 4) : 0,
                 java.util.Collections.unmodifiableMap(slots), Map.copyOf(defaults), parts(y, "body"));
         defaults.forEach((slot, module) -> {
             ModuleDef m = modules.get(module);

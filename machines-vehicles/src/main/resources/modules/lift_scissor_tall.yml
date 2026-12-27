@@ -1,0 +1,10 @@
+# type: platform = sube al piloto hasta boom bloques; drain = RE por tick. rise = sube con él; scissor = se estira (radius, la mitad de su alto)
+slot: front
+size: medium
+tier: 3
+kind: platform
+work: {type: platform, boom: 15}
+stats: {drain: 35}
+parts:
+  - {model: "rpgroll_vehicles:lift_scissor_tall", at: [0, 0.3, 0], spin: scissor, scale: 2, radius: 0.15}
+  - {model: "rpgroll_vehicles:lift_deck", at: [0, 0.6, 0], spin: rise, scale: 2}

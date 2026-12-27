@@ -1,0 +1,10 @@
+# shape: gantry = un puente que va y viene con su carro; boom = lo que alcanza a cada lado y hacia delante y atrás
+slot: front
+size: large
+tier: 3
+kind: gantry
+work: {type: arm, shape: gantry, boom: 4.5, stick: 9}
+parts:
+  - {model: "rpgroll_vehicles:arm_gantry_boom", at: [0, 0.2, 0], spin: boom, scale: 4}
+  - {model: "rpgroll_vehicles:crane_trolley", at: [0, 0.55, 0], spin: trolley}
+  - {model: "rpgroll_vehicles:arm_gantry_stick", at: [0, 0, 4], spin: stick, scale: 3.375}

@@ -1,0 +1,29 @@
+# legs = es un pórtico: solo choca con sus cuatro patas, de ese grueso, y con el puente
+tier: 3
+drive: {forward: 0.1, reverse: 0, acceleration: 1, turn: 1, energy: 0}
+size: {width: 11, height: 9, length: 9, seat: 5.45, seat-z: 5.35, legs: 1}
+battery: 1200000
+storage: 72
+cooling: 10
+# fixed = no anda: es un puesto de mando. Se monta por abajo y se baja a pie firme
+fixed: true
+slots:
+  front: {size: large, at: [0, 8.2, 0], scale: 1, accepts: [gantry]}
+  tool: {size: large, at: [0, 0, 0], scale: 1.2, accepts: [hook]}
+  motion: {size: large, at: [0, 0, 6.2], scale: 0.4, accepts: [base]}
+  engine: {size: small, at: [0, 8.75, -4.1], scale: 1.6}
+  battery: {size: small, at: [1.2, 8.75, -4.1], scale: 1.44}
+  boost: {size: small, at: [0, 8.4, -4.5], scale: 1.6}
+  cooling: {size: small, at: [-1.2, 8.4, -4.5], scale: 1.44, yaw: 180}
+  storage: {size: medium, at: [-2.4, 8.75, -4.1], scale: 1}
+  lights_front: {size: small, at: [0, 8.3, 4.6], scale: 1.6}
+  lights_rear: {size: small, at: [0, 8, -4.5], scale: 1.6, yaw: 180}
+  top: {size: small, at: [2.6, 8.8, 4.1], scale: 1.6}
+  side: {size: small, at: [0, 6.4, 5.4], scale: 1.95}
+  chassis: {size: small, at: [0, 8.4, -4.1], scale: 1.95}
+  accessory: {size: small, at: [-2.6, 8.8, 4.1], scale: 1.28}
+default-modules: {front: arm_gantry, tool: hook, motion: anchor_base, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:gantry_side", at: [5, 4.375, 0], scale: 4}
+  - {model: "rpgroll_vehicles:gantry_side", at: [-5, 4.375, 0], scale: 4}
+  - {model: "rpgroll_vehicles:gantry_front", at: [0, 4.375, 1], scale: 5}

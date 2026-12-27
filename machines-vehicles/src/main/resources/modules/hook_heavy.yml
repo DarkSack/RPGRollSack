@@ -1,0 +1,9 @@
+# lift + load = coge cofres y también bloques, en cubos de hasta ese lado; hoist = y máquinas enteras; hardness = la dureza que levanta
+slot: tool
+size: large
+tier: 4
+kind: hook
+work: {type: head, lift: true, load: 3, hoist: true}
+stats: {hardness: 50}
+parts:
+  - {model: "rpgroll_vehicles:hook_heavy", at: [0, 0, 0], spin: bucket}

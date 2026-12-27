@@ -83,8 +83,20 @@ public final class Vehicle {
     /** Lo que hay en el cucharón. Está guardado en la bodega: un corte solo olvida que estaba aparte. */
     final java.util.List<ItemStack> load = new java.util.ArrayList<>();
     Vehicle unloadTo;
-    /** El cofre que llevan las horquillas, o null. */
-    public Material carrying;
+    /** Los bloques que llevan las horquillas o el gancho. */
+    java.util.List<Boxes.Held> held = java.util.List.of();
+    /** La máquina que cuelga del gancho, y de cuál cuelga esta. */
+    public Vehicle hung, hungBy;
+    /** Lo que va del bloque al que apunta a la punta del brazo, en altura. */
+    double aimUp = .8;
+    /** De dónde se descolgó la máquina que lleva, por si hay que devolverla. */
+    org.bukkit.Location hungFrom;
+    /** El cabrestante: de quién tira (él mismo, hacia {@code anchor}), y desde cuándo está atascado. */
+    public Vehicle reeled, reeledBy;
+    Block anchor;
+    int reelStuck;
+    /** Lo que está subida la plataforma. */
+    public double raised;
     /** La herramienta que se encendió, y el cofre en el que ya se comprobó que puede volcar. */
     SlotType drillAt;
     Block opened;
@@ -138,8 +150,7 @@ public final class Vehicle {
         v.lastUsed = r.lastUsed();
         v.fluid = r.fluid();
         v.mB = r.mB();
-        int held = Boxes.held(v);
-        v.carrying = held < 0 ? null : v.cargo.get(held).getType();
+        v.held = Boxes.held(v);
         return v;
     }
 
@@ -182,7 +193,7 @@ public final class Vehicle {
 
     private boolean hauls(SlotType at) {
         Work.Type t = at == null || module(at) == null ? null : module(at).work().type();
-        return t == Work.Type.DUMP || t == Work.Type.PUMP || t == Work.Type.HITCH;
+        return t == Work.Type.DUMP || t == Work.Type.PUMP || t == Work.Type.HITCH || t == Work.Type.WINCH;
     }
 
     private SlotType looked(float look) {
@@ -237,7 +248,27 @@ public final class Vehicle {
     /** Si ese ítem de la bodega es un cofre levantado: no se saca con la mano ni por el muelle. */
     public static boolean lifted(ItemStack s) { return Boxes.lifted(s); }
 
-    /** Si lo que lleva el brazo son horquillas. */
+    /** Lo que lleva levantado, o null: el primer bloque basta para decirlo. */
+    public Material carrying() { return held.isEmpty() ? null : held.getFirst().type(); }
+
+    public int lifting() { return held.size(); }
+
+    /** Si lleva algo en las horquillas o en el gancho. */
+    boolean loaded() { return !held.isEmpty() || hung != null; }
+
+    /** Si el piloto va en una plataforma: desde ahí trabaja con las manos. */
+    public boolean platform() {
+        ModuleDef m = module(SlotType.FRONT);
+        return m != null && m.work().type() == Work.Type.PLATFORM;
+    }
+
+    /** Si son horquillas: cogen por debajo; el gancho, por arriba. */
+    public boolean forks() { return lifts() && head().load() == 0; }
+
+    /** Lo que hace el cabezal del brazo, o null. */
+    Work head() { return module(SlotType.TOOL) == null ? null : module(SlotType.TOOL).work(); }
+
+    /** Si en vez de cavar levanta: horquillas o gancho. */
     public boolean lifts() {
         ModuleDef head = module(SlotType.TOOL);
         return head != null && head.work().lift() && armSlot() != null;
@@ -278,6 +309,8 @@ public final class Vehicle {
                 case DUMP -> "dump";
                 case PUMP -> "pump";
                 case HITCH -> "hitch";
+                case WINCH -> "winch";
+                case PLATFORM -> "platform";
                 default -> "tool";
             });
         }
@@ -294,7 +327,7 @@ public final class Vehicle {
 
     /** Hasta 20: un bloque por tick, lo más que se mueve sin saltarse una pared. */
     public double maxSpeed() {
-        return Math.min(20, def.forward() * stats.mul("speed") * boosted("speed") * (drill || aim != null || tow != null ? stats.mul("work-speed") : 1));
+        return Math.min(20, def.forward() * stats.mul("speed") * boosted("speed") * (drill || aim != null || tow != null ? stats.mul("work-speed") : 1) * (raised > .1 ? .3 : 1));
     }
     public double acceleration() { return def.acceleration() * stats.mul("acceleration") * boosted("acceleration"); }
     private double boosted(String key) { return boost ? stat(SlotType.BOOST, key, 1) : 1; }

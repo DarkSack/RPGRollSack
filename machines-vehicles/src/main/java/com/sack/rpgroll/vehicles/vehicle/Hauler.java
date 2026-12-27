@@ -7,9 +7,13 @@ import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.vehicles.def.ModuleDef;
 import com.sack.rpgroll.vehicles.def.SlotType;
+import com.sack.rpgroll.vehicles.def.Work;
 import com.sack.rpgroll.vehicles.drive.ArmMath;
 import com.sack.rpgroll.vehicles.drive.Mover;
 import com.sack.rpgroll.vehicles.drive.Rails;
+import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -23,7 +27,7 @@ import org.bukkit.util.Vector;
 
 import java.util.List;
 
-/** Transporte: volcar la bodega, llenar y vaciar el depósito, y tirar de otro vehículo. */
+/** Transporte: volcar la bodega, llenar y vaciar el depósito, tirar de otro vehículo con enganche o cable, y subir la plataforma. */
 final class Hauler {
     /** Ticks entre dos bombeos; un cubo; el hueco entre dos vehículos enganchados, a cuánto se enganchan, lo más que dobla y cuánto se endereza por bloque reculado. */
     private static final int PUMP_EVERY = 10, BUCKET = 1000;
@@ -207,6 +211,104 @@ final class Hauler {
         return 0;
     }
 
+    // --- Plataforma ---
+
+    /** Lo que sube por movimiento, cada dos ticks: así la plataforma y el asiento van a la vez en la pantalla. */
+    private static final double RISE = .16;
+
+    /** Mantener Espacio sube; mirando abajo, baja. Sin piloto baja sola. Devuelve si se movió. */
+    boolean raise(World w, Vehicle v, Player p, Input in, Work work, SlotType at) {
+        boolean fits = work != null && work.type() == Work.Type.PLATFORM;
+        int way = p == null || !fits ? -1 : in == null || !in.isJump() ? 0 : p.getPitch() > 35 ? -1 : 1;
+        if (way == 0) return false;
+        if (Bukkit.getCurrentTick() % 2 != 0) return true;
+        double before = v.raised, most = fits ? work.boom() * v.def.slots().get(at).scale() : 0;
+        long cost = p == null ? 0 : (long) v.module(at).stat("drain", 0) * 2;
+        if (way > 0 && v.energy < cost) return false;
+        v.raised = Math.max(0, way > 0 ? Math.min(most, before + RISE) : before - RISE);
+        if (way > 0 && !Mover.free(w, v, v.x, v.y, v.z)) v.raised = before;
+        if (v.raised == before) return false;
+        if (way > 0) v.energy -= cost;
+        v.body.raise();
+        return true;
+    }
+
+    // --- Cabrestante ---
+
+    /** Echa el cable a la máquina que mira el piloto, o a un bloque para sacarse a sí mismo; otra vez, lo suelta. */
+    void winch(World w, Vehicle v, Player p, SlotType at, int now) {
+        if (v.reeled != null) {
+            slack(v);
+            Arms.note(v, now, "unhitched");
+            return;
+        }
+        double most = v.module(at).work().boom();
+        Location eye = p.getEyeLocation();
+        var hit = w.rayTrace(eye, eye.getDirection(), most, FluidCollisionMode.NEVER, true, .3, e -> service.of(e) != null && service.of(e) != v);
+        Vehicle o = hit == null || hit.getHitEntity() == null ? null : service.of(hit.getHitEntity());
+        String no = hit == null ? "aim" : o == null ? v.tow != null || v.towedBy != null ? "busy" : null : !service.arms().allows(p, o) ? "locked"
+                : o.auto || o.body.pilot() != null || o.towedBy != null || o.tow != null || o.hungBy != null || o.reeledBy != null || o.def.fixed() || o.def.rails() ? "busy" : null;
+        if (no != null) {
+            Arms.note(v, now, no);
+            return;
+        }
+        v.anchor = o == null ? hit.getHitBlock() : null;
+        v.reeled = o == null ? v : o;
+        if (o != null) o.reeledBy = v;
+        v.reelStuck = 0;
+        w.playSound(v.body.root().getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 1, .6f);
+    }
+
+    /** Recoge cable un tick. */
+    void reel(World w, Vehicle v, Player p, int now) {
+        Vehicle o = v.reeled;
+        SlotType at = null;
+        for (SlotType t : new SlotType[] {SlotType.FRONT, SlotType.REAR}) if (v.module(t) != null && v.module(t).work().type() == Work.Type.WINCH) at = t;
+        double tx = o == v ? v.anchor.getX() + .5 : v.x, tz = o == v ? v.anchor.getZ() + .5 : v.z, d = Math.hypot(tx - o.x, tz - o.z);
+        if (p == null || at == null || o.body == null || !w.getName().equals(o.world) || d > v.module(at).work().boom() + 6) {
+            slack(v);
+            return;
+        }
+        long cost = (long) v.module(at).stat("drain", 0);
+        double near = o == v ? v.def.length() / 2 + 1 : (v.def.length() + o.def.length()) / 2 + GAP + .4;
+        if (d <= near || v.energy < cost) {
+            slack(v);
+            Arms.note(v, now, d <= near ? "reeled" : "no_energy");
+            return;
+        }
+        double ox = o.x, oy = o.y, oz = o.z;
+        boolean ok = Mover.reel(w, o, tx, tz, Math.min(.4, v.module(at).stat("rate", 1) / 20));
+        v.energy -= cost;
+        v.reelStuck = ok && Math.abs(o.x - ox) + Math.abs(o.y - oy) + Math.abs(o.z - oz) > .005 ? 0 : v.reelStuck + 1;
+        if (v.reelStuck > 40) {
+            slack(v);
+            Arms.note(v, now, "tow_stuck");
+            return;
+        }
+        v.status = "winching";
+        v.noteUntil = now + 2;
+        o.pulled += Math.hypot(o.x - ox, o.z - oz);
+        o.awake = true;
+        o.lastUsed = System.currentTimeMillis();
+        service.changed(o);
+        if (now % 6 == 0) w.playSound(v.body.root().getLocation(), Sound.BLOCK_CHAIN_STEP, .8f, .7f);
+    }
+
+    /** Suelta el cable, el suyo y el que tiren de él. */
+    static void slack(Vehicle v) {
+        if (v.reeledBy != null) {
+            Vehicle by = v.reeledBy;
+            v.reeledBy = null;
+            slack(by);
+        }
+        if (v.reeled != null) {
+            v.reeled.reeledBy = null;
+            v.reeled.awake = true;
+        }
+        v.reeled = null;
+        v.anchor = null;
+    }
+
     // --- Remolque ---
 
     /** Engancha el vehículo que tenga detrás, o suelta el que lleve. */
@@ -222,7 +324,7 @@ final class Hauler {
         double near = NEAR;
         boolean denied = false;
         for (Vehicle o : service.all()) {
-            if (o == v || o.body == null || o.auto || !w.getName().equals(o.world) || o.towedBy != null || o.speed != 0 || o.def.rails() != v.def.rails()
+            if (o == v || o.body == null || o.auto || !w.getName().equals(o.world) || o.towedBy != null || o.hungBy != null || o.reeledBy != null || o.def.fixed() || o.speed != 0 || o.def.rails() != v.def.rails()
                     || Math.abs(o.y - v.y) > 1.5 || o.body.pilot() != null || head(v) == o) continue;
             double d = Math.min(end(o, l, 1), end(o, l, -1));
             if (d >= near) continue;

@@ -119,6 +119,7 @@ public final class VehicleService {
     public Digger digger() { return digger; }
     public Scanner scanner() { return scanner; }
     public Arms arms() { return arms; }
+    Boxes boxes() { return boxes; }
     public VehicleStore store() { return store; }
     public Collection<Vehicle> all() { return Collections.unmodifiableCollection(vehicles.values()); }
     public Vehicle byId(UUID id) { return vehicles.get(id); }
@@ -155,9 +156,18 @@ public final class VehicleService {
         save(v);
     }
 
+    /** Suelta a quien remolque, cuelgue o arrastre, y se suelta de quien lo lleve. */
+    private void release(Vehicle v) {
+        Hauler.free(v);
+        Boxes.drop(v);
+        if (v.hungBy != null) Boxes.drop(v.hungBy);
+        Hauler.slack(v);
+        v.raised = 0;
+    }
+
     /** Lo quita del mundo; con todo dentro, pasa a su ítem. */
     public void pickUp(Vehicle v) {
-        Hauler.free(v);
+        release(v);
         digger.stop(v);
         lamps.off(v);
         if (v.body != null) v.body.remove();
@@ -170,7 +180,7 @@ public final class VehicleService {
     /** Borra uno de la prueba de carga: nunca estuvo en la base. */
     public void discard(Vehicle v) {
         if (!v.auto) throw new IllegalStateException("solo los de prueba");
-        Hauler.free(v);
+        release(v);
         digger.stop(v);
         lamps.off(v);
         if (v.body != null) v.body.remove();
@@ -207,11 +217,34 @@ public final class VehicleService {
 
     public void removeBodies() {
         for (Vehicle v : out) {
-            Hauler.free(v);
             digger.stop(v);
             lamps.off(v);
+            Player pilot = v.body == null ? null : v.body.pilot();
+            double high = v.def.seat() + v.raised;
+            release(v);
             if (v.body != null) v.body.remove();
             v.body = null;
+            if (pilot != null) stepOff(pilot, v, high);
+        }
+    }
+
+    /** Deja a quien baja de lo alto en la azotea de al lado, si la hay, o al pie de la máquina. {@code high}: a qué altura iba. */
+    public void stepOff(Player p, Vehicle v, double high) {
+        World w = p.getWorld();
+        if (high < 3 || !w.getName().equals(v.world)) return;
+        for (double y : new double[] {v.y + high, v.y}) for (int turn : new int[] {0, 45, -45, 90, -90, 135, -135, 180}) {
+            for (double far = v.def.width() / 2 + .8; far <= Math.max(v.def.width(), v.def.length()) / 2 + 2; far++) {
+                double yaw = Math.toRadians(p.getYaw() + turn);
+                Block b = w.getBlockAt((int) Math.floor(v.x - Math.sin(yaw) * far), (int) Math.floor(y) + 1, (int) Math.floor(v.z + Math.cos(yaw) * far));
+                for (int i = 0; i < 4; i++, b = b.getRelative(0, -1, 0)) {
+                    if (!b.isPassable() || b.isLiquid() || !b.getRelative(0, 1, 0).isPassable() || !b.getRelative(0, -1, 0).isSolid()) continue;
+                    org.bukkit.Location to = b.getLocation().add(.5, 0, .5);
+                    to.setRotation(p.getYaw(), p.getPitch());
+                    p.setFallDistance(0);
+                    p.teleport(to);
+                    return;
+                }
+            }
         }
     }
 
@@ -246,7 +279,10 @@ public final class VehicleService {
 
     private int tick(Vehicle v, int allowed) {
         int phase = age + (v.id.hashCode() & 0xff);
-        if (v.body != null && !v.body.valid()) v.body = null;
+        if (v.body != null && !v.body.valid()) {
+            v.body = null;
+            release(v);
+        }
         if (v.body == null) {
             if (phase % 10 != 0) return 0;
             World w = Bukkit.getWorld(v.world);
@@ -258,6 +294,7 @@ public final class VehicleService {
         if (pilot == null) {
             v.drill = false;
             arms.reset(v);
+            if (v.reeled != null) Hauler.slack(v);
         }
         cool(w, v, phase);
         if (pilot == null && !v.awake) {
@@ -277,7 +314,9 @@ public final class VehicleService {
             if (v.levers || v.bite) arms.reset(v); // le quitaron el brazo con las palancas en la mano
             v.aim = null;
         }
-        if (v.levers || v.towedBy != null) throttle = steer = 0; // las teclas mueven el brazo, o lo lleva otro
+        // Las teclas mueven el brazo, lo lleva otro o no anda
+        if (v.levers || v.towedBy != null || v.hungBy != null || v.reeled == v || v.def.fixed()) throttle = steer = 0;
+        if (v.raised > 0 || work != null && work.type() == Work.Type.PLATFORM) on = hauler.raise(w, v, pilot, in, work, tool) && work != null;
         if (v.def.rails() && throttle != 0 && v.towedBy == null && Rails.under(w, v) == null) Arms.note(v, phase, "off_rails");
         long drive = v.driveEnergy();
         if (throttle != 0 && v.energy < drive || throttle > 0 && on && v.behind) throttle = 0;
@@ -290,7 +329,7 @@ public final class VehicleService {
         float yaw = v.yaw;
         double was = Math.abs(v.speed);
         // Nivelando, el escalón se quita: no se sube
-        double moved = Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null && !v.levers ? pilot.getYaw() : Float.NaN, on && work.fill() ? 0 : 1 + v.stats().sum("step"));
+        double moved = v.hungBy != null || v.reeled == v || v.reeledBy != null ? 0 : Mover.drive(w, v, throttle, steer, v.option(Vehicle.LOOK) && in != null && !v.levers ? pilot.getYaw() : Float.NaN, on && work.fill() ? 0 : 1 + v.stats().sum("step"));
         if (v.tow != null && !hauler.pull(w, v)) { // el de atrás no cabe: no se mueve ninguno
             v.x = ox;
             v.y = oy;
@@ -299,6 +338,7 @@ public final class VehicleService {
             v.speed = moved = 0;
             Arms.note(v, phase, "tow_stuck");
         }
+        if (v.reeled != null) hauler.reel(w, v, pilot, phase);
         if (throttle != 0) v.energy -= drive;
         if (v.boost && moved > .02) { // contra una pared no gasta
             v.energy -= nitro;
@@ -321,11 +361,13 @@ public final class VehicleService {
                 if (v.lifts()) boxes.put(w, v, pilot, phase);
                 else arms.unload(w, v, pilot, phase);
             } else if (arm && v.lifts()) {
-                boxes.lift(w, v, pilot, phase);
+                boxes.lift(w, v, pilot, v.head(), phase);
             } else if (work.type() == Work.Type.DUMP) {
                 hauler.dump(w, v, pilot, tool, phase);
             } else if (work.type() == Work.Type.PUMP) {
                 hauler.pump(w, v, pilot, tool, phase);
+            } else if (work.type() == Work.Type.PLATFORM || work.type() == Work.Type.WINCH) {
+                v.status = "raising";
             } else if (work.type() != Work.Type.CONVERT) {
                 broken = digger.dig(w, v, pilot, tool, phase, allowed);
                 if (arm) arms.after(v, phase);
@@ -338,6 +380,7 @@ public final class VehicleService {
         v.body.follow(Mover.slope(w, v));
         v.body.animate(moved + v.pulled, on && WORKING.contains(v.status), pilot != null);
         v.pulled = 0;
+        if (v.hung != null) boxes.carry(w, v);
         if (pilot != null && !v.auto) extras.tick(w, v, pilot, phase, moved);
         if (v.auto) {
             v.energy = v.battery();
@@ -349,7 +392,7 @@ public final class VehicleService {
             changed(v);
         }
         if (pilot == null) {
-            if (v.speed == 0 && v.fall == 0 && v.body.settled()) v.awake = false;
+            if (v.speed == 0 && v.fall == 0 && v.raised == 0 && v.hung == null && v.hungBy == null && v.reeled == null && v.reeledBy == null && v.body.settled()) v.awake = false;
         } else if (!v.auto) {
             if (phase % 4 == 0) hud.accept(pilot, v);
             if (Math.abs(moved) > .02 && phase % 7 == 0) {
@@ -359,7 +402,7 @@ public final class VehicleService {
         return broken;
     }
 
-    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out");
+    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching");
 
     /** Se enfría siempre, también aparcado. */
     private static void cool(World w, Vehicle v, int phase) {
@@ -419,6 +462,11 @@ public final class VehicleService {
         SlotType at = v.working(p.getYaw());
         if (at != null && v.module(at).work().type() == Work.Type.HITCH) {
             hauler.hitch(v.body.root().getWorld(), v, p, at, age + (v.id.hashCode() & 0xff));
+            return;
+        }
+        if (at != null && v.module(at).work().type() == Work.Type.PLATFORM) return; // esa se mantiene pulsada
+        if (at != null && v.module(at).work().type() == Work.Type.WINCH) {
+            hauler.winch(v.body.root().getWorld(), v, p, at, age + (v.id.hashCode() & 0xff));
             return;
         }
         v.drill = !v.drill;
@@ -491,10 +539,11 @@ public final class VehicleService {
             for (byte[] bytes : e.items()) {
                 ItemStack s = ItemStack.deserializeBytes(bytes);
                 int in = v == null ? 0 : v.cargo().insert(s, false);
-                if (v != null && Boxes.lifted(s) && in > 0) v.carrying = s.getType();
                 if (in < s.getAmount()) c.getWorld().dropItem(new org.bukkit.Location(c.getWorld(), e.x() + .5, e.y() + .5, e.z() + .5), s.asQuantity(s.getAmount() - in));
             }
-            if (v != null) changed(v);
+            if (v == null) continue;
+            Boxes.refresh(v);
+            changed(v);
         }
         if (!fix.clear().isEmpty() || !fix.credit().isEmpty()) {
             log.info("Chunk " + k + ": " + fix.clear().size() + " bloques ya picados y " + fix.credit().size() + " minerales devueltos tras el corte.");

@@ -414,6 +414,66 @@ device:
   engine_fuel:
     name: "Motor a combustível"
     lore: "&7Queima combustível ou lava do tanque."
+  mobile_crane:
+    name: "Guindaste móvel"
+    lore: "&7Rápido. Iça blocos, baús cheios e máquinas inteiras."
+  crawler_crane:
+    name: "Guindaste de esteiras"
+    lore: "&7Lento, com a lança mais longa e a maior carga."
+  articulated_arm:
+    name: "Braço articulado"
+    lore: "&7Pega e deixa por cima de um muro, e em lugares baixos."
+  industrial_manipulator:
+    name: "Manipulador industrial"
+    lore: "&7Sua pinça move cubos de 3x3x3, até de obsidiana."
+  winch_truck:
+    name: "Caminhão com guincho"
+    lore: "&7Seu cabo tira uma máquina atolada, ou a si mesmo."
+  scissor_lift:
+    name: "Plataforma elevatória"
+    lore: "&7Sobe você para construir e minerar com as mãos no alto."
+  tower_crane:
+    name: "Grua torre"
+    lore: "&7Fixa. Alcança 18 blocos ao redor, do alto."
+  gantry_crane:
+    name: "Guindaste de pórtico"
+    lore: "&7Fixo. Move tudo o que couber entre as pernas."
+  arm_crane:
+    name: "Lança de guindaste"
+    lore: "&7Sobe e desce; o cabo fica reto."
+  arm_crane_heavy:
+    name: "Lança pesada"
+    lore: "&7Mais longa e com mais cabo."
+  arm_jib:
+    name: "Lança de grua torre"
+    lore: "&7Horizontal, com um carro que a percorre."
+  arm_gantry:
+    name: "Ponte rolante"
+    lore: "&7Vai e vem sobre o pórtico."
+  hook:
+    name: "Gancho"
+    lore: "&7Cubos de 2x2x2, baús e máquinas."
+  hook_heavy:
+    name: "Gancho pesado"
+    lore: "&7Cubos de 3x3x3, baús e máquinas."
+  claw:
+    name: "Pinça industrial"
+    lore: "&7Cubos de 3x3x3 e baús. Não pega máquinas."
+  winch:
+    name: "Guincho"
+    lore: "&724 blocos de cabo."
+  winch_heavy:
+    name: "Guincho pesado"
+    lore: "&740 blocos de cabo, e puxa duas vezes mais rápido."
+  lift_scissor:
+    name: "Tesoura"
+    lore: "&7Sobe 8 blocos."
+  lift_scissor_tall:
+    name: "Tesoura alta"
+    lore: "&7Sobe 15 blocos."
+  anchor_base:
+    name: "Base ancorada"
+    lore: "&7A fundação de um guindaste fixo."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energia: &e{stored} / {capacity} RE"
@@ -460,6 +520,10 @@ drive:
   hint_hitch: "&7Olhe para trás e aperte &fEspaço &7para engatar ou soltar."
   hint_lift: "&7&fEspaço &7levanta o baú que você olha; de novo, deixa-o onde você olha."
   hint_boost: "&7Segure Ctrl para usar o nitro."
+  hint_hook: "&7&fEspaço &7pega os blocos, o baú ou a máquina que você olha; de novo, deixa onde você olha."
+  hint_winch: "&7Olhe para uma máquina, ou para um bloco para tirar a si mesmo, e aperte &fEspaço &7para lançar ou soltar o cabo."
+  hint_platform: "&7Segure &fEspaço &7para subir; olhando para baixo, para descer. O clique minera e constrói; F abre o painel."
+  hanging: "&cEstá pendurada em um guindaste."
   outside: "&cEntre no veículo para ligar a ferramenta."
   busy: "&cJá tem alguém dentro."
   denied: "&cEsse veículo não é seu."
@@ -469,11 +533,16 @@ tank:
   empty: "vazio"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  no_load: "&eaponte para um bloco que dê para levantar"
+  busy: "&cestá ocupada"
+  raising: "&aplataforma em movimento"
+  winching: "&apuxando o cabo"
+  reeled: "&acabo recolhido"
   dumping: "&adespejando"
   no_box: "&eaponte para um baú, barril, funil ou caixa de shulker"
   too_heavy: "&cpesado demais"
   no_place: "&cnão dá para deixar aí"
-  carrying: "&ebaú levantado: Espaço o deixa onde você olha"
+  carrying: "&ecarga levantada: Espaço a deixa onde você olha"
   towing: "&arebocando"
   hitched: "&aengatado"
   unhitched: "&7desengatado"
@@ -513,7 +582,7 @@ module:
   moving: "&cPare o veículo antes de trocar módulos."
   kind: "&cEsta máquina não aceita esse tipo de ferramenta."
 menu:
-  lifted: "&cEsse baú está nos garfos: deixe-o com Espaço."
+  lifted: "&cEssa carga está levantada: deixe-a com Espaço."
   pump_in:
     name: "&eTanque: &f{fluid} {stored}/{capacity} baldes"
     lore: "&7A bomba enche. Clique: esvaziar."

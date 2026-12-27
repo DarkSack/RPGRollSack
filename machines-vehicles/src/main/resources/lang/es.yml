@@ -414,6 +414,66 @@ device:
   engine_fuel:
     name: "Motor de combustible"
     lore: "&7Quema combustible o lava del depósito."
+  mobile_crane:
+    name: "Grúa móvil"
+    lore: "&7Rápida. Iza bloques, cofres llenos y máquinas enteras."
+  crawler_crane:
+    name: "Grúa de orugas"
+    lore: "&7Lenta, con la pluma más larga y la carga más grande."
+  articulated_arm:
+    name: "Brazo articulado"
+    lore: "&7Coge y deja por encima de un muro, y en sitios bajos."
+  industrial_manipulator:
+    name: "Manipulador industrial"
+    lore: "&7Su pinza mueve cubos de 3x3x3, también de obsidiana."
+  winch_truck:
+    name: "Camión con cabrestante"
+    lore: "&7Saca con su cable una máquina atascada, o se saca a sí mismo."
+  scissor_lift:
+    name: "Plataforma elevadora"
+    lore: "&7Te sube para construir y picar con las manos en lo alto."
+  tower_crane:
+    name: "Grúa torre"
+    lore: "&7Fija. Alcanza 18 bloques a la redonda desde lo alto."
+  gantry_crane:
+    name: "Grúa pórtico"
+    lore: "&7Fija. Mueve todo lo que quepa entre sus patas."
+  arm_crane:
+    name: "Pluma de grúa"
+    lore: "&7Sube y baja; el cable cuelga recto."
+  arm_crane_heavy:
+    name: "Pluma pesada"
+    lore: "&7Más larga y con más cable."
+  arm_jib:
+    name: "Pluma de grúa torre"
+    lore: "&7Horizontal, con un carro que la recorre."
+  arm_gantry:
+    name: "Puente grúa"
+    lore: "&7Va y viene sobre las patas del pórtico."
+  hook:
+    name: "Gancho"
+    lore: "&7Cubos de 2x2x2, cofres y máquinas."
+  hook_heavy:
+    name: "Gancho pesado"
+    lore: "&7Cubos de 3x3x3, cofres y máquinas."
+  claw:
+    name: "Pinza industrial"
+    lore: "&7Cubos de 3x3x3 y cofres. No coge máquinas."
+  winch:
+    name: "Cabrestante"
+    lore: "&724 bloques de cable."
+  winch_heavy:
+    name: "Cabrestante pesado"
+    lore: "&740 bloques de cable, y tira el doble de rápido."
+  lift_scissor:
+    name: "Tijera"
+    lore: "&7Sube 8 bloques."
+  lift_scissor_tall:
+    name: "Tijera alta"
+    lore: "&7Sube 15 bloques."
+  anchor_base:
+    name: "Base anclada"
+    lore: "&7El cimiento de una grúa fija."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energía: &e{stored} / {capacity} RE"
@@ -460,6 +520,10 @@ drive:
   hint_hitch: "&7Mira hacia atrás y pulsa &fEspacio &7para enganchar o soltar."
   hint_lift: "&7&fEspacio &7levanta el cofre que miras; otra vez, lo posa donde miras."
   hint_boost: "&7Mantén Ctrl para usar el nitro."
+  hint_hook: "&7&fEspacio &7coge los bloques, el cofre o la máquina que miras; otra vez, lo posa donde miras."
+  hint_winch: "&7Mira a una máquina, o a un bloque para sacarte tú, y pulsa &fEspacio &7para echar o soltar el cable."
+  hint_platform: "&7Mantén &fEspacio &7para subir; mirando abajo, para bajar. Clic pica y coloca; F abre el panel."
+  hanging: "&cEstá colgada de una grúa."
   outside: "&cSube al vehículo para encender la herramienta."
   busy: "&cYa hay alguien dentro."
   denied: "&cEse vehículo no es tuyo."
@@ -469,11 +533,16 @@ tank:
   empty: "vacío"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  no_load: "&eapunta a un bloque que se pueda levantar"
+  busy: "&cestá ocupada"
+  raising: "&aplataforma en marcha"
+  winching: "&atirando del cable"
+  reeled: "&acable recogido"
   dumping: "&avolcando"
   no_box: "&eapunta a un cofre, barril, tolva o caja de shulker"
   too_heavy: "&cpesa demasiado"
   no_place: "&cahí no se puede posar"
-  carrying: "&ecofre levantado: Espacio lo posa donde miras"
+  carrying: "&ecarga levantada: Espacio la posa donde miras"
   towing: "&aremolcando"
   hitched: "&aenganchado"
   unhitched: "&7desenganchado"
@@ -513,7 +582,7 @@ module:
   moving: "&cPara el vehículo antes de cambiar módulos."
   kind: "&cEsta máquina no admite ese tipo de herramienta."
 menu:
-  lifted: "&cEse cofre va en las horquillas: pósalo con Espacio."
+  lifted: "&cEsa carga está levantada: pósala con Espacio."
   pump_in:
     name: "&eDepósito: &f{fluid} {stored}/{capacity} cubos"
     lore: "&7La bomba lo llena. Clic: vaciar."

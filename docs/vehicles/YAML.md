@@ -59,18 +59,27 @@ un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_v
 | `type` | Ranura | Qué hace | Opciones |
 |---|---|---|---|
 | `dig` | `front`, `rear` | Quita lo que tiene delante | `width`, `height`, `from` (desde qué altura; negativo = bajo el suelo), `only`, `fill`, `fell`, `replant` |
-| `arm` | `front`, `rear` | Un brazo; necesita un cabezal. Cómo se maneja lo elige cada piloto en el panel | `boom`, `stick` (largos en bloques), `shape`: `jointed` (la normal), `cable`, `telescopic` o `mast` |
-| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only`, `fell`, `replant`, `lift` |
+| `arm` | `front`, `rear` | Un brazo; necesita un cabezal. Cómo se maneja lo elige cada piloto en el panel | `boom`, `stick` (largos en bloques), `shape`: `jointed` (la normal), `cable`, `telescopic`, `mast`, `crane`, `jib` o `gantry` |
+| `head` | `tool` | El cabezal de un brazo | `width`, `height`, `only`, `fell`, `replant`, `lift`, `load`, `hoist` |
 | `convert` | `front`, `rear` | Cambia el suelo que pisa | `width`, `convert: {DIRT: DIRT_PATH}` |
 | `dump` | `front`, `rear` | Suelta la bodega, `rate` pilas por segundo, en la máquina, el cofre o el suelo que tenga a ese lado | |
 | `pump` | `front`, `rear` | Llena o vacía el depósito, `rate` cubos por segundo. El sentido se elige en el panel | |
 | `hitch` | `front`, `rear` | Engancha y suelta otro vehículo | |
+| `winch` | `front`, `rear` | Echa un cable a otro vehículo, o a un bloque para tirar de sí mismo; `rate` bloques por segundo y `drain` RE por tick | `boom`: el largo del cable |
+| `platform` | `front` | Sube y baja al piloto, que arriba pica y coloca con las manos; `drain` RE por tick al subir | `boom`: lo que sube |
 
 `only` es la lista de lo que toca: nombres de bloque o etiquetas del juego con `#`, como `"#minecraft:logs"`. Sin ella, todo lo que pueda romper. `fill: true`
 tapa además los huecos del suelo con lo de `only` que lleve en la bodega. `fell: true` se lleva entero el árbol que toque, y `replant: true` planta otro
 en su sitio si lleva el brote. Con `fell`, pon `"#logs"` y `"#leaves"` en `only`.
 `lift: true` son horquillas: levantan un cofre, barril, tolva o caja de shulker con lo de dentro. Con `telescopic`, `boom` es lo que mide recogido y
 `stick` lo que sale; con `mast`, `stick` es lo que sube y `boom` lo que sale hacia delante.
+
+Un **gancho** es `lift: true` con `load`: además de cofres, coge bloques sueltos en cubos de hasta ese lado (1 a 3) y hasta la dureza de `hardness`.
+Coge solo los que son como el que se mira, así que no se lleva el suelo de debajo; mirando un cofre, solo cofres. Cada bloque ocupa una pila de la
+bodega mientras cuelga: un cubo de lado 3 necesita 27 libres. `hoist: true` coge también una máquina entera, de nivel igual o menor.
+
+En las grúas el cable cuelga recto y `stick` es lo largo que es. Con `crane`, la pluma, de `boom` bloques, sube y baja; con `jib` no se inclina y un carro
+la recorre; las dos necesitan `turret: true`. Con `gantry`, un puente va y viene, y `boom` es lo que alcanza a cada lado.
 
 ## Una máquina nueva
 
@@ -83,12 +92,14 @@ Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloque
 - `turret: true` — la cabina gira con el brazo, menos el tren de rodaje y las piezas con `fixed: true`.
 - `arm: bite` — cómo se maneja su brazo hasta que el piloto elija otra forma: `bite`, `hold`, `levers` o `haul`.
 - `rails: true` — solo anda por las vías del juego.
+- `fixed: true` — no anda: es un puesto de mando. Con `size.legs`, además, es un pórtico: solo choca con sus cuatro patas, de ese grueso, y con el puente.
 - `slots` — cada ranura con `size`, `at: [x, y, z]`, `scale`, `yaw`, y `accepts` si solo admite ciertos `kind`. En `motion`, `axles` son los ejes.
   Una ranura que no pongas no existe en esa máquina. `motion` es obligatoria.
 - `default-modules` — con lo que sale de fábrica. Obligatorio para `motion` y para cada herramienta.
 - `body` — las piezas de la carrocería.
 
-`spin` mueve una pieza: `wheel`, `drill`, `track`, `chain`, `fan`, `radar`, `boom`, `stick`, `bucket`, `light`, `brake`, `tip` (se levanta al
+`spin` mueve una pieza: `wheel`, `drill`, `track`, `chain`, `fan`, `radar`, `boom`, `stick`, `bucket`, `trolley` (el carro de una grúa), `light`, `brake`,
+`cable` (el del cabrestante; `radius` es la mitad de su largo), `rise` (sube con la plataforma), `scissor` (se estira con ella), `tip` (se levanta al
 volcar) y `load` (crece con lo que lleva la bodega; `radius` es la mitad de su alto). `track`, `chain`, `light` y
 `brake` usan también el modelo `<modelo>_on`, y `brake` el `<modelo>_brake`.
 

@@ -13,9 +13,11 @@ import java.util.Map;
  * @param arm     cómo se maneja su brazo hasta que el piloto elija otra forma
  * @param seatZ  lo que el asiento queda por delante del centro
  * @param rails   solo anda sobre vías
+ * @param fixed   no anda: es un puesto de mando
+ * @param legs    si es un pórtico, el grueso de sus cuatro patas; 0 = es macizo
  */
 public record VehicleDef(String id, int tier, String item, double forward, double reverse, double acceleration, double turn, int driveEnergy,
                          double width, double height, double length, double seat, double seatZ, int tunnelWidth, int tunnelHeight,
-                         double drillStart, double drillReach, long battery, int storage, double cooling, boolean turret, ArmMode arm, boolean rails,
+                         double drillStart, double drillReach, long battery, int storage, double cooling, boolean turret, ArmMode arm, boolean rails, boolean fixed, double legs,
                          Map<SlotType, SlotDef> slots, Map<SlotType, String> defaults, List<Part> body) {
 }

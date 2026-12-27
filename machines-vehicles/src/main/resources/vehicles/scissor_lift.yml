@@ -1,0 +1,23 @@
+tier: 2
+drive: {forward: 3.0, reverse: 3.0, acceleration: 3.0, turn: 90, energy: 6}
+size: {width: 1.9, height: 3.4, length: 3.1, seat: 1.92}
+battery: 400000
+storage: 18
+cooling: 6
+slots:
+  front: {size: medium, at: [0, 1, 0], scale: 1, accepts: [platform]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1, axles: [1.0, -1.0]}
+  engine: {size: small, at: [0.45, 1, 1.3], scale: 0.7}
+  battery: {size: small, at: [-0.45, 1, 1.3], scale: 0.7}
+  boost: {size: small, at: [0, 0.5, -1.6], scale: 1}
+  cooling: {size: small, at: [0, 0.6, -1.6], scale: 0.7, yaw: 180}
+  storage: {size: medium, at: [0, 1, -1.25], scale: 0.6}
+  lights_front: {size: small, at: [0, 0.7, 1.6], scale: 1}
+  lights_rear: {size: small, at: [0, 0.7, -1.6], scale: 1, yaw: 180}
+  top: {size: small, at: [0.55, 1.05, -1.3], scale: 0.7}
+  side: {size: small, at: [0, 0.65, 0], scale: 1.55}
+  chassis: {size: small, at: [0, 0.4, 0], scale: 1.55}
+  accessory: {size: small, at: [-0.55, 1.05, -1.3], scale: 0.8}
+default-modules: {front: lift_scissor, motion: wheels_light, lights_front: headlights_halogen, lights_rear: taillights}
+body:
+  - {model: "rpgroll_vehicles:body_lift", at: [0, 0.5625, 0], scale: 2}

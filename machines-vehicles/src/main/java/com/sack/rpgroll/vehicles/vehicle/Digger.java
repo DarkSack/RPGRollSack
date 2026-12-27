@@ -222,6 +222,13 @@ public final class Digger implements Listener {
     /** Si el brazo llega hasta ese bloque. */
     boolean reaches(Vehicle v, Block b) {
         SlotType at = v.armSlot();
+        if (at != null && v.module(at).work().shape().hangs()) {
+            Work w = v.module(at).work();
+            var foot = v.def.slots().get(at);
+            double yaw = Math.toRadians(v.yaw), dx = b.getX() + .5 - v.x, dz = b.getZ() + .5 - v.z, far = Math.hypot(dx, dz);
+            double r = v.def.turret() ? Math.sqrt(Math.max(0, far * far - foot.x() * foot.x())) - foot.z() : far;
+            return ArmMath.hangs(w.shape(), w.boom() * foot.scale(), w.stick() * foot.scale(), r, b.getY() + 1 - v.y - foot.y(), dx * Math.cos(yaw) + dz * Math.sin(yaw), dz * Math.cos(yaw) - dx * Math.sin(yaw));
+        }
         if (at != null && v.module(at).work().shape().narrow() && !v.def.turret()
                 && Math.abs(ArmMath.off(v.yaw + v.def.slots().get(at).yaw(), Math.toDegrees(Math.atan2(v.x - b.getX() - .5, b.getZ() + .5 - v.z)))) > 40) return false;
         return square(b.getX() + .5 - v.x) + square(b.getY() + .5 - v.y - 1) + square(b.getZ() + .5 - v.z) <= square(v.armReach() + 1);

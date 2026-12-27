@@ -20,7 +20,14 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
 - Remolque: mira hacia el enganche y pulsa Espacio para enganchar y soltar. Hasta seis en fila. Marcha atrás el remolque se endereza solo.
 - Horquillas: levantan un cofre, barril, tolva o caja de shulker con lo de dentro y lo posan donde miras. Mientras tanto no se puede sacar nada de él.
 - El tren minero y su vagoneta andan por las vías del juego, con sus curvas y cuestas.
-- 104 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
+- Ocho máquinas de elevación: grúa móvil, grúa de orugas, brazo articulado, manipulador industrial, camión con cabrestante, plataforma elevadora,
+  grúa torre y grúa pórtico. Las dos últimas son fijas.
+- Izar: un Espacio coge lo que miras y otro lo posa donde miras. Valen cofres llenos, cubos de bloques iguales de hasta 3×3×3 y máquinas enteras
+  sin nadie dentro, de nivel igual o menor. El gancho también va en las excavadoras y en la dragalina.
+- Cabrestante: un cable de 24 o 40 bloques que saca a otra máquina de un pozo o, echado a un bloque, tira de la propia.
+- Plataforma: mantén Espacio para subir hasta 8 o 15 bloques y mira abajo para bajar. Desde arriba se pica y se coloca con las manos.
+- Quien baja de una máquina alta aparece en la azotea de al lado, si la hay, o al pie de la máquina.
+- 116 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la
   siguiente; clic derecho, la anterior) y se guardan con cada máquina:

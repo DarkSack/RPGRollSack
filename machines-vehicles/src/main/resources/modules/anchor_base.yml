@@ -1,0 +1,7 @@
+slot: motion
+size: large
+tier: 2
+kind: base
+stats: {}
+parts:
+  - {model: "rpgroll_vehicles:anchor_base", at: [0, 0, 0], scale: 2}

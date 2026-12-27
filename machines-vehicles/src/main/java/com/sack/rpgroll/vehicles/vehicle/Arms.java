@@ -28,8 +28,8 @@ import java.util.function.BiPredicate;
 
 /** Las cuatro formas de manejar un brazo. Decide cada tick dónde apunta y si trabaja; cavar lo hace el {@link Digger}. */
 public final class Arms {
-    /** Ticks entre dos paladas, los que un brazo puede tardar en llegar y los que se queda a la vista un aviso. */
-    private static final int REST = 8, LATE = 80, NOTE = 40;
+    /** Ticks entre dos paladas, los que un brazo y una grúa pueden tardar en llegar y los que se queda a la vista un aviso. */
+    private static final int REST = 8, LATE = 80, SLOW = 260, NOTE = 40;
     private static final double TURN = 3, REACH = .12;
 
     private final VehicleService service;
@@ -89,7 +89,7 @@ public final class Arms {
             switch (mode) {
                 case BITE -> { if (jump) look(w, v, p, now); }
                 case HAUL -> {
-                    if (pressed && (v.lifts() ? v.carrying == null : v.load.isEmpty())) look(w, v, p, now);
+                    if (pressed && (v.lifts() ? !v.loaded() : v.load.isEmpty())) look(w, v, p, now);
                     else if (pressed) over(w, v, p, now);
                 }
                 case LEVERS -> {
@@ -101,13 +101,37 @@ public final class Arms {
                 default -> { }
             }
         }
-        if (v.bite && (!service.digger().reaches(v, v.aim) || !v.body.aimed() && now - v.biteAt > LATE)) end(v, now, "aim");
+        if (v.bite && (!service.digger().reaches(v, v.aim) || !v.body.aimed() && now - v.biteAt > (v.module(v.armSlot()).work().shape().hangs() ? SLOW : LATE))) end(v, now, "aim");
         return v.bite;
     }
 
     /** Una palada donde mira el piloto. */
     private void look(World w, Vehicle v, Player p, int now) {
+        v.unloadTo = null;
+        v.aimUp = .8;
+        if (v.lifts() && v.head().hoist()) {
+            Location eye = p.getEyeLocation();
+            var hit = w.rayTrace(eye, eye.getDirection(), v.armReach() + 6, FluidCollisionMode.NEVER, true, .1, e -> service.of(e) != null && service.of(e) != v);
+            Vehicle o = hit == null || hit.getHitEntity() == null ? null : service.of(hit.getHitEntity());
+            if (o != null) {
+                Block b = w.getBlockAt((int) Math.floor(o.x), Math.min(w.getMaxHeight() - 1, (int) Math.floor(o.y + o.def.height())), (int) Math.floor(o.z));
+                String no = service.digger().reaches(v, b) ? service.boxes().refuses(v, p, o) : "aim";
+                if (no != null) {
+                    note(v, now, no);
+                    return;
+                }
+                begin(v, b, BlockFace.UP, now);
+                v.aimUp = o.y + o.def.height() - b.getY();
+                v.unloadTo = o;
+                return;
+            }
+        }
         service.digger().aim(w, v, p);
+        if (v.aim != null && v.lifts() && v.head().load() > 0) { // el gancho baja hasta lo alto de lo que coge
+            int up = 0;
+            while (up < v.head().load() - 1 && v.aim.getRelative(0, up + 1, 0).getType() == v.aim.getType()) up++;
+            v.aimUp = up + 1;
+        }
         if (v.aim == null) note(v, now, "aim");
         else begin(v, v.aim, v.aimFace, now);
     }
@@ -153,6 +177,7 @@ public final class Arms {
             return;
         }
         begin(v, b, hit.getHitBlockFace() == null ? BlockFace.UP : hit.getHitBlockFace(), now);
+        v.aimUp = v.lifts() && !v.forks() ? Boxes.target(v).getY() - b.getY() + (v.hung != null ? v.hung.def.height() : Boxes.tall(v)) : .8;
         v.unload = true;
         v.unloadTo = to;
     }
@@ -235,7 +260,7 @@ public final class Arms {
 
     /** Lo que se lee con el brazo recogido. */
     static String idle(Vehicle v) {
-        return v.levers ? "levers" : !v.load.isEmpty() ? "loaded" : v.carrying != null ? "carrying" : v.tow != null ? "towing" : "idle";
+        return v.levers ? "levers" : !v.load.isEmpty() ? "loaded" : v.loaded() ? "carrying" : v.tow != null ? "towing" : "idle";
     }
 
     static void end(Vehicle v, int now, String why) {

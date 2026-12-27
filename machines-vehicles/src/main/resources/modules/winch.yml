@@ -1,0 +1,10 @@
+# type: winch = echa un cable de hasta boom bloques y tira; rate = bloques por segundo; drain = RE por tick
+slot: front
+size: medium
+tier: 2
+kind: winch
+work: {type: winch, boom: 24}
+stats: {rate: 2, drain: 30}
+parts:
+  - {model: "rpgroll_vehicles:winch_drum", at: [0, 0, 0]}
+  - {model: "rpgroll_vehicles:winch_cable", at: [0, -0.06, 0.7], spin: cable, radius: 0.5}

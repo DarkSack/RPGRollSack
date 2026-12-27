@@ -19,7 +19,11 @@ import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
@@ -159,7 +163,7 @@ final class VehicleListener implements Listener {
 
     private static List<Block> cells(World w, VehicleDef def, double x, double y, double z) {
         List<Block> out = new ArrayList<>();
-        int r = (int) Math.ceil(def.length() / 2);
+        int r = (int) Math.ceil(Math.max(def.length(), def.width()) / 2);
         for (int dx = -r; dx < r; dx++) for (int dz = -r; dz < r; dz++) for (int dy = 0; dy < Math.ceil(def.height()); dy++) {
             out.add(w.getBlockAt((int) Math.floor(x) + dx, (int) y + dy, (int) Math.floor(z) + dz));
         }
@@ -177,11 +181,13 @@ final class VehicleListener implements Listener {
         if (e.getHand() != EquipmentSlot.HAND || v.auto || !allowed(p, v)) return;
         if (p.isSneaking()) {
             new PanelMenu(p, v, menus).open();
+        } else if (v.hungBy != null) {
+            lang.send(p, "drive.hanging");
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
             v.hints().forEach(k -> lang.send(p, "drive.hint_" + k));
-            if (v.lifts()) lang.send(p, "drive.hint_lift");
+            if (v.lifts()) lang.send(p, v.forks() ? "drive.hint_lift" : "drive.hint_hook");
             else if (v.armSlot() != null) lang.send(p, "arm." + v.armMode().key() + ".hint");
             if (v.module(SlotType.BOOST) != null) lang.send(p, "drive.hint_boost");
         } else if (v.body.pilot() != p) {
@@ -223,7 +229,7 @@ final class VehicleListener implements Listener {
         Player p = e.getPlayer();
         Vehicle v = service.ridden(p);
         // Montar también mueve el brazo: ese no cuenta
-        if (v != null && p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING
+        if (v != null && !v.platform() && p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING
                 && riding(p) > 5 && !service.arms().click(v)) {
             new PanelMenu(p, v, menus).open();
         }
@@ -258,17 +264,46 @@ final class VehicleListener implements Listener {
     @EventHandler
     public void onMount(org.bukkit.event.entity.EntityMountEvent e) {
         if (e.getEntity() instanceof Player p && service.of(e.getMount()) != null) mounted.put(p.getUniqueId(), Bukkit.getCurrentTick());
+        Vehicle v = e.getEntity() instanceof Player ? service.of(e.getMount()) : null;
+        if (v != null && v.platform()) hands((Player) e.getEntity()).addTransientModifier(STEADY);
     }
 
-    /** Desde la cabina no se pica a mano. */
+    /** Sin los pies en el suelo se pica cinco veces más lento: en la plataforma, no. */
+    private static final AttributeModifier STEADY = new AttributeModifier(new NamespacedKey("rpgroll_vehicles", "platform"), 4, AttributeModifier.Operation.ADD_SCALAR);
+
+    private static AttributeInstance hands(Player p) {
+        AttributeInstance speed = p.getAttribute(Attribute.BLOCK_BREAK_SPEED);
+        speed.removeModifier(STEADY.getKey());
+        return speed;
+    }
+
+    /** Desde la cabina no se pica a mano; desde la plataforma, sí. */
     @EventHandler(ignoreCancelled = true)
     public void onDamageBlock(BlockDamageEvent e) {
-        if (service.ridden(e.getPlayer()) != null) e.setCancelled(true);
+        if (shut(e.getPlayer())) e.setCancelled(true);
+    }
+
+    private boolean shut(Player p) {
+        Vehicle v = service.ridden(p);
+        return v != null && !v.platform();
+    }
+
+    /** De lo alto se baja a pie firme. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDismount(org.bukkit.event.entity.EntityDismountEvent e) {
+        if (e.getEntity() instanceof Player p) hands(p);
+        Vehicle v = e.getEntity() instanceof Player ? service.of(e.getDismounted()) : null;
+        if (v == null || v.def.seat() + v.raised < 3 || !plugin.isEnabled()) return;
+        Player p = (Player) e.getEntity();
+        double high = v.def.seat() + v.raised;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (p.isOnline() && !p.isDead() && p.getVehicle() == null) service.stepOff(p, v, high);
+        });
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
-        if (!(e instanceof MachineBreakEvent) && service.ridden(e.getPlayer()) != null) e.setCancelled(true);
+        if (!(e instanceof MachineBreakEvent) && shut(e.getPlayer())) e.setCancelled(true);
     }
 
     /** El blindaje protege a quien va dentro. */
@@ -283,7 +318,11 @@ final class VehicleListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        if (service.ridden(e.getPlayer()) != null) e.getPlayer().leaveVehicle();
+        Vehicle v = service.ridden(e.getPlayer());
+        if (v != null) {
+            e.getPlayer().leaveVehicle();
+            service.stepOff(e.getPlayer(), v, v.def.seat() + v.raised);
+        }
         mounted.remove(e.getPlayer().getUniqueId());
     }
 

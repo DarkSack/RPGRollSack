@@ -11,6 +11,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
@@ -36,10 +38,12 @@ public final class VehicleBody {
     private static final int SMOOTH = 2;
 
     /** @param slot dónde va montada; null = la propia carrocería */
-    private record Piece(ItemDisplay entity, Part part, SlotDef slot, double x, double y, double z, float scale, boolean turns) {}
+    private record Piece(Display entity, Part part, SlotDef slot, double x, double y, double z, float scale, boolean turns) {}
 
     private final Vehicle v;
     private final Entity root;
+    /** La caja de clic de debajo del asiento. */
+    private final Interaction below;
     private final List<Piece> pieces = new ArrayList<>();
     private double seenY;
     private float pitch, drill, radar;
@@ -49,6 +53,7 @@ public final class VehicleBody {
     private double swing, armR, armH, curl;
     private boolean aimed, armMoved = true;
     private ArmMath.Pose arm;
+    private boolean reeling;
     private String lamps = "", brakes = "";
     /** La caja, de plana (0) a levantada (1), y lo llena que va la bodega. */
     private double tipped, full;
@@ -62,24 +67,26 @@ public final class VehicleBody {
         });
         // Van montadas a la altura del asiento: una caja hacia arriba y otra, de alto negativo, hasta el suelo
         box(w, v.def.height() + .15 - v.def.seat());
-        box(w, -v.def.seat());
+        below = box(w, -v.def.seat());
         dress();
     }
 
     /** Dónde va la raíz, que es donde se sienta el piloto. */
     private Location seat(World w) {
         double yaw = Math.toRadians(v.yaw), tilt = Math.toRadians(pitch), out = v.def.seatZ() * Math.cos(tilt);
-        return new Location(w, v.x - Math.sin(yaw) * out, seenY + v.def.seat() - Math.sin(tilt) * v.def.seatZ(), v.z + Math.cos(yaw) * out);
+        return new Location(w, v.x - Math.sin(yaw) * out, seenY + v.def.seat() + v.raised - Math.sin(tilt) * v.def.seatZ(), v.z + Math.cos(yaw) * out);
     }
 
     /** Donde se hace clic para montar, abrir o recoger. */
-    private void box(World w, double height) {
-        root.addPassenger(w.spawn(new Location(w, v.x, v.y, v.z), Interaction.class, i -> {
+    private Interaction box(World w, double height) {
+        Interaction box = w.spawn(new Location(w, v.x, v.y, v.z), Interaction.class, i -> {
             tag(i);
-            i.setInteractionWidth((float) v.def.width() + .75f);
+            i.setInteractionWidth(v.def.legs() > 0 ? 1.8f : (float) v.def.width() + .75f); // bajo un pórtico se tiene que poder trabajar
             i.setInteractionHeight((float) height);
             i.setResponsive(true);
-        }));
+        });
+        root.addPassenger(box);
+        return box;
     }
 
     private void tag(Entity e) {
@@ -123,8 +130,13 @@ public final class VehicleBody {
                     add(p, at, p.x() * at.scale(), p.y() * at.scale(), p.z() * at.scale(), at.scale(), turns);
                 }
             }
-            if (type == SlotType.TOOL && v.carrying != null) { // el cofre, sobre las horquillas
-                add(new Part(v.carrying.getKey().toString(), Part.Spin.BUCKET, 0, 0, 0, 1 / at.scale(), 0, false), at, 0, .5, .75, at.scale(), turns);
+            if (type != SlotType.TOOL || v.armSlot() == null) continue;
+            int tall = Boxes.tall(v);
+            for (Boxes.Held h : v.held) { // sobre las horquillas o colgando del gancho
+                double y = v.forks() ? .5 : h.y() - tall + .5;
+                Part p = new Part(h.type().getKey().toString(), Part.Spin.BUCKET, 0, 0, 0, 1 / at.scale(), 0, false);
+                if (h.box()) add(p, at, h.x(), y, v.forks() ? .75 : h.z(), at.scale(), turns);
+                else hang(h, p, at, y, turns);
             }
         }
     }
@@ -134,13 +146,30 @@ public final class VehicleBody {
             tag(d);
             d.setItemStack(model(part.model()));
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            d.setTeleportDuration(SMOOTH);
-            d.setViewRange(1.5f);
-            d.setRotation(v.yaw, pitch);
+            dressed(d);
         });
-        Piece p = new Piece(e, part, slot, x, y, z, (float) (scale * part.scale()), turns);
-        e.setTransformation(pose(p));
-        root.addPassenger(e);
+        mount(new Piece(e, part, slot, x, y, z, (float) (scale * part.scale()), turns));
+    }
+
+    /** Un bloque del gancho, tal como estaba en el suelo. */
+    private void hang(Boxes.Held h, Part part, SlotDef slot, double y, boolean turns) {
+        BlockDisplay e = root.getWorld().spawn(root.getLocation(), BlockDisplay.class, d -> {
+            tag(d);
+            d.setBlock(h.data());
+            dressed(d);
+        });
+        mount(new Piece(e, part, slot, h.x(), y, h.z(), 1, turns));
+    }
+
+    private void dressed(Display d) {
+        d.setTeleportDuration(SMOOTH);
+        d.setViewRange(v.def.height() > 6 || v.def.width() > 6 ? 3 : 1.5f);
+        d.setRotation(v.yaw, pitch);
+    }
+
+    private void mount(Piece p) {
+        p.entity().setTransformation(pose(p));
+        root.addPassenger(p.entity());
         pieces.add(p);
     }
 
@@ -157,29 +186,43 @@ public final class VehicleBody {
         }
         if (spin.arm() && arm != null) {
             slot = v.def.slots().get(v.armSlot());
-            if (!v.def.turret()) q.rotateY(-rad(swing));
+            Work w = v.module(v.armSlot()).work();
+            boolean gantry = w.shape() == Work.Shape.GANTRY;
+            if (!v.def.turret() && !gantry) q.rotateY(-rad(swing));
             Vector3f joint = switch (spin) {
+                case TROLLEY -> new Vector3f(0, (float) arm.elbowH(), (float) arm.elbowR());
                 case STICK -> new Vector3f(0, (float) arm.elbowH(), (float) arm.elbowR());
                 case BUCKET -> new Vector3f(0, (float) arm.tipH(), (float) arm.tipR());
                 default -> new Vector3f();
             };
             q.transform(joint);
+            if (gantry) { // el puente va y viene, y el carro lo recorre
+                double side = -Math.sin(rad(swing)) * arm.tipR(), along = Math.cos(rad(swing)) * arm.tipR();
+                joint.set(spin == Part.Spin.BOOM ? 0 : (float) side, joint.y, (float) along);
+            }
             q.rotateX((float) -switch (spin) {
+                case TROLLEY -> 0;
                 case BOOM -> arm.boom();
                 case STICK -> arm.stick();
                 default -> v.lifts() ? 0 : arm.stick() - .9 + curl; // las horquillas, siempre planas
             });
-            Work w = v.module(v.armSlot()).work();
-            if (spin == Part.Spin.STICK && (w.shape() == Work.Shape.CABLE || w.shape() == Work.Shape.TELESCOPIC)) { // se estira
+            if (spin == Part.Spin.STICK && (w.shape().hangs() || w.shape() == Work.Shape.CABLE || w.shape() == Work.Shape.TELESCOPIC)) { // se estira
                 float stretch = (float) (arm.stickLength() / (w.stick() * slot.scale()));
                 size.z *= stretch;
                 at.z *= stretch;
             }
             q.transform(at).add(joint);
+        } else if (spin == Part.Spin.CABLE) {
+            reach(p, q, at, size);
         } else if (slot != null) {
             if (slot.yaw() != 0) q.rotateY(-rad(slot.yaw()));
             if (spin == Part.Spin.TIP || spin == Part.Spin.LOAD) q.rotateX((float) (tipped * .85));
             q.transform(at);
+        }
+        if (spin == Part.Spin.SCISSOR) { // se estira hacia arriba
+            float tall = (float) p.part().radius() * 2 * p.scale();
+            at.y += (float) v.raised / 2;
+            size.y *= (tall + (float) v.raised) / tall;
         }
         if (slot != null) at.add((float) slot.x(), (float) slot.y(), (float) slot.z());
         if (p.turns()) {
@@ -194,7 +237,36 @@ public final class VehicleBody {
             case RADAR -> q.rotateY(radar);
             default -> { }
         }
-        return new Transformation(at.sub(0, (float) v.def.seat(), (float) v.def.seatZ()), q.mul(flip()), size, new Quaternionf());
+        at.sub(0, (float) (v.def.seat() + (spin == Part.Spin.RISE ? 0 : v.raised)), (float) v.def.seatZ());
+        if (p.entity() instanceof BlockDisplay) return new Transformation(at.add(q.transform(new Vector3f(-.5f))), q, size, new Quaternionf()); // se pinta desde su esquina
+        return new Transformation(at, q.mul(flip()), size, new Quaternionf());
+    }
+
+    /** El cable del cabrestante, de su ranura a lo que tira; recogido no se ve. */
+    private void reach(Piece p, Quaternionf q, Vector3f at, Vector3f size) {
+        Vehicle o = v.reeled;
+        if (o == null) {
+            size.set(0);
+            return;
+        }
+        double yaw = Math.toRadians(v.yaw), dx = (o == v ? v.anchor.getX() + .5 : o.x) - v.x, dz = (o == v ? v.anchor.getZ() + .5 : o.z) - v.z, dy = (o == v ? v.anchor.getY() + .5 : o.y + .6) - v.y;
+        Vector3f to = new Vector3f((float) (Math.cos(yaw) * dx + Math.sin(yaw) * dz), (float) dy, (float) (Math.cos(yaw) * dz - Math.sin(yaw) * dx));
+        to.sub((float) p.slot().x(), (float) p.slot().y(), (float) p.slot().z()).sub(at);
+        float far = to.length() - (o == v ? 0 : (float) o.def.length() / 2);
+        if (far < .1) {
+            size.set(0);
+            return;
+        }
+        to.normalize();
+        at.add(new Vector3f(to).mul(far / 2));
+        q.set(new Quaternionf().rotationTo(new Vector3f(0, 0, 1), to));
+        size.z *= far / ((float) p.part().radius() * 2 * p.scale());
+    }
+
+    /** Recoloca todo tras subir o bajar la plataforma. */
+    void raise() {
+        below.setInteractionHeight((float) -(v.def.seat() + v.raised));
+        pieces.forEach(p -> glide(p, SMOOTH));
     }
 
     private static float rad(double degrees) {
@@ -220,6 +292,9 @@ public final class VehicleBody {
             case CABLE -> ArmMath.cable(boom, armR, armH);
             case TELESCOPIC -> ArmMath.telescope(boom, armR, armH);
             case MAST -> ArmMath.mast(boom, stick, armR, armH);
+            case CRANE -> ArmMath.crane(boom, armR, armH);
+            case JIB -> ArmMath.trolley(ArmMath.NEAREST, boom, armR, armH);
+            case GANTRY -> ArmMath.trolley(0, boom * 1.42, armR, armH);
         };
         armMoved = true;
     }
@@ -228,7 +303,8 @@ public final class VehicleBody {
     private static double restR(Work w, double boom, double stick) {
         return switch (w.shape()) {
             case TELESCOPIC -> boom + .1;
-            case MAST -> 0;
+            case MAST, GANTRY -> 0;
+            case CRANE, JIB -> .5 * boom;
             default -> .6 * boom + .25 * stick;
         };
     }
@@ -239,6 +315,8 @@ public final class VehicleBody {
             case CABLE -> 0;
             case TELESCOPIC -> .5 - slot.y();
             case MAST -> .1;
+            case CRANE -> .866 * boom - 1.5;
+            case JIB, GANTRY -> -1.5;
         };
     }
 
@@ -274,7 +352,7 @@ public final class VehicleBody {
         double rest = v.def.turret() ? 0 : slot.yaw(), to = rest, r = restR(w, boom, stick), h = restH(w, boom, slot);
         if (v.aim != null) {
             double dx = v.aim.getX() + .5 - v.x, dz = v.aim.getZ() + .5 - v.z;
-            h = v.aim.getY() + .8 - v.y - slot.y();
+            h = v.aim.getY() + (v.lifts() ? v.aimUp : .8) - v.y - slot.y();
             if (v.def.turret()) {
                 double far = Math.hypot(dx, dz);
                 to = ArmMath.turret(Math.toDegrees(Math.atan2(-dx, dz)), slot.x(), far) - v.yaw;
@@ -286,8 +364,8 @@ public final class VehicleBody {
                 r = Math.hypot(dx, dz);
                 double side = ArmMath.off(rest, Math.toDegrees(Math.atan2(-dx, dz)) - v.yaw);
                 int most = w.shape().narrow() ? 40 : 85;
-                to = rest + Math.clamp(side, -most, most);
-                if (v.lifts()) { // las horquillas entran por debajo
+                to = rest + (w.shape() == Work.Shape.GANTRY ? side : Math.clamp(side, -most, most));
+                if (v.forks()) { // las horquillas entran por debajo
                     r -= .75;
                     h -= .75;
                 }
@@ -299,8 +377,10 @@ public final class VehicleBody {
         } else if (v.speed == 0) {
             to = swing; // parado, la cabina se queda donde estaba
         }
-        double turn = ArmMath.off(swing, to), nr = armR + (r - armR) * .2, nh = armH + (h - armH) * .2, ns = swing + Math.clamp(turn, -6, 6);
-        aimed = v.aim != null && Math.abs(turn) < 12 && Math.abs(r - nr) + Math.abs(h - nh) < 1.5;
+        boolean hangs = w.shape().hangs(); // una grúa va despacio y se para justo encima
+        double most = hangs ? .3 : 99, spin = w.shape() == Work.Shape.GANTRY && armR < .5 ? 180 : hangs ? 2.5 : 6;
+        double turn = ArmMath.off(swing, to), nr = armR + Math.clamp((r - armR) * .2, -most, most), nh = armH + Math.clamp((h - armH) * .2, -most, most), ns = swing + Math.clamp(turn, -spin, spin);
+        aimed = v.aim != null && Math.abs(turn) < (hangs ? 3 : 12) && Math.abs(r - nr) + Math.abs(h - nh) < (hangs ? .5 : 1.5);
         double nc = digging ? .5 * Math.sin(age * .35) : 0;
         if (Math.abs(ns - swing) + Math.abs(nr - armR) + Math.abs(nh - armH) + Math.abs(nc - curl) < .01) return;
         swing = ns;
@@ -332,7 +412,7 @@ public final class VehicleBody {
             root.teleport(to, TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS);
         }
         for (Piece p : pieces) {
-            ItemDisplay d = p.entity();
+            Display d = p.entity();
             if (Math.abs(d.getYaw() - v.yaw) > .05 || Math.abs(d.getPitch() - pitch) > .05) d.setRotation(v.yaw, pitch);
         }
     }
@@ -371,14 +451,18 @@ public final class VehicleBody {
                 default -> { }
             }
             if (tip && spin == Part.Spin.TIP || (tip || heap) && spin == Part.Spin.LOAD) glide(p, 2);
+            else if (spin == Part.Spin.CABLE) {
+                if (age % 2 == 0 && (v.reeled != null || reeling)) glide(p, 2);
+            }
             else if (bent && (p.turns() || spin.arm()) || roll && spin == Part.Spin.WHEEL) glide(p, 2);
             else if (slow && (working && spin == Part.Spin.DRILL || live && (spin == Part.Spin.FAN || spin == Part.Spin.RADAR))) glide(p, 4);
         }
         if (bent) armMoved = false;
+        if (age % 2 == 0) reeling = v.reeled != null;
     }
 
     private static void show(Piece p, String suffix) {
-        p.entity().setItemStack(model(p.part().model() + suffix));
+        ((ItemDisplay) p.entity()).setItemStack(model(p.part().model() + suffix));
     }
 
     private void glide(Piece p, int ticks) {

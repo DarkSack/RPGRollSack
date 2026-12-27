@@ -5,7 +5,7 @@ battery: 500000
 storage: 18
 cooling: 12
 slots:
-  front: {size: medium, at: [0, 0, 1.65], scale: 0.85, accepts: [blade, loader, roller, mulcher]}
+  front: {size: medium, at: [0, 0, 1.65], scale: 0.85, accepts: [blade, loader, roller, mulcher, winch]}
   rear: {size: medium, at: [0, 0.9, -1.5], scale: 1.2, yaw: 180, accepts: [hitch, trencher]}
   motion: {size: medium, at: [0, 0, 0], scale: 1.4, axles: [0.95, -0.9]}
   engine: {size: small, at: [0, 2.1, 1], scale: 1.3}

@@ -1,0 +1,9 @@
+# shape: crane = la pluma sube y baja y el cable cuelga de su punta, de hasta stick bloques
+slot: front
+size: large
+tier: 4
+kind: crane
+work: {type: arm, shape: crane, boom: 14, stick: 18}
+parts:
+  - {model: "rpgroll_vehicles:arm_crane_heavy_boom", at: [0, 0, 7], spin: boom, scale: 6}
+  - {model: "rpgroll_vehicles:arm_crane_heavy_stick", at: [0, 0, 9], spin: stick, scale: 7}

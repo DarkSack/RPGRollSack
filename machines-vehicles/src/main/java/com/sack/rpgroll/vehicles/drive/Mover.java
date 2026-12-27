@@ -17,6 +17,10 @@ public final class Mover {
      * @return lo que avanzó, con signo
      */
     public static double drive(World w, Vehicle v, int throttle, int steer, float look, double climb) {
+        if (v.def.fixed()) {
+            settle(w, v);
+            return 0;
+        }
         v.speed = DriveMath.speed(v.speed, throttle, v.maxSpeed(), v.def.reverse(), v.acceleration());
         if (v.def.rails()) {
             double want = v.speed / 20, got = Rails.move(w, v, want) * Math.signum(want);
@@ -75,6 +79,7 @@ public final class Mover {
     /** Si el cuerpo cabe ahí: tres cajas a lo largo, para que girar no lo agrande. Un chunk sin cargar es una pared. */
     public static boolean free(World w, Vehicle v, double x, double y, double z) {
         double rad = Math.toRadians(v.yaw), fx = -Math.sin(rad), fz = Math.cos(rad);
+        if (v.def.legs() > 0) return arch(w, v, x, y, z);
         double half = v.def.width() / 2, reach = Math.max(0, v.def.length() / 2 - half);
         for (int i = -1; i <= 1; i++) {
             double cx = x + fx * reach * i, cz = z + fz * reach * i;
@@ -83,13 +88,40 @@ public final class Mover {
                     if (!w.isChunkLoaded((int) Math.floor(cx + a * half) >> 4, (int) Math.floor(cz + b * half) >> 4)) return false;
                 }
             }
-            if (w.hasCollisionsIn(new BoundingBox(cx - half, y + .02, cz - half, cx + half, y + v.def.height(), cz + half))) return false;
+            if (w.hasCollisionsIn(new BoundingBox(cx - half, y + .02, cz - half, cx + half, y + v.def.height() + v.raised, cz + half))) return false;
         }
+        return true;
+    }
+
+    /** Un pórtico solo choca con las patas y con el puente. */
+    private static boolean arch(World w, Vehicle v, double x, double y, double z) {
+        boolean across = Math.abs(Math.sin(Math.toRadians(v.yaw))) > .5; // solo se coloca recto
+        double a = (across ? v.def.length() : v.def.width()) / 2, b = (across ? v.def.width() : v.def.length()) / 2, top = y + v.def.height();
+        for (int i = -1; i <= 1; i += 2) for (int j = -1; j <= 1; j += 2) {
+            double px = x + i * a, pz = z + j * b;
+            if (!w.isChunkLoaded((int) Math.floor(px) >> 4, (int) Math.floor(pz) >> 4)
+                    || w.hasCollisionsIn(BoundingBox.of(new Vector(px, y + .02, pz), new Vector(px - i * v.def.legs(), top, pz - j * v.def.legs())))) return false;
+        }
+        return !w.hasCollisionsIn(new BoundingBox(x - a, top - 1, z - b, x + a, top, z + b));
+    }
+
+    /** Un tick de cabrestante: arrastra hacia ese punto; contra una pared, lo sube por ella. Falso si no se mueve. */
+    public static boolean reel(World w, Vehicle v, double tx, double tz, double speed) {
+        double dx = tx - v.x, dz = tz - v.z, d = Math.hypot(dx, dz);
+        if (d < 1e-3) return false;
+        v.fall = 0;
+        if (go(w, v, dx / d * speed, dz / d * speed, 1)) {
+            settle(w, v);
+            return true;
+        }
+        if (!free(w, v, v.x, v.y + speed, v.z)) return false;
+        v.y += speed;
         return true;
     }
 
     /** Inclinación en grados según el suelo de delante y el de detrás. */
     public static float slope(World w, Vehicle v) {
+        if (v.def.fixed() || v.hungBy != null || v.raised > 0) return 0;
         Rails.Track t = v.def.rails() ? Rails.under(w, v) : null;
         if (t != null) {
             double yaw = Math.toRadians(v.yaw), way = -Math.sin(yaw) * (t.bx() - t.ax()) + Math.cos(yaw) * (t.bz() - t.az());

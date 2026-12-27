@@ -7,8 +7,8 @@ cooling: 27
 # todo gira hacia donde trabaja el brazo menos el tren de rodaje y lo que lleve fixed: true
 turret: true
 slots:
-  front: {size: large, at: [0.9, 1.9, 1.4], scale: 1, accepts: [dragline]}
-  tool: {size: large, at: [0, 0, 0], scale: 1.2, accepts: [dragline]}
+  front: {size: large, at: [0.9, 1.9, 1.4], scale: 1, accepts: [dragline, crane]}
+  tool: {size: large, at: [0, 0, 0], scale: 1.2, accepts: [dragline, hook]}
   motion: {size: medium, at: [0, 0, 0], scale: 1.85, accepts: [tracks]}
   engine: {size: small, at: [0, 4, -1.4], scale: 1.9}
   battery: {size: small, at: [0, 3.95, -1.6], scale: 1.71}

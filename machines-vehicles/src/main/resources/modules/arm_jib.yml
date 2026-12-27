@@ -1,0 +1,11 @@
+# shape: jib = la pluma no se inclina: un carro (spin: trolley) la recorre, hasta boom bloques del centro
+slot: front
+size: large
+tier: 4
+kind: jib
+work: {type: arm, shape: jib, boom: 18, stick: 17}
+parts:
+  - {model: "rpgroll_vehicles:arm_jib_boom", at: [0, 0.55, 5.2], spin: boom, scale: 4}
+  - {model: "rpgroll_vehicles:arm_jib_boom", at: [0, 0.55, 14.2], spin: boom, scale: 4}
+  - {model: "rpgroll_vehicles:crane_trolley", at: [0, -0.1, 0], spin: trolley}
+  - {model: "rpgroll_vehicles:arm_jib_stick", at: [0, 0, 8.5], spin: stick, scale: 6}

@@ -414,6 +414,66 @@ device:
   engine_fuel:
     name: "Fuel engine"
     lore: "&7Burns fuel or lava from the tank."
+  mobile_crane:
+    name: "Mobile crane"
+    lore: "&7Fast. Hoists blocks, full chests and whole machines."
+  crawler_crane:
+    name: "Crawler crane"
+    lore: "&7Slow, with the longest boom and the biggest load."
+  articulated_arm:
+    name: "Articulated arm"
+    lore: "&7Picks and places over a wall, and in low spots."
+  industrial_manipulator:
+    name: "Industrial manipulator"
+    lore: "&7Its claw moves 3x3x3 cubes, obsidian included."
+  winch_truck:
+    name: "Winch truck"
+    lore: "&7Its cable pulls out a stuck machine, or itself."
+  scissor_lift:
+    name: "Scissor lift"
+    lore: "&7Takes you up to build and mine by hand."
+  tower_crane:
+    name: "Tower crane"
+    lore: "&7Fixed. Reaches 18 blocks all around from up high."
+  gantry_crane:
+    name: "Gantry crane"
+    lore: "&7Fixed. Moves anything that fits between its legs."
+  arm_crane:
+    name: "Crane boom"
+    lore: "&7Raises and lowers; the cable hangs straight."
+  arm_crane_heavy:
+    name: "Heavy boom"
+    lore: "&7Longer, with more cable."
+  arm_jib:
+    name: "Tower crane jib"
+    lore: "&7Horizontal, with a trolley running along it."
+  arm_gantry:
+    name: "Bridge crane"
+    lore: "&7Runs back and forth on the gantry."
+  hook:
+    name: "Hook"
+    lore: "&72x2x2 cubes, chests and machines."
+  hook_heavy:
+    name: "Heavy hook"
+    lore: "&73x3x3 cubes, chests and machines."
+  claw:
+    name: "Industrial claw"
+    lore: "&73x3x3 cubes and chests. No machines."
+  winch:
+    name: "Winch"
+    lore: "&724 blocks of cable."
+  winch_heavy:
+    name: "Heavy winch"
+    lore: "&740 blocks of cable, and pulls twice as fast."
+  lift_scissor:
+    name: "Scissor lift frame"
+    lore: "&7Rises 8 blocks."
+  lift_scissor_tall:
+    name: "Tall scissor frame"
+    lore: "&7Rises 15 blocks."
+  anchor_base:
+    name: "Anchored base"
+    lore: "&7The footing of a fixed crane."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energy: &e{stored} / {capacity} RE"
@@ -460,6 +520,10 @@ drive:
   hint_hitch: "&7Look back and press &fSpace &7to hitch or unhitch."
   hint_lift: "&7&fSpace &7lifts the chest you look at; again, sets it down where you look."
   hint_boost: "&7Hold Ctrl to use the nitro."
+  hint_hook: "&7&fSpace &7picks up the blocks, chest or machine you look at; again, sets it down where you look."
+  hint_winch: "&7Look at a machine, or at a block to pull yourself out, and press &fSpace &7to throw or release the cable."
+  hint_platform: "&7Hold &fSpace &7to go up; looking down, to go down. Click mines and builds; F opens the panel."
+  hanging: "&cIt is hanging from a crane."
   outside: "&cGet in to turn the tool on."
   busy: "&cSomeone is already inside."
   denied: "&cThat vehicle is not yours."
@@ -469,11 +533,16 @@ tank:
   empty: "empty"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  no_load: "&eaim at a block that can be lifted"
+  busy: "&cit is busy"
+  raising: "&aplatform moving"
+  winching: "&apulling the cable"
+  reeled: "&acable reeled in"
   dumping: "&adumping"
   no_box: "&eaim at a chest, barrel, hopper or shulker box"
   too_heavy: "&ctoo heavy"
   no_place: "&ccannot be set down there"
-  carrying: "&echest lifted: Space sets it down where you look"
+  carrying: "&eload lifted: Space sets it down where you look"
   towing: "&atowing"
   hitched: "&ahitched"
   unhitched: "&7unhitched"
@@ -513,7 +582,7 @@ module:
   moving: "&cStop the vehicle before changing modules."
   kind: "&cThis machine does not take that kind of tool."
 menu:
-  lifted: "&cThat chest is on the forks: set it down with Space."
+  lifted: "&cThat load is lifted: set it down with Space."
   pump_in:
     name: "&eTank: &f{fluid} {stored}/{capacity} buckets"
     lore: "&7The pump fills it. Click: empty."

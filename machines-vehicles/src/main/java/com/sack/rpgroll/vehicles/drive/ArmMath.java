@@ -1,5 +1,7 @@
 package com.sack.rpgroll.vehicles.drive;
 
+import com.sack.rpgroll.vehicles.def.Work;
+
 /** Un brazo de dos tramos en su plano: r hacia delante y h hacia arriba, desde el pie de la pluma. Ángulos en radianes, hacia arriba. */
 public final class ArmMath {
     /** Dónde queda el codo y la punta, el ángulo de cada tramo y cuánto mide el segundo. */
@@ -36,6 +38,32 @@ public final class ArmMath {
     public static Pose mast(double out, double high, double r, double h) {
         double tr = Math.clamp(r, 0, out), th = Math.clamp(h, 0, high);
         return new Pose(0, 0, 0, th / 2, tr, th, high);
+    }
+
+    /** Una grúa: la pluma se inclina hasta tener la punta encima y el cable cuelga recto. */
+    public static Pose crane(double boom, double r, double h) {
+        double tr = Math.clamp(r, .2 * boom, .985 * boom), a = Math.acos(tr / boom), top = boom * Math.sin(a), th = Math.min(h, top - .5);
+        return new Pose(a, -Math.PI / 2, tr, top, tr, th, top - th);
+    }
+
+    /** Una pluma plana, o un puente: el carro va a {@code r} y el cable cuelga recto. */
+    public static Pose trolley(double least, double most, double r, double h) {
+        double tr = Math.clamp(r, least, most), th = Math.min(h, -.5);
+        return new Pose(0, -Math.PI / 2, tr, 0, tr, th, -th);
+    }
+
+    /** Lo más cerca del mástil que llega el carro. */
+    public static final double NEAREST = 1.5;
+
+    /** Si el gancho llega a (r, h); con un puente, {@code side} y {@code along} dicen dónde está r. */
+    public static boolean hangs(Work.Shape shape, double boom, double stick, double r, double h, double side, double along) {
+        double top = shape == Work.Shape.CRANE ? r > boom ? -1e9 : boom * Math.sin(Math.acos(Math.min(1, r / boom))) : 0;
+        if (h > top - .5 || top - h > stick) return false;
+        return switch (shape) {
+            case CRANE -> r >= .2 * boom && r <= .985 * boom;
+            case JIB -> r >= NEAREST && r <= boom;
+            default -> Math.abs(side) <= boom && Math.abs(along) <= boom;
+        };
     }
 
     /**

@@ -1,6 +1,6 @@
 # Las 57 máquinas: mapa por entregas
 
-Fecha: 2026-12-26 · Pide: Sack · Estado: **entregas 1, 2 y 3 programadas**; las demás, por orden («sigue con las demás máquinas»).
+Fecha: 2026-12-26 · Pide: Sack · Estado: **entregas 1 a 4 programadas**; las demás, por orden («sigue con las demás máquinas»).
 
 Cada máquina y cada módulo es un YAML (`docs/vehicles/YAML.md`). Lo caro no es una máquina, sino una **forma de trabajar** nueva: con ella hecha,
 las máquinas que la comparten solo necesitan su YAML, sus modelos y sus recetas. Por eso el orden va por formas de trabajar.
@@ -28,12 +28,13 @@ Utilities), **remolque** (enganchar otro vehículo) y **contenedores** (coger un
 - Contenedores: carretilla elevadora, manipulador telescópico.
 - Vías: tren minero, con su vagoneta. Usa los raíles del juego.
 
-## Entrega 4 — Elevación (8)
+## Entrega 4 — Elevación (8) · hecha
 
 Reutiliza el brazo y los contenedores. Forma nueva: **izar** (mover bloques o contenedores colgados, con un solo dueño en cada momento para no duplicar).
 
 - Grúa móvil, grúa de orugas, brazo articulado, manipulador industrial, cabrestante, plataforma elevadora.
 - Fijas: grúa torre y grúa pórtico. No se conducen: son un puesto de mando.
+- De paso salieron otras dos formas: **tirar** con un cable (cabrestante) y **subir** al piloto (plataforma).
 
 ## Entrega 5 — Infraestructura (8)
 
@@ -54,7 +55,7 @@ trituran, lavan, separan y funden. La propuesta es que estas usen **las mismas r
 
 | Sistema | Hoy | Cuándo |
 |---|---|---|
-| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 104 módulos | Entrega 1 |
+| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 116 módulos | Entrega 1 |
 | Mejoras internas: motor, batería, almacén, refrigeración | Hecho | Entrega 1 |
 | Energía y combustible | RE, placa solar, diésel con carbón, biomasa y combustibles líquidos | Hecho |
 | Operador | Hecho: un jugador | Copiloto, si se pide |
