@@ -62,6 +62,21 @@ Idea de Sack (2026-12-27): si se asfalta, hacen falta el asfalto, las carreteras
 Antes hay que decidir: si el asfalto es un bloque del juego (gratis para el servidor) o uno de Utilities (con textura propia, pero más caro por
 kilómetro), si los coches van en este módulo o en otro a la venta, y si esto va antes o después del procesamiento.
 
+## Propuesta — Los trabajadores usan las máquinas · sin fecha
+
+Idea de Sack (2026-12-27): que los trabajadores de RPGRoll-Workers puedan usar esta maquinaria.
+
+- **Qué harían:** el minero, con una perforadora o una excavadora; el leñador, con la taladora; y cualquiera podría atender una planta: llevarle material,
+  vaciarla y encenderla.
+- **Lo que hay:** Workers ya tiene un comportamiento por oficio, su zona de trabajo, almacenes y sueldos,
+  y otro módulo puede registrar los suyos con `WorkersAPI.registerBehavior`. Las plantas ya trabajan sin piloto. Las demás
+  máquinas solo obedecen a un jugador: sus teclas, su mirada y sus permisos.
+- **Lo que falta:** que una máquina acepte a un piloto que no sea un jugador, y órdenes sencillas para él: ir a un sitio, trabajar una zona, descargar y volver.
+
+Antes hay que decidir: por qué oficio se empieza, con qué permisos trabaja (los del dueño del trabajador, conectado o no), qué pasa si el dueño se
+desconecta, cuántas máquinas a la vez y quién paga la energía. Es la automatización más cara para el servidor, así que se mide antes de ampliarla.
+Atender plantas es el primer paso más barato: no hay que conducir nada.
+
 ## Sistemas
 
 | Sistema | Hoy | Cuándo |

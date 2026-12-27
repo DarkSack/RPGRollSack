@@ -1,5 +1,29 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, procesamiento: 10 máquinas y 24 módulos (2026-12-27)
+
+Guiones nuevos: `plantas.js`, que carga `tierras.js`; `cortes-planta.js`; y `carga-planta.js`. El banco lleva ahora RPGRoll-Utilities-Machines, que trae las recetas.
+
+| Prueba | Resultado |
+|---|---|
+| Trituradora de mandíbula | PASS: coge del cofre de delante solo lo que usa, saca por detrás, sigue sin piloto y gasta 2000 RE por receta, como la fija. Lo hecho no vuelve a entrar |
+| Trituradora de impacto | PASS: 5 tandas en 9 segundos; lo hecho queda a la derecha del menú y se saca con un clic; no admite tierra |
+| Molino, criba, separadora magnética, centrífuga, fundidora | PASS: sale lo de la receta, con las extras dentro de su tope y el líquido justo |
+| Lavadora móvil | PASS: coge sola el agua que tiene delante |
+| Planta de refinación con alambique | PASS: destila y la bomba lo pasa a un depósito de Utilities |
+| Clasificadora | PASS: cada cosa al cofre que ya la tiene, el resto por detrás, y no toca los demás cofres |
+| Dos trituradoras en cadena | PASS: 12 de adoquín acaban en 12 de arena |
+| Encender desde el panel sin subir | PASS: se enciende y se apaga sin nadie dentro |
+| Región ajena (`planta_ajena`) | PASS: no coge del cofre de otro |
+| `cortes-planta.js`: apagar triturando y clasificando | PASS, 4 de 4: 1728 y 1729 piezas, ni una de más ni de menos |
+| `carga-planta.js` | 50 plantas trabajando, 1,28 ms por tick de media y 3,26 en el percentil 99; 50 paradas, 0,06 ms |
+| Regresión | PASS: `prueba.js`, `accesorios.js`, `brazo.js`, `extras.js` y doce máquinas de las otras cinco familias. `carga.js`: 20 excavando, 1,81 ms por tick de media |
+| Cliente 26.3 | PASS: las diez por delante y por detrás; colocar, montar, encender desde la flecha del menú, verla trabajar sola, los dos depósitos y los 34 iconos. Capturas `proceso-*.jpg` |
+
+Límites: las recetas con dos líquidos distintos de entrada, o dos de salida, no se hacen. Tras un reinicio las plantas quedan apagadas. Solo trabajan con su
+chunk cargado. Sin probar: WorldGuard de verdad, MySQL, recetas propias añadidas en Utilities y dos personas en el mismo menú. No se repitieron los
+cortes de las entregas anteriores.
+
 ## 0.1.0, infraestructura: 8 máquinas y 20 módulos (2026-12-27)
 
 Guiones nuevos: `infraestructura.js`, que carga `tierras.js`; `cortes-infra.js`; y `tanda.sh`, que pasa las pruebas generales cada una con su mundo limpio.
