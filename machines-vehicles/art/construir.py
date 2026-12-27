@@ -1,4 +1,4 @@
-"""Genera resourcepack/ de RPGRoll-Vehicles: los modelos (modelos.py, con la skill minecraft-models) y los fondos de los tres menús.
+"""Genera resourcepack/ de RPGRoll-Vehicles: los modelos (modelos.py, con la skill minecraft-models) y los fondos de los menús.
 
 Desde la raíz del repo:
 
@@ -27,6 +27,7 @@ SLOTS = [(RED, range(11, 16)), (CYAN, range(20, 25)), (GREEN, range(29, 34))]
 MENUS = {
     'panel': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16, 22]),
     'cargo': ('forja', 6, list(range(45)), {45: 'volver'}, [49]),
+    'plant': ('forja', 6, [s for s in range(45) if s % 9 != 4], {45: 'volver'}, [4, 22, 31, 40, 49]),
     'modules': ('forja', 5, [s for row in SLOTS for s in row[1]], {36: 'volver'}, [40]),
 }
 
@@ -70,6 +71,19 @@ def panel(m, im):
 def cargo(m, im):
     from PIL import ImageDraw
     ImageDraw.Draw(im).rectangle([5, 5, 6, 14], fill=YELLOW)
+
+
+def plant(m, im):
+    """La bodega partida: lo que entra en cian, lo hecho en verde y, en medio, la cinta que lleva de un lado al otro."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=YELLOW)
+    for first, last, color in ((0, 39, CYAN), (5, 44, GREEN)):
+        (x0, y0), (x1, y1) = m.slot_xy(first), m.slot_xy(last)
+        d.rectangle([x0 - 2, y0 - 2, x1 + 19, y1 + 19], outline=color)
+    x, y = m.slot_xy(13)
+    d.polygon([(x + 5, y + 4), (x + 9, y + 9), (x + 5, y + 14)], fill=CYAN)
+    d.polygon([(x + 10, y + 4), (x + 14, y + 9), (x + 10, y + 14)], fill=GREEN)
 
 
 def modules(m, im):
@@ -180,6 +194,16 @@ def icons():
         d.rectangle([2, 9 if name == 'pump_in' else 5, 13, 13], fill=(63, 118, 228))
         d.polygon(tip, fill=GREEN, outline=ink)
         d.rectangle([7, 3 if name == 'pump_in' else 7, 9, 8 if name == 'pump_in' else 12], fill=GREEN)
+    for step in range(7):  # la flecha de una planta, que se llena; la 0, parada
+        d = new(f'plant_{step}')
+        d.rectangle([0, 0, 15, 15], fill=(24, 28, 34), outline=GREEN if step else dim)
+        arrow = [(2, 6), (8, 6), (8, 2), (14, 8), (8, 14), (8, 10), (2, 10)]
+        d.polygon(arrow, fill=(58, 62, 69), outline=off)
+        if step:
+            for x in range(3, 2 + step * 2):
+                half = 1 if x < 8 else 13 - x
+                if half >= 0:
+                    d.line([(x, 8 - half), (x, 8 + half)], fill=GREEN)
     for name, points in (('previous', [(11, 2), (4, 8), (11, 14)]), ('next', [(5, 2), (12, 8), (5, 14)])):
         d = new(name)
         d.rectangle([0, 0, 15, 15], outline=(242, 178, 26), fill=(24, 28, 34))
@@ -237,8 +261,8 @@ def menus(maquinas, preview):
     import menus_jugador as mj
     from PIL import Image
     mj.MENUS_JUGADOR.update(MENUS)
-    sheet = Image.new('RGBA', (3 * (m.W * 2 + 12), 460), (40, 40, 44, 255))
-    for n, (menu_id, finish) in enumerate({'panel': panel, 'cargo': cargo, 'modules': modules}.items()):
+    sheet = Image.new('RGBA', (4 * (m.W * 2 + 12), 460), (40, 40, 44, 255))
+    for n, (menu_id, finish) in enumerate({'panel': panel, 'cargo': cargo, 'modules': modules, 'plant': plant}.items()):
         im = mj.build_jugador(menu_id)
         finish(m, im)
         tex = OUT / 'textures' / 'menus' / f'{menu_id}.png'
@@ -253,7 +277,7 @@ def menus(maquinas, preview):
     # En la vista previa, cada icono en su casilla
     shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (1, 49, 'help'), (2, 40, 'help')]
     names = ('front', 'tool', 'rear', 'motion', 'chassis', 'engine', 'battery', 'boost', 'cooling', 'storage', 'lights_front', 'lights_rear', 'top', 'side', 'accessory')
-    shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)]
+    shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)] + [(3, 4, 'pump_in'), (3, 22, 'plant_4'), (3, 31, 'energy'), (3, 40, 'pump_out'), (3, 49, 'help')]
     for n, slot, name in shown:
         x, y = m.slot_xy(slot)
         sheet.alpha_composite(drawn[name].resize((32, 32), Image.NEAREST), (6 + n * (m.W * 2 + 12) + (x + 1) * 2, 6 + (y + 1) * 2))

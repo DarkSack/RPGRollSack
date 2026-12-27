@@ -56,7 +56,7 @@ public final class PanelMenu extends VehicleMenu {
             }
             case DRILL -> {
                 if (!v.switched()) return;
-                if (v.body == null || v.body.pilot() != player) {
+                if (v.body == null || v.body.pilot() != player && !v.alone()) {
                     lang.send(player, "drive.outside");
                     return;
                 }

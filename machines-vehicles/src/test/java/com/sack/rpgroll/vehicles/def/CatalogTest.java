@@ -27,7 +27,7 @@ class CatalogTest {
         assertEquals(18, v.storage());
         assertEquals(6, v.forward());
         assertEquals(3, c.modules().get("drill_light").stat("hardness", 0));
-        assertEquals(49, c.vehicles().size());
+        assertEquals(59, c.vehicles().size());
         assertFalse(SlotType.BOOST.required() || v.defaults().containsKey(SlotType.BOOST));
         // Todo módulo va en alguna máquina y toda máquina sale con luces delante y detrás
         c.modules().values().forEach(m -> assertTrue(c.vehicles().values().stream().anyMatch(x -> Catalog.incompatible(x, m).isEmpty()), m.id()));
@@ -50,10 +50,23 @@ class CatalogTest {
             Stats s = Stats.of(v.defaults().values().stream().map(c.modules()::get).toList());
             v.defaults().forEach((slot, id) -> {
                 ModuleDef m = c.modules().get(id);
-                if (m.work() == null || m.work().type() == Work.Type.CONVERT || m.work().type() == Work.Type.ARM) return;
+                if (m.work() == null || m.work().type() == Work.Type.CONVERT || m.work().type() == Work.Type.ARM || m.work().type() == Work.Type.DUMP || m.work().type() == Work.Type.SORT) return;
                 assertTrue(m.stat("rate", 0) * s.mul("dig-rate") <= v.cooling() + s.sum("cooling"), v.id() + " con " + id);
             });
         });
+    }
+
+    @Test void aPlantReadsItsRecipesAndASorterItsReach() throws IOException {
+        Path v = Files.createDirectories(dir.resolve("vehicles")), m = Files.createDirectories(dir.resolve("modules"));
+        Files.writeString(m.resolve("mill.yml"), "slot: front\nsize: medium\ntier: 2\nwork: {type: process, recipes: [crusher, pulverizer], batch: 6}\n");
+        Files.writeString(m.resolve("sorter.yml"), "slot: front\nsize: medium\ntier: 2\nwork: {type: sort, reach: 9}\nstats: {rate: 10}\n");
+        Files.writeString(m.resolve("empty.yml"), "slot: front\nsize: medium\ntier: 2\nwork: {type: process}\n");
+        Catalog c = Catalog.load(v, m);
+        assertEquals(List.of("crusher", "pulverizer"), c.modules().get("mill").work().recipes());
+        assertEquals(6, c.modules().get("mill").work().batch());
+        assertEquals(9, c.modules().get("sorter").work().boom());
+        assertEquals(java.util.Set.of("mill", "sorter"), c.modules().keySet());
+        assertEquals(1, c.problems().size());
     }
 
     @Test void statsAddUpAndTheBoostStaysApart() {

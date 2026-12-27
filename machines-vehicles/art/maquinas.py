@@ -5,6 +5,7 @@ modelo se exporta a la mitad (k = 2) y su YAML lo enseña con scale: 2.
 """
 import copy
 import math
+import random
 
 from mcmodel import *
 from mcmodel.geom import rot
@@ -1215,6 +1216,229 @@ for heavy, h, r in (('', 100, 5), ('_heavy', 124, 9)):
 raw('body_industrial_trencher', big_trencher(), (0, 32, 0), 2)
 raw('trencher_boom', big_chain(False), (0, 0, 0), 5)
 raw('trencher_boom_on', big_chain(True), (0, 0, 0), 5)
+
+
+# ------------------------------------------------------------------ procesamiento
+
+def tracked_plant(color):
+    """Planta sobre orugas: el módulo que procesa delante, el puesto en medio y el motor detrás."""
+    p = bevel('chassis', (0, 18, 0), (26, 12, 88), 'frame', edge=1) + bevel('hood', (0, 35, -31), (32, 20, 27), 'body', edge=1.6) + grille(0, 35, -45, 22, 12, 6) + grill_side(16.1, 35, -31, 11, 20, 6)
+    p += cab(-6, 25, 26, 28, 20, lamps=0) + both([box('fender', (21, 26, 0), (13, 2, 74), 'body')]) + handrail(26, 27, 34, 12) + exhaust(12, 45, -22, 8)
+    p += [box('deck', (0, 24.6, 25), (28, 1.6, 38), 'steel')] + both([box('ladder', (26, 17, -40), (1.2, 18, 1.2), 'yellow'), box('ladder', (26, 17, -34), (1.2, 18, 1.2), 'yellow')] + [box('rung', (26, 11 + 4 * i, -37), (.9, .9, 6), 'yellow') for i in range(4)])
+    return paint(p + hazard(18, 44.6, 12, 3) + hazard(18, -44.6, 12, 3), color)
+
+
+def truck_plant(color):
+    """Planta sobre camión: cabina delante y la plataforma con el módulo detrás."""
+    p = bevel('chassis', (0, 14, 0), (18, 6, 84), 'frame', edge=.8) + cab(29, 16, 30, 28, 19, lamps=0) + bevel('nose', (0, 21, 40), (28, 10, 5), 'body', edge=1) + grille(0, 21, 42.7, 18, 7, 5)
+    p += [box('bed', (0, 18, -13), (32, 2, 58), 'steel'), box('wall', (0, 26, 16.6), (30, 16, 1.6), 'body2')] + both([box('side', (16, 18.4, -13), (1.6, 4, 58), 'body'), box('fender', (13.6, 15.6, -20), (6, 1.4, 34), 'body2'), box('leg', (15, 9, 6), (3, 10, 3), 'bright'), box('foot', (15, 3.6, 6), (6, 1.4, 6), 'frame')])
+    return paint(p + hazard(14, -42.4, 9, 2) + exhaust(16, 30, 16.6, 14), color)
+
+
+def hopper(w, d, y, z, mat, h=12):
+    """Una tolva abierta: cuatro paredes inclinadas."""
+    p = both([box('wall', (w / 2, y, z), (1.6, h, d), mat, r=(0, 0, -18))])
+    return p + [box('wall', (0, y, z + s * d / 2), (w + 3, h, 1.6), mat, r=(s * 14, 0, 0)) for s in (-1, 1)]
+
+
+def gravel(w, d, y, z, seed, n=12, mats_=('rock', 'rubble', 'dull', 'copper')):
+    rnd = random.Random(seed)
+    return [box('stone', (rnd.uniform(-w / 2, w / 2), y + rnd.uniform(-.6, .6), z + rnd.uniform(-d / 2, d / 2)), (s, s, s), rnd.choice(mats_), r=(rnd.uniform(0, 45), rnd.uniform(0, 45), 0)) for s in [rnd.uniform(2.4, 4.6) for _ in range(n)]]
+
+
+def flywheel(x, y, z, r, turn, mat='steel'):
+    p = tube('rim', (x, y, z), 3, r, mat, axis='x', round=True) + tube('hub', (x, y, z), 4.4, r * .34, 'bright', axis='x', round=True)
+    s = 1 if x > 0 else -1
+    return p + [box('spoke', (x + s * 1.7, y, z), (.8, r * 1.7, 2), 'yellow', r=(turn + 90 * i, 0, 0)) for i in range(2)]
+
+
+def jaw_module(heavy, moved):
+    """Dos mandíbulas en V bajo la tolva, con sus volantes."""
+    w, k = (28, 1.12) if heavy else (24, 1)
+    p = both([box('cheek', (w / 2, 13, 0), (3, 26, 30), 'body2')] + [box('rib', (w / 2 + 1.8, 13, z), (1.4, 26, 2.4), 'frame') for z in (-12, 0, 12)])
+    p += [box('fixed', (0, 13, 9), (w - 3, 24, 3), 'steel', r=(-14, 0, 0)), box('moving', (0, 13, -6 + (2 if moved else 0)), (w - 3, 24, 3.4), 'bright', r=(12, 0, 0))]
+    p += [box('tooth', (-w / 2 + 3.4 + 3.4 * i, 13, 7.2), (1.6, 23, 1.8), 'frame', r=(-14, 0, 0)) for i in range(int((w - 4) / 3.4))]
+    p += hopper(w, 24, 31, 0, 'body', 12) + gravel(w - 8, 16, 29, 1, 5, 14) + flywheel(w / 2 + 4, 20, -9, 9 * k, 22 if moved else 0) + flywheel(-w / 2 - 4, 20, -9, 9 * k, 22 if moved else 0)
+    return p + ([box('plate', (0, 38, 0), (w + 6, 1.4, 3), 'hot')] if heavy else [])
+
+
+def impact_module(heavy, moved):
+    """Un rotor de barras dentro de una carcasa abierta por delante."""
+    w = 28 if heavy else 24
+    p = bevel('housing', (0, 14, -9), (w, 28, 14), 'body2_red', edge=2) + both([box('cheek', (w / 2, 13, 2), (2.6, 26, 28), 'body_red')]) + [box('roof', (0, 27, 2), (w, 3, 26), 'body2_red')]
+    p += tube('rotor', (0, 12, 5), w - 4, 7.4, 'steel', axis='x', round=True)
+    n = 6 if heavy else 4
+    for i in range(n):
+        a = i * 360 / n + (180 / n if moved else 0)
+        p.append(box('bar', (0, 12 + 9 * math.cos(math.radians(a)), 5 + 9 * math.sin(math.radians(a))), (w - 5, 5, 2.6), 'bright', r=(a, 0, 0)))
+    p += both(tube('motor', (w / 2 + 4, 13, -6), 6, 5, 'frame', axis='x', round=True)) + hopper(w - 2, 18, 34, 2, 'body_red', 11) + gravel(w - 9, 12, 32, 2, 8, 12)
+    return p + [box('curtain', (-w / 2 + 3 + 3 * i, 20, 15), (2, 9, .8), 'black') for i in range(int((w - 4) / 3))]
+
+
+def mill_module(fine, moved):
+    """Dos rodillos que se tocan, bajo una tolva de polvo."""
+    w, r, a = 26, (9 if fine else 7.6), (15 if moved else 0)
+    p = [box('base', (0, 2.4, 0), (w + 4, 5, 34), 'frame')] + both([box('stand', (w / 2 + 1, 13, 0), (3, 20, 30), 'body2_white')])
+    for z, s in ((r + .4, 1), (-r - .4, -1)):
+        p += tube('roll', (0, 13, z), w - 3, r, 'steel', axis='x', round=True) + [box('groove', (0, 13 + r * math.cos(math.radians(30 * i + s * a)), z + r * math.sin(math.radians(30 * i + s * a))), (w - 4, 1.4, 1.4), 'bright' if i % 2 else 'copper', r=(30 * i + s * a, 0, 0)) for i in range(12)]
+    p += hopper(w - 2, 20, 31, 0, 'body_white', 13) + both(tube('gear', (w / 2 + 3.4, 13, 0), 2.4, 6, 'copper', axis='x', round=True))
+    return p + [box('dust', (0, 32, 0), (w - 5, 2, 14), 'dull')] + (both(tube('filter', (9, 42, 0), 12, 3.4, 'white_paint', axis='y', round=True)) if fine else [])
+
+
+def screen_module(double, moved):
+    """Cribas inclinadas sobre muelles; vibran al moverse las dos imágenes."""
+    d, p = (1.3 if moved else 0), []
+    for x in (-12, 12):
+        for z in (-14, 14):
+            p += tube('spring', (x, 7 + (z < 0) * 4, z), 9, 2, 'copper', axis='y', round=True) + [box('foot', (x, 1.4, z), (6, 3, 6), 'frame')]
+    for level in range(2 if double else 1):
+        y = 18 + level * 11 + d
+        p += both([box('side', (14, y + 2, d), (2, 9, 40), 'body2_green', r=(8, 0, 0))]) + [box('mesh', (0, y, d), (27, 1, 39), 'black', r=(8, 0, 0))]
+        p += [box('wire', (-12 + 4 * i, y + .7, d), (1, .7, 38), 'bright', r=(8, 0, 0)) for i in range(7)] + [box('cross', (0, y + .8 - (z * math.tan(math.radians(8))), z + d), (26, .6, 1), 'steel') for z in range(-16, 17, 8)]
+        p += [box('bar', (0, y + 6, z), (28, 2, 2), 'frame') for z in (-15, 15)] + gravel(20, 26, y + 2.4, 0, 3 + level, 9)
+    return p + tube('shaker', (0, 13, 0), 30, 3.4, 'body_green', axis='x', round=True)
+
+
+def magnet_module(double, moved):
+    """Un tambor imantado sobre una cinta: el hierro se pega arriba y lo demás sigue."""
+    a, p = (20 if moved else 0), [box('base', (0, 3, 0), (28, 6, 38), 'frame'), box('belt', (0, 8, 0), (22, 3, 38), 'rubber')]
+    for z in ((-9, 10) if double else (0,)):
+        r = 8 if double else 11
+        p += tube('drum', (0, 12 + r, z), 24, r, 'body2_blue', axis='x', round=True) + both(tube('cap', (12.6, 12 + r, z), 2, r + 1, 'bright', axis='x', round=True) + [box('stand', (15, 10 + r / 2, z), (3, r + 12, 7), 'body_blue')])
+        for i in range(8):
+            t = math.radians(45 * i + a)
+            p += [box('pole', (0, 12 + r + (r - .2) * math.cos(t), z + (r - .2) * math.sin(t)), (22, 1.2, 3), 'cell' if i % 2 else 'copper', r=(45 * i + a, 0, 0))]
+    rnd = random.Random(6)
+    return p + [box('ore', (rnd.uniform(-9, 9), 10.4, -16 + 2.6 * i), (2.4, 2, 2.4), rnd.choice(['copper', 'rock', 'rubble', 'steel'])) for i in range(13)] + both([box('coil', (9, 14, 17), (5, 8, 5), 'copper')])
+
+
+def wash_module(pure):
+    """El tambor de lavado, sobre el eje z: agujeros, espiras y agua."""
+    p, L, r = [], 46, 13
+    skin = 'white_paint' if pure else 'body2_blue'
+    for i in range(6):
+        p += tube('drum', (0, 0, -L / 2 + (i + .5) * L / 6), L / 6 + .3, r, skin if i % 2 == 0 else 'steel', axis='z', round=True)
+    for i in range(24):
+        a = math.radians(i * 40)
+        p.append(box('fin', ((r + .3) * math.cos(a), (r + .3) * math.sin(a), -L / 2 + 1.5 + i * (L - 3) / 23), (2, 5, 3), 'cell' if pure else 'body_white', r=(0, 0, i * 40)))
+    return p + tube('mouth', (0, 0, L / 2 + 1), 2.4, r * .7, 'cell', axis='z', round=True) + tube('mouth', (0, 0, -L / 2 - 1), 2.4, r * .7, 'dull', axis='z', round=True)
+
+
+def wash_stand(color='blue'):
+    """Lo que no gira: rodillos, cuba y la tubería de riego."""
+    p = [box('tub', (0, 3, 0), (30, 5, 48), 'body2_' + color), box('water', (0, 5.8, 0), (27, .8, 45), 'cell')] + both([box('roller', (11, 7, z), (4, 5, 6), 'black') for z in (-16, 16)])
+    return p + tube('pipe', (14, 31, 0), 46, 1.6, 'copper', axis='z', round=True) + [box('post', (15.4, 18, z), (1.6, 26, 1.6), 'frame') for z in (-20, 20)] + [box('tap', (12, 30, z), (4, 1.4, 1.4), 'copper') for z in (-12, 0, 12)]
+
+
+def rotor_module(L, r):
+    """Un tambor de centrífuga tumbado: cónico y con espiral."""
+    p, n = [], 7
+    for i in range(n):
+        rr = r * (1 if i < 4 else 1 - (i - 3) * .15)
+        p += tube('bowl', (0, 0, L / 2 - (i + .5) * L / n), L / n + .3, rr, 'bright' if i % 2 else 'steel', axis='z', round=True)
+    for i in range(18):
+        t, a = i / 17, i * 45
+        rr = r * (1 if t < .57 else 1 - (t - .5) * .9)
+        p.append(box('scroll', (rr * math.cos(math.radians(a)), rr * math.sin(math.radians(a)), L / 2 - 1.4 - t * (L - 3)), (1.8, 4, 3), 'hot' if i % 3 == 0 else 'copper', r=(0, 0, a)))
+    return p
+
+
+def rotor_stand(twin):
+    p = [box('base', (0, 2, 0), (30, 4, 50), 'frame')]
+    for x in ((-8, 8) if twin else (0,)):
+        w = 13 if twin else 24
+        p += [box('end', (x, 11, z), (w, 18, 4), 'body2_white') for z in (-22, 22)] + tube('motor', (x, 12, -27), 7, 4.4, 'body_red', axis='z', round=True)
+    return p + [box('guard', (0, 22 if twin else 27, 0), (30, 1.4, 5), 'yellow')] + both([box('rail', (15, 12, 0), (1.4, 2, 44), 'yellow')])
+
+
+def furnace_module(alloy, hot):
+    """Un horno con su boca al rojo; {@code hot}: la otra mitad del parpadeo."""
+    fire = 'hot' if hot else 'amber_on'
+    p = bevel('furnace', (0, 14, 2), (28, 26, 30), 'body2_orange', edge=2) + [box('band', (0, y, 2), (29, 2, 31), 'frame') for y in (5, 23)]
+    p += both([box('window', (14.2, 14, z), (.8, 8, 7), fire) for z in (-6, 8)] + [box('bar', (14.8, 14, z + k), (.6, 8, .9), 'black') for z in (-6, 8) for k in (-2, 0, 2)]) + [box('mouth', (0, 12, -13.4), (14, 9, .8), fire), box('spout', (0, 5, -16), (8, 2, 8), 'steel'), box('melt', (0, 6.2, -16), (5, 1, 8), 'hot')]
+    if alloy:
+        for x in (-7.5, 7.5):
+            p += tube('crucible', (x, 32, 2), 11, 6, 'steel', axis='y', round=True) + tube('melt', (x, 37.6, 2), .8, 5, fire, axis='y', round=True)
+        return p + [box('arch', (0, 41, 2), (28, 2.4, 3), 'frame')] + both([box('leg', (13, 34, 2), (2.4, 14, 3), 'frame')])
+    return p + tube('chimney', (7, 35, 8), 18, 4, 'frame', axis='y', round=True) + tube('cap', (7, 44.4, 8), 2, 5, 'copper', axis='y', round=True) + hopper(14, 14, 31, -3, 'body_orange', 9) + [box('coal', (0, 32, -3), (11, 1.4, 11), 'black')]
+
+
+def column_module(still, lit):
+    """Torres con anillos y pasarelas: una alta y otra baja, o el alambique de cobre."""
+    p, skin = [box('base', (0, 2, 0), (30, 4, 48), 'frame')], 'copper' if still else 'white_paint'
+    for z, r, h in ((-12, 7, 40), (8, 8.5, 24)):
+        p += tube('tower', (0, 4 + h / 2, z), h, r, skin, axis='y', round=True) + [q for i in range(1, int(h / 8)) for q in tube('ring', (0, 4 + 8 * i, z), 1.4, r + .7, 'steel' if still else 'body2_green', axis='y', round=True)] + tube('dome', (0, 5 + h, z), 2.4, r * .7, 'bright', axis='y', round=True)
+    p += both(tube('drum', (10.5, 10, 8), 24, 4.4, 'body2_green' if not still else 'steel', axis='z', round=True)) + tube('link', (0, 34, -2), 18, 1.5, 'copper', axis='z', round=True) + tube('down', (0, 30, 8), 8, 1.5, 'copper', axis='y', round=True)
+    p += [box('gauge', (0, 18, 16.6), (4, 9, .8), 'cell'), box('walk', (0, 26, -20), (18, 1.2, 5), 'yellow')]
+    return p + (tube('flare', (11, 22, -20), 36, 1.1, 'steel', axis='y', round=True) + [box('flame', (11, 42 + (1 if lit else 0), -20), (3, 5 if lit else 3.4, 3), 'hot' if lit else 'amber_on', r=(0, 45 if lit else 0, 0))] if not still else [box('coil', (0, 8 + 4 * i, 20), (14, 1.6, 6), 'copper') for i in range(4)])
+
+
+def sorter_module(wide, moved):
+    """Una cinta con pórticos que miran lo que pasa y cajones de colores a los lados."""
+    p, off = [box('base', (0, 3, 0), (22, 6, 50), 'frame'), box('belt', (0, 8, 0), (14, 3, 50), 'rubber')], (2.5 if moved else 0)
+    p += [box('cleat', (0, 9.8, -23 + 5 * i + off), (13, .6, 1), 'dull') for i in range(10 if not moved else 9)]
+    for i, m in enumerate(('body_red', 'body_blue', 'body_green', 'body')):
+        z = -18 + 12 * i
+        p += both(bevel('bin', (12.4, 9, z), (8, 9, 10), m, edge=.6) + [box('dark', (12.4, 13.6, z), (6, .6, 8), 'black')])
+    for z in ((-12, 0, 12) if wide else (0,)):
+        p += both([box('leg', (8, 18, z), (1.6, 18, 3), 'white_paint')]) + [box('gantry', (0, 28, z), (18, 5, 7), 'white_paint'), box('eye', (0, 25.2, z), (9, .8, 3), 'cell'), box('beam', (0, 17, z), (.8, 15, .8), 'red_on')]
+    return p + [box('item', (-3 + 6 * (i % 2), 11.6, -19 + 9 * i + off), (4, 4, 4), m) for i, m in enumerate(('copper', 'rock', 'wood', 'steel', 'cell'))]
+
+
+def conveyor(fast, moved):
+    """La cinta de salida: sale del vehículo hacia +z y sube."""
+    w, L, a, p = (15 if fast else 10), 27, 24, []
+    at = lambda t, up=0: (-7 + t * L * math.sin(math.radians(a)) + up, t * L * math.cos(math.radians(a)))
+    y, z = at(.5)
+    p += [box('belt', (0, y, z), (w, 2, L), 'rubber', r=(-a, 0, 0))] + both([box('rail', (w / 2 + .8, y + .6, z), (1.4, 4, L), 'body', r=(-a, 0, 0)), box('strut', (w / 2 - 1, -7, 8), (1.6, 14, 1.6), 'frame', r=(52, 0, 0))])
+    for i in range(6):
+        cy, cz = at((i + (.5 if moved else 0) + .3) / 6.6, 1.4)
+        p.append(box('cleat', (0, cy, cz), (w - 1, 1, 1), 'dull', r=(-a, 0, 0)))
+    for t in (0, 1):
+        y, z = at(t)
+        p += tube('roll', (0, y, z), w + 1, 2, 'steel', axis='x', round=True)
+    return p + [box('ore', (w * .2 * (1 if i % 2 else -1), at(.2 + .22 * i, 2.8)[0], at(.2 + .22 * i)[1]), (3, 2.6, 3), m, r=(-a, 20 * i, 0)) for i, m in enumerate(('copper', 'rock', 'steel', 'rubble'))] + (both([box('lamp', (w / 2 + 1.7, at(.8)[0] + 1, at(.8)[1]), (.6, 2, 5), 'cell')]) if fast else [])
+
+
+def feed_belt(fast, moved):
+    """La cinta de entrada: baja desde la máquina hasta una pala a ras de suelo."""
+    w, L, a = (16 if fast else 11), 17, 28
+    y, z = -L / 2 * math.sin(math.radians(a)), L / 2 * math.cos(math.radians(a))
+    p = [box('belt', (0, y, z), (w, 2, L), 'rubber', r=(a, 0, 0))] + both([box('rail', (w / 2 + .7, y + .6, z), (1.2, 4, L), 'body2', r=(a, 0, 0))])
+    p += tube('roll', (0, 0, 0), w + 1, 2, 'steel', axis='x', round=True) + tube('roll', (0, 2 * y, 2 * z), w + 1, 2, 'steel', axis='x', round=True) + [box('scoop', (0, 2 * y - 1, 2 * z + 2), (w + 3, 1.2, 4), 'bright')]
+    return p + [box('cleat', (0, (.2 + .25 * i + (.12 if moved else 0)) * 2 * y + 1.4, (.2 + .25 * i + (.12 if moved else 0)) * 2 * z + .6), (w - 1, 1, 1), 'cell' if fast else 'dull', r=(a, 0, 0)) for i in range(3)]
+
+
+for ident, color in (('jaw_crusher', 'yellow'), ('impact_crusher', 'red'), ('industrial_mill', 'white'), ('vibrating_screen', 'green'), ('magnetic_separator', 'blue')):
+    raw('body_' + ident, tracked_plant(color) if color != 'yellow' else [q for q in tracked_plant('x') if not setattr(q, 'mat', q.mat.replace('_x', ''))], (0, 32, 0), 2)
+for ident, color in (('mobile_washer', 'blue'), ('centrifugal_separator', 'white'), ('mobile_smelter', 'orange'), ('refining_plant', 'green'), ('sorting_plant', 'yellow')):
+    raw('body_' + ident, truck_plant(color) if color != 'yellow' else [q for q in truck_plant('x') if not setattr(q, 'mat', q.mat.replace('_x', ''))], (0, 28, 0), 2)
+for on in (False, True):
+    tail = '_on' if on else ''
+    for ident, make in (('jaw_plates', jaw_module), ('impact_rotor', impact_module)):
+        raw(ident + tail, make(False, on), k=2)
+        raw(ident + '_heavy' + tail, make(True, on), k=2)
+    raw('mill_rollers' + tail, mill_module(False, on), k=2)
+    raw('mill_rollers_fine' + tail, mill_module(True, on), k=2)
+    for ident, make in (('screen_deck', screen_module), ('magnet_drum', magnet_module)):
+        raw(ident + tail, make(False, on), k=2)
+        raw(ident + '_double' + tail, make(True, on), k=2)
+    raw('smelter_furnace' + tail, furnace_module(False, on), k=2)
+    raw('smelter_alloy' + tail, furnace_module(True, on), k=2)
+    raw('refinery_column' + tail, column_module(False, on), k=2)
+    raw('sorter_belt' + tail, sorter_module(False, on), k=2)
+    raw('sorter_belt_wide' + tail, sorter_module(True, on), k=2)
+    for fast in ('', '_fast'):
+        raw('conveyor_out' + fast + tail, conveyor(bool(fast), on), (0, 0, 10))
+        raw('conveyor_feed' + fast + tail, feed_belt(bool(fast), on))
+raw('distiller_column', column_module(True, False), k=2)
+raw('wash_drum', wash_module(False), k=2)
+raw('wash_drum_pure', wash_module(True), k=2)
+raw('wash_stand', wash_stand(), k=2)
+raw('centrifuge_rotor', rotor_module(40, 11), k=2)
+raw('centrifuge_rotor_small', rotor_module(40, 6.6), k=2)
+raw('centrifuge_stand', rotor_stand(False), k=2)
+raw('centrifuge_stand_twin', rotor_stand(True), k=2)
 
 
 # ------------------------------------------------------------------ máquinas enteras, montadas con sus YAML

@@ -14,7 +14,7 @@ import java.util.Map;
  * @param only    lo único que pica; vacía = todo lo que su dureza alcance
  * @param fill    tapa los huecos del suelo con lo que haya en la bodega
  * @param convert en qué cambia cada bloque del suelo
- * @param boom    para {@code ARM}, en bloques y sin escalar: largo de la pluma y del segundo tramo. Para {@code WINCH}, el del cable; para {@code PLATFORM}, lo que sube
+ * @param boom    para {@code ARM}, en bloques y sin escalar: largo de la pluma y del segundo tramo. Para {@code WINCH}, el del cable; para {@code PLATFORM}, lo que sube; para {@code SORT}, a qué distancia busca cofres
  * @param shape   cómo es el brazo
  * @param fell    al tocar un tronco o una hoja se lleva el árbol entero
  * @param replant y planta otro igual, si lleva el brote en la bodega
@@ -27,10 +27,12 @@ import java.util.Map;
  * @param once    para {@code PLACE}: una columna y se para
  * @param devices para {@code PLACE}: los bloques de Utilities que también tiende, por id; con {@code *} al final, todos los que empiecen así
  * @param mix     lo que gasta cada mezcla de {@code MIX}; el tinte y lo que sale van en {@code convert}
+ * @param recipes para {@code PROCESS}: las máquinas de Utilities de las que toma las recetas, por id
+ * @param batch   y cuántas hace a la vez
  */
 public record Work(Type type, int width, int height, int from, Materials only, boolean fill, Map<Material, Material> convert, double boom, double stick,
                    Shape shape, boolean fell, boolean replant, boolean lift, int load, boolean hoist,
-                   boolean level, boolean pour, boolean swap, boolean once, List<String> devices, Mix mix) {
+                   boolean level, boolean pour, boolean swap, boolean once, List<String> devices, Mix mix, List<String> recipes, int batch) {
     /** Cada mezcla gasta {@code with} y {@code water} mB de agua, y da {@code amount} bloques. */
     public record Mix(Map<Material, Integer> with, int water, int amount) {}
 
@@ -39,8 +41,13 @@ public record Work(Type type, int width, int height, int from, Materials only, b
      * {@code CONVERT}: cambia el suelo que pisa. {@code DUMP}: suelta la bodega por detrás. {@code PUMP}: llena y vacía el depósito.
      * {@code HITCH}: engancha otro vehículo. {@code WINCH}: tira de otro, o de sí mismo, con un cable. {@code PLATFORM}: sube al piloto.
      * {@code PLACE}: pone bloques de la bodega. {@code MIX}: los amasa con lo que lleve.
+     * {@code PROCESS}: hace recetas de Utilities con lo de su bodega. {@code SORT}: reparte la bodega por los cofres de alrededor.
      */
-    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM, PLACE, MIX }
+    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM, PLACE, MIX, PROCESS, SORT;
+
+        /** Si sigue sola cuando el piloto se baja. */
+        public boolean alone() { return this == PROCESS || this == SORT; }
+    }
 
     /**
      * {@code JOINTED}: dos tramos con codo. {@code CABLE}: el segundo es un cable que se estira y la pluma no baja. {@code TELESCOPIC}: el segundo

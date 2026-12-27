@@ -1,0 +1,11 @@
+# type: process = hace las recetas de esas máquinas de Utilities (por id), batch a la vez; dig-rate acorta lo que tardan y dig-energy cambia lo que gastan; tank = mB de cada depósito; suction = cubos por segundo que coge del agua o la lava que tenga delante
+slot: front
+size: large
+tier: 4
+kind: centrifuge
+work: {type: process, recipes: [centrifuge], batch: 12}
+stats: {dig-rate: 1.25, tank: 64000, suction: 4}
+parts:
+  - {model: "rpgroll_vehicles:centrifuge_stand_twin", at: [0, 0, 0], scale: 2}
+  - {model: "rpgroll_vehicles:centrifuge_rotor_small", at: [-0.5, 0.75, 0], spin: drill, scale: 2}
+  - {model: "rpgroll_vehicles:centrifuge_rotor_small", at: [0.5, 0.75, 0], spin: drill, scale: 2}

@@ -39,6 +39,7 @@ Ranuras: `front`, `rear`, `tool` (cabezal del brazo), `engine`, `battery`, `moti
 | `solar`, `burn`, `smelt` | RE por tick al sol; RE por pieza que quema; RE que cuesta fundir una pieza (las piezas, en `items`) |
 | `light`, `beam`, `drain` | Fuerza de la luz (0 a 15), hasta dónde llega y RE por tick en uso |
 | `scan`, `scan-energy`, `scan-detail` | Radio (hasta 32), RE por pulso y detalle: 1 dirección, 2 qué mineral y altura, 3 distancia |
+| `feed`, `outlet`, `suction` | En una planta: piezas por segundo que coge del cofre de delante, piezas por segundo que saca por detrás y cubos por segundo que coge del agua o la lava de delante |
 | `torches`, `ram`, `fortune` | Bloques entre antorchas, daño al embestir y nivel de fortuna |
 
 | Se multiplican (1 = igual) | |
@@ -65,6 +66,8 @@ un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_v
 | `dump` | `front`, `rear` | Suelta la bodega, `rate` pilas por segundo, en la máquina, el cofre o el suelo que tenga a ese lado | `only`: lo único que suelta |
 | `place` | `front`, `rear` | Pone bloques de la bodega, `rate` por segundo | `width`, `height` (hasta 32), `from` (hasta -32), `only`, `devices`, `swap`, `once` |
 | `mix` | `front`, `rear` | Amasa bloques con lo de la bodega y el agua del depósito; `rate` bloques por segundo y `drain` RE por tick | `convert`, `with`, `water`, `amount` |
+| `process` | `front` | Hace las recetas de las máquinas fijas de Utilities con lo que hay en la bodega | `recipes`: los ids de esas máquinas; `batch`: cuántas a la vez (1 a 64) |
+| `sort` | `front` | Lleva cada cosa de la bodega al cofre cercano que ya tenga de lo mismo; `rate` piezas por segundo y `drain` RE por tick | `reach`: a cuántos bloques busca (1 a 16) |
 | `pump` | `front`, `rear` | Llena o vacía el depósito, `rate` cubos por segundo. El sentido se elige en el panel | |
 | `hitch` | `front`, `rear` | Engancha y suelta otro vehículo | |
 | `winch` | `front`, `rear` | Echa un cable a otro vehículo, o a un bloque para tirar de sí mismo; `rate` bloques por segundo y `drain` RE por tick | `boom`: el largo del cable |
@@ -101,6 +104,20 @@ usa los cubos de la bodega. El depósito lo pone la `stats: {tank: …}` de cual
 ```yaml
 work: {type: mix, with: {SAND: 4, GRAVEL: 4}, water: 1000, amount: 8, convert: {RED_DYE: RED_CONCRETE}}
 ```
+
+**Procesar** (`process`): las recetas son las de RPGRoll-Utilities-Machines; sin esa expansión la máquina lo dice y no trabaja. El tiempo, la energía y los
+líquidos salen de cada receta: `dig-rate` acorta el tiempo y `dig-energy` cambia el gasto. Si cambias una receta allí, cambia también aquí.
+
+```yaml
+work: {type: process, recipes: [crusher, pulverizer], batch: 4}
+stats: {dig-rate: 1.5, tank: 32000}
+```
+
+- La bodega se parte en dos: la mitad izquierda es de entrada y solo admite lo que la máquina usa; la derecha es para lo hecho.
+- `tank` es la capacidad de cada uno de sus dos depósitos, el de entrada y el de lo hecho. Las recetas con dos líquidos distintos de entrada, o dos de
+  salida, no se hacen.
+- Una planta y una clasificadora siguen trabajando sin nadie dentro mientras su chunk esté cargado. Tras reiniciar el servidor quedan apagadas.
+- Las cintas (`feed` y `outlet`) usan los cofres y máquinas que pueda abrir quien la encendió. Con él desconectado, solo los que ya usaba.
 
 ## Una máquina nueva
 

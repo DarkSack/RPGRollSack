@@ -1,0 +1,9 @@
+# outlet = piezas por segundo que saca sola de lo hecho, al cofre o la máquina de detrás; type: dump y rate = lo que suelta a mano, mirando atrás
+slot: rear
+size: medium
+tier: 3
+kind: conveyor
+work: {type: dump}
+stats: {rate: 16, outlet: 32}
+parts:
+  - {model: "rpgroll_vehicles:conveyor_out_fast", at: [0, 0, 0.625], spin: chain}

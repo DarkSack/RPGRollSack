@@ -1101,6 +1101,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         @Override public Optional<String> fluidOf(Material block) {
             return fluidsConfig.fluids().values().stream().filter(f -> f.block() == block).map(com.sack.rpgroll.utilities.fluid.FluidDef::id).findFirst();
         }
+        @Override public Optional<String> fluidIn(ItemStack bucket) {
+            return Optional.ofNullable(com.sack.rpgroll.utilities.fluid.Buckets.fluidOf(bucket, fluidsConfig, recipeItems)).map(com.sack.rpgroll.utilities.fluid.FluidDef::id);
+        }
+        @Override public com.sack.rpgroll.utilities.recipe.MachineRecipes machineRecipes() { return recipeLoader.machines(); }
+        @Override public RecipeItems recipeItems() { return recipeItems; }
+        @Override public ChestStore chests() { return chests; }
         @Override public String fluidName(String fluid, String locale) {
             return fluidsConfig.get(fluid) == null ? fluid : fluidsConfig.get(fluid).name(locale);
         }

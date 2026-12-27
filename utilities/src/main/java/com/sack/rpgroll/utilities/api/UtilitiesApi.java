@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities.api;
 
+import com.sack.rpgroll.utilities.chest.ChestStore;
+import com.sack.rpgroll.utilities.recipe.MachineRecipes;
+import com.sack.rpgroll.utilities.recipe.RecipeItems;
 import com.sack.rpgroll.utilities.storage.ModuleMigrations;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
@@ -53,6 +56,14 @@ public interface UtilitiesApi {
     int push(DeviceView device);
     /** El fluido que es ese bloque del mundo (agua, lava), si está en fluids.yml. */
     Optional<String> fluidOf(org.bukkit.Material block);
+    /** El fluido que lleva ese cubo, si está en fluids.yml. */
+    Optional<String> fluidIn(ItemStack bucket);
+    /** Las recetas de las máquinas, también las importadas del juego. Se piden en cada uso: cambian con {@code /rpgu reload}. */
+    MachineRecipes machineRecipes();
+    /** Pasa de la clave de una receta a su ítem y al revés. */
+    RecipeItems recipeItems();
+    /** Los cofres del juego: lo que entra o sale por aquí se guarda con los dispositivos y no se pierde ni se duplica en un corte. */
+    ChestStore chests();
     /** El nombre de un fluido en ese idioma (es, en, pt_BR); su id si ya no está en fluids.yml. */
     String fluidName(String fluid, String locale);
 }

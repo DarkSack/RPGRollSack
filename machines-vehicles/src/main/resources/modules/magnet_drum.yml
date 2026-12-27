@@ -1,0 +1,9 @@
+# type: process = hace las recetas de esas máquinas de Utilities (por id), batch a la vez; dig-rate acorta lo que tardan y dig-energy cambia lo que gastan; tank = mB de cada depósito
+slot: front
+size: medium
+tier: 3
+kind: magnet
+work: {type: process, recipes: [enricher], batch: 4}
+stats: {dig-rate: 1, tank: 32000}
+parts:
+  - {model: "rpgroll_vehicles:magnet_drum", at: [0, 0, 0], spin: chain, scale: 2}

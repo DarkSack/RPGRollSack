@@ -43,10 +43,10 @@ Forma nueva: **colocar** (poner bloques de la bodega siguiendo un ancho y una al
 - Pavimentadora, máquina de colocación de bloques, máquina de colocación de tuberías, niveladora láser, bomba de concreto, mezcladora de concreto,
   perforadora de pilotes, zanjadora industrial.
 
-## Entrega 6 — Procesamiento (10)
+## Entrega 6 — Procesamiento (10) · hecha
 
-Forma nueva: **procesar** (recetas de entrada y salida con energía, aparcada). Antes hay que decidir una cosa: Utilities ya tiene máquinas fijas que
-trituran, lavan, separan y funden. La propuesta es que estas usen **las mismas recetas** en versión móvil, y no otras paralelas.
+Forma nueva: **procesar** (recetas de entrada y salida con energía, aparcada). Usan **las mismas recetas** que las máquinas fijas de Utilities, por decisión
+de Sack (2026-12-27). De paso salieron **clasificar**, las cintas de entrada y salida y trabajar sin piloto.
 
 - Trituradora de mandíbula, trituradora de impacto, molino industrial, criba vibratoria, lavadora, separadora magnética, separadora centrífuga, fundidora
   móvil, planta de refinación, clasificadora automática.
@@ -66,7 +66,7 @@ kilómetro), si los coches van en este módulo o en otro a la venta, y si esto v
 
 | Sistema | Hoy | Cuándo |
 |---|---|---|
-| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 136 módulos | Entrega 1 |
+| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 160 módulos | Entrega 1 |
 | Mejoras internas: motor, batería, almacén, refrigeración | Hecho | Entrega 1 |
 | Energía y combustible | RE, placa solar, diésel con carbón, biomasa y combustibles líquidos | Hecho |
 | Operador | Hecho: un jugador | Copiloto, si se pide |
@@ -76,10 +76,9 @@ kilómetro), si los coches van en este módulo o en otro a la venta, y si esto v
 | Desgaste, mantenimiento y reparación | No | Sin fecha |
 | Garajes | No; una máquina recogida es un ítem | Sin fecha |
 | Remolques | Hecho: enganche, hasta seis en fila | Entrega 3 |
-| Automatización sin operador | No | La última: es lo que más puede cargar el servidor |
+| Automatización sin operador | Solo las plantas de procesamiento, aparcadas | Las demás, al final: es lo que más puede cargar el servidor |
 
 ## Lo que decide Sack
 
 1. El orden de las entregas.
-2. Si el procesamiento comparte recetas con Utilities.
-3. Si los túneles grandes (plan `2026-12-26-vehiculos-v2-tuneles.md`) van antes o después de la entrega 2.
+2. Si los túneles grandes (plan `2026-12-26-vehiculos-v2-tuneles.md`) van antes o después de la entrega 2.

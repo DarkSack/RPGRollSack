@@ -83,7 +83,7 @@ final class VehiclesCommand implements TabExecutor {
         lang.send(p, "command.recovered");
     }
 
-    /** Para los bancos, con debug: sin nada, lo que cuesta la tarea; state, dock y charge miran y ponen; dig, park y off ponen n vehículos de prueba. */
+    /** Para los bancos, con debug: sin nada, lo que cuesta la tarea; state, dock, tank y charge miran y ponen; dig, run (con la bodega llena), park y off ponen n vehículos de prueba. */
     private boolean load(CommandSender s, String[] a) {
         if (a.length == 1) {
             double[] c = service.cost();
@@ -93,9 +93,9 @@ final class VehiclesCommand implements TabExecutor {
         if (a[1].equals("state")) {
             for (Vehicle v : service.all()) {
                 Player pilot = v.body == null ? null : v.body.pilot();
-                s.sendMessage(String.format(Locale.ROOT, "id=%s tipo=%s mundo=%s x=%.3f y=%.3f z=%.3f yaw=%.1f vel=%.2f re=%d items=%d pilas=%d/%d piloto=%s estado=%s modulos=%s cuerpo=%b brazo=%s deposito=%s:%d remolque=%s lleva=%s subida=%.2f",
+                s.sendMessage(String.format(Locale.ROOT, "id=%s tipo=%s mundo=%s x=%.3f y=%.3f z=%.3f yaw=%.1f vel=%.2f re=%d items=%d pilas=%d/%d piloto=%s estado=%s modulos=%s cuerpo=%b brazo=%s deposito=%s:%d hecho=%s:%d remolque=%s lleva=%s subida=%.2f",
                         v.id, v.def.id(), v.world, v.x, v.y, v.z, v.yaw, v.speed, v.energy, count(v.cargo()), v.cargoUsed(), v.cargo().size(),
-                        pilot == null ? "-" : pilot.getName(), v.status, v.row().modules(), v.body != null, v.armMode().key(), v.fluid, v.mB, v.tow == null ? "-" : v.tow.def.id(), v.hung != null ? v.hung.def.id() : v.lifting() < 2 ? v.carrying() : v.carrying() + "x" + v.lifting(), v.raised));
+                        pilot == null ? "-" : pilot.getName(), v.status, v.row().modules(), v.body != null, v.armMode().key(), v.fluid, v.mB, v.made, v.madeMb, v.tow == null ? "-" : v.tow.def.id(), v.hung != null ? v.hung.def.id() : v.lifting() < 2 ? v.carrying() : v.carrying() + "x" + v.lifting(), v.raised));
             }
             return true;
         }
@@ -104,8 +104,17 @@ final class VehiclesCommand implements TabExecutor {
             s.sendMessage(api.deviceAt(b).map(d -> "items=" + count(d.items()) + " re=" + EnergySpec.stored(d) + " liquido=" + (d.fluids().size() == 0 ? "-" : d.fluids().fluid(0) + ":" + d.fluids().amount(0))).orElse("nada"));
             return true;
         }
+        if (a[1].equals("tank")) { // líquido, mB y, si no son todos, cerca de qué x
+            for (Vehicle v : service.all()) {
+                if (a.length > 4 && Math.abs(v.x - Integer.parseInt(a[4])) > 45) continue;
+                v.fluid = a[2];
+                v.mB = Math.min(v.tank(), Long.parseLong(a[3]));
+                if (v.mB == 0) v.fluid = null;
+            }
+            return true;
+        }
         if (a[1].equals("charge")) {
-            for (Vehicle v : service.all()) v.energy = Long.parseLong(a[2]);
+            for (Vehicle v : service.all()) if (a.length < 4 || Math.abs(v.x - Integer.parseInt(a[3])) <= 45) v.energy = Long.parseLong(a[2]);
             return true;
         }
         for (Vehicle v : List.copyOf(service.all())) if (v.auto) service.discard(v);
@@ -115,7 +124,10 @@ final class VehiclesCommand implements TabExecutor {
             var def = catalog.vehicles().get(kinds.get(i % kinds.size()));
             Vehicle v = new Vehicle(UUID.randomUUID(), def, a[1].equals("dig") ? p.getUniqueId() : new UUID(0, 0), catalog, Stacks.BUKKIT);
             v.auto = true;
-            service.place(v, p.getWorld(), Math.round(p.getX()) + (i % 20 - 10) * (a.length > 4 ? Integer.parseInt(a[4]) : 3), p.getY(), Math.round(p.getZ()) + 4 + i / 20 * 4, 0); // load dig|park <n> [vehículos,con,comas | all] [separación]
+            v.drill = a[1].equals("run");
+            for (int k = 0; v.drill && k < v.inputs(); k++) v.cargo().insert(new org.bukkit.inventory.ItemStack(org.bukkit.Material.RAW_IRON, 64), false);
+            v.energy = v.battery();
+            service.place(v, p.getWorld(), Math.round(p.getX()) + (i % 20 - 10) * (a.length > 4 ? Integer.parseInt(a[4]) : 3), p.getY(), Math.round(p.getZ()) + 4 + i / 20 * 4, 0); // load dig|run|park <n> [vehículos,con,comas | all] [separación]
         }
         return true;
     }

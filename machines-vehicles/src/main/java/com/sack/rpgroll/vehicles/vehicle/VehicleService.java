@@ -59,6 +59,7 @@ public final class VehicleService {
     private final Arms arms;
     private final Boxes boxes;
     private final Hauler hauler;
+    private final Processor processor;
     private final VehicleStore store;
     private final DugLog dugLog;
     private final PutLog putLog;
@@ -91,6 +92,7 @@ public final class VehicleService {
         this.arms = new Arms(this, lang);
         this.boxes = new Boxes(this, arms);
         this.hauler = new Hauler(this, api);
+        this.processor = new Processor(this, api);
         this.store = new VehicleStore(api.storage(), dugLog, putLog, this::snapshot);
         read(loaded.vehicles(), catalog);
     }
@@ -103,7 +105,9 @@ public final class VehicleService {
                 log.warning("Vehículo " + r.id() + " de un tipo que ya no está: " + r.type());
                 continue;
             }
-            vehicles.put(r.id(), Vehicle.load(r, def, catalog, Stacks.BUKKIT));
+            Vehicle v = Vehicle.load(r, def, catalog, Stacks.BUKKIT);
+            v.feeds = s -> processor.feeds(v, s);
+            vehicles.put(r.id(), v);
         }
         relist();
     }
@@ -124,6 +128,7 @@ public final class VehicleService {
     Boxes boxes() { return boxes; }
 
     Hauler hauler() { return hauler; }
+    Processor processor() { return processor; }
     public VehicleStore store() { return store; }
     public Collection<Vehicle> all() { return Collections.unmodifiableCollection(vehicles.values()); }
     public Vehicle byId(UUID id) { return vehicles.get(id); }
@@ -147,6 +152,7 @@ public final class VehicleService {
     /** Pone en el mundo uno nuevo o uno que estaba en forma de ítem, y lo guarda ya. */
     public void place(Vehicle v, World w, double x, double y, double z, float yaw) {
         vehicles.put(v.id, v);
+        v.feeds = s -> processor.feeds(v, s);
         v.world = w.getName();
         v.x = x;
         v.y = y;
@@ -172,6 +178,7 @@ public final class VehicleService {
     /** Lo quita del mundo; con todo dentro, pasa a su ítem. */
     public void pickUp(Vehicle v) {
         release(v);
+        v.drill = false;
         digger.stop(v);
         lamps.off(v);
         if (v.body != null) v.body.remove();
@@ -295,8 +302,9 @@ public final class VehicleService {
         }
         World w = v.body.root().getWorld();
         Player pilot = v.auto ? Bukkit.getPlayer(v.owner) : v.body.pilot();
+        boolean alone = pilot == null && v.drill && v.alone(); // una planta sigue sin nadie dentro
         if (pilot == null) {
-            v.drill = false;
+            v.drill = alone;
             arms.reset(v);
             if (v.reeled != null) Hauler.slack(v);
         }
@@ -313,7 +321,7 @@ public final class VehicleService {
         SlotType tool = v.working(pilot == null || v.auto ? v.yaw : pilot.getYaw());
         Work work = tool == null ? null : v.module(tool).work();
         boolean arm = pilot != null && work != null && work.type() == Work.Type.ARM;
-        boolean on = pilot != null && work != null && (arm ? arms.tick(w, v, pilot, in, phase) : v.auto || v.drill);
+        boolean on = work != null && (alone || pilot != null && (arm ? arms.tick(w, v, pilot, in, phase) : v.auto || v.drill));
         if (!arm) {
             if (v.levers || v.bite) arms.reset(v); // le quitaron el brazo con las palancas en la mano
             v.aim = null;
@@ -373,6 +381,10 @@ public final class VehicleService {
                 hauler.pump(w, v, pilot, tool, phase);
             } else if (work.type() == Work.Type.PLACE) {
                 broken = layer.lay(w, v, pilot, tool, phase, allowed);
+            } else if (work.type().alone()) {
+                Player who = pilot != null ? pilot : v.operator == null ? null : Bukkit.getPlayer(v.operator);
+                if (work.type() == Work.Type.SORT) processor.sort(w, v, who, tool, phase);
+                else processor.process(w, v, who, tool, phase);
             } else if (work.type() == Work.Type.MIX) {
                 layer.mix(w, v, tool, phase);
             } else if (arm && v.pours()) {
@@ -397,6 +409,7 @@ public final class VehicleService {
         v.pulled = 0;
         if (v.hung != null) boxes.carry(w, v);
         if (pilot != null && !v.auto) extras.tick(w, v, pilot, phase, moved);
+        else if (alone && phase % 20 == 0) extras.power(w, v);
         if (v.auto) {
             v.energy = v.battery();
             v.heat = 0;
@@ -407,7 +420,7 @@ public final class VehicleService {
             changed(v);
         }
         if (pilot == null) {
-            if (v.speed == 0 && v.fall == 0 && v.raised == 0 && v.hung == null && v.hungBy == null && v.reeled == null && v.reeledBy == null && v.body.settled()) v.awake = false;
+            if (!alone && v.speed == 0 && v.fall == 0 && v.raised == 0 && v.hung == null && v.hungBy == null && v.reeled == null && v.reeledBy == null && v.body.settled()) v.awake = false;
         } else if (!v.auto) {
             if (phase % 4 == 0) hud.accept(pilot, v);
             if (Math.abs(moved) > .02 && phase % 7 == 0) {
@@ -417,7 +430,7 @@ public final class VehicleService {
         return broken;
     }
 
-    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing");
+    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing", "processing", "sorting");
 
     /** Se enfría siempre, también aparcado. */
     private static void cool(World w, Vehicle v, int phase) {
@@ -474,7 +487,7 @@ public final class VehicleService {
 
     /** Enciende o apaga la herramienta; el enganche, en cambio, engancha o suelta. */
     public void toggleDrill(Vehicle v, Player p) {
-        SlotType at = v.working(p.getYaw());
+        SlotType at = v.working(v.body.pilot() == p ? p.getYaw() : v.yaw);
         if (at != null && v.module(at).work().type() == Work.Type.HITCH) {
             hauler.hitch(v.body.root().getWorld(), v, p, at, age + (v.id.hashCode() & 0xff));
             return;
@@ -490,6 +503,10 @@ public final class VehicleService {
         v.laying = null;
         v.pile = null;
         v.refused.clear();
+        v.granted.clear();
+        v.operator = p.getUniqueId();
+        v.homesAt = 0;
+        v.awake = true; // una planta se enciende también desde fuera
         v.level = v.drill ? (int) Math.floor(v.y + .55) : null;
         v.body.root().getWorld().playSound(v.body.root().getLocation(), Sound.BLOCK_LEVER_CLICK, .7f, v.drill ? 1.2f : .8f);
     }

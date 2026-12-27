@@ -43,6 +43,9 @@ public final class Vehicle {
     /** Lo que lleva el depósito, en mB; {@code fluid} null = vacío. */
     public String fluid;
     public long mB;
+    /** Lo que sale de procesar, en su propio depósito y de la misma capacidad. */
+    public String made;
+    public long madeMb;
     public long lastUsed;
     private final Map<SlotType, String> modules = new EnumMap<>(SlotType.class);
     private final Catalog catalog;
@@ -99,6 +102,8 @@ public final class Vehicle {
     public double raised;
     /** La herramienta que se encendió, y el cofre en el que ya se comprobó que puede volcar. */
     SlotType drillAt;
+    /** Quién la encendió. */
+    UUID operator;
     Block opened;
     /** Lo que coloca, elegido al empezar; el último sitio, y los que le faltan de un pilote. */
     ItemStack laying;
@@ -110,6 +115,15 @@ public final class Vehicle {
     Integer level;
     /** Lo que ocupa el charco de esa pulsación, para que no se corra mientras se llena: x y z mínimas y máximas. */
     int[] pool;
+    /** Lo que se está procesando; un corte solo pierde el avance: los ingredientes se gastan al acabar. */
+    Processor.Job job;
+    /** Los cofres y las fuentes que ya se comprobó que quien la encendió puede tocar: sin nadie dentro solo usa esos. */
+    final Set<Block> granted = new java.util.HashSet<>();
+    /** Los cofres por los que reparte la clasificadora, cuándo los vuelve a buscar y por qué ranura iba. */
+    java.util.List<Block> homes = java.util.List.of();
+    int homesAt, sortAt;
+    /** Lo que admite la mitad de entrada de una planta; lo pone el servicio, que conoce las recetas. */
+    java.util.function.Predicate<ItemStack> feeds = s -> true;
     /** Remolque: a quién lleva, quién lo lleva, si va enganchado por la cola y lo que rodó desde el último tick. */
     public Vehicle tow, towedBy;
     boolean towFlip;
@@ -134,6 +148,7 @@ public final class Vehicle {
         options = def.arm().in(0);
         refit();
         cargo = new DeviceInventory(room(), stacks);
+        gate();
     }
 
     public static Vehicle load(VehicleRow r, VehicleDef def, Catalog catalog, Stacks stacks) {
@@ -150,6 +165,7 @@ public final class Vehicle {
         // Si un módulo ya no existe o cambió de tamaño, lo guardado sigue cabiendo.
         v.cargo = new DeviceInventory(Math.max(v.room(), r.cargo().length), stacks);
         v.cargo.load(r.cargo());
+        v.gate();
         v.world = r.world();
         v.x = r.x();
         v.y = r.y();
@@ -160,6 +176,8 @@ public final class Vehicle {
         v.lastUsed = r.lastUsed();
         v.fluid = r.fluid();
         v.mB = r.mB();
+        v.made = r.made();
+        v.madeMb = r.madeMb();
         v.held = Boxes.held(v);
         return v;
     }
@@ -167,7 +185,27 @@ public final class Vehicle {
     public VehicleRow row() {
         StringJoiner m = new StringJoiner(";");
         modules.forEach((slot, id) -> m.add(slot.key() + "=" + id));
-        return new VehicleRow(id, def.id(), owner, world, x, y, z, yaw, energy, m.toString(), options, cargo.snapshot(), fluid, mB, lastUsed);
+        return new VehicleRow(id, def.id(), owner, world, x, y, z, yaw, energy, m.toString(), options, cargo.snapshot(), fluid, mB, made, madeMb, lastUsed);
+    }
+
+    /** Por fuera, en una planta solo se mete lo que sirve y en su mitad de entrada; lo hecho lo pone ella en la otra. */
+    private void gate() {
+        cargo.setFilter((i, s) -> !plant() || i < inputs() && feeds.test(s));
+    }
+
+    /** Si procesa: su bodega es media de entrada y media de salida. */
+    public boolean plant() {
+        ModuleDef m = module(SlotType.FRONT);
+        return m != null && m.work().type() == Work.Type.PROCESS;
+    }
+
+    /** Las ranuras de entrada: todas, salvo en una planta. */
+    public int inputs() { return plant() ? (cargo.size() + 1) / 2 : cargo.size(); }
+
+    /** Si lo que lleva delante sigue trabajando sin nadie dentro. */
+    public boolean alone() {
+        ModuleDef m = module(SlotType.FRONT);
+        return m != null && m.work().type().alone();
     }
 
     /** Rehace lo que se calcula de los módulos puestos. */
@@ -204,7 +242,7 @@ public final class Vehicle {
     private boolean hauls(SlotType at) {
         Work.Type t = at == null || module(at) == null ? null : module(at).work().type();
         return t == Work.Type.DUMP || t == Work.Type.PUMP || t == Work.Type.HITCH || t == Work.Type.WINCH
-                || t == Work.Type.PLACE || t == Work.Type.MIX;
+                || t == Work.Type.PLACE || t == Work.Type.MIX || t != null && t.alone();
     }
 
     private SlotType looked(float look) {
@@ -227,20 +265,24 @@ public final class Vehicle {
     /** Pone un módulo (null lo quita) si lo que hay en la bodega sigue cabiendo. */
     public boolean install(SlotType slot, String module) {
         String before = modules.get(slot);
+        int half = plant() ? inputs() : 0;
         put(slot, module);
-        if (mB > tank()) {
+        if (Math.max(mB, madeMb) > tank()) {
             put(slot, before);
             return false;
         }
         DeviceInventory next = new DeviceInventory(room(), stacks);
         for (int i = 0; i < cargo.size(); i++) {
             ItemStack s = cargo.get(i);
-            if (!stacks.empty(s) && next.insert(s, false) < s.getAmount()) {
+            boolean ready = half > 0 && i >= half && plant();
+            if (!stacks.empty(s) && next.insert(s, false, j -> half == 0 || !plant() || ready == j >= (next.size() + 1) / 2) < s.getAmount()) {
                 put(slot, before);
                 return false;
             }
         }
         cargo = next;
+        gate();
+        job = null;
         energy = Math.min(energy, battery());
         return true;
     }
@@ -249,6 +291,20 @@ public final class Vehicle {
         if (module == null) modules.remove(slot); else modules.put(slot, module);
         refit();
     }
+
+    /** Cambia el depósito de entrada por el de lo hecho, para que la bomba vacíe ese. */
+    void swapTanks() {
+        String f = fluid;
+        long n = mB;
+        fluid = made;
+        mB = madeMb;
+        made = f;
+        madeMb = n;
+    }
+
+    /** Lo que va hecho de lo que procesa, de 0 a 1, y qué es: el id de su receta, o null. */
+    public double progress() { return Processor.progress(this); }
+    public String making() { return job == null ? null : job.recipe().id(); }
 
     /** RE que caben con los módulos puestos. */
     public long battery() { return def.battery() + (long) stats.sum("battery"); }
@@ -326,6 +382,8 @@ public final class Vehicle {
                 case WINCH -> "winch";
                 case PLATFORM -> "platform";
                 case MIX -> "mix";
+                case PROCESS -> "process";
+                case SORT -> "sort";
                 case PLACE -> m.work().once() ? "pile" : "place";
                 case DIG -> m.work().level() ? "level" : "tool";
                 default -> "tool";

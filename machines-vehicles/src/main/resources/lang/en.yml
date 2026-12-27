@@ -558,6 +558,108 @@ device:
   trencher_boom:
     name: "Industrial digging boom"
     lore: "&7Three wide and five deep."
+  jaw_crusher:
+    name: "Jaw crusher"
+    lore: "&7Crushes ore and stone with the crusher's recipes."
+  impact_crusher:
+    name: "Impact crusher"
+    lore: "&7The same job, much faster and at a higher cost."
+  industrial_mill:
+    name: "Industrial mill"
+    lore: "&7Grinds to powder with the pulverizer's recipes."
+  vibrating_screen:
+    name: "Vibrating screen"
+    lore: "&7Sifts sand and gravel with the separator's recipes."
+  magnetic_separator:
+    name: "Magnetic separator"
+    lore: "&7Enriches raw ore. Uses distilled water."
+  mobile_washer:
+    name: "Mobile washer"
+    lore: "&7Washes ore to get more dust. Park it facing water."
+  centrifugal_separator:
+    name: "Centrifugal separator"
+    lore: "&7Gets graphite from coal and fuel from crude oil."
+  mobile_smelter:
+    name: "Mobile smelter"
+    lore: "&7Smelts ingots; with the crucible, alloys as well."
+  refining_plant:
+    name: "Refining plant"
+    lore: "&7Refines crude oil; with the still, distils water."
+  sorting_plant:
+    name: "Sorting plant"
+    lore: "&7Takes each item to the nearby chest that already has it."
+  jaw_plates:
+    name: "Jaw plates"
+    lore: "&7Four crusher recipes at once."
+  jaw_plates_heavy:
+    name: "Heavy jaw plates"
+    lore: "&7Twelve at once, for slightly less energy."
+  impact_rotor:
+    name: "Impact rotor"
+    lore: "&7Four at once and two and a half times as fast."
+  impact_rotor_heavy:
+    name: "Heavy impact rotor"
+    lore: "&7Ten at once and three times as fast."
+  mill_rollers:
+    name: "Mill rollers"
+    lore: "&7Four pulverizer recipes at once."
+  mill_rollers_fine:
+    name: "Fine mill rollers"
+    lore: "&7Twelve at once, and faster."
+  screen_deck:
+    name: "Screen deck"
+    lore: "&7Four separator recipes at once."
+  screen_deck_double:
+    name: "Double screen deck"
+    lore: "&7Twelve at once, and faster."
+  magnet_drum:
+    name: "Magnetic drum"
+    lore: "&7Four enricher recipes at once."
+  magnet_drum_double:
+    name: "Double magnetic drum"
+    lore: "&7Twelve at once, and holds more distilled water."
+  wash_drum:
+    name: "Washing drum"
+    lore: "&7Washes four at once and draws the water ahead of it."
+  wash_drum_pure:
+    name: "Purifying drum"
+    lore: "&7Purifier recipes: more dust, with distilled water."
+  centrifuge_rotor:
+    name: "Centrifuge rotor"
+    lore: "&7Four centrifuge recipes at once."
+  centrifuge_rotor_twin:
+    name: "Twin rotors"
+    lore: "&7Twelve at once, with bigger tanks."
+  smelter_furnace:
+    name: "Smelting furnace"
+    lore: "&7Eight furnace recipes at once."
+  smelter_alloy:
+    name: "Alloy crucible"
+    lore: "&7Steel, bronze and the other alloys, six at once."
+  refinery_column:
+    name: "Refining tower"
+    lore: "&7Crude oil into fuel, six at once."
+  distiller_column:
+    name: "Still"
+    lore: "&7Distils water, and draws it from ahead."
+  sorter_belt:
+    name: "Sorting belt"
+    lore: "&7Looks for chests seven blocks around."
+  sorter_belt_wide:
+    name: "Triple sorting belt"
+    lore: "&7Four times as fast, and up to fourteen blocks."
+  conveyor_out:
+    name: "Discharge belt"
+    lore: "&7Moves finished goods into the chest or machine behind."
+  conveyor_out_fast:
+    name: "Fast discharge belt"
+    lore: "&7Four times as fast."
+  conveyor_feed:
+    name: "Feed belt"
+    lore: "&7Takes what the machine uses from the chest ahead."
+  conveyor_feed_fast:
+    name: "Fast feed belt"
+    lore: "&7Four times as fast."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energy: &e{stored} / {capacity} RE"
@@ -613,6 +715,8 @@ drive:
   hint_level: "&7&fSpace &7sets the height here and levels to it; again, stops."
   hint_mix: "&7&fSpace &7mixes. Looking back, &fSpace &7unloads the concrete."
   hint_pour: "&7The hose fills the hole you look at, from the bottom up to that height."
+  hint_process: "&7&fSpace &7starts processing; again, stops. It carries on after you get off."
+  hint_sort: "&7&fSpace &7starts sorting; again, stops. It carries on after you get off."
   outside: "&cGet in to turn the tool on."
   busy: "&cSomeone is already inside."
   denied: "&cThat vehicle is not yours."
@@ -622,6 +726,13 @@ tank:
   empty: "empty"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  processing: "&aprocessing"
+  sorting: "&asorting"
+  sorted: "&7nothing to sort"
+  no_home: "&eno chest for what is left"
+  no_input: "&enothing to process"
+  no_fluid: "&eneeds liquid"
+  no_recipes: "&cthese recipes come with RPGRoll-Utilities-Machines, which is missing"
   laying: "&alaying"
   pouring: "&apouring"
   mixing: "&amixing"
@@ -679,6 +790,24 @@ module:
   moving: "&cStop the vehicle before changing modules."
   kind: "&cThis machine does not take that kind of tool."
 menu:
+  plant:
+    title: "&8Plant"
+    not_here: "&cThis machine does not use that, or has no room left."
+  plant_on:
+    name: "&eRunning: &f{percent} %"
+    lore: "{status}&7. Click to stop it."
+  plant_off:
+    name: "&eStopped"
+    lore: "&7Click to start it."
+  plant_tank:
+    name: "&eInput: &f{fluid} {stored}/{capacity} buckets"
+    lore: "&7What it uses."
+  plant_made:
+    name: "&eOutput: &f{fluid} {stored}/{capacity} buckets"
+    lore: "&7The pump takes it out when set to empty."
+  plant_help:
+    name: "&eIn on the left, out on the right"
+    lore: "&7Click: take · Right: half · Click an item of yours: put it in"
   lifted: "&cThat load is lifted: set it down with Space."
   pump_in:
     name: "&eTank: &f{fluid} {stored}/{capacity} buckets"
@@ -772,6 +901,9 @@ command:
   reloaded: "&aReloaded: {vehicles} machines and {modules} modules."
   problem: "&cSkipped {problem}"
 stat:
+  feed: "&8▸ &7Items in per second: &f{value}"
+  outlet: "&8▸ &7Items out per second: &f{value}"
+  suction: "&8▸ &7Buckets drawn per second: &f{value}"
   tank: "&8▸ &7Tank (mB): &f{value}"
   hardness: "&8▸ &7Max hardness: &f{value}"
   rate: "&8▸ &7Blocks per second: &f{value}"

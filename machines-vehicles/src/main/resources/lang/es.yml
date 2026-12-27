@@ -558,6 +558,108 @@ device:
   trencher_boom:
     name: "Espada industrial"
     lore: "&7Tres de ancho y cinco de hondo."
+  jaw_crusher:
+    name: "Trituradora de mandíbula"
+    lore: "&7Machaca menas y piedra con las recetas de la trituradora."
+  impact_crusher:
+    name: "Trituradora de impacto"
+    lore: "&7La misma tarea, mucho más rápido y con más gasto."
+  industrial_mill:
+    name: "Molino industrial"
+    lore: "&7Muele hasta polvo con las recetas de la pulverizadora."
+  vibrating_screen:
+    name: "Criba vibratoria"
+    lore: "&7Separa arena y grava con las recetas de la separadora."
+  magnetic_separator:
+    name: "Separadora magnética"
+    lore: "&7Enriquece el mineral en bruto. Gasta agua destilada."
+  mobile_washer:
+    name: "Lavadora móvil"
+    lore: "&7Lava menas para sacar más polvo. Apárcala con agua delante."
+  centrifugal_separator:
+    name: "Separadora centrífuga"
+    lore: "&7Saca grafito del carbón y combustible del petróleo."
+  mobile_smelter:
+    name: "Fundidora móvil"
+    lore: "&7Funde lingotes; con el crisol, también aleaciones."
+  refining_plant:
+    name: "Planta de refinación"
+    lore: "&7Refina petróleo; con el alambique, destila agua."
+  sorting_plant:
+    name: "Clasificadora automática"
+    lore: "&7Lleva cada cosa al cofre cercano que ya la tiene."
+  jaw_plates:
+    name: "Mandíbulas"
+    lore: "&7Cuatro recetas de trituradora a la vez."
+  jaw_plates_heavy:
+    name: "Mandíbulas pesadas"
+    lore: "&7Doce a la vez, con algo menos de gasto."
+  impact_rotor:
+    name: "Rotor de impacto"
+    lore: "&7Cuatro a la vez y dos veces y media más rápido."
+  impact_rotor_heavy:
+    name: "Rotor de impacto pesado"
+    lore: "&7Diez a la vez y tres veces más rápido."
+  mill_rollers:
+    name: "Rodillos de molienda"
+    lore: "&7Cuatro recetas de pulverizadora a la vez."
+  mill_rollers_fine:
+    name: "Rodillos finos"
+    lore: "&7Doce a la vez y más rápido."
+  screen_deck:
+    name: "Criba"
+    lore: "&7Cuatro recetas de separadora a la vez."
+  screen_deck_double:
+    name: "Criba doble"
+    lore: "&7Doce a la vez y más rápido."
+  magnet_drum:
+    name: "Tambor magnético"
+    lore: "&7Cuatro recetas de enriquecedora a la vez."
+  magnet_drum_double:
+    name: "Tambor magnético doble"
+    lore: "&7Doce a la vez, y carga más agua destilada."
+  wash_drum:
+    name: "Tambor de lavado"
+    lore: "&7Lava cuatro a la vez y coge sola el agua de delante."
+  wash_drum_pure:
+    name: "Tambor de purificar"
+    lore: "&7Recetas de purificadora: más polvo, con agua destilada."
+  centrifuge_rotor:
+    name: "Rotor de centrífuga"
+    lore: "&7Cuatro recetas de centrifugadora a la vez."
+  centrifuge_rotor_twin:
+    name: "Rotores gemelos"
+    lore: "&7Doce a la vez, con más depósito."
+  smelter_furnace:
+    name: "Horno de fundición"
+    lore: "&7Ocho recetas de horno a la vez."
+  smelter_alloy:
+    name: "Crisol de aleaciones"
+    lore: "&7Acero, bronce y las demás aleaciones, seis a la vez."
+  refinery_column:
+    name: "Torre de refinado"
+    lore: "&7Petróleo en combustible, seis a la vez."
+  distiller_column:
+    name: "Alambique"
+    lore: "&7Destila agua, y la coge sola de delante."
+  sorter_belt:
+    name: "Cinta clasificadora"
+    lore: "&7Busca cofres a siete bloques."
+  sorter_belt_wide:
+    name: "Cinta clasificadora triple"
+    lore: "&7Cuatro veces más rápida y hasta catorce bloques."
+  conveyor_out:
+    name: "Cinta de salida"
+    lore: "&7Saca lo hecho al cofre o la máquina de detrás."
+  conveyor_out_fast:
+    name: "Cinta de salida rápida"
+    lore: "&7Cuatro veces más rápida."
+  conveyor_feed:
+    name: "Cinta de entrada"
+    lore: "&7Coge del cofre de delante lo que la máquina usa."
+  conveyor_feed_fast:
+    name: "Cinta de entrada rápida"
+    lore: "&7Cuatro veces más rápida."
 item:
   name: "&f{name} &8· &7T{tier}"
   energy: "&7Energía: &e{stored} / {capacity} RE"
@@ -613,6 +715,8 @@ drive:
   hint_level: "&7&fEspacio &7fija la altura de aquí y nivela a ella; otra vez, para."
   hint_mix: "&7&fEspacio &7mezcla. Mirando atrás, &fEspacio &7vuelca el concreto."
   hint_pour: "&7La manguera llena el hueco al que miras, desde el fondo hasta esa altura."
+  hint_process: "&7&fEspacio &7empieza a procesar; otra vez, para. Sigue aunque te bajes."
+  hint_sort: "&7&fEspacio &7empieza a clasificar; otra vez, para. Sigue aunque te bajes."
   outside: "&cSube al vehículo para encender la herramienta."
   busy: "&cYa hay alguien dentro."
   denied: "&cEse vehículo no es tuyo."
@@ -622,6 +726,13 @@ tank:
   empty: "vacío"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  processing: "&aprocesando"
+  sorting: "&aclasificando"
+  sorted: "&7nada que clasificar"
+  no_home: "&eno hay cofre para lo que queda"
+  no_input: "&enada que procesar"
+  no_fluid: "&efalta líquido"
+  no_recipes: "&cestas recetas las trae RPGRoll-Utilities-Machines, y no está"
   laying: "&acolocando"
   pouring: "&avertiendo"
   mixing: "&amezclando"
@@ -679,6 +790,24 @@ module:
   moving: "&cPara el vehículo antes de cambiar módulos."
   kind: "&cEsta máquina no admite ese tipo de herramienta."
 menu:
+  plant:
+    title: "&8Planta"
+    not_here: "&cEsta máquina no usa eso, o ya no le cabe."
+  plant_on:
+    name: "&eEn marcha: &f{percent} %"
+    lore: "{status}&7. Clic para pararla."
+  plant_off:
+    name: "&eParada"
+    lore: "&7Clic para ponerla en marcha."
+  plant_tank:
+    name: "&eEntrada: &f{fluid} {stored}/{capacity} cubos"
+    lore: "&7Lo que gasta."
+  plant_made:
+    name: "&eHecho: &f{fluid} {stored}/{capacity} cubos"
+    lore: "&7La bomba lo saca en modo vaciar."
+  plant_help:
+    name: "&eEntra por la izquierda, sale por la derecha"
+    lore: "&7Clic: sacar · Derecho: la mitad · Clic en algo tuyo: meterlo"
   lifted: "&cEsa carga está levantada: pósala con Espacio."
   pump_in:
     name: "&eDepósito: &f{fluid} {stored}/{capacity} cubos"
@@ -772,6 +901,9 @@ command:
   reloaded: "&aRecargado: {vehicles} máquinas y {modules} módulos."
   problem: "&cSe omite {problem}"
 stat:
+  feed: "&8▸ &7Piezas por segundo que mete: &f{value}"
+  outlet: "&8▸ &7Piezas por segundo que saca: &f{value}"
+  suction: "&8▸ &7Cubos por segundo que coge: &f{value}"
   tank: "&8▸ &7Depósito (mB): &f{value}"
   hardness: "&8▸ &7Dureza máxima: &f{value}"
   rate: "&8▸ &7Bloques por segundo: &f{value}"

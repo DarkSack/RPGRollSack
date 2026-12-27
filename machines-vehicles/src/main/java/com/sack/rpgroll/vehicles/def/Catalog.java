@@ -151,11 +151,14 @@ public final class Catalog {
         boolean place = type == Work.Type.PLACE;
         int width = or(y, "width", type == Work.Type.HEAD || place ? 1 : 0, 0, 15);
         boolean arm = type == Work.Type.ARM;
+        List<String> recipes = List.copyOf(y.getStringList("recipes"));
+        if (type == Work.Type.PROCESS && recipes.isEmpty()) throw new IllegalArgumentException("work: process necesita recipes, los ids de las máquinas de Utilities");
         return new Work(type, width, or(y, "height", type == Work.Type.HEAD || place ? 1 : 0, 0, place ? 32 : 9), or(y, "from", 0, place ? -32 : -9, 9), new Materials(y.getStringList("only")),
-                y.getBoolean("fill"), Map.copyOf(convert), arm || type == Work.Type.WINCH || type == Work.Type.PLATFORM ? number(y, "boom", .2, 40) : 0, arm ? number(y, "stick", .2, 40) : 0, constant(Work.Shape.class, y.getString("shape", y.getBoolean("cable") ? "cable" : "jointed")),
+                y.getBoolean("fill"), Map.copyOf(convert), arm || type == Work.Type.WINCH || type == Work.Type.PLATFORM ? number(y, "boom", .2, 40) : type == Work.Type.SORT ? number(y, "reach", 1, 16) : 0, arm ? number(y, "stick", .2, 40) : 0, constant(Work.Shape.class, y.getString("shape", y.getBoolean("cable") ? "cable" : "jointed")),
                 y.getBoolean("fell"), y.getBoolean("replant"), y.getBoolean("lift"), or(y, "load", 0, 0, 3), y.getBoolean("hoist"),
                 y.getBoolean("level"), y.getBoolean("pour"), y.getBoolean("swap"), y.getBoolean("once"), List.copyOf(y.getStringList("devices")),
-                type == Work.Type.MIX ? new Work.Mix(Map.copyOf(with), whole(y, "water", 0, 100_000), whole(y, "amount", 1, 64)) : null);
+                type == Work.Type.MIX ? new Work.Mix(Map.copyOf(with), whole(y, "water", 0, 100_000), whole(y, "amount", 1, 64)) : null,
+                recipes, or(y, "batch", 1, 1, 64));
     }
 
     /** {@code OAK_LOG: OAK_PLANKS 4} */

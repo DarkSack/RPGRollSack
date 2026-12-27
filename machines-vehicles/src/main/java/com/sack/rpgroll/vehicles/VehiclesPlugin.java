@@ -172,7 +172,7 @@ public final class VehiclesPlugin extends JavaPlugin {
     private static void hud(UtilitiesApi api, Texts lang, Player p, Vehicle v) {
         p.sendActionBar(lang.component("drive.hud", "energy", v.energy * 100 / v.battery(), "used", v.cargoUsed(), "size", v.cargo().size(),
                 "speed", String.format(java.util.Locale.ROOT, "%.1f", Math.abs(v.speed)), "y", (int) Math.floor(v.y), "status", (v.tank() == 0 ? "" : lang.raw("tank.hud", "fluid", v.fluid == null ? lang.raw("tank.empty") : api.fluidName(v.fluid, lang.locale), "stored", PanelMenu.buckets(v.mB),
-                        "capacity", PanelMenu.buckets(v.tank())) + " ") + lang.raw("status." + v.status) + (v.heat < 50 ? "" : lang.raw("drive.heat", "heat", Math.round(v.heat)))));
+                        "capacity", PanelMenu.buckets(v.tank())) + " " + (v.made == null ? "" : lang.raw("tank.hud", "fluid", api.fluidName(v.made, lang.locale), "stored", PanelMenu.buckets(v.madeMb), "capacity", PanelMenu.buckets(v.tank())) + " ")) + lang.raw("status." + v.status) + (v.heat < 50 ? "" : lang.raw("drive.heat", "heat", Math.round(v.heat)))));
     }
 
     /** 1.1 o más: la que deja guardar a las expansiones junto con los dispositivos. */

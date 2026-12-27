@@ -1,0 +1,9 @@
+# type: process = hace las recetas de esas máquinas de Utilities (por id), batch a la vez; dig-rate acorta lo que tardan y dig-energy cambia lo que gastan; tank = mB de cada depósito
+slot: front
+size: large
+tier: 3
+kind: column
+work: {type: process, recipes: [refinery], batch: 6}
+stats: {dig-rate: 1, tank: 64000}
+parts:
+  - {model: "rpgroll_vehicles:refinery_column", at: [0, 0, 0], spin: chain, scale: 2}

@@ -1,0 +1,8 @@
+# feed = piezas por segundo que coge sola del cofre de delante, solo de lo que la máquina usa
+slot: accessory
+size: small
+tier: 3
+kind: feeder
+stats: {feed: 32}
+parts:
+  - {model: "rpgroll_vehicles:conveyor_feed_fast", at: [0, 0, 0], spin: chain}

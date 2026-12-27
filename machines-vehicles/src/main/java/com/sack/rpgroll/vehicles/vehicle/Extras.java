@@ -39,12 +39,15 @@ final class Extras {
         service.changed(v);
     }
 
+    /** Cada segundo mientras está en marcha: el sol y el motor. */
+    void power(World w, Vehicle v) {
+        sun(w, v, 20);
+        burn(w, v);
+    }
+
     /** Con piloto, cada tick. */
     void tick(World w, Vehicle v, Player pilot, int phase, double moved) {
-        if (phase % 20 == 0) {
-            sun(w, v, 20);
-            burn(w, v);
-        }
+        if (phase % 20 == 0) power(w, v);
         if (phase % 40 == 0) for (ModuleDef m : v.fitted()) m.effects().forEach((k, level) -> {
             PotionEffectType type = Registry.MOB_EFFECT.get(NamespacedKey.minecraft(k));
             if (type != null) pilot.addPotionEffect(new PotionEffect(type, 260, level - 1, true, false, true)); // con menos de 10 s la visión nocturna parpadea
@@ -67,7 +70,7 @@ final class Extras {
             }
             long gain = (long) m.stat("burn", 0);
             if (gain <= 0 || v.battery() - v.energy < gain) continue;
-            for (int i = 0; i < v.cargo().size(); i++) {
+            for (int i = 0; i < v.inputs(); i++) {
                 ItemStack s = v.cargo().get(i);
                 if (s.isEmpty() || s.hasItemMeta() || !m.items().has(s.getType())) continue;
                 v.cargo().extract(i, 1, false); // la energía y el combustible van en la misma fila: se guardan juntos

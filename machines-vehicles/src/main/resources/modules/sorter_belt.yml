@@ -1,0 +1,9 @@
+# type: sort = lleva cada cosa de la bodega al cofre que ya tenga de lo mismo, a reach bloques; rate = piezas por segundo; drain = RE por tick mientras reparte
+slot: front
+size: medium
+tier: 2
+kind: sorter
+work: {type: sort, reach: 7}
+stats: {rate: 16, drain: 20}
+parts:
+  - {model: "rpgroll_vehicles:sorter_belt", at: [0, 0, 0], spin: chain, scale: 2}

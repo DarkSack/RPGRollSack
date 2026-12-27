@@ -35,7 +35,13 @@ Necesita RPGRoll-Utilities 1.1.0. RPGRoll-Machines no cambia.
 - Concreto: la mezcladora lo hace con arena, grava, tinte y agua y lo vuelca por la canaleta; la bomba lo vierte con su brazo y llena un hueco desde el
   fondo hasta donde se apunta.
 - Nivelar a láser: la altura es la de donde se enciende, y corta y rellena a ella.
-- 136 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
+- Diez plantas de procesamiento: trituradora de mandíbula, trituradora de impacto, molino industrial, criba vibratoria, lavadora móvil, separadora
+  magnética, separadora centrífuga, fundidora móvil, planta de refinación y clasificadora automática.
+- Procesar: hacen las mismas recetas que las máquinas fijas de Utilities, con su mismo gasto, varias a la vez. Necesitan RPGRoll-Utilities-Machines.
+  Apárcala con un cofre delante y otro detrás, enciéndela con Espacio o desde su panel y sigue sola aunque te bajes.
+- La bodega de una planta tiene dos mitades, la de lo que entra y la de lo hecho, y dos depósitos. Una planta puede entregar a otra que tenga detrás.
+- Clasificar: lleva cada cosa al cofre cercano que ya tenga de lo mismo; lo demás sale por la cinta de detrás.
+- 160 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la
   siguiente; clic derecho, la anterior) y se guardan con cada máquina:

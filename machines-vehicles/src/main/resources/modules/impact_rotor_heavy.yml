@@ -1,0 +1,9 @@
+# type: process = hace las recetas de esas máquinas de Utilities (por id), batch a la vez; dig-rate acorta lo que tardan y dig-energy cambia lo que gastan
+slot: front
+size: large
+tier: 4
+kind: crusher
+work: {type: process, recipes: [crusher], batch: 10}
+stats: {dig-rate: 3, dig-energy: 1.2}
+parts:
+  - {model: "rpgroll_vehicles:impact_rotor_heavy", at: [0, 0, 0], spin: chain, scale: 2}

@@ -1,0 +1,9 @@
+# type: process = hace las recetas de esas máquinas de Utilities (por id), batch a la vez; dig-rate acorta lo que tardan y dig-energy cambia lo que gastan
+slot: front
+size: large
+tier: 4
+kind: screen
+work: {type: process, recipes: [separator], batch: 12}
+stats: {dig-rate: 1.5}
+parts:
+  - {model: "rpgroll_vehicles:screen_deck_double", at: [0, 0, 0], spin: chain, scale: 2}

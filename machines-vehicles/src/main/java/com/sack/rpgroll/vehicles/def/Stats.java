@@ -16,7 +16,7 @@ public record Stats(Map<String, Double> sums, Map<String, Double> products) {
     public static final Map<String, Kind> KEYS = new LinkedHashMap<>();
     static {
         for (String k : new String[] {"hardness", "rate", "reach", "slots", "battery", "solar", "burn", "cooling", "light", "beam", "drain", "scan",
-                "scan-energy", "scan-detail", "torches", "smelt", "ram", "step", "fortune", "tank"}) KEYS.put(k, Kind.SUM);
+                "scan-energy", "scan-detail", "torches", "smelt", "ram", "step", "fortune", "tank", "feed", "outlet", "suction"}) KEYS.put(k, Kind.SUM);
         for (String k : new String[] {"speed", "acceleration", "turn", "work-speed", "drive-energy", "dig-rate", "dig-energy", "heat"}) KEYS.put(k, Kind.MUL);
         KEYS.put("armor", Kind.PART);
         for (String k : new String[] {"in-place", "silk", "trash", "beep"}) KEYS.put(k, Kind.FLAG);

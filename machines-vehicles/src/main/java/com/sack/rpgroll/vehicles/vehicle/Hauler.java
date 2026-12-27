@@ -44,7 +44,7 @@ final class Hauler {
     }
 
     /** Un punto detrás (o delante, según la ranura), a {@code extra} bloques de la máquina. */
-    private static Location tail(World w, Vehicle v, SlotType at, double extra) {
+    static Location tail(World w, Vehicle v, SlotType at, double extra) {
         double rad = Math.toRadians(v.yaw + v.def.slots().get(at).yaw()), far = v.def.length() / 2 + extra;
         return new Location(w, v.x - Math.sin(rad) * far, v.y + .3, v.z + Math.cos(rad) * far);
     }
@@ -58,7 +58,7 @@ final class Hauler {
         Work work = v.module(at).work();
         if (now % Math.max(1, (int) Math.round(20 / Math.max(.1, v.module(at).stat("rate", 1)))) != 0) return;
         int from = -1;
-        for (int i = 0; i < v.cargo().size() && from < 0; i++) {
+        for (int i = v.plant() ? v.inputs() : 0; i < v.cargo().size() && from < 0; i++) { // de una planta, solo lo hecho
             ItemStack s = v.cargo().get(i);
             if (!s.isEmpty() && !Boxes.lifted(s) && (work.only().empty() || work.only().has(s.getType()))) from = i;
         }
@@ -82,6 +82,14 @@ final class Hauler {
             return;
         }
         v.opened = box == null ? null : box.getBlock();
+        if (other != null && other.plant()) { // a una planta, lo primero que le sirva
+            for (int i = from; i < v.cargo().size(); i++) {
+                ItemStack s = v.cargo().get(i);
+                if (s.isEmpty() || Boxes.lifted(s) || !work.only().empty() && !work.only().has(s.getType()) || other.cargo().insert(s, true) == 0) continue;
+                from = i;
+                break;
+            }
+        }
         ItemStack s = v.cargo().get(from).clone();
         int in = s.getAmount();
         if (other != null) in = other.cargo().insert(s, false);
@@ -113,6 +121,16 @@ final class Hauler {
 
     /** Llena el depósito con el de una máquina o el líquido que tenga detrás, o lo vacía en una máquina. */
     void pump(World w, Vehicle v, Player p, SlotType at, int now) {
+        boolean product = v.option(Vehicle.PUMP_OUT) && v.plant() && v.madeMb > 0; // de una planta sale antes lo hecho
+        if (product) v.swapTanks();
+        try {
+            move(w, v, p, at, now);
+        } finally {
+            if (product) v.swapTanks();
+        }
+    }
+
+    private void move(World w, Vehicle v, Player p, SlotType at, int now) {
         boolean out = v.option(Vehicle.PUMP_OUT);
         if (now % PUMP_EVERY != 0) return;
         ModuleDef tool = v.module(at);
@@ -142,7 +160,7 @@ final class Hauler {
             if (!d.owner().equals(p.getUniqueId()) && !api.trusts(d.owner(), p.getUniqueId()) && !p.hasPermission("rpgvehicles.admin")) denied = true;
             else moved = out ? pour(v, d, most) : draw(v, d, most);
         }
-        if (moved == 0 && !out) moved = suck(w, v, p, at);
+        if (moved == 0 && !out) moved = suck(w, v, p, at, false);
         if (moved == 0) {
             v.status = denied ? "locked" : out ? "no_device" : "no_source";
             return;
@@ -193,8 +211,8 @@ final class Hauler {
         api.storage().moved(d);
     }
 
-    /** Un cubo de una fuente del mundo, de hasta cuatro bloques por debajo. */
-    private long suck(World w, Vehicle v, Player p, SlotType at) {
+    /** Un cubo de una fuente del mundo, de hasta cuatro bloques por debajo. {@code auto}: la toma de una planta, que solo coge lo que gasta. */
+    long suck(World w, Vehicle v, Player p, SlotType at, boolean auto) {
         if (v.tank() - v.mB < BUCKET) return 0;
         Block c = tail(w, v, at, 1.2).getBlock();
         for (int y = 0; y >= -4; y--) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
@@ -203,9 +221,15 @@ final class Hauler {
             if (!b.isLiquid() || !(b.getBlockData() instanceof Levelled l) || l.getLevel() != 0) continue;
             Material type = b.getType();
             String fluid = api.fluidOf(type).orElse(null);
-            if (fluid == null || v.fluid != null && !v.fluid.equals(fluid)) continue;
+            if (fluid == null || v.fluid != null && !v.fluid.equals(fluid) || auto && (v.refused.contains(b) || !service.processor().drinks(v, fluid))) continue;
             service.settle(b.getChunk());
-            if (b.getType() != type || !Protection.canBreak(p, b)) continue;
+            if (b.getType() != type) continue;
+            if (!v.granted.contains(b)) {
+                if (p == null) continue;
+                boolean ok = Protection.canBreak(p, b);
+                if (auto) (ok ? v.granted : v.refused).add(b);
+                if (!ok) continue;
+            }
             b.setType(Material.AIR); // con física: el agua infinita se rellena sola
             v.fluid = fluid;
             v.mB += BUCKET;

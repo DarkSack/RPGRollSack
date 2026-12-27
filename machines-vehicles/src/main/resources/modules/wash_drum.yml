@@ -1,0 +1,10 @@
+# type: process = hace las recetas de esas máquinas de Utilities (por id), batch a la vez; dig-rate acorta lo que tardan y dig-energy cambia lo que gastan; tank = mB de cada depósito; suction = cubos por segundo que coge del agua o la lava que tenga delante
+slot: front
+size: medium
+tier: 3
+kind: washer
+work: {type: process, recipes: [ore_washer], batch: 4}
+stats: {dig-rate: 1, tank: 32000, suction: 4}
+parts:
+  - {model: "rpgroll_vehicles:wash_stand", at: [0, 0, 0], scale: 2}
+  - {model: "rpgroll_vehicles:wash_drum", at: [0, 1.15, 0], spin: drill, scale: 2}
