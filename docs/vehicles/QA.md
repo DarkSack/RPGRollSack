@@ -14,8 +14,16 @@ Con RPGRoll-Workers 1.1.15 sin cambios. Pruebas nuevas en `perforista.js` (las c
 | `perforista_ajeno`, con `zona.jar` | PASS: de los 1200 bloques protegidos no toca ninguno, avisa y sigue con lo libre |
 | `cortes-perforista.js`: apagar de golpe mientras cava | 4 cortes: 1887 de 1887 bloques en los cuatro (roca, bodega y cofre), y sigue solo tras cada arranque. Al irse el jefe vuelve a casa y espera |
 | `carga-perforista.js` | 10 perforistas trabajando a la vez: 1,14 ms por tick de este plugin (parados, 0,16) |
+| `perforista_dentro` | PASS: empezar desde el asiento te baja y arranca |
+| Cliente 26.3 | PASS: el botón y el menú dibujados, la zona marcada en el mundo, elegir el barril, contratarlo, verlo subir, cavar, volver, descargar y bajarse al acabar. Capturas `perforista-*.jpg` |
 
-Sin probar: más de 10 a la vez, WorldGuard de verdad y MySQL.
+Fallos que salieron en el cliente y se arreglaron: empezar desde el asiento pedía bajarse y repetir, y al trabajador le asomaban el sombrero y los pies de
+la cabina (ahora encoge mientras conduce).
+
+Mientras conduce no se le puede apuntar para despedirlo: se para antes en el panel. Un trabajador con skin no encoge, y asoma un poco. Un aldeano libre
+puede tomar por su cuenta un oficio del juego si tiene al lado un barril u otro puesto; solo le cambia la ropa.
+
+Sin probar: más de 10 a la vez, una skin puesta, WorldGuard de verdad y MySQL.
 
 ## 0.1.0, los maquinistas de RPGRoll-Workers (2026-12-27)
 

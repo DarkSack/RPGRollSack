@@ -11,8 +11,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.LivingEntity;
@@ -36,7 +40,9 @@ public final class Autopilot {
     private static final double DROP = 3;
     /** Con menos vuelve; y en casa espera hasta tener esto. */
     private static final double RETURN = .1, LEAVE = .3;
-    /** Lo que baja del asiento quien va sentado, para que un cuerpo de pie quepa en la cabina. */
+    /** De pie no cabe en la cabina: mientras conduce es más pequeño. No se guarda con él. */
+    private static final AttributeModifier SMALL = new AttributeModifier(new NamespacedKey("rpgroll_vehicles", "driver"), -.35, AttributeModifier.Operation.ADD_SCALAR);
+    /** Con skin lo que se ve es un maniquí de Workers, que no encoge: baja del asiento. */
     private static final double SUNK = .6;
 
     enum Leg { OUT, BACK, HOME }
@@ -172,6 +178,7 @@ public final class Autopilot {
         v.shift = t;
         v.awake = true;
         aboard.put(t.worker, v);
+        resize(worker, true);
         return true;
     }
 
@@ -191,6 +198,7 @@ public final class Autopilot {
         digger.stop(v);
         aboard.remove(t.worker);
         if (!(Bukkit.getEntity(t.worker) instanceof LivingEntity e) || !e.isValid()) return;
+        resize(e, false);
         e.setFallDistance(0);
         World w = e.getWorld();
         if (t.rest != null && w.equals(t.rest.getWorld()) && t.rest.isChunkLoaded() && e.getLocation().getNearbyPlayers(32).isEmpty()) {
@@ -253,9 +261,16 @@ public final class Autopilot {
         return broken;
     }
 
+    private static void resize(LivingEntity e, boolean small) {
+        AttributeInstance scale = e.getAttribute(Attribute.SCALE);
+        if (scale == null) return;
+        scale.removeModifier(SMALL.getKey());
+        if (small && !e.isInvisible()) scale.addTransientModifier(SMALL);
+    }
+
     private void sit(World w, Vehicle v, LivingEntity body) {
         double rad = Math.toRadians(v.yaw);
-        Location at = new Location(w, v.x - Math.sin(rad) * v.def.seatZ(), v.y + v.def.seat() - SUNK, v.z + Math.cos(rad) * v.def.seatZ(), v.yaw, 0);
+        Location at = new Location(w, v.x - Math.sin(rad) * v.def.seatZ(), v.y + v.def.seat() - (body.isInvisible() ? SUNK : 0), v.z + Math.cos(rad) * v.def.seatZ(), v.yaw, 0);
         body.setFallDistance(0);
         body.setVelocity(new org.bukkit.util.Vector());
         if (body.getLocation().distanceSquared(at) > 1e-4 || Math.abs(body.getYaw() - v.yaw) > .5) body.teleport(at);

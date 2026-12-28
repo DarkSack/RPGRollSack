@@ -806,7 +806,6 @@ mine:
   working: "&eHá uma área em andamento. Pare antes de mudar."
   parked: "&cPrecisa estar parada e sem nada engatado."
   room: "&cAqui ela não cabe reta entre os blocos. Mova um pouco."
-  get_out: "&eDesça primeiro: seu perfurador vai conduzir."
   started: "&aÁrea encomendada. Um perfurador seu vai trabalhar enquanto você estiver conectado."
   started_no_chest: "&aÁrea encomendada. &eSem baú de descarga, ele para quando a carga encher."
   waiting: "&7esperando um perfurador"

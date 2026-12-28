@@ -66,8 +66,11 @@ public final class MineMenu extends VehicleMenu {
             }
             case GO -> {
                 if (on()) menus.service().autopilot().stop(v);
-                else if (v.body != null && v.body.pilot() != null) lang.send(player, "mine.get_out");
-                else if (!say(menus.service().autopilot().assign(v, length(), lanes(), true))) lang.send(player, v.leaveIn == null ? "mine.started_no_chest" : "mine.started");
+                else if (v.body != null && v.body.pilot() != null && v.body.pilot() != player) lang.send(player, "drive.busy");
+                else if (!say(menus.service().autopilot().assign(v, length(), lanes(), true))) {
+                    if (menus.service().ridden(player) == v) player.leaveVehicle(); // el sitio es del perforista
+                    lang.send(player, v.leaveIn == null ? "mine.started_no_chest" : "mine.started");
+                }
                 sound();
             }
             default -> { }

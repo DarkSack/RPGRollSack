@@ -806,7 +806,6 @@ mine:
   working: "&eIt has an area in progress. Stop it before changing it."
   parked: "&cIt must be stopped with nothing attached."
   room: "&cIt does not fit straight between the blocks here. Move it a little."
-  get_out: "&eGet off first: your driller will drive it."
   started: "&aArea assigned. One of your drillers will work it while you are online."
   started_no_chest: "&aArea assigned. &eWithout an unloading chest it will stop when the cargo is full."
   waiting: "&7waiting for a driller"

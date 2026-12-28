@@ -806,7 +806,6 @@ mine:
   working: "&eTiene una zona en marcha. Párala antes de cambiarla."
   parked: "&cTiene que estar parada y sin nada enganchado."
   room: "&cAquí no cabe recta entre los bloques. Muévela un poco."
-  get_out: "&eBájate primero: la llevará tu perforista."
   started: "&aZona encargada. Un perforista tuyo la llevará mientras estés conectado."
   started_no_chest: "&aZona encargada. &eSin cofre de descarga parará cuando se llene la bodega."
   waiting: "&7esperando a un perforista"
