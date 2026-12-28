@@ -1,6 +1,6 @@
 # RPGRoll Utilities, fase 6: almacenamiento — diseño (2026-12-28)
 
-Pendiente de la aprobación de Sack. Parte del diseño general `2026-11-25-rpgroll-utilities-design.md` y de los de la fase 5. Lo que aquí no se dice
+Aprobado por Sack el 2026-12-28. Parte del diseño general `2026-11-25-rpgroll-utilities-design.md` y de los de la fase 5. Lo que aquí no se dice
 sigue como en ellos.
 
 La fase va en tres partes. Este documento decide cómo funciona la fase entera y diseña la **6A** al detalle. La 6B y la 6C tendrán el suyo, que
