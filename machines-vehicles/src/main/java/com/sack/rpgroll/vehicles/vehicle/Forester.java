@@ -23,6 +23,8 @@ final class Forester {
     private static final int LOGS = 256, ALL = 900, FAR = 12;
     /** Con menos hojas de las que crecen solas no es un árbol: es una casa, una cerca o un tronco suelto. */
     private static final int LEAFY = 4;
+    /** Lo que puede haber de aire entre la punta del tronco y su copa. */
+    private static final int CROWN = 6;
     private static final BlockFace[] SIDES = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
 
     private Forester() {}
@@ -56,6 +58,7 @@ final class Forester {
                 }
             }
         }
+        if (!crowned(logs, start)) return new ArrayDeque<>();
         List<Block> edge = logs;
         for (int far = 1; far < 7 && !edge.isEmpty(); far++) {
             List<Block> next = new ArrayList<>();
@@ -75,6 +78,39 @@ final class Forester {
         logs.sort(down);
         leaves.addAll(logs);
         return new ArrayDeque<>(leaves);
+    }
+
+    /**
+     * Si todo lo que llega al suelo acaba en una copa: sigue en otro tronco o tiene encima hojas que crecieron solas. La pared de una casa acaba en su
+     * techo, y un montón de troncos, al aire, aunque las hojas de un árbol vecino los toquen.
+     */
+    private static boolean crowned(List<Block> logs, Block start) {
+        for (Block b : logs) {
+            Block below = near(b, 0, -1, 0, start);
+            if (below == null || !below.isSolid() || Tag.LOGS.isTagged(below.getType()) || Tag.LEAVES.isTagged(below.getType())) continue;
+            Block top = b;
+            for (Block up; (up = near(top, 0, 1, 0, start)) != null && Tag.LOGS.isTagged(up.getType()); ) top = up;
+            if (!bends(top, start) && !leafy(top, start)) return false;
+        }
+        return true;
+    }
+
+    private static boolean bends(Block top, Block start) {
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            Block n = near(top, x, 1, z, start);
+            if (n != null && Tag.LOGS.isTagged(n.getType())) return true;
+        }
+        return false;
+    }
+
+    private static boolean leafy(Block top, Block start) {
+        for (int y = 1; y <= CROWN; y++) {
+            Block n = near(top, 0, y, 0, start);
+            if (n == null) return false;
+            if (n.getBlockData() instanceof Leaves l) return !l.isPersistent();
+            if (!n.isPassable()) return false;
+        }
+        return false;
     }
 
     private static Block near(Block b, int x, int y, int z, Block start) {

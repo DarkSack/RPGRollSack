@@ -1,5 +1,34 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, los taladores (2026-12-28)
+
+Pruebas nuevas en `talador.js` (las carga `tierras.js`), `cortes-talador.js` y `carga-talador.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Java, `FloodTest` | Rodea sin comerse esquinas, sube uno y no dos, elige el camino corto y acaba aunque no lo haya |
+| `talador` | PASS: cinco árboles con un muro y una casa de troncos en medio en 45 s; 27 troncos son 27 en el cofre; cinco brotes; casa y muro enteros; vuelve a su sitio mirando igual; después tala el que crece |
+| `talador_para` | PASS: al pararlo acaba el árbol y vuelve; con poca energía vuelve y avisa; con energía acaba lo que dejó a medias |
+| `talador_rodeos` | PASS: rodea agua, un pozo y un árbol tapiado, que deja; no toca el que está fuera de la zona |
+| `talador_monte` | PASS: sube y baja escalones; si el trabajador muere la máquina se queda quieta y otro la recoge |
+| `talador_grandes` | PASS: roble oscuro, roble grande, abeto gigante y acacia; 163 troncos de 163 en el cofre |
+| `talador_especies` | PASS: cerezo, jungla, jungla gigante, pino, azalea y roble pálido; 183 troncos, ninguno en pie |
+| `talador_casa` | PASS: un árbol cuyas hojas tocan una casa de troncos y un poste: se lleva el árbol; la casa, 96 de 96, y el poste, 6 de 6 |
+| `talador_ajeno`, con `zona.jar` | PASS: ni un tronco ni una hoja de los protegidos, avisa y sigue con lo libre |
+| `cortes-talador.js`: apagar de golpe mientras trabaja | 4 cortes: sigue solo tras cada arranque, y al final 50 troncos de 50 en el cofre |
+| `carga-talador.js` | 10 taladores a la vez: 1,61 ms por tick de este plugin de media, 5 en el peor 1 % (parados, 0,10) |
+| Cliente 26.3 | PASS: botón y menú dibujados, elegir el barril, empezar desde el asiento, contratarlo, verlo talar, replantar, descargar y volver. Capturas `talador-*.jpg` |
+
+Fallos que salieron en el cliente y se arreglaron: el menú enseñaba la perforadora y sus túneles (ahora tiene su propio fondo), y al trabajador le asomaba el
+sombrero por detrás: el asiento de la taladora quedaba 0,4 bloques por detrás de su cabina, también para un jugador.
+
+Y uno que cazaron los bots, que también afectaba a un jugador: si las hojas de un árbol tocaban una casa de troncos, la casa contaba como árbol y la
+taladora se llevó 6 troncos. Ahora cada pie tiene que acabar en su propia copa (`Forester.crowned`).
+
+Un corte a medio árbol puede dejar un tronco pelado, que ya no se reconoce como árbol.
+
+Sin probar: más de 10 a la vez, una skin puesta, WorldGuard de verdad, MySQL, los manglares y los hongos del Nether (que no cuentan como árboles).
+
 ## 0.1.0, los perforistas (2026-12-28)
 
 Con RPGRoll-Workers 1.1.15 sin cambios. Pruebas nuevas en `perforista.js` (las carga `tierras.js`), `cortes-perforista.js` y `carga-perforista.js`.

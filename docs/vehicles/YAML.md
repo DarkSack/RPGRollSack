@@ -169,6 +169,8 @@ sobre contratarlo, pararlo, despedirlo, el cofre, la energía, los cortes y esta
 - **Qué no toca:** los troncos sin hojas propias (casas, cercas, pilas), las hojas puestas a mano y los árboles de fuera de la zona. Un árbol con el que no
   pudo, por protegido o porque no llega, lo deja 10 minutos.
 - **Bajo techo no los ve:** un árbol dentro de una cueva o de una nave no cuenta.
+- **Junto a una casa:** cuenta como árbol lo que llega al suelo y acaba en su propia copa; una pared o un poste, aunque los toquen las hojas, no. Si un árbol
+  tiene sus troncos pegados a los de una casa, lo deja en pie. Si el servidor se apaga a medio árbol, puede quedar el tronco pelado.
 - **config.yml:** la misma `workers.mine`; de ancho, 8 bloques por cada `lanes`.
 
 ## Una máquina nueva

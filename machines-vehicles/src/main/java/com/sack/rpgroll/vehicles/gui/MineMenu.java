@@ -20,7 +20,7 @@ public final class MineMenu extends VehicleMenu {
     private final boolean fells;
 
     public MineMenu(Player player, Vehicle v, Menus menus) {
-        super(player, v, menus, "mine", Autopilot.fells(v) ? "fell" : "mine", 27);
+        super(player, v, menus, Autopilot.fells(v) ? "fell" : "mine", 27);
         fells = Autopilot.fells(v);
     }
 

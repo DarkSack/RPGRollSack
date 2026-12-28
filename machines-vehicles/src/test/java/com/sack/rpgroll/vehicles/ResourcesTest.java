@@ -62,7 +62,7 @@ class ResourcesTest {
             JsonObject textures = JsonParser.parseString(Files.readString(PACK.resolve("models/" + model + ".json"))).getAsJsonObject().getAsJsonObject("textures");
             textures.asMap().values().forEach(t -> assertTrue(Files.exists(PACK.resolve("textures/" + t.getAsString().split(":")[1] + ".png")), id + ": " + t));
         }
-        for (String menu : List.of("panel", "cargo", "modules", "plant", "mine")) {
+        for (String menu : List.of("panel", "cargo", "modules", "plant", "mine", "fell")) {
             assertTrue(Files.exists(PACK.resolve("font/menus/" + menu + ".json")) && Files.exists(PACK.resolve("textures/menus/" + menu + ".png")), menu);
         }
     }

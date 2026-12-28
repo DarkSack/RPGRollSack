@@ -1,6 +1,6 @@
 tier: 2
 drive: {forward: 3.5, reverse: 3.0, acceleration: 3.0, turn: 65, energy: 10}
-size: {width: 2.5, height: 3.1, length: 3.5, seat: 1.02}
+size: {width: 2.5, height: 3.1, length: 3.5, seat: 1.02, seat-z: 0.4}
 battery: 450000
 storage: 27
 cooling: 17
