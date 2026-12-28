@@ -11,7 +11,6 @@ import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.store.ChestType;
 import com.sack.rpgroll.utilities.store.PlayerSaves;
-import com.sack.rpgroll.utilities.store.Pockets;
 import com.sack.rpgroll.utilities.store.StorePriority;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -32,8 +31,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * El menú de un cofre mejorado, por páginas. Lo que manda es el inventario del dispositivo: cada clic se resuelve aquí contra él, y si
- * la casilla ya no es la que veía el jugador (otro la tocó, o una tubería), solo se le repinta.
+ * El menú de un cofre mejorado, por páginas ({@link FreeSlots}), con buscador, orden y un botón para guardar lo que ya haya dentro.
  */
 public final class ChestMenu extends InventoryGUI implements DeviceGui {
     static final int PAGE = 45;
@@ -63,8 +61,7 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
     private final BiPredicate<Player, Device> access;
     private final Tools tools;
     private final Stacks stacks;
-    /** Lo que ve en cada casilla. */
-    private final ItemStack[] shown = new ItemStack[PAGE];
+    private final FreeSlots slots;
     private int page;
     private String query = "";
     /** El hueco del último hallazgo; -1 si nada. */
@@ -83,6 +80,7 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
         this.access = access;
         this.tools = tools;
         this.stacks = tools.stacks();
+        this.slots = new FreeSlots(player, device, stacks, tools.saves(), PAGE, this::show);
     }
 
     @Override
@@ -130,6 +128,7 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
 
     /** Lo de su página y cuánto lleva lleno, al día. */
     public void refresh() {
+        slots.first = page * PAGE;
         for (int i = 0; i < PAGE; i++) {
             show(i);
         }
@@ -144,9 +143,7 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
     }
 
     private void show(int i) {
-        int slot = page * PAGE + i;
-        shown[i] = slot < device.inventory.size() ? device.inventory.get(slot) : stacks.air();
-        setItem(i, shown[i]);
+        setItem(i, slots.draw(i));
     }
 
     /** Lo que cambió una tubería. */
@@ -167,25 +164,9 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
         return true;
     }
 
-    /** Si esa casilla sigue como la ve; si no, se la repinta. */
-    private boolean fresh(int i) {
-        ItemStack now = device.inventory.get(page * PAGE + i);
-        ItemStack saw = shown[i];
-        boolean same = stacks.empty(now) ? stacks.empty(saw)
-                : !stacks.empty(saw) && now.getAmount() == saw.getAmount() && stacks.similar(now, saw);
-        if (!same) {
-            show(i);
-        }
-        return same;
-    }
-
     private void changed() {
         ((ChestType) device.type).changed(device);
         tools.show().accept(device);
-    }
-
-    private void moved(ItemStack what, int signed) {
-        tools.saves().moved(player, device, what, signed);
     }
 
     @Override
@@ -196,7 +177,7 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
         }
         int raw = event.getRawSlot();
         if (raw >= 0 && raw < PAGE) {
-            if (page * PAGE + raw < device.inventory.size() && fresh(raw) && content(event, page * PAGE + raw)) {
+            if (slots.click(event, raw)) {
                 changed();
             }
             return;
@@ -206,115 +187,17 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
         }
     }
 
-    /** Como en un cofre; dice si algo cambió. */
-    private boolean content(InventoryClickEvent event, int slot) {
-        ItemStack here = device.inventory.get(slot);
-        return switch (event.getClick()) {
-            case LEFT, RIGHT -> cursor(slot, here, event.getCursor(), event.getClick() == ClickType.LEFT);
-            case SHIFT_LEFT, SHIFT_RIGHT -> {
-                int n = stacks.empty(here) ? 0 : Math.min(here.getAmount(), Pockets.room(player, here, stacks));
-                if (n == 0) {
-                    yield false;
-                }
-                device.inventory.extract(slot, n, false);
-                Pockets.give(player, here, n, stacks);
-                moved(here, -n);
-                yield true;
-            }
-            case NUMBER_KEY -> {
-                ItemStack mine = player.getInventory().getItem(event.getHotbarButton());
-                if (stacks.empty(here) && stacks.empty(mine)) {
-                    yield false;
-                }
-                device.inventory.set(slot, mine);
-                player.getInventory().setItem(event.getHotbarButton(), stacks.empty(here) ? null : here);
-                swapped(here, mine);
-                yield true;
-            }
-            default -> false;
-        };
-    }
-
-    private void swapped(ItemStack out, ItemStack in) {
-        if (!stacks.empty(out)) {
-            moved(out, -out.getAmount());
-        }
-        if (!stacks.empty(in)) {
-            moved(in, in.getAmount());
-        }
-    }
-
-    private boolean cursor(int slot, ItemStack here, ItemStack cursor, boolean left) {
-        if (stacks.empty(cursor)) {
-            if (stacks.empty(here)) {
-                return false;
-            }
-            ItemStack got = device.inventory.extract(slot, left ? here.getAmount() : (here.getAmount() + 1) / 2, false);
-            player.setItemOnCursor(got);
-            moved(got, -got.getAmount());
-            return true;
-        }
-        int max = stacks.maxStack(cursor);
-        boolean empty = stacks.empty(here);
-        if (!empty && !stacks.similar(here, cursor)) {
-            if (cursor.getAmount() > max) {
-                return false;
-            }
-            device.inventory.set(slot, cursor);
-            player.setItemOnCursor(here);
-            swapped(here, cursor);
-            return true;
-        }
-        int there = empty ? 0 : here.getAmount();
-        int n = Math.min(left ? cursor.getAmount() : 1, max - there);
-        if (n <= 0) {
-            return false;
-        }
-        device.inventory.set(slot, stacks.withAmount(cursor, there + n));
-        player.setItemOnCursor(n == cursor.getAmount() ? null : stacks.withAmount(cursor, cursor.getAmount() - n));
-        moved(cursor, n);
-        return true;
-    }
-
-    /**
-     * El reparto ya lo calculó el juego, también lo que queda en el cursor: aquí se apunta lo que cae en el cofre y se deja pasar. Si
-     * toca algo que no es un hueco o que cambió, sigue cancelado.
-     */
     @Override
     public void handleDrag(InventoryDragEvent event) {
-        if (gone()) {
-            return;
+        if (!gone() && slots.drag(event, inventory.getSize())) {
+            changed();
         }
-        boolean ok = true;
-        for (int raw : event.getNewItems().keySet()) {
-            ok &= raw >= inventory.getSize() || raw < PAGE && page * PAGE + raw < device.inventory.size() && fresh(raw);
-        }
-        if (!ok) {
-            return;
-        }
-        event.setCancelled(false);
-        event.getNewItems().forEach((raw, now) -> {
-            if (raw < PAGE) {
-                int slot = page * PAGE + raw;
-                int before = device.inventory.get(slot).getAmount();
-                device.inventory.set(slot, now);
-                moved(now, now.getAmount() - before);
-            }
-        });
-        changed();
     }
 
     /** Mayús en el inventario del jugador: a cualquier página. */
     @Override
     public void handlePlayerInventoryClick(InventoryClickEvent event) {
-        ItemStack stack = event.getCurrentItem();
-        if (SlotClicks.own(event) || event.getAction() != InventoryAction.MOVE_TO_OTHER_INVENTORY || stacks.empty(stack) || gone()) {
-            return;
-        }
-        int in = device.inventory.insert(stack, false);
-        if (in > 0) {
-            event.setCurrentItem(in == stack.getAmount() ? null : stacks.withAmount(stack, stack.getAmount() - in));
-            moved(stack, in);
+        if (!SlotClicks.own(event) && !gone() && slots.shift(event)) {
             changed();
         }
     }
@@ -418,7 +301,7 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
             int in = device.inventory.insert(has[i], false);
             if (in > 0) {
                 player.getInventory().setItem(i, in == has[i].getAmount() ? null : stacks.withAmount(has[i], has[i].getAmount() - in));
-                moved(has[i], in);
+                slots.moved(has[i], in);
                 all += in;
             }
         }

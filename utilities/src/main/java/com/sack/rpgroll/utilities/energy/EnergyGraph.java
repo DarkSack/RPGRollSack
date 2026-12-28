@@ -34,6 +34,7 @@ public final class EnergyGraph {
         private final Set<BlockPos> producers = new LinkedHashSet<>();
         private final Set<BlockPos> consumers = new LinkedHashSet<>();
         private final Set<BlockPos> storages = new LinkedHashSet<>();
+        private final Set<BlockPos> sinks = new LinkedHashSet<>();
         private long throughput = -1; // -1 = por recalcular
 
         private Network(long id) {
@@ -45,6 +46,7 @@ public final class EnergyGraph {
         public Set<BlockPos> producers() { return Collections.unmodifiableSet(producers); }
         public Set<BlockPos> consumers() { return Collections.unmodifiableSet(consumers); }
         public Set<BlockPos> storages() { return Collections.unmodifiableSet(storages); }
+        public Set<BlockPos> sinks() { return Collections.unmodifiableSet(sinks); }
 
         /** Transferencia del cable más lento (la «capacidad de paso»); 0 si no queda ningún cable. */
         public long throughput() {
@@ -61,6 +63,7 @@ public final class EnergyGraph {
                 case PRODUCER -> producers;
                 case CONSUMER -> consumers;
                 case STORAGE -> storages;
+                case SINK -> sinks;
                 case CABLE -> throw new IllegalArgumentException("CABLE no es un dispositivo");
             };
         }
@@ -165,7 +168,7 @@ public final class EnergyGraph {
             }
         }
         net.throughput = -1;
-        for (EnergyRole r : new EnergyRole[]{EnergyRole.PRODUCER, EnergyRole.CONSUMER, EnergyRole.STORAGE}) {
+        for (EnergyRole r : new EnergyRole[]{EnergyRole.PRODUCER, EnergyRole.CONSUMER, EnergyRole.STORAGE, EnergyRole.SINK}) {
             net.setOf(r).removeIf(d -> !touches(d, net));
         }
     }
@@ -214,6 +217,7 @@ public final class EnergyGraph {
         into.producers.addAll(from.producers);
         into.consumers.addAll(from.consumers);
         into.storages.addAll(from.storages);
+        into.sinks.addAll(from.sinks);
         into.throughput = -1;
         networks.remove(from.id);
     }

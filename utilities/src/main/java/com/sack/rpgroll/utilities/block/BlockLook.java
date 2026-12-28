@@ -32,6 +32,7 @@ public record BlockLook(String model, String modelOn, String menu, String whole)
             case "drawer" -> of("drawer_single"); // y el de estos, Storage
             case "drawer_controller" -> of("drawer_controller");
             case "chest" -> of("chest_iron");
+            case "trash" -> of("trash_item");
             case "link" -> of("wireless_transmitter");
             case "conduit" -> of("conduit_fluid");
             case "switch" -> of("transport_switch");

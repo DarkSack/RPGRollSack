@@ -29,10 +29,20 @@ class StorageYmlTest {
     private static final Path RES = Path.of("src/main/resources");
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel y sus números. */
-    private static final Map<String, String> BLOCKS = Map.of("drawer_single", "drawer 1 {bins=1, capacity=2048}", "barrel_mass", "drawer 3 {bins=1, capacity=65536}",
-            "drawer_multi", "drawer 2 {bins=4, capacity=1024}", "drawer_compacting", "drawer 2 {bins=1, capacity=1024, compacting=1}",
-            "drawer_controller", "drawer_controller 2 {}", "chest_iron", "chest 1 {slots=90}", "chest_gold", "chest 2 {slots=135}",
-            "chest_diamond", "chest 3 {slots=180}", "chest_advanced", "chest 4 {slots=270}");
+    private static final Map<String, String> BLOCKS = Map.ofEntries(
+            Map.entry("drawer_single", "drawer 1 {bins=1, capacity=2048}"),
+            Map.entry("barrel_mass", "drawer 3 {bins=1, capacity=65536}"),
+            Map.entry("drawer_multi", "drawer 2 {bins=4, capacity=1024}"),
+            Map.entry("drawer_compacting", "drawer 2 {bins=1, capacity=1024, compacting=1}"),
+            Map.entry("drawer_controller", "drawer_controller 2 {}"),
+            Map.entry("chest_iron", "chest 1 {slots=90}"),
+            Map.entry("chest_gold", "chest 2 {slots=135}"),
+            Map.entry("chest_diamond", "chest 3 {slots=180}"),
+            Map.entry("chest_advanced", "chest 4 {slots=270}"),
+            Map.entry("tank_xp", "tank 2 {}"),
+            Map.entry("trash_item", "trash 1 {}"),
+            Map.entry("trash_fluid", "trash 1 {rate=1000}"),
+            Map.entry("trash_energy", "trash 1 {rate=10000}"));
 
     private static YamlConfiguration yaml(Path p) {
         File f = p.toFile();
@@ -124,8 +134,6 @@ class StorageYmlTest {
     }
 
     @Test void itAsksForWhatItNeedsAndNotForANumber() {
-        assertTrue(StoragePlugin.enough(com.sack.rpgroll.utilities.api.LimitGroup.values()));
-        assertFalse(StoragePlugin.enough(java.time.DayOfWeek.values()));
         assertTrue(StoragePlugin.drags(com.sack.rpgroll.gui.InventoryGUI.class));
         assertFalse(StoragePlugin.drags(Object.class));
     }

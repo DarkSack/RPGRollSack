@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.block;
 
+import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.pipe.Carry;
 import com.sack.rpgroll.utilities.pipe.LinkType;
 import com.sack.rpgroll.utilities.api.FluidRole;
@@ -32,7 +33,7 @@ public final class BlockFile {
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
             "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
             "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve",
-            "link", "bridge", "signal", "indexer", "drawer", "drawer_controller", "chest");
+            "link", "bridge", "signal", "indexer", "drawer", "drawer_controller", "chest", "trash");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -109,8 +110,15 @@ public final class BlockFile {
                     check(tier.intValue() == TABLES.getOrDefault(id, 0), "id");
                     check(Boolean.TRUE.equals(y.get("enabled", true)), "enabled");
                 }
-                case "tank" -> tanks = List.of(new TankSpec(FluidRole.BUFFER,
-                        number(y, "capacity", null, 1, TankSpec.MAX, "capacity")));
+                case "tank" -> {
+                    tanks = List.of(new TankSpec(FluidRole.BUFFER, number(y, "capacity", null, 1, TankSpec.MAX, "capacity")));
+                    check(!y.contains("fluid") || y.get("fluid") instanceof String f && ID.matcher(f).matches(), "fluid");
+                }
+                case "trash" -> {
+                    TrashType.Of of = y.get("of") instanceof String s ? TrashType.Of.of(s) : null;
+                    check(of != null, "of");
+                    if (of != TrashType.Of.ITEM) numbers.put("rate", number(y, "rate", null, 1, of == TrashType.Of.FLUID ? 8_000 : MAX_TRANSFER, "rate"));
+                }
                 case "pump" -> {
                     tanks = List.of(new TankSpec(FluidRole.OUTPUT, number(y, "capacity", 8_000L, 1_000, 1_000_000, "capacity")));
                     check(!y.contains("radius") || y.isConfigurationSection("radius"), "radius");

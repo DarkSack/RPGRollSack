@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.energy;
 
+import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.device.BlockPos;
@@ -207,6 +208,7 @@ public final class EnergyService {
             nextRr.put(n.id(), r.nextRrOffset());
             nextMoved.put(n.id(), r.moved());
         }
+        burn(nodes, nextMoved, elapsedTicks);
         List<Runnable> told = new ArrayList<>();
         Map<Device, Integer> nextTurns = new HashMap<>();
         for (Edge e : open) {
@@ -233,6 +235,10 @@ public final class EnergyService {
             }
         }
         nodes.forEach((d, node) -> {
+            if (d.type instanceof TrashType t) {
+                t.burned(d, node.stored);
+                return;
+            }
             if (EnergySpec.stored(d) != node.stored) changed.accept(d);
             EnergySpec.setStored(d, node.stored);
         });
@@ -240,6 +246,20 @@ public final class EnergyService {
         rrOffsets = nextRr; // así se van las redes que ya no existen
         turns = nextTurns;
         moved = nextMoved;
+    }
+
+    /** Con todo repartido, lo que les quede a los productores de una red sin sitio en sus baterías va a sus papeleras encendidas. */
+    private void burn(Map<Device, EnergyDistributor.Node> nodes, Map<Long, Long> moved, long elapsed) {
+        for (EnergyGraph.Network n : grid.graph().networks()) {
+            if (n.sinks().isEmpty()) continue;
+            List<EnergyDistributor.Node> sinks = new ArrayList<>();
+            for (Device d : grid.at(n.sinks())) if (!d.busy && TrashType.burns(d)) sinks.add(node(d, nodes, elapsed));
+            if (sinks.isEmpty() || nodes(n.storages(), nodes, elapsed).stream().anyMatch(s -> s.stored < s.spec.capacity())) continue;
+            long left = SafeMath.sub(SafeMath.mul(n.throughput(), elapsed), moved.getOrDefault(n.id(), 0L)) / elapsed;
+            EnergyDistributor.Result r = EnergyDistributor.distribute(nodes(n.producers(), nodes, elapsed), sinks, List.of(), List.of(),
+                    left, elapsed, config.lossPercent(), 0);
+            moved.merge(n.id(), r.moved(), Long::sum);
+        }
     }
 
     private static EnergyDistributor.Node node(Device d, Map<Device, EnergyDistributor.Node> built, long elapsed) {
@@ -293,7 +313,7 @@ public final class EnergyService {
                 if (!grid.behind(d.pos, back)) continue;
                 Device t = grid.at(back);
                 EnergyRole role = t.type.energyRole(t);
-                if (role == EnergyRole.CONSUMER) continue;
+                if (role == EnergyRole.CONSUMER || role == EnergyRole.SINK) continue;
                 // un generador no se carga: lo que sale de él no puede volver
                 all.add(new Edge(d, List.of(), role == EnergyRole.CABLE ? null : t,
                         role == EnergyRole.PRODUCER ? Set.of() : ids(back), ids(d.pos)));

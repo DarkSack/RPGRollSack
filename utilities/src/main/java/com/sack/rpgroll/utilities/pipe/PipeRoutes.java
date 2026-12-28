@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
@@ -163,6 +164,7 @@ public final class PipeRoutes {
         if (d == from || d.type instanceof IndexerType || !ItemPusher.ready(d)) return null;
         if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
         if (d.type instanceof StoreType t) return new Stored(d, t);
+        if (d.type instanceof TrashType t) return t.of() == TrashType.Of.ITEM ? new Bin(d, t) : null;
         return admits ? new Machine(d) : null;
     }
 
@@ -174,6 +176,14 @@ public final class PipeRoutes {
         @Override public boolean holds(ItemStack s) { return type.holds(device, s); }
 
         @Override public int has(ItemStack s) { return (int) Math.min(type.count(device, s), Integer.MAX_VALUE); }
+    }
+
+    /** Una papelera: lo marcado que no cupo en ningún otro sitio. */
+    private record Bin(Device device, TrashType type) implements Target {
+        @Override public Priority priority() { return Priority.LAST; }
+        @Override public BlockPos chest() { return null; }
+        @Override public int insert(ItemStack s, boolean simulate) { return simulate ? type.marked(device, s) ? s.getAmount() : 0 : type.burn(device, s); }
+        @Override public int has(ItemStack s) { return 0; }
     }
 
     /** Lo que tira una pieza que guarda. */

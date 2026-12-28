@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.store.TrashLog;
+import com.sack.rpgroll.utilities.store.TrashType;
+import com.sack.rpgroll.utilities.gui.TrashMenu;
 import com.sack.rpgroll.utilities.chest.BukkitChestWorld;
 import com.sack.rpgroll.utilities.chest.ChestListener;
 import com.sack.rpgroll.utilities.chest.ChestRepository;
@@ -266,6 +269,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private int indexerMax;
     private NetChests netChests;
     private DrawerWall wall;
+    private TrashLog trashLog;
     private final Compacting compacting = new Compacting(this::compactingPairs, Stacks.BUKKIT);
     private StoreContainers stores; // null con una Lib anterior a la 1.1.19
     private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))));
@@ -522,6 +526,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             indexerMenus.tick(elapsed, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
         });
+        trashLog = new TrashLog(audit, this::itemKey);
+        scheduler.addSystemTask("trash-log", 1_200, now -> trashLog.minute());
         scheduler.addSystemTask("player-saves", 20, now -> saves.second());
         scheduler.addSystemTask("drawer-fronts", 10, now -> fronts.tick());
         List<FluidRoutes> liquids = List.of(
@@ -569,6 +575,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "signal" -> new SignalType(d, look);
             case "indexer" -> new IndexerType(d, look);
             case "chest" -> new ChestType(d, look, Stacks.BUKKIT, devices::moved);
+            case "trash" -> new TrashType(d, look, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, trashLog, devices::moved);
             case "drawer_controller" -> new ControllerType(d, look, wall, Stacks.BUKKIT);
             case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, compacting, x -> {
                 devices.moved(x);
@@ -606,6 +613,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case Crossing t -> new CrossingMenu(p, d, lang, index, trust, main, canUse, crossingTools);
             case ChestType t -> new ChestMenu(p, d, lang, index, trust, main, canUse, new ChestMenu.Tools(Stacks.BUKKIT, saves, indexerTools.ask(),
                     s -> gameNames.text(s, p.locale()) + " " + itemKey(s), this::showChest));
+            case TrashType t -> new TrashMenu(p, d, lang, index, trust, main, canUse, new TrashMenu.Tools(Stacks.BUKKIT, saves, () -> recipeItems,
+                    fluidIcons, trashLog));
             case DrawerType t -> new DrawerMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, (who, x) -> deviceListener.pick(who, x));
             case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
             case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
@@ -1383,6 +1392,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (ghost != null) ghost.clear();
         });
         step("frentes de los cajones", fronts::stop);
+        step("papeleras", () -> {
+            if (trashLog != null) trashLog.minute();
+        });
         step("cofres lejanos", () -> {
             if (farFetch != null) farFetch.stop();
             if (farChests != null) farChests.stop();

@@ -603,4 +603,22 @@ class PipeRoutesTest {
         assertEquals(3, routes.send(from, EAST, iron(3)));
         assertTrue(moved.stream().allMatch(m -> m.getLast().type == drawer), "se guarda el cajón, no el controlador");
     }
+
+
+    @Test void theTrashComesAfterEverybody() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 3);
+        var type = new com.sack.rpgroll.utilities.store.TrashType(com.sack.rpgroll.utilities.block.TestBlocks.def("t", "{type: trash, tier: 1, of: item}"), () -> com.sack.rpgroll.utilities.block.BlockLook.of("t"), () -> CONFIG, () -> ITEMS, STACKS,
+                new com.sack.rpgroll.utilities.store.TrashLog(org.mockito.Mockito.mock(com.sack.rpgroll.utilities.audit.AuditLog.class), STACKS::kind), d -> { });
+        Device bin = put(type, 1, 0, 1);
+        Device low = drawer(2, 90);
+        Device gold = put(from.type, 0, 0, 9);
+        assertEquals(10, routes.send(from, EAST, iron(64)), "sin marcas no recibe nada");
+        assertTrue(com.sack.rpgroll.utilities.machine.Filter.mark(bin, 0, iron(1), ITEMS, STACKS));
+        low.bins.remove(0, 30, false);
+        assertEquals(64, routes.send(from, EAST, iron(64)));
+        assertEquals(100, low.bins.amount(0), "antes, el de prioridad baja");
+        assertEquals(0, bin.inventory.count(iron(1), 18), "no guarda nada");
+        assertEquals(0, routes.send(from, EAST, STACKS.of("IRON_INGOT#named", 5)));
+    }
 }
