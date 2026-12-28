@@ -1,0 +1,20 @@
+# El perforista: lleva la perforadora de RPGRoll-Vehicles de quien lo contrata y cava la zona que se elige en el panel de la máquina.
+# RPGRoll-Vehicles copia este archivo a la carpeta de RPGRoll-Workers si no está; edítalo allí.
+id: driller
+display-name: "&6Perforista"
+icon: IRON_PICKAXE
+description: "Conduce tu perforadora: cava la zona que elijas, descarga en su cofre y vuelve. Solo contigo conectado."
+entity-type: VILLAGER
+skills: []
+wage-amount: 80
+wage-type: HOURLY
+ai-rules:
+  - condition: HUNGRY
+    action: EAT
+    priority: 10
+  - condition: NIGHT
+    action: GO_HOME
+    priority: 40
+  - condition: ALWAYS
+    action: WORK
+    priority: 100

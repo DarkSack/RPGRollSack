@@ -727,6 +727,8 @@ tank:
   empty: "vacío"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  returning: "&evolviendo"
+  unloading: "&adescargando"
   processing: "&aprocesando"
   sorting: "&aclasificando"
   sorted: "&7nada que clasificar"
@@ -799,7 +801,49 @@ staff:
   far: "&cEstá a más de {reach} bloques de la máquina. Prueba con otro."
   not_yours: "&cNo puedes usar ese cofre. Prueba con otro."
   same: "&cEse ya es su otro cofre. Prueba con otro."
+mine:
+  driving: "&eLa lleva un perforista. Páralo en el panel (Mayús + clic derecho) y volverá."
+  working: "&eTiene una zona en marcha. Párala antes de cambiarla."
+  parked: "&cTiene que estar parada y sin nada enganchado."
+  room: "&cAquí no cabe recta entre los bloques. Muévela un poco."
+  get_out: "&eBájate primero: la llevará tu perforista."
+  started: "&aZona encargada. Un perforista tuyo la llevará mientras estés conectado."
+  started_no_chest: "&aZona encargada. &eSin cofre de descarga parará cuando se llene la bodega."
+  waiting: "&7esperando a un perforista"
+  done: "&aTu perforista terminó la zona de {x} {y} {z}."
+  full: "&eTu perforista no puede descargar: falta cofre o está lleno ({x} {y} {z})."
+  no_energy: "&eA la perforadora de tu perforista le falta energía ({x} {y} {z})."
+  stranded: "&cLa perforadora se quedó sin energía a medio camino ({x} {y} {z})."
+  blocked: "&cLa perforadora no puede volver: algo le corta el paso ({x} {y} {z})."
+  protected: "&eTu perforista dio con una zona protegida en {x} {y} {z}. Seguirá con otra galería."
+  lava: "&eTu perforista encontró lava en {x} {y} {z}. Seguirá con otra galería."
+  moved: "&eAlguien movió la perforadora ({x} {y} {z}). Encarga la zona otra vez."
 menu:
+  mine:
+    title: "&8Zona del perforista"
+    name: "&ePerforista"
+    lore: "&7Un trabajador la conduce y cava una zona."
+  mine_none:
+    name: "&8Perforista"
+    lore: "&8Hace falta un taladro que abra túnel y RPGRoll-Workers."
+  mine_length:
+    name: "&eLargo: &f{length} bloques"
+    lore: "&7Clic: más. Clic derecho: menos. Máximo {max}."
+  mine_lanes:
+    name: "&eGalerías: &f{lanes} &7({width} de ancho)"
+    lore: "&7Clic: más. Clic derecho: menos. Con este largo, {max}."
+  mine_zone:
+    name: "&eZona: &f{length} × {width} × {height}"
+    lore: "&7Hacia donde mira la máquina. Clic: verla en el mundo."
+  mine_chest:
+    name: "&eDescarga en: &f{chest}"
+    lore: "&7Clic: elegir un cofre. Mayús: ninguno."
+  mine_on:
+    name: "&aEn marcha: &f{done}/{lanes} galerías"
+    lore: "&7{status}&7. Clic: vuelve y para."
+  mine_off:
+    name: "&eEmpezar &7({done}/{lanes} galerías)"
+    lore: "&7Necesita un perforista contratado cerca."
   plant:
     title: "&8Planta"
     not_here: "&cEsta máquina no usa eso, o ya no le cabe."

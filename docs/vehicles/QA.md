@@ -1,5 +1,22 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, los perforistas (2026-12-28)
+
+Con RPGRoll-Workers 1.1.15 sin cambios. Pruebas nuevas en `perforista.js` (las carga `tierras.js`), `cortes-perforista.js` y `carga-perforista.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Java, módulo entero | PASS, con `FanTest` y `MineJobTest` nuevas |
+| `perforista` | PASS: tres galerías de 16 hasta el fondo en 55 s con el taladro industrial; 188 bloques cavados son 188 en el cofre; ni uno por encima del túnel; nadie le quita el volante; al acabar vuelve a su sitio y se baja |
+| `perforista_para` | PASS: vuelve al pararlo, vuelve a empezar, con poca energía vuelve y avisa, con energía sigue; despedido ya no la lleva |
+| `perforista_peligros` | PASS: deja la galería al dar con lava, un pozo o un cofre lleno; el cofre y la lava siguen intactos y la máquina no cae |
+| `perforista_lleno` | PASS: sin cofre para al llenarse y avisa; con cofre sigue; si el trabajador muere la máquina se queda quieta y otro la recoge por donde iba |
+| `perforista_ajeno`, con `zona.jar` | PASS: de los 1200 bloques protegidos no toca ninguno, avisa y sigue con lo libre |
+| `cortes-perforista.js`: apagar de golpe mientras cava | 4 cortes: 1887 de 1887 bloques en los cuatro (roca, bodega y cofre), y sigue solo tras cada arranque. Al irse el jefe vuelve a casa y espera |
+| `carga-perforista.js` | 10 perforistas trabajando a la vez: 1,14 ms por tick de este plugin (parados, 0,16) |
+
+Sin probar: más de 10 a la vez, WorldGuard de verdad y MySQL.
+
 ## 0.1.0, los maquinistas de RPGRoll-Workers (2026-12-27)
 
 Con RPGRoll-Workers 1.1.15 sin cambios. Pruebas nuevas en `plantas.js` (las carga `tierras.js`), `cortes-maquinista.js` y `carga-maquinista.js`.

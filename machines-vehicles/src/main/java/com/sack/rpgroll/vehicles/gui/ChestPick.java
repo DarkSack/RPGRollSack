@@ -26,14 +26,20 @@ public final class ChestPick implements Listener {
 
     private final Attendant plants;
     private final LangManager lang;
+    /** Lo más larga que puede ser una zona de perforista, y sus galerías. */
+    private final int longest, widest;
     private final Map<UUID, Asked> asked = new HashMap<>();
 
-    public ChestPick(Attendant plants, LangManager lang) {
+    public ChestPick(Attendant plants, LangManager lang, int longest, int widest) {
+        this.longest = longest;
+        this.widest = widest;
         this.plants = plants;
         this.lang = lang;
     }
 
     Attendant plants() { return plants; }
+    int longest() { return longest; }
+    int widest() { return widest; }
 
     void ask(Player p, Vehicle v, boolean entry) {
         asked.put(p.getUniqueId(), new Asked(v, entry, Bukkit.getCurrentTick() + WAIT));

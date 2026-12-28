@@ -77,11 +77,20 @@ Un oficio nuevo, el maquinista, que lleva material a las plantas, las enciende y
 - **Trabaja con los permisos de quien lo contrató,** conectado o no. Los cofres los elige un jugador, y ahí se pregunta a las protecciones.
 - **La energía la paga la máquina.** Un viaje es de una sola máquina, y dos maquinistas no hacen el mismo.
 
-### Falta: conducir · sin fecha
+### Hecho: conducir la perforadora (2026-12-28)
 
-El minero con una perforadora o una excavadora, y el leñador con la taladora. Hace falta que una máquina acepte a un piloto que no sea un jugador
-(hoy obedece a sus teclas, su mirada y sus permisos) y órdenes sencillas: ir a un sitio, trabajar una zona, descargar y volver. Es la automatización
-más cara para el servidor: 20 máquinas excavando cuestan unos 2 ms por tick.
+Un oficio nuevo, el perforista. Lo decidido, y por qué:
+
+- **La ruta es fija, no se busca.** Galerías que salen en abanico de donde está aparcada (`drive/Fan`). Vuelve marcha atrás por el túnel que abrió, así que
+  siempre hay camino, y tras un corte basta con saber por qué punto va. Buscar caminos libres costaría más y podría perder la máquina.
+- **El encargo es de la máquina, no del trabajador:** zona, altura y galería, en su misma fila. Otro perforista puede seguirlo.
+- **Va aparte de la conducción de los jugadores** (`vehicle/Autopilot`): comparte el movimiento, la excavación y los permisos, y no toca el resto.
+- **Solo con el jefe conectado.** La rotura se anuncia en su nombre; sin jugador, las protecciones no pueden decidir. La cantera de Machines hace lo mismo.
+- **Va sentado sin ser pasajero:** se le lleva a la cabina en cada tick. Así su cuerpo con skin, que lo pone Workers, también se ve dentro.
+
+### Falta: más pilotos · sin fecha
+
+El leñador con la taladora y el minero con una excavadora. El primero necesita buscar árboles y rodearlos; el segundo, mover el brazo sin mirada.
 
 ## Sistemas
 

@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.api.ExpansionTexts;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.vehicles.def.Catalog;
 import com.sack.rpgroll.vehicles.gui.ChestPick;
+import com.sack.rpgroll.vehicles.staff.Driller;
 import com.sack.rpgroll.vehicles.staff.Machinist;
 import com.sack.rpgroll.vehicles.vehicle.Attendant;
 import com.sack.rpgroll.vehicles.gui.Menus;
@@ -130,24 +131,30 @@ public final class VehiclesPlugin extends JavaPlugin {
         api.storage().companion(this, null);
     }
 
-    /** Con RPGRoll-Workers, sus maquinistas atienden las plantas; null sin él, o si algo suyo no encaja. */
+    /** Con RPGRoll-Workers, sus maquinistas atienden las plantas y sus perforistas llevan las perforadoras; null sin él, o si algo suyo no encaja. */
     private ChestPick staff(Texts texts) {
         Plugin workers = getServer().getPluginManager().getPlugin("RPGRoll-Workers");
         if (workers == null || !workers.isEnabled()) return null;
         Attendant plants = service.attendant(getConfig().getDouble("workers.reach", 24), getConfig().getInt("workers.load", 64));
         try {
-            File job = new File(workers.getDataFolder(), "professions/" + Machinist.ID + ".yml");
-            boolean fresh = !job.exists();
-            if (fresh) try (java.io.InputStream in = getResource("professions/" + Machinist.ID + ".yml")) {
-                java.nio.file.Files.createDirectories(job.toPath().getParent());
-                java.nio.file.Files.copy(in, job.toPath());
+            boolean fresh = false;
+            for (String id : List.of(Machinist.ID, Driller.ID)) {
+                File job = new File(workers.getDataFolder(), "professions/" + id + ".yml");
+                if (job.exists()) continue;
+                fresh = true;
+                try (java.io.InputStream in = getResource("professions/" + id + ".yml")) {
+                    java.nio.file.Files.createDirectories(job.toPath().getParent());
+                    java.nio.file.Files.copy(in, job.toPath());
+                }
             }
-            Machinist.register(plants, fresh);
+            Machinist.register(plants);
+            Driller.register(service.autopilot(), plants.reach());
+            if (fresh) Machinist.reread();
         } catch (java.io.IOException | RuntimeException | LinkageError e) { // sin maquinistas, las máquinas siguen valiendo
-            getLogger().log(java.util.logging.Level.WARNING, "RPGRoll-Workers está, pero no se pudo dar de alta el maquinista", e);
+            getLogger().log(java.util.logging.Level.WARNING, "RPGRoll-Workers está, pero no se pudieron dar de alta sus oficios", e);
             return null;
         }
-        ChestPick pick = new ChestPick(plants, texts);
+        ChestPick pick = new ChestPick(plants, texts, Math.max(8, getConfig().getInt("workers.mine.length", 48)), Math.max(1, getConfig().getInt("workers.mine.lanes", 9)));
         getServer().getPluginManager().registerEvents(pick, this);
         return pick;
     }

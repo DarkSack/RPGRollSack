@@ -727,6 +727,8 @@ tank:
   empty: "empty"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  returning: "&ecoming back"
+  unloading: "&aunloading"
   processing: "&aprocessing"
   sorting: "&asorting"
   sorted: "&7nothing to sort"
@@ -799,7 +801,49 @@ staff:
   far: "&cThat is more than {reach} blocks from the machine. Try another one."
   not_yours: "&cYou cannot use that chest. Try another one."
   same: "&cThat is already its other chest. Try another one."
+mine:
+  driving: "&eA driller is driving it. Stop it from the panel (Shift + right click) and it will come back."
+  working: "&eIt has an area in progress. Stop it before changing it."
+  parked: "&cIt must be stopped with nothing attached."
+  room: "&cIt does not fit straight between the blocks here. Move it a little."
+  get_out: "&eGet off first: your driller will drive it."
+  started: "&aArea assigned. One of your drillers will work it while you are online."
+  started_no_chest: "&aArea assigned. &eWithout an unloading chest it will stop when the cargo is full."
+  waiting: "&7waiting for a driller"
+  done: "&aYour driller finished the area at {x} {y} {z}."
+  full: "&eYour driller cannot unload: the chest is missing or full ({x} {y} {z})."
+  no_energy: "&eYour driller's machine needs energy ({x} {y} {z})."
+  stranded: "&cThe drill ran out of energy on the way ({x} {y} {z})."
+  blocked: "&cThe drill cannot come back: something is in the way ({x} {y} {z})."
+  protected: "&eYour driller reached a protected area at {x} {y} {z}. It will go on with another tunnel."
+  lava: "&eYour driller found lava at {x} {y} {z}. It will go on with another tunnel."
+  moved: "&eSomeone moved the drill ({x} {y} {z}). Assign the area again."
 menu:
+  mine:
+    title: "&8Driller area"
+    name: "&eDriller"
+    lore: "&7A worker drives it and digs an area."
+  mine_none:
+    name: "&8Driller"
+    lore: "&8It needs a drill that opens a tunnel, and RPGRoll-Workers."
+  mine_length:
+    name: "&eLength: &f{length} blocks"
+    lore: "&7Click: more. Right click: less. Maximum {max}."
+  mine_lanes:
+    name: "&eTunnels: &f{lanes} &7({width} wide)"
+    lore: "&7Click: more. Right click: less. With this length, {max}."
+  mine_zone:
+    name: "&eArea: &f{length} × {width} × {height}"
+    lore: "&7Where the machine faces. Click: see it in the world."
+  mine_chest:
+    name: "&eUnloads in: &f{chest}"
+    lore: "&7Click: choose a chest. Shift: none."
+  mine_on:
+    name: "&aWorking: &f{done}/{lanes} tunnels"
+    lore: "&7{status}&7. Click: come back and stop."
+  mine_off:
+    name: "&eStart &7({done}/{lanes} tunnels)"
+    lore: "&7It needs a hired driller nearby."
   plant:
     title: "&8Plant"
     not_here: "&cThis machine does not use that, or has no room left."

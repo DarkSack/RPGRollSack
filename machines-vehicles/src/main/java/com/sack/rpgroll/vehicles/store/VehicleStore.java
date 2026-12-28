@@ -62,12 +62,12 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
     public static CompletableFuture<Loaded> load(UtilitiesStorage db, LongSupplier millis) {
         return db.transaction(c -> {
             List<VehicleRow> vehicles = new ArrayList<>();
-            try (PreparedStatement ps = c.prepareStatement("SELECT id, type, owner, world, x, y, z, yaw, energy, modules, options, cargo, fluid, fluid_mb, made, made_mb, chests, last_used FROM mv_vehicle");
+            try (PreparedStatement ps = c.prepareStatement("SELECT id, type, owner, world, x, y, z, yaw, energy, modules, options, cargo, fluid, fluid_mb, made, made_mb, chests, mine, last_used FROM mv_vehicle");
                     ResultSet r = ps.executeQuery()) {
                 while (r.next()) {
                     vehicles.add(new VehicleRow(UUID.fromString(r.getString(1)), r.getString(2), UUID.fromString(r.getString(3)), r.getString(4),
                             r.getDouble(5), r.getDouble(6), r.getDouble(7), r.getFloat(8), r.getLong(9), r.getString(10), r.getInt(11),
-                            VehicleRow.unpack(r.getBytes(12)), r.getString(13), r.getLong(14), r.getString(15), r.getLong(16), r.getString(17), r.getLong(18)));
+                            VehicleRow.unpack(r.getBytes(12)), r.getString(13), r.getLong(14), r.getString(15), r.getLong(16), r.getString(17), r.getString(18), r.getLong(19)));
                 }
             } catch (IOException e) {
                 throw new SQLException("Bodega ilegible", e);
@@ -188,12 +188,12 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
 
     private static void write(Connection c, VehicleRow r) throws SQLException {
         try (PreparedStatement up = c.prepareStatement("UPDATE mv_vehicle SET type = ?, owner = ?, world = ?, x = ?, y = ?, z = ?, yaw = ?, energy = ?,"
-                + " modules = ?, options = ?, cargo = ?, fluid = ?, fluid_mb = ?, made = ?, made_mb = ?, chests = ?, last_used = ? WHERE id = ?")) {
+                + " modules = ?, options = ?, cargo = ?, fluid = ?, fluid_mb = ?, made = ?, made_mb = ?, chests = ?, mine = ?, last_used = ? WHERE id = ?")) {
             fill(up, r);
             if (up.executeUpdate() > 0) return;
         }
-        try (PreparedStatement in = c.prepareStatement("INSERT INTO mv_vehicle(type, owner, world, x, y, z, yaw, energy, modules, options, cargo, fluid, fluid_mb, made, made_mb, chests, last_used, id)"
-                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+        try (PreparedStatement in = c.prepareStatement("INSERT INTO mv_vehicle(type, owner, world, x, y, z, yaw, energy, modules, options, cargo, fluid, fluid_mb, made, made_mb, chests, mine, last_used, id)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
             fill(in, r);
             in.executeUpdate();
         }
@@ -216,8 +216,9 @@ public final class VehicleStore implements UtilitiesStorage.Companion {
         if (r.made() == null) ps.setNull(14, Types.VARCHAR); else ps.setString(14, r.made());
         ps.setLong(15, r.madeMb());
         if (r.chests() == null) ps.setNull(16, Types.VARCHAR); else ps.setString(16, r.chests());
-        ps.setLong(17, r.lastUsed());
-        ps.setString(18, r.id().toString());
+        if (r.mine() == null) ps.setNull(17, Types.VARCHAR); else ps.setString(17, r.mine());
+        ps.setLong(18, r.lastUsed());
+        ps.setString(19, r.id().toString());
     }
 
     private static void writeSaved(Connection c, long seq) throws SQLException {

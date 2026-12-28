@@ -129,6 +129,7 @@ public final class Digger implements Listener {
         Block log = work.fell() ? standing(w, v, power) : null;
         if (log != null) return log;
         List<List<Block>> layers = work.type() == Work.Type.HEAD ? List.of(volume(w, v, work)) : ahead(w, v, at, work);
+        if (v.shift != null && !v.shift.blocking.isEmpty()) layers.addFirst(v.shift.blocking);
         for (List<Block> layer : layers) {
             Block best = null;
             double least = Double.MAX_VALUE;
@@ -181,7 +182,7 @@ public final class Digger implements Listener {
 
     private static double square(double d) { return d * d; }
 
-    private static List<List<Block>> ahead(World w, Vehicle v, SlotType at, Work work) {
+    static List<List<Block>> ahead(World w, Vehicle v, SlotType at, Work work) {
         double reach = v.def.drillReach() + v.stats().sum("reach");
         int width = work.width() > 0 ? work.width() : v.def.tunnelWidth(), height = work.height() > 0 ? work.height() : v.def.tunnelHeight();
         List<List<Block>> out = new ArrayList<>();

@@ -1,6 +1,7 @@
 package com.sack.rpgroll.vehicles.gui;
 
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import com.sack.rpgroll.vehicles.vehicle.Autopilot;
 import com.sack.rpgroll.vehicles.vehicle.Vehicle;
 import java.util.List;
 import org.bukkit.Material;
@@ -11,7 +12,7 @@ import org.bukkit.inventory.ItemStack;
 
 /** El panel: energía, luces, bodega, módulos, escáner, cómo gira, la herramienta, cómo se maneja el brazo y la vista del piloto. */
 public final class PanelMenu extends VehicleMenu {
-    static final int ENERGY = 10, LIGHTS = 11, CARGO = 12, MODULES = 13, SCAN = 14, LOOK = 15, DRILL = 16, ARM = 22, VIEW = 23;
+    static final int ENERGY = 10, LIGHTS = 11, CARGO = 12, MODULES = 13, SCAN = 14, LOOK = 15, DRILL = 16, MINE = 21, ARM = 22, VIEW = 23;
 
     public PanelMenu(Player player, Vehicle v, Menus menus) {
         super(player, v, menus, "panel", 27);
@@ -35,8 +36,12 @@ public final class PanelMenu extends VehicleMenu {
             String way = v.option(Vehicle.PUMP_OUT) ? "pump_out" : "pump_in";
             setItem(ARM, icon(Material.BUCKET, way, way, "fluid", v.fluid == null ? lang.raw("tank.empty") : menus.fluidName(v.fluid), "stored", buckets(v.mB), "capacity", buckets(v.tank())));
         } else setItem(ARM, v.armSlot() == null || v.lifts() ? icon(Material.GRAY_DYE, "closed", "arm_none") : icon(Material.LEVER, "arm_" + mode, "arm_" + mode));
+        setItem(MINE, mines() ? icon(Material.IRON_PICKAXE, "mine", "mine") : icon(Material.GRAY_DYE, "closed", "mine_none"));
         setItem(DRILL, !v.switched() ? icon(Material.GRAY_DYE, "closed", "drill_arm") : v.drill ? icon(Material.LIME_DYE, "drill_on", "drill_on") : icon(Material.GRAY_DYE, "drill_off", "drill_off"));
     }
+
+    /** Con RPGRoll-Workers y un taladro que abre túnel, un perforista puede llevarla. */
+    private boolean mines() { return menus.pick() != null && Autopilot.able(v); }
 
     /** Con depósito y sin brazo, el botón del brazo es el de la bomba. */
     private boolean tank() { return v.tank() > 0 && v.armSlot() == null; }
@@ -46,6 +51,7 @@ public final class PanelMenu extends VehicleMenu {
     @Override void click(int slot, InventoryClickEvent event) {
         switch (slot) {
             case CARGO -> new CargoMenu(player, v, menus).open();
+            case MINE -> { if (mines()) new MineMenu(player, v, menus).open(); }
             case MODULES -> new ModulesMenu(player, v, menus).open();
             case ARM -> { // izquierdo, el siguiente; derecho, el anterior
                 if (tank()) {

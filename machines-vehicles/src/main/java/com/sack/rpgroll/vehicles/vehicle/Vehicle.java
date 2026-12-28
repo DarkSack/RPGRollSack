@@ -49,6 +49,8 @@ public final class Vehicle {
     public long madeMb;
     /** Los cofres de los que toma y en los que deja quien atiende la planta; null = ninguno. */
     public BlockPos takeFrom, leaveIn;
+    /** Lo que tiene encargado un minero; null = nada. */
+    MineJob mine;
     public long lastUsed;
     private final Map<SlotType, String> modules = new EnumMap<>(SlotType.class);
     private final Catalog catalog;
@@ -131,6 +133,8 @@ public final class Vehicle {
     public Vehicle tow, towedBy;
     boolean towFlip;
     double pulled;
+    /** El minero que la lleva, o null. */
+    Autopilot.Shift shift;
     public int scanAt;
     public double progress;
     public Block target;
@@ -183,6 +187,7 @@ public final class Vehicle {
         v.madeMb = r.madeMb();
         v.takeFrom = VehicleRow.chest(r.chests(), 0, r.world());
         v.leaveIn = VehicleRow.chest(r.chests(), 1, r.world());
+        v.mine = r.world() == null ? null : MineJob.of(r.mine());
         v.held = Boxes.held(v);
         return v;
     }
@@ -191,7 +196,7 @@ public final class Vehicle {
         StringJoiner m = new StringJoiner(";");
         modules.forEach((slot, id) -> m.add(slot.key() + "=" + id));
         return new VehicleRow(id, def.id(), owner, world, x, y, z, yaw, energy, m.toString(), options, cargo.snapshot(), fluid, mB, made, madeMb,
-                VehicleRow.chests(takeFrom, leaveIn), lastUsed);
+                VehicleRow.chests(takeFrom, leaveIn), mine == null ? null : mine.text(), lastUsed);
     }
 
     /** Por fuera, en una planta solo se mete lo que sirve y en su mitad de entrada; lo hecho lo pone ella en la otra. */
@@ -267,6 +272,12 @@ public final class Vehicle {
     }
 
     public DeviceInventory cargo() { return cargo; }
+
+    /** Lo que tiene encargado un minero, o null. */
+    public MineJob mine() { return mine; }
+
+    /** Si ahora mismo la lleva un minero. */
+    public boolean manned() { return shift != null; }
 
     /** Pone un módulo (null lo quita) si lo que hay en la bodega sigue cabiendo. */
     public boolean install(SlotType slot, String module) {

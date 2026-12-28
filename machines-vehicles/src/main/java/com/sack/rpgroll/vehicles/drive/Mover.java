@@ -4,8 +4,14 @@ import com.sack.rpgroll.vehicles.vehicle.Vehicle;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /** Mueve un vehículo por el mundo: choques, escalones de un bloque y caída. */
 public final class Mover {
@@ -91,6 +97,53 @@ public final class Mover {
             if (w.hasCollisionsIn(new BoundingBox(cx - half, y + .02, cz - half, cx + half, y + v.def.height() + v.raised, cz + half))) return false;
         }
         return true;
+    }
+
+    /** Si cabría ahí mirando hacia {@code yaw}. */
+    private static boolean free(World w, Vehicle v, double x, double y, double z, float yaw) {
+        float was = v.yaw;
+        v.yaw = yaw;
+        boolean ok = free(w, v, x, y, z);
+        v.yaw = was;
+        return ok;
+    }
+
+    /** Lo lleva a ese sitio y a ese ángulo, subiendo como mucho {@code climb}. Falso, y no se mueve, si no cabe. */
+    public static boolean to(World w, Vehicle v, double x, double z, float yaw, double climb) {
+        for (double up = 0; up <= climb; up += .5) {
+            if (up > 0 && (v.fall != 0 || !free(w, v, v.x, v.y + up, v.z))) return false;
+            if (!free(w, v, x, v.y + up, z, yaw)) continue;
+            v.x = x;
+            v.y += up;
+            v.z = z;
+            v.yaw = yaw;
+            settle(w, v);
+            return true;
+        }
+        settle(w, v);
+        return false;
+    }
+
+    /** Si ahí el suelo está más de un bloque por debajo: bajaría, pero no podría volver a subir. */
+    public static boolean hole(World w, Vehicle v, double x, double z, float yaw) {
+        return v.fall == 0 && free(w, v, x, v.y, z, yaw) && free(w, v, x, v.y - .6, z, yaw) && free(w, v, x, v.y - 1.1, z, yaw);
+    }
+
+    /** Los bloques que no lo dejan estar ahí. */
+    public static List<Block> touching(World w, Vehicle v, double x, double y, double z, float yaw) {
+        double rad = Math.toRadians(yaw), half = v.def.width() / 2, reach = Math.max(0, v.def.length() / 2 - half);
+        Set<Block> out = new LinkedHashSet<>();
+        for (int i = -1; i <= 1; i++) {
+            double cx = x - Math.sin(rad) * reach * i, cz = z + Math.cos(rad) * reach * i;
+            for (int bx = (int) Math.floor(cx - half); bx <= Math.floor(cx + half); bx++) for (int bz = (int) Math.floor(cz - half); bz <= Math.floor(cz + half); bz++) {
+                if (!w.isChunkLoaded(bx >> 4, bz >> 4)) continue;
+                for (int by = (int) Math.floor(y + .02); by <= Math.floor(y + v.def.height()); by++) {
+                    Block b = w.getBlockAt(bx, by, bz);
+                    if (!b.isPassable()) out.add(b);
+                }
+            }
+        }
+        return new ArrayList<>(out);
     }
 
     /** Un pórtico solo choca con las patas y con el puente. */

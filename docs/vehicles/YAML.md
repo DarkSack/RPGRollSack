@@ -135,6 +135,25 @@ aspecto, horario y reglas, como cualquier otro oficio. No le cambies el `id`. Pa
 - **La energía** la paga la máquina, como siempre. Él no la recarga.
 - **config.yml:** `workers.reach` (24 bloques) y `workers.load` (64 cosas por viaje).
 
+## Los perforistas
+
+Otro oficio, `professions/driller.yml`: conduce una perforadora y cava la zona que elijas. Se copia, se contrata y se quita como el maquinista
+(`/workersadmin spawn driller`).
+
+- **Qué máquina:** una con un taladro que abra un túnel en el que ella quepa; hoy, la Perforadora ligera con cualquiera de sus taladros. Una máquina
+  nueva tuya vale si su `tunnel` es al menos tan ancho y alto como su `size` y su herramienta es `work: {type: dig}` sin `only`, `level`, `width` ni
+  `height`.
+- **La zona:** apárcala mirando a donde quieras cavar y pulsa el botón del pico en su panel. Se elige el largo, cuántas galerías, el cofre de descarga y
+  se ve la zona en el mundo antes de empezar. Las galerías salen en abanico desde donde está aparcada y luego van paralelas, a su misma altura.
+- **Cómo trabaja:** cava una galería, vuelve marcha atrás por ella, descarga en el cofre y va a por la siguiente. También vuelve con la bodega llena, con
+  poca energía, de noche, con hambre, al pararlo o si te desconectas. Junto a un muelle de vehículos se recarga y descarga sola.
+- **Solo contigo conectado,** y con su chunk cargado: las protecciones preguntan por un jugador. Cava en tu nombre y donde tú no podrías romper, no rompe.
+- **Deja la galería** si encuentra lava, una zona protegida, un hueco de más de un bloque de hondo, algo que no puede romper (cofres, máquinas, obsidiana
+  con un taladro ligero) o si se aleja más de tres bloques de su altura.
+- **Mientras la lleva él** nadie más se sube ni la recoge. Páralo en el panel; para despedirlo, espera a que se baje.
+- **Tras un corte** sigue por donde iba. Si alguien mueve la máquina, el encargo se anula. Recogerla lo borra.
+- **config.yml:** `workers.reach` (de su hogar a donde está aparcada) y `workers.mine: {length: 48, lanes: 9}`, lo más grande que puede ser la zona.
+
 ## Una máquina nueva
 
 Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloques por segundo y el giro en grados por segundo.

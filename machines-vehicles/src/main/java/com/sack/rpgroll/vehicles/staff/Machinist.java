@@ -24,7 +24,8 @@ public final class Machinist implements ProfessionBehavior {
     private static final int GIVE_UP = 1200, REST = 600;
     /** Paper congela a los aldeanos sin jugadores a esta distancia: ahí cada mitad del viaje tarda {@link #UNSEEN_LEG} ticks y no se camina. */
     // shortcut: es el valor de serie de entity-activation-range.villagers; léelo de spigot.yml si alguien lo cambia
-    private static final int SEEN = 32, UNSEEN_LEG = 160;
+    static final int SEEN = 32;
+    private static final int UNSEEN_LEG = 160;
 
     private static final class Going {
         final Attendant.Trip trip;
@@ -46,11 +47,13 @@ public final class Machinist implements ProfessionBehavior {
 
     private Machinist(Attendant plants) { this.plants = plants; }
 
-    /** Da de alta el oficio. {@code reload}: su archivo se acaba de copiar y Workers aún no lo ha leído. */
-    public static void register(Attendant plants, boolean reload) {
+    /** Da de alta el oficio. */
+    public static void register(Attendant plants) {
         WorkersAPI.get().registerBehavior(ID, new Machinist(plants));
-        if (reload) WorkersAPI.get().professions().reload();
     }
+
+    /** El archivo de un oficio se acaba de copiar y Workers aún no lo ha leído. */
+    public static void reread() { WorkersAPI.get().professions().reload(); }
 
     @Override public void work(Worker worker, LivingEntity body, Profession profession) {
         int now = Bukkit.getCurrentTick();

@@ -30,6 +30,8 @@ public final class VehicleMigrations implements ModuleMigrations {
                 "ALTER TABLE mv_vehicle ADD COLUMN made " + id,
                 "ALTER TABLE mv_vehicle ADD COLUMN made_mb BIGINT NOT NULL DEFAULT 0"), List.of(
                 // De qué cofre toma y en cuál deja quien atiende la planta
-                "ALTER TABLE mv_vehicle ADD COLUMN chests " + id));
+                "ALTER TABLE mv_vehicle ADD COLUMN chests " + id), List.of(
+                // La zona que cava un minero y por dónde va
+                "ALTER TABLE mv_vehicle ADD COLUMN mine TEXT"));
     }
 }

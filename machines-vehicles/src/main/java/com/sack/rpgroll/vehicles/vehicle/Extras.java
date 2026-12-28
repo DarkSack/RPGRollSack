@@ -92,7 +92,7 @@ final class Extras {
     }
 
     /** Deja atrás una antorcha de la bodega cada tantos bloques, si está oscuro. */
-    private void torch(World w, Vehicle v, Player pilot, double moved) {
+    void torch(World w, Vehicle v, Player pilot, double moved) {
         v.sinceTorch += Math.max(0, moved);
         if (v.sinceTorch < v.stats().sum("torches")) return;
         v.sinceTorch = 0;

@@ -727,6 +727,8 @@ tank:
   empty: "vazio"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  returning: "&evoltando"
+  unloading: "&adescarregando"
   processing: "&aprocessando"
   sorting: "&aclassificando"
   sorted: "&7nada para classificar"
@@ -799,7 +801,49 @@ staff:
   far: "&cEstá a mais de {reach} blocos da máquina. Tente outro."
   not_yours: "&cVocê não pode usar esse baú. Tente outro."
   same: "&cEsse já é o outro baú dela. Tente outro."
+mine:
+  driving: "&eUm perfurador está conduzindo. Pare-o no painel (Shift + clique direito) e ele voltará."
+  working: "&eHá uma área em andamento. Pare antes de mudar."
+  parked: "&cPrecisa estar parada e sem nada engatado."
+  room: "&cAqui ela não cabe reta entre os blocos. Mova um pouco."
+  get_out: "&eDesça primeiro: seu perfurador vai conduzir."
+  started: "&aÁrea encomendada. Um perfurador seu vai trabalhar enquanto você estiver conectado."
+  started_no_chest: "&aÁrea encomendada. &eSem baú de descarga, ele para quando a carga encher."
+  waiting: "&7esperando um perfurador"
+  done: "&aSeu perfurador terminou a área de {x} {y} {z}."
+  full: "&eSeu perfurador não consegue descarregar: falta baú ou está cheio ({x} {y} {z})."
+  no_energy: "&eA perfuratriz do seu perfurador precisa de energia ({x} {y} {z})."
+  stranded: "&cA perfuratriz ficou sem energia no caminho ({x} {y} {z})."
+  blocked: "&cA perfuratriz não consegue voltar: algo bloqueia a passagem ({x} {y} {z})."
+  protected: "&eSeu perfurador chegou a uma área protegida em {x} {y} {z}. Vai seguir com outra galeria."
+  lava: "&eSeu perfurador encontrou lava em {x} {y} {z}. Vai seguir com outra galeria."
+  moved: "&eAlguém moveu a perfuratriz ({x} {y} {z}). Encomende a área de novo."
 menu:
+  mine:
+    title: "&8Área do perfurador"
+    name: "&ePerfurador"
+    lore: "&7Um trabalhador conduz a máquina e cava uma área."
+  mine_none:
+    name: "&8Perfurador"
+    lore: "&8Precisa de uma broca que abra túnel e do RPGRoll-Workers."
+  mine_length:
+    name: "&eComprimento: &f{length} blocos"
+    lore: "&7Clique: mais. Clique direito: menos. Máximo {max}."
+  mine_lanes:
+    name: "&eGalerias: &f{lanes} &7({width} de largura)"
+    lore: "&7Clique: mais. Clique direito: menos. Com este comprimento, {max}."
+  mine_zone:
+    name: "&eÁrea: &f{length} × {width} × {height}"
+    lore: "&7Para onde a máquina aponta. Clique: ver no mundo."
+  mine_chest:
+    name: "&eDescarrega em: &f{chest}"
+    lore: "&7Clique: escolher um baú. Shift: nenhum."
+  mine_on:
+    name: "&aTrabalhando: &f{done}/{lanes} galerias"
+    lore: "&7{status}&7. Clique: volta e para."
+  mine_off:
+    name: "&eComeçar &7({done}/{lanes} galerias)"
+    lore: "&7Precisa de um perfurador contratado por perto."
   plant:
     title: "&8Planta"
     not_here: "&cEsta máquina não usa isso, ou já não cabe."

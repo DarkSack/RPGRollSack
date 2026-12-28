@@ -60,6 +60,8 @@ public final class VehicleService {
     private final Boxes boxes;
     private final Hauler hauler;
     private final Processor processor;
+    private final Autopilot autopilot;
+    private Attendant attendant;
     private final VehicleStore store;
     private final DugLog dugLog;
     private final PutLog putLog;
@@ -93,6 +95,7 @@ public final class VehicleService {
         this.boxes = new Boxes(this, arms);
         this.hauler = new Hauler(this, api);
         this.processor = new Processor(this, api);
+        this.autopilot = new Autopilot(this, api, digger, lang);
         this.store = new VehicleStore(api.storage(), dugLog, putLog, this::snapshot);
         read(loaded.vehicles(), catalog);
     }
@@ -130,7 +133,10 @@ public final class VehicleService {
     Hauler hauler() { return hauler; }
     Processor processor() { return processor; }
     /** Quien atiende las plantas sin ser un jugador. */
-    public Attendant attendant(double reach, int load) { return new Attendant(this, api, reach, load); }
+    public Attendant attendant(double reach, int load) { return attendant = new Attendant(this, api, reach, load); }
+    /** El de antes; null sin RPGRoll-Workers. */
+    Attendant attendant() { return attendant; }
+    public Autopilot autopilot() { return autopilot; }
     public VehicleStore store() { return store; }
     public Collection<Vehicle> all() { return Collections.unmodifiableCollection(vehicles.values()); }
     public Vehicle byId(UUID id) { return vehicles.get(id); }
@@ -179,6 +185,7 @@ public final class VehicleService {
 
     /** Lo quita del mundo; con todo dentro, pasa a su ítem. */
     public void pickUp(Vehicle v) {
+        autopilot.leave(v);
         release(v);
         v.drill = false;
         digger.stop(v);
@@ -187,6 +194,7 @@ public final class VehicleService {
         v.body = null;
         v.world = null;
         v.takeFrom = v.leaveIn = null; // en otro sitio serán otros
+        v.mine = null;
         relist();
         save(v);
     }
@@ -231,6 +239,7 @@ public final class VehicleService {
 
     public void removeBodies() {
         for (Vehicle v : out) {
+            autopilot.leave(v);
             digger.stop(v);
             lamps.off(v);
             Player pilot = v.body == null ? null : v.body.pilot();
@@ -294,6 +303,7 @@ public final class VehicleService {
     private int tick(Vehicle v, int allowed) {
         int phase = age + (v.id.hashCode() & 0xff);
         if (v.body != null && !v.body.valid()) {
+            autopilot.leave(v);
             v.body = null;
             release(v);
         }
@@ -304,6 +314,7 @@ public final class VehicleService {
             v.body = new VehicleBody(v, w);
         }
         World w = v.body.root().getWorld();
+        if (v.shift != null) return mined(w, v, phase, allowed);
         Player pilot = v.auto ? Bukkit.getPlayer(v.owner) : v.body.pilot();
         v.body.veil(v.auto ? null : pilot, v.view());
         boolean alone = pilot == null && v.drill && v.alone(); // una planta sigue sin nadie dentro
@@ -361,7 +372,7 @@ public final class VehicleService {
             flames(w, v, !before);
         }
         v.braking = pilot != null && (v.speed < 0 || Math.abs(v.speed) < was - .02);
-        lights(w, v, pilot, phase);
+        lights(w, v, pilot != null, phase);
         int broken = 0;
         // Marcha atrás no pica por delante, ni levanta un muro contra el que iría a chocar
         if (!on || throttle < 0 && (work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 || work.type() == Work.Type.PLACE && !work.swap())) {
@@ -434,6 +445,31 @@ public final class VehicleService {
         return broken;
     }
 
+    /** Un tick con un minero a los mandos. */
+    private int mined(World w, Vehicle v, int phase, int allowed) {
+        double ox = v.x, oy = v.y, oz = v.z;
+        long energy = v.energy;
+        float yaw = v.yaw;
+        cool(w, v, phase);
+        v.awake = true;
+        v.body.veil(null, v.view());
+        Player boss = Bukkit.getPlayer(v.shift.boss);
+        int broken = autopilot.tick(w, v, phase, allowed);
+        double moved = Math.hypot(v.x - ox, v.z - oz) * Math.signum(v.speed);
+        v.braking = v.speed < 0;
+        lights(w, v, v.shift != null, phase);
+        v.body.follow(Mover.slope(w, v));
+        v.body.animate(moved, v.drill && WORKING.contains(v.status), v.shift != null);
+        if (phase % 20 == 0) extras.power(w, v);
+        if (boss != null && v.stats().has("torches")) extras.torch(w, v, boss, moved);
+        if (ox != v.x || oy != v.y || oz != v.z || yaw != v.yaw || energy != v.energy) {
+            v.lastUsed = System.currentTimeMillis();
+            changed(v);
+        }
+        if (Math.abs(moved) > .02 && phase % 7 == 0) w.playSound(v.body.root().getLocation(), Sound.ENTITY_MINECART_RIDING, .35f, .9f);
+        return broken;
+    }
+
     private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing", "processing", "sorting");
 
     /** Se enfría siempre, también aparcado. */
@@ -446,7 +482,7 @@ public final class VehicleService {
     }
 
     /** Solas se encienden de noche y bajo tierra; el panel las deja fijas. Sin nadie dentro, apagadas. */
-    private void lights(World w, Vehicle v, Player pilot, int phase) {
+    private void lights(World w, Vehicle v, boolean manned, int phase) {
         double drain = 0;
         boolean any = false;
         for (ModuleDef m : v.fitted()) {
@@ -455,7 +491,7 @@ public final class VehicleService {
             drain += m.stat("drain", 0);
         }
         boolean on = v.lit;
-        if (pilot == null || !any || v.option(Vehicle.LIGHTS_OFF) || v.energy < drain) on = false;
+        if (!manned || !any || v.option(Vehicle.LIGHTS_OFF) || v.energy < drain) on = false;
         else if (v.option(Vehicle.LIGHTS_ON)) on = true;
         else if (phase % 10 == 0) {
             Block b = w.getBlockAt((int) Math.floor(v.x), Math.clamp((int) Math.floor(v.y + v.def.height() + .5), w.getMinHeight(), w.getMaxHeight() - 1), (int) Math.floor(v.z));

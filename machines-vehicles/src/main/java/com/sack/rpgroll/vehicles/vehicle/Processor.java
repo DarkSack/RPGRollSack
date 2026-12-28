@@ -280,11 +280,12 @@ final class Processor {
         return moved;
     }
 
-    /** Pasa a ese cofre hasta {@code out} de lo hecho; cuánto. */
+    /** Pasa a ese cofre hasta {@code out} de lo hecho, o de lo picado si no es una planta; cuánto. */
     int empty(Vehicle v, Block to, int out, boolean simulate) {
         int moved = 0;
-        for (int i = v.inputs(); i < v.cargo().size() && moved < out; i++) {
+        for (int i = v.plant() ? v.inputs() : 0; i < v.cargo().size() && moved < out; i++) {
             ItemStack s = v.cargo().get(i);
+            if (!v.plant() && Autopilot.keeps(v, s)) continue;
             int n = s.isEmpty() ? 0 : api.chests().insert(BlockPos.of(to), s.asQuantity(Math.min(out - moved, s.getAmount())), simulate);
             if (n == 0) continue;
             moved += n;

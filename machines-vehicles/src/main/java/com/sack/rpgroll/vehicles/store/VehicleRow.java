@@ -19,9 +19,10 @@ import java.util.UUID;
  * @param fluid   lo que lleva el depósito; null = vacío
  * @param made    lo que lleva el de lo procesado; null = vacío
  * @param chests  los cofres de quien la atiende, {@code x,y,z|x,y,z}, el de entrada y el de salida; null = ninguno
+ * @param mine    lo que tiene encargado un minero; null = nada
  */
 public record VehicleRow(UUID id, String type, UUID owner, String world, double x, double y, double z, float yaw, long energy,
-                         String modules, int options, byte[][] cargo, String fluid, long mB, String made, long madeMb, String chests, long lastUsed) {
+                         String modules, int options, byte[][] cargo, String fluid, long mB, String made, long madeMb, String chests, String mine, long lastUsed) {
 
     public static String chests(BlockPos from, BlockPos to) {
         return from == null && to == null ? null : text(from) + "|" + text(to);

@@ -79,7 +79,7 @@ public final class Attendant {
     }
 
     /** El cofre elegido, si sigue ahí, a mano y quien lo contrató puede abrirlo; null si no. */
-    private Block chest(Vehicle v, BlockPos p, UUID boss) {
+    Block chest(Vehicle v, BlockPos p, UUID boss) {
         World w = p == null ? null : Bukkit.getWorld(p.world());
         if (w == null || !p.world().equals(v.world) || !w.isChunkLoaded(p.x() >> 4, p.z() >> 4) || !near(v, p)) return null;
         Block b = w.getBlockAt(p.x(), p.y(), p.z());

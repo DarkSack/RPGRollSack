@@ -183,6 +183,8 @@ final class VehicleListener implements Listener {
             new PanelMenu(p, v, menus).open();
         } else if (v.hungBy != null) {
             lang.send(p, "drive.hanging");
+        } else if (v.manned()) {
+            lang.send(p, "mine.driving");
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
@@ -211,6 +213,8 @@ final class VehicleListener implements Listener {
             lang.send(p, "pickup.owner");
         } else if (v.body.pilot() != null) {
             lang.send(p, "drive.busy");
+        } else if (v.manned()) {
+            lang.send(p, "mine.driving");
         } else if (p.getInventory().firstEmpty() < 0) {
             lang.send(p, "menu.inventory_full");
         } else {
