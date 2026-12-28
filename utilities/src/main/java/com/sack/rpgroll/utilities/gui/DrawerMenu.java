@@ -106,10 +106,11 @@ public final class DrawerMenu extends InventoryGUI implements DeviceGui {
         if (device.busy) {
             return;
         }
-        for (int i = 0; i < device.bins.size(); i++) {
-            ItemStack icon = device.bins.item(i);
-            Component amount = lang.component("menu.drawer.amount", "count", UtilitiesItems.number(device.bins.amount(i)),
-                    "max", UtilitiesItems.number(device.bins.capacity(i)));
+        DrawerType type = (DrawerType) device.type;
+        for (int i = 0; i < type.slots(device); i++) {
+            ItemStack icon = type.item(device, i);
+            Component amount = lang.component("menu.drawer.amount", "count", UtilitiesItems.number(type.amount(device, i)),
+                    "max", UtilitiesItems.number(type.capacity(device, i)));
             if (stacks.empty(icon)) {
                 icon = new ItemBuilder(Material.GLASS_PANE).setName(lang.component("menu.drawer.empty")).setLore(List.of(amount)).build();
             } else {

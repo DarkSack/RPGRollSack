@@ -24,6 +24,7 @@ device:
     full: "&eA gaveta está cheia."
     pockets_full: "&eNão cabe mais nada com você."
     no_stack: "&eO que não empilha não vai numa gaveta: use um baú."
+    no_forms: "&eEsse item não compacta: não tem outra forma de ida e volta."
   switch:
     open: "&aInterruptor aberto"
     closed: "&cInterruptor fechado"

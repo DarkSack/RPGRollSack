@@ -7,6 +7,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.energy.EnergyGraph;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.inventory.ItemStack;
 
@@ -129,6 +130,8 @@ public final class NetChests {
                     Spot next = at.next(q);
                     if (Pipes.pipe(t, Carry.ITEM)) {
                         if (visited.add(q)) queue.add(next);
+                    } else if (d != indexer && t.type instanceof StoreType) {
+                        if (Pipes.reachesChests(d)) add(found, touched, q, at, at.pos(), waiting);
                     } else if (d != indexer && t.type instanceof EndType) {
                         add(found, touched, ChestPermit.chest(t), next, at.pos(), waiting);
                     }

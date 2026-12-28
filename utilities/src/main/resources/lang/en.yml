@@ -24,6 +24,7 @@ device:
     full: "&eThe drawer is full."
     pockets_full: "&eYou can't carry any more."
     no_stack: "&eItems that don't stack don't fit in a drawer: use a chest."
+    no_forms: "&eThat item can't be compacted: it has no form that converts back."
   switch:
     open: "&aSwitch open"
     closed: "&cSwitch closed"

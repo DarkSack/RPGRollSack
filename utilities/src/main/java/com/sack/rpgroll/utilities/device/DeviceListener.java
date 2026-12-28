@@ -254,7 +254,7 @@ public final class DeviceListener implements Listener {
 
     /** El compartimento al que mira; el evento no dice el punto en un golpe. */
     private static int bin(Player p, Device d) {
-        if (d.type.bins().size() == 1) {
+        if (((DrawerType) d.type).slots(d) == 1) {
             return 0;
         }
         RayTraceResult hit = p.rayTraceBlocks(6);
@@ -266,7 +266,7 @@ public final class DeviceListener implements Listener {
         switch (did) {
             case PUT, PUT_ALL -> p.playSound(p, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.5f, 1);
             case TOOK -> p.playSound(p, Sound.ENTITY_ITEM_PICKUP, 0.3f, 1);
-            case OTHER_ITEM, FULL, POCKETS_FULL, NO_STACK ->
+            case OTHER_ITEM, FULL, POCKETS_FULL, NO_STACK, NO_FORMS ->
                     p.sendActionBar(lang.component("device.drawer." + did.name().toLowerCase(Locale.ROOT)));
             case NOTHING, MENU -> { }
         }

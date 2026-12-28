@@ -134,7 +134,7 @@ public final class EndMenu extends InventoryGUI implements DeviceGui {
             setItem(PRIORITY, new ItemBuilder(switch (p) {
                 case HIGH -> Material.GOLD_INGOT;
                 case NORMAL -> Material.IRON_INGOT;
-                case LOW -> Material.COPPER_INGOT;
+                default -> Material.COPPER_INGOT;
             }).setName(lang.component("menu.end.priority", "priority", lang.raw("menu.end.priority_" + p.name().toLowerCase(Locale.ROOT))))
                     .setLore(List.of(lang.component("menu.end.priority_hint"), lang.component("menu.filter.mode_hint"))).build());
         }

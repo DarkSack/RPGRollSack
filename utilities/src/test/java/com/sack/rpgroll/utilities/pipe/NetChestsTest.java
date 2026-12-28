@@ -254,4 +254,22 @@ class NetChestsTest extends IndexerFixture {
         assertEquals(64, count(from, IRON_INGOT));
         assertEquals(List.of(), moved);
     }
+
+    /** Fase 6A: como un cofre, tocando la tubería o delante de un extremo, y una sola vez. */
+    @Test void aDrawerCountsOnceWithAllItHas() {
+        put(PIPE, at(1, 0, 0));
+        put(PIPE, at(2, 0, 0));
+        Device d = drawer(at(2, 0, 1), IRON_INGOT, 2000);
+        put(PipeFixture.end("extractor", work::tick), at(1, 0, 1), EAST);
+        assertEquals(List.of(d.pos), found());
+        assertEquals(2000, count(d.pos, IRON_INGOT));
+        grid.deactivate(d);
+        stores.remove(d.pos);
+        assertEquals(List.of(), found());
+    }
+
+    @Test void aDrawerThatOnlyTouchesTheIndexerDoesNotCount() {
+        drawer(at(0, 1, 0), IRON_INGOT, 5);
+        assertEquals(List.of(), found());
+    }
 }

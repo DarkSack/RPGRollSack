@@ -95,10 +95,13 @@ import com.sack.rpgroll.utilities.gui.IndexerMenu;
 import com.sack.rpgroll.utilities.gui.IndexerMenus;
 import com.sack.rpgroll.utilities.gui.DrawerMenu;
 import com.sack.rpgroll.utilities.store.BukkitFronts;
+import com.sack.rpgroll.utilities.store.Compacting;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
 import com.sack.rpgroll.utilities.store.DrawerFronts;
 import com.sack.rpgroll.utilities.store.DrawerType;
 import com.sack.rpgroll.utilities.store.PlayerSaves;
+import com.sack.rpgroll.utilities.store.StoreContainers;
+import com.sack.rpgroll.utilities.store.VanillaCompacting;
 import com.sack.rpgroll.utilities.pipe.IndexerType;
 import com.sack.rpgroll.utilities.pipe.NetChests;
 import com.sack.rpgroll.utilities.pipe.Pipes;
@@ -256,6 +259,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private static final long INDEXER_NANOS = 2_000_000;
     private int indexerMax;
     private NetChests netChests;
+    private final Compacting compacting = new Compacting(this::compactingPairs, Stacks.BUKKIT);
+    private StoreContainers stores; // null con una Lib anterior a la 1.1.19
     private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))));
     /** Null si no se pudo leer qué cofres ve cada indexador: hasta reiniciar, solo se ven los cargados. */
     private FarChests farChests;
@@ -394,11 +399,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             networks.forEach(g -> g.activate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.arrived(d);
             if (d.type instanceof DrawerType) fronts.show(d);
+            if (stores != null) stores.arrived(d);
         }, d -> {
             energy.onDeactivate(d);
             networks.forEach(g -> g.deactivate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.left(d);
             fronts.hide(d);
+            if (stores != null) stores.left(d);
         });
         CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig, BukkitChestWorld::isChest);
         ChestArms chestArms = new ChestArms(index, arms::refresh, () -> {
@@ -545,7 +552,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
             case "signal" -> new SignalType(d, look);
             case "indexer" -> new IndexerType(d, look);
-            case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, x -> {
+            case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, compacting, x -> {
                 devices.moved(x);
                 fronts.changed(x);
             });
@@ -951,6 +958,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             grids.get(c).deactivate(d);
             if (inPlay(d) && d.state != DeviceState.PENDING) grids.get(c).activate(d);
         }
+        compacting.reload();
         publishRecipes(); // al final, aunque no se pudiera leer: los nombres de las entradas pueden haber cambiado de idioma
     }
 
@@ -961,6 +969,16 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private void publishRecipes() {
         Bukkit.getServicesManager().unregister(RecipeSource.class, recipeSource);
         RecipeSource.register(this, recipeSource);
+    }
+
+    /** Lo que compactan los cajones: lo del juego y los comprimidos. */
+    private List<Compacting.Pair> compactingPairs() {
+        List<Compacting.Pair> out = new java.util.ArrayList<>();
+        for (var b : VanillaCompacting.read(Bukkit.recipeIterator())) {
+            out.add(new Compacting.Pair(new ItemStack(b.small()), new ItemStack(b.big()), b.ratio()));
+        }
+        out.addAll(compression.pairs());
+        return out;
     }
 
     /** Lo que una máquina puede poner en {@code import}. Se lee en cada carga: las de horno cambian con los datapacks. */
@@ -1194,6 +1212,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     public void onResourcesReloaded(ServerResourcesReloadedEvent e) {
         if (compression != null) { // null si el arranque se quedó a medias
             registerRecipes(getServer(), compression, this::firstTable);
+            compacting.reload();
         }
         if (recipeSource != null) { // las máquinas importan las de horno, que pueden haber cambiado
             recipeLoader.reload();
@@ -1397,6 +1416,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         devices.chests(chests);
         getServer().getPluginManager().registerEvents(new ChestListener(chests, lang, arms), this);
         if (BukkitChestWorld.CUSTOM_CHESTS) {
+            stores = new StoreContainers(index, (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use"),
+                    getServer().getPluginManager()::callEvent);
+            com.sack.rpgroll.common.block.ItemContainers.register(this, stores);
+            getServer().getPluginManager().registerEvents(stores, this);
             getServer().getPluginManager().registerEvents(new com.sack.rpgroll.utilities.chest.CustomChestListener(chests, arms), this);
         }
         for (var w : Bukkit.getWorlds()) for (var c : w.getLoadedChunks()) chests.onChunk(ChestListener.key(c), false);

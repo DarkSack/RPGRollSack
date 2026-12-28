@@ -31,7 +31,9 @@ class StoreFixture {
     final ItemStack[] mine = new ItemStack[36];
     final Player player = player("Sack");
 
-    DrawerType type(String yaml) {
+    DrawerType type(String yaml) { return type(yaml, new Compacting(java.util.List::of, stacks)); }
+
+    DrawerType type(String yaml, Compacting compacting) {
         YamlConfiguration y = new YamlConfiguration();
         try {
             y.loadFromString(yaml);
@@ -40,7 +42,7 @@ class StoreFixture {
         }
         BlockFile.Result r = BlockFile.parse("cajon", y, tier -> 1000);
         if (r.def() == null) throw new AssertionError(r.reason());
-        return new DrawerType(r.def(), () -> BlockLook.of("cajon"), stacks, touched::add);
+        return new DrawerType(r.def(), () -> BlockLook.of("cajon"), stacks, compacting, touched::add);
     }
 
     DrawerType single() { return type("{type: drawer, tier: 1, bins: 1, capacity: 2048}"); }

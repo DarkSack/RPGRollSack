@@ -434,7 +434,7 @@ class DeviceListenerTest {
     private Device drawer(UUID owner) {
         var def = com.sack.rpgroll.utilities.block.TestBlocks.def("cajon", "{type: drawer, tier: 1, bins: 1, capacity: 2048}");
         FakeStacks stacks = new FakeStacks();
-        var type = new com.sack.rpgroll.utilities.store.DrawerType(def, () -> null, stacks, d -> { });
+        var type = new com.sack.rpgroll.utilities.store.DrawerType(def, () -> null, stacks, null, d -> { });
         Device d = new Device(UUID.randomUUID(), type, new BlockPos("w", 1, 64, 0), owner, "PRIVATE", DeviceState.OFF,
                 new HashMap<>(), new DeviceInventory(0, stacks));
         d.data("front", "1"); // al sur

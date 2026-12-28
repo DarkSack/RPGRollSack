@@ -29,7 +29,8 @@ class StorageYmlTest {
     private static final Path RES = Path.of("src/main/resources");
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel, compartimentos y capacidad. */
-    private static final Map<String, String> BLOCKS = Map.of("drawer_single", "drawer 1 1 2048", "barrel_mass", "drawer 3 1 65536");
+    private static final Map<String, String> BLOCKS = Map.of("drawer_single", "drawer 1 1 2048", "barrel_mass", "drawer 3 1 65536",
+            "drawer_multi", "drawer 2 4 1024", "drawer_compacting", "drawer 2 1 1024");
 
     private static YamlConfiguration yaml(Path p) {
         File f = p.toFile();
@@ -107,6 +108,15 @@ class StorageYmlTest {
             for (Path p : files.filter(f -> f.toString().endsWith(".java")).toList()) {
                 Files.readAllLines(p).stream().filter(l -> l.startsWith("import com.sack.rpgroll.utilities."))
                         .forEach(l -> assertTrue(l.startsWith("import com.sack.rpgroll.utilities.api."), p + ": " + l));
+            }
+        }
+    }
+
+    /** Un cajón lleno en la mesa se gastaría con lo que guarda. */
+    @Test void noRecipeSpendsADevice() {
+        for (String id : ids()) {
+            for (String in : yaml(RES.resolve("blocks/" + id + ".yml")).getConfigurationSection("craft.ingredients").getKeys(false)) {
+                assertFalse(ids().contains(in) || Files.exists(BASE.resolve("blocks/" + in + ".yml")), id + " " + in);
             }
         }
     }

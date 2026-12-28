@@ -130,8 +130,11 @@ public final class BlockFile {
                             && carries.stream().distinct().count() == carries.size(), "carries");
                 }
                 case "drawer" -> {
-                    long bins = number(y, "bins", null, 1, 4, "bins");
-                    check(bins == 1 || bins == 4, "bins");
+                    check(y.get("compacting", false) instanceof Boolean, "compacting");
+                    boolean compacting = y.getBoolean("compacting");
+                    long bins = number(y, "bins", compacting ? 1L : null, 1, 4, "bins");
+                    check(bins == 1 || bins == 4 && !compacting, "bins");
+                    if (compacting) numbers.put("compacting", 1L);
                     numbers.put("bins", bins);
                     numbers.put("capacity", number(y, "capacity", null, 1, 1_000_000, "capacity"));
                 }

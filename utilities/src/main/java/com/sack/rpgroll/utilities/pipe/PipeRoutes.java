@@ -6,6 +6,7 @@ import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.inventory.ItemStack;
 
@@ -23,7 +24,8 @@ import java.util.function.Function;
  * ella, por turnos o al que menos tiene. Solo hilo principal.
  */
 public final class PipeRoutes {
-    public enum Priority { HIGH, NORMAL, LOW }
+    /** LAST no se elige: es para lo que se tira, cuando ya no cabe en ningún otro sitio. */
+    public enum Priority { HIGH, NORMAL, LOW, LAST }
 
     private final Hangers nets;
     private final BiPredicate<Device, Device> mutual;
@@ -90,8 +92,15 @@ public final class PipeRoutes {
             all.add(h);
             where.add(l);
         }
-        Target[] targets = new Target[all.size()];
-        for (int i = 0; i < targets.length; i++) targets[i] = target(from, all.get(i));
+        List<Target> found = new ArrayList<>();
+        for (Hangers.Hanging h : all) found.add(target(from, h));
+        for (int i = 0, n = found.size(); i < n; i++) {
+            if (!(found.get(i) instanceof Stored t) || t.type().discard(t.device(), s) == 0) continue;
+            all.add(all.get(i));
+            where.add(where.get(i));
+            found.add(new Rest(t.device(), t.type()));
+        }
+        Target[] targets = found.toArray(Target[]::new);
         int left = s.getAmount();
         for (Priority p : Priority.values()) {
             List<Integer> turn = new ArrayList<>();
@@ -107,6 +116,7 @@ public final class PipeRoutes {
                 for (int i : turn) has.put(i, targets[i].has(s));
                 turn.sort(Comparator.comparing(has::get));
             }
+            if (!balanced) turn.sort(Comparator.comparing(i -> !targets[i].holds(s)));
             for (int i : turn) {
                 if (!balanced && !open(from, chest, targets[i])) continue; // solo el que toca: mirarlos todos cuesta
                 int in = targets[i].insert(stacks.withAmount(s, left), false);
@@ -131,7 +141,7 @@ public final class PipeRoutes {
     }
 
     private boolean open(Device from, BlockPos chest, Target t) {
-        return mutual.test(from, t.device()) && t.open() && (chest == null || !chest.equals(t.chest()));
+        return mutual.test(from, t.device()) && t.open() && (chest == null || !chest.equals(t.chest()) && !chest.equals(t.device().pos));
     }
 
     /** Lo que ya se sabe que no puede ser destino es null. */
@@ -139,7 +149,26 @@ public final class PipeRoutes {
         Device d = h.device();
         if (d == from || d.type instanceof IndexerType || !ItemPusher.ready(d)) return null;
         if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
+        if (d.type instanceof StoreType t) return new Stored(d, t);
         return h.admits() ? new Machine(d) : null;
+    }
+
+    /** Una pieza que guarda. */
+    private record Stored(Device device, StoreType type) implements Target {
+        @Override public Priority priority() { return type.priority(device); }
+        @Override public BlockPos chest() { return null; }
+        @Override public int insert(ItemStack s, boolean simulate) { return type.insert(device, s, simulate); }
+        @Override public boolean holds(ItemStack s) { return type.holds(device, s); }
+
+        @Override public int has(ItemStack s) { return (int) Math.min(type.count(device, s), Integer.MAX_VALUE); }
+    }
+
+    /** Lo que tira una pieza que guarda. */
+    private record Rest(Device device, StoreType type) implements Target {
+        @Override public Priority priority() { return Priority.LAST; }
+        @Override public BlockPos chest() { return null; }
+        @Override public int insert(ItemStack s, boolean simulate) { return type.discard(device, s); }
+        @Override public int has(ItemStack s) { return 0; }
     }
 
     /** Un dispositivo con inventario. */

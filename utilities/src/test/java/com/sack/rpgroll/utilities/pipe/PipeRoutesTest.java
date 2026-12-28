@@ -511,4 +511,72 @@ class PipeRoutesTest {
         assertEquals(List.of(2, 2), List.of(has(x), has(y)));
         assertEquals(0, crossings.lastMinute(s, Carry.ITEM));
     }
+
+    // --- Fase 6A: cajones ---
+
+    private final com.sack.rpgroll.utilities.store.DrawerType drawer = new com.sack.rpgroll.utilities.store.DrawerType(
+            com.sack.rpgroll.utilities.block.TestBlocks.def("cajon", "{type: drawer, tier: 1, bins: 1, capacity: 100}"),
+            () -> com.sack.rpgroll.utilities.block.BlockLook.of("cajon"), STACKS, null, d -> { });
+
+    private Device drawer(int x, int has) {
+        Device d = put(drawer, x, 0, 1);
+        if (has > 0) d.bins.add(0, iron(1), has, false);
+        return d;
+    }
+
+    @Test void aDrawerTakesWhatItAlreadyHoldsWithoutAnInserter() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        Device empty = drawer(1, 0);
+        Device iron = drawer(2, 1);
+        assertEquals(8, routes.send(from, EAST, iron(8)));
+        assertEquals(0, empty.bins.amount(0));
+        assertEquals(9, iron.bins.amount(0));
+        assertEquals(List.of(List.of(from, iron)), moved);
+        assertEquals(0, routes.send(from, EAST, STACKS.of("iron#name", 8)));
+    }
+
+    @Test void theMachineEatsBeforeTheDrawer() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        Device kept = drawer(1, 1);
+        Device machine = put(new Box(1), 2, 0, 1);
+        assertEquals(64, routes.send(from, EAST, iron(64)));
+        assertEquals(64, has(machine));
+        assertEquals(5, routes.send(from, EAST, iron(5)));
+        assertEquals(6, kept.bins.amount(0));
+    }
+
+    @Test void theOneThatHoldsItGoesBeforeAChestOfTheSamePriorityAndThenTheNext() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 3);
+        Chest chest = inserter(1, Priority.LOW, 1000);
+        Device a = drawer(2, 95);
+        Device b = drawer(3, 97);
+        assertEquals(20, routes.send(from, EAST, iron(20)));
+        assertEquals(List.of(100L, 100L, 12), List.of(a.bins.amount(0), b.bins.amount(0), chest.has));
+    }
+
+    @Test void theExcessIsDiscardedOnlyWhenNothingElseHasRoom() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        Device full = drawer(1, 100);
+        com.sack.rpgroll.utilities.store.DrawerType.toggleVoids(full);
+        Chest low = inserter(2, Priority.LOW, 10);
+        assertEquals(10, routes.send(from, EAST, iron(10)));
+        assertEquals(10, low.has);
+        assertEquals(7, routes.send(from, EAST, iron(7)));
+        assertEquals(100, full.bins.amount(0));
+        assertEquals(0, routes.send(from, EAST, STACKS.of("gold", 7)), "solo lo suyo");
+        com.sack.rpgroll.utilities.store.DrawerType.toggleVoids(full);
+        assertEquals(0, routes.send(from, EAST, iron(7)));
+    }
+
+    @Test void aDrawerOfSomeoneElseIsNotUsed() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 1);
+        drawer(1, 1);
+        mutual = (a, b) -> false;
+        assertEquals(0, routes.send(from, EAST, iron(4)));
+    }
 }

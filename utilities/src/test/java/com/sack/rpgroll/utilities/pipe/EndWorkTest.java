@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.chest.ChestWorld.Kind;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.Filter;
+import com.sack.rpgroll.utilities.store.DrawerType;
 import com.sack.rpgroll.utilities.pipe.EndWork.Why;
 import com.sack.rpgroll.utilities.pipe.PipeFixture.Box;
 import com.sack.rpgroll.utilities.pipe.PipeRoutes.Priority;
@@ -447,5 +448,63 @@ class EndWorkTest extends EndFixture {
         erased.clear();
         for (int i = 0; i < 5; i++) tick(d);
         assertEquals(40, count(to, STONE));
+    }
+
+    // --- Fase 6A: cajones ---
+
+    @Test void anExtractorEmptiesADrawerAndDoesNotPutItBack() {
+        chest(to);
+        Device full = drawer(from, IRON_INGOT, 2048);
+        tubes(1, 2);
+        grid.activate(device(PIPE, -1, 1, 0));                 // la red toca el cajón por arriba
+        grid.activate(device(PIPE, 0, 1, 0));
+        grid.activate(device(PIPE, 1, 1, 0));
+        end("inserter", 3, EAST);
+        Device d = end("extractor", 0, WEST);
+        for (int i = 0; i < 4; i++) tick(d);
+        assertEquals(64, count(to, IRON_INGOT));
+        assertEquals(1984, full.bins.amount(0));
+        assertEquals(List.of(full, full, full, full), touched);  // se guarda con la cuenta del otro cofre
+    }
+
+    @Test void anInserterFillsADrawerWithWhatItHolds() {
+        chest(from, of(DIRT, 10), of(IRON_INGOT, 10));
+        Device kept = drawer(to, IRON_INGOT, 5);
+        tubes(1, 2);
+        end("inserter", 3, EAST);
+        Device d = end("extractor", 0, WEST);
+        tick(d);
+        assertEquals(15, kept.bins.amount(0));
+        assertEquals(10, count(from, DIRT));
+    }
+
+    @Test void aMarkWithAnAmountLeavesThemInTheDrawer() {
+        chest(to);
+        Device full = drawer(from, IRON_INGOT, 100);
+        tubes(1, 2);
+        end("inserter", 3, EAST);
+        Device d = end("extractor", 0, WEST);
+        assertEquals(1, d.inventory.insert(STACKS.of("filter_advanced", 1), false));
+        mark(d, 0, "IRON_INGOT");
+        Filter.amount(d, 0, 64);
+        for (int i = 0; i < 6; i++) tick(d);
+        assertEquals(64, full.bins.amount(0));
+    }
+
+    /** Nueve pepitas son un lingote: sacar unas baja lo otro, y en la misma pasada no pueden salir las dos cosas. */
+    @Test void fromACompactorNothingComesOutTwice() {
+        chest(to);
+        DrawerType type = new DrawerType(com.sack.rpgroll.utilities.block.TestBlocks.def("c", "{type: drawer, tier: 3, compacting: true, capacity: 1024}"),
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("c"), STACKS, compacting, touched::add);
+        Device c = device(type, from, OWNER);
+        type.insert(c, of(IRON_INGOT, 11), 0, false);           // 1 bloque, 2 lingotes
+        stores.put(from, c);
+        grid.activate(c);
+        tubes(1, 2);
+        end("inserter", 3, EAST);
+        Device d = end("extractor", 0, WEST);
+        for (int i = 0; i < 4; i++) tick(d);
+        assertEquals(99, count(to, IRON_BLOCK) * 81 + count(to, IRON_INGOT) * 9 + count(to, IRON_NUGGET));
+        assertTrue(c.bins.free(0));
     }
 }

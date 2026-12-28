@@ -174,4 +174,24 @@ class DrawerClicksTest extends StoreFixture {
         assertEquals(Did.OTHER_ITEM, clicks.right(player, q, 2));
         assertEquals(Did.PUT, clicks.right(player, q, 3));
     }
+
+    @Test void theCompactorHasTheBiggestAboveAndTheOthersBelow() {
+        Compacting forms = new Compacting(() -> java.util.List.of(new Compacting.Pair(of("NUGGET", 1), of("INGOT", 1), 9),
+                new Compacting.Pair(of("INGOT", 1), of("BLOCK", 1), 9)), stacks);
+        DrawerType c = type("{type: drawer, tier: 3, compacting: true, capacity: 1024}", forms);
+        assertEquals(0, DrawerClicks.bin(c, 1, new Vector(0.1, 0.9, 1)));
+        assertEquals(0, DrawerClicks.bin(c, 1, new Vector(0.9, 0.9, 1)));
+        assertEquals(1, DrawerClicks.bin(c, 1, new Vector(0.1, 0.1, 1)));
+        assertEquals(2, DrawerClicks.bin(c, 1, new Vector(0.9, 0.1, 1)));
+        Device q = drawer(c);
+        mine[0] = of("STONE", 5);
+        assertEquals(Did.NO_FORMS, clicks.right(player, q, 0));
+        mine[0] = of("INGOT", 20);
+        assertEquals(Did.PUT, clicks.right(player, q, 2), "en cualquier sitio del frente");
+        clicks.left(player, q, 0);
+        assertEquals(java.util.List.of(2, 0), java.util.List.of(has("BLOCK"), has("INGOT")));
+        clicks.left(player, q, 2);
+        assertEquals(18, has("NUGGET"));
+        assertTrue(q.bins.free(0));
+    }
 }

@@ -603,4 +603,13 @@ class BlockFileTest {
         assertEquals("capacity", parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 0}").reason());
         assertEquals("capacity", parse("d", "{type: drawer, tier: 1, bins: 1}").reason());
     }
+
+    @Test void aCompactingDrawerHasOneBin() {
+        BlockFile.Result r = parse("d", "{type: drawer, tier: 3, compacting: true, capacity: 1024}");
+        assertNull(r.reason());
+        assertEquals(java.util.Map.of("bins", 1L, "capacity", 1024L, "compacting", 1L), r.def().numbers());
+        assertEquals("bins", parse("d", "{type: drawer, tier: 3, bins: 4, compacting: true, capacity: 1024}").reason());
+        assertEquals("compacting", parse("d", "{type: drawer, tier: 3, bins: 1, compacting: a veces, capacity: 1024}").reason());
+        assertEquals(java.util.Map.of("bins", 4L, "capacity", 9L), parse("d", "{type: drawer, tier: 3, bins: 4, compacting: false, capacity: 9}").def().numbers());
+    }
 }

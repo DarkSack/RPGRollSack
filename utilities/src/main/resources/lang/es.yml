@@ -24,6 +24,7 @@ device:
     full: "&eEl cajón está lleno."
     pockets_full: "&eNo te cabe nada más."
     no_stack: "&eLo que no se apila no va en un cajón: usa un cofre."
+    no_forms: "&eEse objeto no se compacta: no tiene otra forma de ida y vuelta."
   switch:
     open: "&aInterruptor abierto"
     closed: "&cInterruptor cerrado"

@@ -14,7 +14,7 @@ import java.util.function.LongSupplier;
 
 /** Los clics en el frente de un cajón; quien llama ya miró el permiso. Solo hilo principal. */
 public final class DrawerClicks {
-    public enum Did { NOTHING, PUT, PUT_ALL, TOOK, MENU, OTHER_ITEM, FULL, POCKETS_FULL, NO_STACK }
+    public enum Did { NOTHING, PUT, PUT_ALL, TOOK, MENU, OTHER_ITEM, FULL, POCKETS_FULL, NO_STACK, NO_FORMS }
 
     /** Dos clics derechos dentro de estos ticks guardan todo lo que lleves de eso. */
     private static final int DOUBLE = 10;
@@ -47,7 +47,10 @@ public final class DrawerClicks {
         if (empty) return Did.NOTHING;
         if (stacks.maxStack(hand) == 1) return Did.NO_STACK;
         DrawerType type = (DrawerType) d.type;
-        if (type.holder(d, hand) < 0 && !d.bins.free(bin)) return Did.OTHER_ITEM;
+        if (type.holder(d, hand) < 0) {
+            if (!type.free(d, bin)) return Did.OTHER_ITEM;
+            if (!type.suits(hand)) return Did.NO_FORMS;
+        }
         int in = type.insert(d, hand, bin, false);
         last.put(p, new Last(d.id, stacks.withAmount(hand, 1), now.getAsLong()));
         if (in == 0) return Did.FULL;
@@ -73,30 +76,32 @@ public final class DrawerClicks {
 
     /** Saca una pila, o uno si está agachado; solo lo que cabe. */
     public Did left(Player p, Device d, int bin) {
-        if (!ItemPusher.ready(d) || d.bins.amount(bin) == 0) return Did.NOTHING;
-        ItemStack what = d.bins.item(bin);
+        DrawerType type = (DrawerType) d.type;
+        if (!ItemPusher.ready(d) || type.amount(d, bin) == 0) return Did.NOTHING;
+        ItemStack what = type.item(d, bin);
         int room = Pockets.room(p, what, stacks);
         if (room == 0) return Did.POCKETS_FULL;
-        int out = ((DrawerType) d.type).take(d, bin, Math.min(room, p.isSneaking() ? 1 : stacks.maxStack(what)));
+        int out = type.take(d, bin, Math.min(room, p.isSneaking() ? 1 : stacks.maxStack(what)));
         Pockets.give(p, what, out, stacks);
         saves.moved(p, d, what, -out);
         return Did.TOOK;
     }
 
     /**
-     * Qué compartimento toca ese punto del frente: con cuatro, por cuartos, de izquierda a derecha y de arriba abajo para quien lo mira.
+     * Qué hueco toca ese punto del frente: con cuatro, por cuartos, de izquierda a derecha y de arriba abajo para quien lo mira; en el
+     * que compacta, la mayor arriba y las otras dos abajo.
      *
      * @param face la cara del frente, en el orden de {@code BlockPos.neighbours()}
      * @param hit  dentro del bloque, de 0 a 1
      */
     public static int bin(DrawerType t, int face, Vector hit) {
-        if (t.bins().size() == 1) return 0;
+        if (t.bins().size() == 1 && !t.compacts() || t.compacts() && hit.getY() >= 0.5) return 0;
         double right = switch (face) {
             case 0 -> 1 - hit.getX(); // el norte se mira hacia el sur
             case 1 -> hit.getX();
             case 2 -> 1 - hit.getZ();
             default -> hit.getZ();
         };
-        return (hit.getY() >= 0.5 ? 0 : 2) + (right >= 0.5 ? 1 : 0);
+        return (t.compacts() ? 1 : hit.getY() >= 0.5 ? 0 : 2) + (right >= 0.5 ? 1 : 0);
     }
 }

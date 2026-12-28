@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.pipe.EndType;
+import com.sack.rpgroll.utilities.store.StoreType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.function.BiConsumer;
@@ -84,7 +85,8 @@ public final class ItemPusher {
             long liquid = 0;
             for (Device to : index.around(d, face)) {
                 if (!admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
-                int items = to.inventory.size() == 0 ? 0 : move(d, face, rule, max - moved, s -> to.inventory.insert(s, false));
+                int items = to.type instanceof StoreType t ? move(d, face, rule, max - moved, s -> t.insert(to, s, false))
+                        : to.inventory.size() == 0 ? 0 : move(d, face, rule, max - moved, s -> to.inventory.insert(s, false));
                 long wet = fluids.move(d, to);
                 liquid += wet;
                 if (items > 0 || wet > 0) {

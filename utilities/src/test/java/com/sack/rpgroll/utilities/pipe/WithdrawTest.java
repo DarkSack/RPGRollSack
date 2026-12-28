@@ -187,4 +187,18 @@ class WithdrawTest extends IndexerFixture {
         verifyNoMoreInteractions(audit);
         verify(player, never()).saveData();
     }
+
+    /** Fase 6A: lo que un cajón guarda, con el mismo permiso que abrirlo. */
+    @Test void fromADrawer() {
+        BlockPos p = at(1, 0, 1);
+        com.sack.rpgroll.utilities.device.Device d = drawer(p, STONE, 500);
+        nets.forget();
+        assertEquals(new Result(100, Why.OK), take(STONE, 100, p));
+        assertEquals(400, d.bins.amount(0));
+        assertEquals(100, has(STONE));
+        assertEquals(List.of(d), touched);
+        closed.add(p);
+        assertEquals(0, take(STONE, 100, p).moved());
+        assertEquals(400, d.bins.amount(0));
+    }
 }

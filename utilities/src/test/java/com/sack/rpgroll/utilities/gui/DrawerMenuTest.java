@@ -23,7 +23,7 @@ class DrawerMenuTest extends MachineMenuFixture {
 
     @BeforeEach void drawer() {
         when(trust.trusted(any())).thenReturn(new java.util.concurrent.CompletableFuture<>());
-        put(new DrawerType(TestBlocks.def("cajon", "{type: drawer, tier: 1, bins: 1, capacity: 2048}"), () -> BlockLook.of("cajon"), stacks, d -> { }));
+        put(new DrawerType(TestBlocks.def("cajon", "{type: drawer, tier: 1, bins: 1, capacity: 2048}"), () -> BlockLook.of("cajon"), stacks, null, d -> { }));
         device.bins.add(0, stacks.of("STONE", 1), 1240, false);
         menu = new DrawerMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed, stacks, (p, d) -> picked.add(d));
         menu.open();
