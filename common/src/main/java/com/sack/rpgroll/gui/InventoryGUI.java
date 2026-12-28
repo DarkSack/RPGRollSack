@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
@@ -31,6 +32,13 @@ public abstract class InventoryGUI {
     public abstract void build();
 
     public abstract void handleClick(InventoryClickEvent event);
+
+    /**
+     * Arrastrar ítems sobre el menú, con el evento ya cancelado. Quien guarde de verdad lo que hay en sus casillas puede apuntar
+     * {@link InventoryDragEvent#getNewItems()} y quitar la cancelación.
+     */
+    public void handleDrag(InventoryDragEvent event) {
+    }
 
     /**
      * Clic en el inventario del propio jugador con esta GUI abierta. GUIListener ya canceló
