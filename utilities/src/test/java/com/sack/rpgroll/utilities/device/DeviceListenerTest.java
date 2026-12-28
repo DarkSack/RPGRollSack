@@ -521,4 +521,42 @@ class DeviceListenerTest {
         // Mirando al norte y al suelo: el frente da al sur, a quien lo pone
         org.junit.jupiter.api.Assertions.assertEquals(1, com.sack.rpgroll.utilities.world.Front.looking(d.type, 180, 90));
     }
+
+    // --- Cambiar un cofre puesto por uno mejor ---
+
+    private final com.sack.rpgroll.utilities.store.ChestUpgrade upgrades = mock(com.sack.rpgroll.utilities.store.ChestUpgrade.class);
+
+    private boolean upgraded(boolean sneaking, boolean protection, String... denied) {
+        UUID owner = UUID.randomUUID();
+        Device d = at(1, Material.BARRIER, owner);
+        var to = mock(com.sack.rpgroll.utilities.store.ChestType.class);
+        when(to.id()).thenReturn("chest_gold");
+        when(to.tier()).thenReturn(2);
+        when(to.limitGroup()).thenReturn(com.sack.rpgroll.utilities.api.LimitGroup.STORAGE);
+        reset(upgrades);
+        when(upgrades.offered(any(), any())).thenReturn(Optional.of(to));
+        Player p = survival(owner, true);
+        when(p.hasPermission(anyString())).thenAnswer(i -> !java.util.List.of(denied).contains(i.<String>getArgument(0)) && !i.getArgument(0).equals("rpgutilities.bypass"));
+        when(p.isSneaking()).thenReturn(sneaking);
+        when(p.getInventory()).thenReturn(mock(org.bukkit.inventory.PlayerInventory.class));
+        PlayerInteractEvent e = on(rightClick(p, block(1), true), org.bukkit.block.BlockFace.UP);
+        DeviceListener l = listener(protection);
+        l.upgrades(upgrades);
+        l.onInteract(e);
+        verify(e).setCancelled(true);
+        boolean ran = !org.mockito.Mockito.mockingDetails(upgrades).getInvocations().stream().filter(i -> i.getMethod().getName().equals("run")).toList().isEmpty();
+        if (ran) verify(upgrades).run(p, d, to);
+        index.remove(d.id);
+        return ran;
+    }
+
+    @Test void sneakingWithABetterChestChangesIt() {
+        assertTrue(upgraded(true, true));
+        assertTrue(!upgraded(false, true), "de pie abre el menú");
+    }
+
+    @Test void changingAChestNeedsWhatBreakingAndPlacingDo() {
+        assertTrue(!upgraded(true, false));
+        for (String no : new String[]{"rpgutilities.machine.break", "rpgutilities.machine.place", "rpgutilities.tier.2"}) assertTrue(!upgraded(true, true, no), no);
+    }
 }

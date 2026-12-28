@@ -20,3 +20,6 @@ dependencies {
     testImplementation("org.xerial:sqlite-jdbc:3.49.1.0")
     testImplementation("org.mariadb.jdbc:mariadb-java-client:3.5.11")
 }
+
+// Con los 512 MB de Gradle ya no caben los dobles de todas las pruebas
+tasks.test { maxHeapSize = "1g" }

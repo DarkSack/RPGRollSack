@@ -10,6 +10,8 @@ import com.sack.rpgroll.utilities.multiblock.FrameType;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import com.sack.rpgroll.utilities.store.ChestType;
+import com.sack.rpgroll.utilities.store.ChestUpgrade;
 import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
 import com.sack.rpgroll.utilities.store.DrawerClicks.Did;
@@ -54,6 +56,7 @@ public final class DeviceListener implements Listener {
     private final Consumer<Event> events;
     private BiPredicate<Player, Block> canBreak = Protection::canBreak;
     private DrawerClicks drawers; // null: sin cajones
+    private ChestUpgrade upgrades; // null: no se cambian
 
     public DeviceListener(DeviceService service, ChunkIndex index, UtilitiesItems items, UtilitiesRegistry registry,
             PlacementRules rules, TrustRepository trust, LangManager lang, BiConsumer<Player, Device> menuOpenerOrNull,
@@ -71,6 +74,10 @@ public final class DeviceListener implements Listener {
 
     public void rules(PlacementRules rules) {
         this.rules = rules;
+    }
+
+    public void upgrades(ChestUpgrade upgrades) {
+        this.upgrades = upgrades;
     }
 
     public void drawers(DrawerClicks clicks) {
@@ -100,15 +107,8 @@ public final class DeviceListener implements Listener {
         DeviceType type = found.get();
         Player p = e.getPlayer();
         BlockPos pos = BlockPos.of(e.getBlockPlaced());
-        String typePerm = "rpgutilities.device." + type.id();
-        var ctx = new PlacementRules.PlaceContext(pos.world(), p.hasPermission("rpgutilities.machine.place"),
-                // Sin el nodo declarado en plugin.yml, no tenerlo cuenta como permitido; solo un false explícito niega.
-                !p.isPermissionSet(typePerm) || p.hasPermission(typePerm),
-                type.tier() == 0 || p.hasPermission("rpgutilities.tier." + type.tier()),
-                p.hasPermission("rpgutilities.bypass"),
-                // shortcut: solo cuenta los dispositivos cargados; subir a un recuento en la base si hace falta.
-                index.countByOwner(p.getUniqueId(), type.limitGroup()), index.countIn(pos.chunk(), type.limitGroup()),
-                type.limitGroup());
+        // shortcut: solo cuenta los dispositivos cargados; subir a un recuento en la base si hace falta.
+        var ctx = context(p, pos, type, index.countByOwner(p.getUniqueId(), type.limitGroup()), index.countIn(pos.chunk(), type.limitGroup()));
         Optional<String> deny = rules.deny(ctx);
         if (deny.isPresent()) {
             e.setCancelled(true);
@@ -120,6 +120,15 @@ public final class DeviceListener implements Listener {
         if (ev.isCancelled()) {
             e.setCancelled(true);
         }
+    }
+
+    private static PlacementRules.PlaceContext context(Player p, BlockPos pos, DeviceType type, int owned, int inChunk) {
+        String typePerm = "rpgutilities.device." + type.id();
+        return new PlacementRules.PlaceContext(pos.world(), p.hasPermission("rpgutilities.machine.place"),
+                // Sin el nodo declarado en plugin.yml, no tenerlo cuenta como permitido; solo un false explícito niega.
+                !p.isPermissionSet(typePerm) || p.hasPermission(typePerm),
+                type.tier() == 0 || p.hasPermission("rpgutilities.tier." + type.tier()),
+                p.hasPermission("rpgutilities.bypass"), owned, inChunk, type.limitGroup());
     }
 
     /** En MONITOR ya nadie más puede cancelar: aquí nace el dispositivo. */
@@ -176,6 +185,7 @@ public final class DeviceListener implements Listener {
         // Como con un cofre: agachado y con un bloque se coloca contra la pieza. Solo bloques: un hacha, un panal o
         // una brújula actuarían sobre el bloque portador.
         if (p.isSneaking() && e.isBlockInHand()) {
+            upgrade(e, p, d.get());
             return;
         }
         e.setCancelled(true);
@@ -200,6 +210,26 @@ public final class DeviceListener implements Listener {
             lang.send(p, "device.menu-unavailable");
         } else {
             menuOpener.accept(p, d.get());
+        }
+    }
+
+    /** Agachado y con un cofre mejor en la mano: lo cambia en vez de ponerlo al lado. */
+    private void upgrade(PlayerInteractEvent e, Player p, Device d) {
+        ChestType to = upgrades == null || e.getHand() != EquipmentSlot.HAND ? null
+                : upgrades.offered(d, p.getInventory().getItemInMainHand()).orElse(null);
+        if (to == null) {
+            return;
+        }
+        e.setCancelled(true);
+        if (!allowed(p, d, false, "rpgutilities.machine.break")) {
+            lang.send(p, "device.access-denied");
+            return;
+        }
+        Optional<String> deny = rules.deny(context(p, d.pos, to, 0, 0)); // es el mismo sitio: los límites no cuentan
+        if (deny.isPresent()) {
+            lang.send(p, deny.get());
+        } else if (canBreak.test(p, e.getClickedBlock())) { // si no, la protección ya avisó
+            upgrades.run(p, d, to);
         }
     }
 

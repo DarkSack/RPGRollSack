@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.storage;
 
+import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.common.assets.ModuleAssetSync;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
@@ -47,6 +48,11 @@ public final class StoragePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        if (!drags(InventoryGUI.class)) {
+            getLogger().severe(getName() + " necesita RPGRoll-Lib 1.1.20 o posterior; se desactiva.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         if (!getServer().getPluginManager().isPluginEnabled(TRANSPORT)) {
             getLogger().severe(getName() + " necesita " + TRANSPORT + " activo: sus piezas trabajan con las tuberías. Se desactiva.");
             getServer().getPluginManager().disablePlugin(this);
@@ -62,5 +68,10 @@ public final class StoragePlugin extends JavaPlugin {
     /** Si esta base ya sabe guardar: por lo que trae y no por su número. */
     static boolean enough(Enum<?>[] groups) {
         return Arrays.stream(groups).anyMatch(g -> g.name().equals("STORAGE"));
+    }
+
+    /** Si esta Lib deja arrastrar dentro de un menú (1.1.20). */
+    static boolean drags(Class<?> gui) {
+        return Arrays.stream(gui.getMethods()).anyMatch(m -> m.getName().equals("handleDrag"));
     }
 }

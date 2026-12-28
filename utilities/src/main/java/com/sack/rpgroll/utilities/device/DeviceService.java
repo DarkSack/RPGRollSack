@@ -518,6 +518,58 @@ public final class DeviceService {
         return out;
     }
 
+    /** Si se le puede hacer algo ahora: en juego y sin una rotura o una colocación en curso. */
+    public boolean ready(Device d) {
+        return !d.busy && d.state != DeviceState.PENDING && index.byId(d.id).orElse(null) == d;
+    }
+
+    /**
+     * Hilo principal: la misma pieza con otro tipo del mismo portador y al menos los mismos huecos, sin tocar el bloque. Mientras la base
+     * confirma está fuera de juego, como en una rotura; si falla, sigue como estaba. Acaba en el hilo principal.
+     */
+    public CompletableFuture<Void> retype(Device d, DeviceType to) {
+        if (!ready(d)) return CompletableFuture.failedFuture(new IllegalStateException("ocupado"));
+        if (linked.contains(d)) { // sus ítems pueden estar a medias con el vecino: antes, como en la rotura
+            saveImmediately(takeLinked());
+        }
+        d.busy = true;
+        ticks.unregister(d.id);
+        leave(d);
+        menuCloser.accept(d);
+        DeviceRow r = d.toRow();
+        DeviceRow row = new DeviceRow(r.id(), to.id(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(), r.broken(), r.inventory(),
+                r.fluids(), r.bins(), r.absorbed());
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        repo.retype(row).whenComplete((v, ex) -> main.execute(() -> {
+            d.busy = false;
+            boolean here = index.byId(d.id).orElse(null) == d; // si un admin lo sacó mientras tanto, no vuelve
+            if (ex != null) {
+                if (here) {
+                    appear(d);
+                    redrawModel(d);
+                }
+                done.completeExceptionally(ex);
+                return;
+            }
+            unsaved.remove(d.id);
+            if (here) {
+                index.remove(d.id);
+                World w = worlds.apply(d.pos.world());
+                if (w != null && w.isChunkLoaded(d.pos.x() >> 4, d.pos.z() >> 4)) { // si no, la próxima carga lee el tipo nuevo
+                    Device now = Device.fromRow(row, to, stacks);
+                    markers.put(w.getBlockAt(d.pos.x(), d.pos.y(), d.pos.z()).getChunk(), d.pos, d.id, to.id(), d.owner);
+                    displays.remove(d);
+                    index.put(now);
+                    displays.spawn(now);
+                    appear(now);
+                }
+            }
+            done.complete(null);
+        }));
+        afterImmediateSave.run();
+        return done;
+    }
+
     /** true si empezó la rotura (el resto es asíncrono); false si no se pudo (ocupado, pendiente o cancelado). */
     public boolean breakDevice(Device d, Player actorOrNull) {
         if (d.busy || d.state == DeviceState.PENDING) {

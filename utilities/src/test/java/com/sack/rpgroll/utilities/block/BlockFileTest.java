@@ -612,4 +612,10 @@ class BlockFileTest {
         assertEquals("compacting", parse("d", "{type: drawer, tier: 3, bins: 1, compacting: a veces, capacity: 1024}").reason());
         assertEquals(java.util.Map.of("bins", 4L, "capacity", 9L), parse("d", "{type: drawer, tier: 3, bins: 4, compacting: false, capacity: 9}").def().numbers());
     }
+
+    @Test void aChestHasWholePages() {
+        assertEquals(java.util.Map.of("slots", 135L), parse("d", "{type: chest, tier: 2, slots: 135}").def().numbers());
+        for (String bad : new String[]{"0", "54", "100", "315", "muchos"}) assertEquals("slots", parse("d", "{type: chest, tier: 2, slots: " + bad + "}").reason(), bad);
+        assertEquals("slots", parse("d", "{type: chest, tier: 2}").reason());
+    }
 }

@@ -213,6 +213,20 @@ public final class DeviceRepository {
         writeAbsorbed(c, r);
     }
 
+    /** La misma pieza con otro tipo ({@code r.type()}) y todo lo que lleva {@code r}, en una transacción; falla si ya no está ahí. */
+    public CompletableFuture<Void> retype(DeviceRow r) {
+        return db.transaction(c -> {
+            try (PreparedStatement ps = c.prepareStatement("UPDATE u_device SET type = ? WHERE id = ? AND world = ? AND x = ? AND y = ? AND z = ?")) {
+                ps.setString(1, r.type());
+                ps.setString(2, r.id().toString());
+                bindPos(ps, 3, r.pos());
+                if (ps.executeUpdate() == 0) throw new SQLException("no está en " + r.pos());
+            }
+            saveRow(c, r);
+            return null;
+        });
+    }
+
     /** Solo si la fila sigue en {@code pos}: un re-ligado que llegó antes no hereda la marca de otra posición. */
     public CompletableFuture<Void> setBroken(UUID id, BlockPos pos, boolean broken) {
         return db.submit(c -> {

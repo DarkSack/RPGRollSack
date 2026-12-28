@@ -50,10 +50,21 @@ public final class PlayerSaves {
     public void second() {
         if (unsaved.isEmpty()) return;
         flush.run();
-        unsaved.stream().filter(Player::isConnected).forEach(Player::saveData); // al que salió lo guardó el servidor
-        unsaved.clear();
+        players();
         moved.forEach((k, n) -> audit.record(k.who(), k.action(), k.device().toString(), n + " " + k.item()));
         moved.clear();
+    }
+
+    /**
+     * Los archivos de quienes movieron algo; justo detrás de cada guardado de la base, sea de quien sea. Lo del cursor no está en su
+     * archivo: quien lleve algo se guarda otra vez, hasta que lo suelte.
+     */
+    public void players() {
+        unsaved.removeIf(p -> {
+            if (!p.isConnected()) return true; // lo guardó el servidor
+            p.saveData();
+            return p.getItemOnCursor() == null || p.getItemOnCursor().isEmpty();
+        });
     }
 
     /** Si lo que movió ya está en su archivo. */

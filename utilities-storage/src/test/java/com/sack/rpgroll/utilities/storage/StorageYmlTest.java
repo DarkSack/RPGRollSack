@@ -28,10 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class StorageYmlTest {
     private static final Path RES = Path.of("src/main/resources");
     private static final Path BASE = Path.of("../utilities/src/main/resources");
-    /** id → tipo, nivel, compartimentos y capacidad. */
-    private static final Map<String, String> BLOCKS = Map.of("drawer_single", "drawer 1 1 2048", "barrel_mass", "drawer 3 1 65536",
-            "drawer_multi", "drawer 2 4 1024", "drawer_compacting", "drawer 2 1 1024",
-            "drawer_controller", "drawer_controller 2 null null");
+    /** id → tipo, nivel y sus números. */
+    private static final Map<String, String> BLOCKS = Map.of("drawer_single", "drawer 1 {bins=1, capacity=2048}", "barrel_mass", "drawer 3 {bins=1, capacity=65536}",
+            "drawer_multi", "drawer 2 {bins=4, capacity=1024}", "drawer_compacting", "drawer 2 {bins=1, capacity=1024, compacting=1}",
+            "drawer_controller", "drawer_controller 2 {}", "chest_iron", "chest 1 {slots=90}", "chest_gold", "chest 2 {slots=135}",
+            "chest_diamond", "chest 3 {slots=180}", "chest_advanced", "chest 4 {slots=270}");
 
     private static YamlConfiguration yaml(Path p) {
         File f = p.toFile();
@@ -59,7 +60,7 @@ class StorageYmlTest {
         BLOCKS.forEach((id, is) -> {
             BlockDef d = def(id);
             assertTrue(d.enabled());
-            assertEquals(is, d.type() + " " + d.tier() + " " + d.numbers().get("bins") + " " + d.numbers().get("capacity"), id);
+            assertEquals(is, d.type() + " " + d.tier() + " " + new java.util.TreeMap<>(d.numbers()), id);
             for (String l : List.of("es", "en", "pt_BR")) assertFalse(d.names().getOrDefault(l, "").isBlank(), id + " " + l);
         });
     }
@@ -120,5 +121,12 @@ class StorageYmlTest {
                 assertFalse(ids().contains(in) || Files.exists(BASE.resolve("blocks/" + in + ".yml")), id + " " + in);
             }
         }
+    }
+
+    @Test void itAsksForWhatItNeedsAndNotForANumber() {
+        assertTrue(StoragePlugin.enough(com.sack.rpgroll.utilities.api.LimitGroup.values()));
+        assertFalse(StoragePlugin.enough(java.time.DayOfWeek.values()));
+        assertTrue(StoragePlugin.drags(com.sack.rpgroll.gui.InventoryGUI.class));
+        assertFalse(StoragePlugin.drags(Object.class));
     }
 }

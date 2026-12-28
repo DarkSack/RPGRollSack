@@ -180,6 +180,18 @@ menu:
     hint: "&7Mark items in the row above; they are not used up. With no marks, it collects everything."
     mode_hint: "&7Click to change."
     full: "&cThis filter cannot hold more items with data. Remove a mark."
+  chest:
+    search: "&eSearch"
+    search_hint: "&7Click: search. Right-click: next match."
+    found: "&aSlot {slot} on page {page}"
+    not_found: "&cNothing like that here."
+    sort: "&eSort"
+    sort_hint: "&7Merges stacks and orders them by name."
+    stow: "&eStore what is already here"
+    stow_hint: "&7What you carry that is already inside, except the hotbar."
+    nothing_stowed: "&eNothing you carry is in here yet. The hotbar is left alone."
+    page: "&ePage {page} of {pages}"
+    used: "&7Slots in use: &f{used} / {size}"
   drawer:
     locked: "&eLocked"
     locked_hint: "&7Keeps its item even when empty. Click to unlock it."

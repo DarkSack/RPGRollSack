@@ -180,6 +180,18 @@ menu:
     hint: "&7Marque itens na fileira de cima; não são gastos. Sem marcas, recolhe tudo."
     mode_hint: "&7Clique para mudar."
     full: "&cNão cabem mais itens com dados neste filtro. Tire alguma marca."
+  chest:
+    search: "&eBuscar"
+    search_hint: "&7Clique: buscar. Clique direito: o próximo."
+    found: "&aEspaço {slot} da página {page}"
+    not_found: "&cNão há nada assim."
+    sort: "&eOrdenar"
+    sort_hint: "&7Junta as pilhas e as coloca por nome."
+    stow: "&eGuardar o que já há"
+    stow_hint: "&7O que você leva e já está dentro, menos a barra."
+    nothing_stowed: "&eNada do que você leva já está aqui. A barra não é tocada."
+    page: "&ePágina {page} de {pages}"
+    used: "&7Espaços cheios: &f{used} / {size}"
   drawer:
     locked: "&eBloqueada"
     locked_hint: "&7Continua sendo desse item mesmo vazia. Clique para soltar."

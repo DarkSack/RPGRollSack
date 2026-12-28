@@ -95,6 +95,8 @@ import com.sack.rpgroll.utilities.gui.IndexerMenu;
 import com.sack.rpgroll.utilities.gui.IndexerMenus;
 import com.sack.rpgroll.utilities.gui.DrawerMenu;
 import com.sack.rpgroll.utilities.store.BukkitFronts;
+import com.sack.rpgroll.utilities.store.ChestType;
+import com.sack.rpgroll.utilities.store.ChestUpgrade;
 import com.sack.rpgroll.utilities.store.Compacting;
 import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
@@ -158,6 +160,7 @@ import com.sack.rpgroll.utilities.gui.AdminDevicesMenu;
 import com.sack.rpgroll.utilities.gui.DeviceGui;
 import com.sack.rpgroll.utilities.gui.EndMenu;
 import com.sack.rpgroll.utilities.gui.NetMenu;
+import com.sack.rpgroll.utilities.gui.ChestMenu;
 import com.sack.rpgroll.utilities.gui.DeviceMenu;
 import com.sack.rpgroll.utilities.gui.FluidDeviceMenu;
 import com.sack.rpgroll.utilities.gui.Emptying;
@@ -451,10 +454,17 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     }
                 });
         flusher = new Flusher(index, devices, flushItems);
-        devices.afterImmediateSave(flushItems::get);
+        PlayerSaves saves = new PlayerSaves(devices::flushMoves, audit, this::itemKey);
+        devices.afterImmediateSave(() -> {
+            flushItems.get();
+            saves.players();
+        });
         long flushTicks = Math.max(1, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "storage.yml"))
                 .getLong("flush-seconds", 30)) * 20L;
-        Bukkit.getScheduler().runTaskTimer(this, flusher, flushTicks, flushTicks);
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            flusher.run();
+            saves.players();
+        }, flushTicks, flushTicks);
         DeviceRepository rows = new DeviceRepository(database);
         long started = System.currentTimeMillis();
         java.util.Set<java.util.UUID> known = java.util.Set.of();
@@ -498,7 +508,6 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, wall, () -> indexerMax, front::now);
         farChests();
         IndexerMenus indexerMenus = new IndexerMenus();
-        PlayerSaves saves = new PlayerSaves(devices::flushMoves, audit, this::itemKey);
         Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, saves);
         if (farChests != null) {
             farFetch = new FarFetch(ChunkLoads.bukkit(this), withdraw, farChests, netChests, chests, activeChunks,
@@ -559,6 +568,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
             case "signal" -> new SignalType(d, look);
             case "indexer" -> new IndexerType(d, look);
+            case "chest" -> new ChestType(d, look, Stacks.BUKKIT, devices::moved);
             case "drawer_controller" -> new ControllerType(d, look, wall, Stacks.BUKKIT);
             case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, compacting, x -> {
                 devices.moved(x);
@@ -594,6 +604,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
             case LinkType t when t.receives(d) -> new ReceiverMenu(p, d, lang, index, trust, main, canUse, crossingTools);
             case Crossing t -> new CrossingMenu(p, d, lang, index, trust, main, canUse, crossingTools);
+            case ChestType t -> new ChestMenu(p, d, lang, index, trust, main, canUse, new ChestMenu.Tools(Stacks.BUKKIT, saves, indexerTools.ask(),
+                    s -> gameNames.text(s, p.locale()) + " " + itemKey(s), this::showChest));
             case DrawerType t -> new DrawerMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, (who, x) -> deviceListener.pick(who, x));
             case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
             case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
@@ -606,6 +618,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 openDevice,
                 Bukkit.getPluginManager()::callEvent);
         deviceListener.drawers(new DrawerClicks(Stacks.BUKKIT, front::now, saves));
+        deviceListener.upgrades(new ChestUpgrade(devices, items, registry, saves, audit));
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
         getServer().getPluginManager().registerEvents(guard, this);
@@ -1197,6 +1210,15 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     /** Pack de los fondos del jar (resourcepack/, namespace rpgroll_utilities). */
     static final String JAR_MENUS = "rpgroll_utilities:menus";
+
+    /** Otro jugador lo está viendo: que vea lo que acaba de cambiar. */
+    private void showChest(com.sack.rpgroll.utilities.device.Device d) {
+        for (var p : Bukkit.getOnlinePlayers()) {
+            if (GUIListener.getActiveGUI(p) instanceof ChestMenu m && m.device() == d) {
+                m.refresh();
+            }
+        }
+    }
 
     /** Cierra los menús abiertos de un dispositivo (lo llama DeviceService al romperlo). Hilo principal. */
     private void closeMenusOf(com.sack.rpgroll.utilities.device.Device d) {

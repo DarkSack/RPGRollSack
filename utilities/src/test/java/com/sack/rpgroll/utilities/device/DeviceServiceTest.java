@@ -1910,4 +1910,58 @@ class DeviceServiceTest {
         assertEquals(600, storedBin(a));
         assertEquals(400, storedBin(b));
     }
+
+    /** Otro tipo con el mismo portador y 18 ranuras. */
+    private DeviceType bigger() {
+        DeviceType to = mock(DeviceType.class);
+        when(to.id()).thenReturn("furnace2");
+        when(to.carrier()).thenReturn(Material.STONE);
+        when(to.inventorySize()).thenReturn(18);
+        when(to.accepts(any(), anyInt(), any())).thenReturn(true);
+        when(registry.get("furnace2")).thenReturn(Optional.of(to));
+        return to;
+    }
+
+    @Test void retypingKeepsEverythingButTheType() {
+        Device d = placed(DeviceState.OFF, stacks.of("iron", 5));
+        d.data("front", "2");
+        DeviceType to = bigger();
+        service.moved(d);
+        var done = service.retype(d, to);
+        assertTrue(d.busy);
+        assertTrue(service.retype(d, to).isCompletedExceptionally(), "dos a la vez, no");
+        assertFalse(service.breakDevice(d, null));
+        settle();
+        assertTrue(done.isDone() && !done.isCompletedExceptionally());
+        Device now = index.at(pos).orElseThrow();
+        assertNotSame(d, now);
+        assertEquals(List.of(d.id, d.owner, "PRIVATE", "2"), List.of(now.id, now.owner, now.access, now.data("front")));
+        assertSame(to, now.type);
+        assertEquals(18, now.inventory.size());
+        assertEquals(5, now.inventory.count(stacks.of("iron", 1), 18));
+        assertEquals("furnace2", markers.read(chunk).get(pos).type());
+        DeviceRow row = repo.loadById(d.id).join().orElseThrow();
+        assertEquals("furnace2", row.type());
+        assertEquals(1, row.inventory().size());
+        verify(block, never()).setType(any());
+        verify(displays).remove(d);
+        verify(displays).spawn(now);
+        verify(ticks).register(now);
+    }
+
+    @Test void aFailedRetypeLeavesItAsItWas() {
+        Device d = placed(DeviceState.OFF, stacks.of("iron", 5));
+        DeviceType to = bigger();
+        db.transaction(c -> { // la fila ya no está ahí
+            try (var s = c.createStatement()) { return s.executeUpdate("UPDATE u_device SET x = 99"); }
+        }).join();
+        var done = service.retype(d, to);
+        settle();
+        assertTrue(done.isCompletedExceptionally());
+        assertFalse(d.busy);
+        assertSame(d, index.at(pos).orElseThrow());
+        assertEquals("furnace", repo.loadById(d.id).join().orElseThrow().type());
+        verify(ticks).register(d);
+        verify(displays, never()).remove(any());
+    }
 }

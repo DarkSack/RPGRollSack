@@ -131,6 +131,25 @@ public final class DeviceInventory implements ItemHandler {
         return stack.getAmount() - left;
     }
 
+    /** Lo pone tal cual en esa ranura; vacío la vacía. Para el menú de un cofre, que ya sabe lo que había. */
+    public void set(int slot, ItemStack s) {
+        slots[slot] = stacks.empty(s) ? null : stacks.withAmount(s, s.getAmount());
+        touch(slot);
+    }
+
+    /** Todo eso, junto y desde la primera ranura, en lugar de lo que hay; falso y nada cambia si no cabe. */
+    public boolean rearrange(List<ItemStack> all) {
+        ItemStack[] t = new ItemStack[slots.length];
+        for (ItemStack s : all) {
+            if (fill(t, s, stacks, Objects::isNull, i -> true, i -> { }) < s.getAmount()) return false;
+        }
+        for (int i = 0; i < t.length; i++) {
+            slots[i] = t[i];
+            touch(i);
+        }
+        return true;
+    }
+
     @Override public ItemStack extract(int slot, int amount, boolean simulate) {
         ItemStack s = slots[slot];
         if (s == null || amount <= 0) {

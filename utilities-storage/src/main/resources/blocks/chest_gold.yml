@@ -1,0 +1,40 @@
+# Cofre de oro (chest_gold) de RPGRoll-Utilities-Storage. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier y slots. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con lo que guardan y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Un cofre de 135 huecos en un bloque, por páginas de 45, con buscador, orden y un botón para guardar lo que ya haya dentro.
+#   Guarda cualquier cosa. Al romperlo conserva su contenido. Recibe por tubería sin insertador, después que las máquinas.
+#   Con uno de más huecos en la mano y agachado, un clic en uno puesto lo cambia: lo de dentro se queda y el viejo vuelve a la mano.
+#   Cuenta en limits.storage-* de config.yml de RPGRoll-Utilities.
+#
+# Campos
+#   type        chest (un cofre por páginas)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo (item_model, "pack:modelo")
+#   slots       huecos: 45, 90, 135, 180, 225 o 270. Si lo bajas, un cofre ya puesto con algo en los que sobran los conserva
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: chest
+enabled: true
+tier: 2
+name:
+  es: "Cofre de oro"
+  en: "Gold Chest"
+  pt_BR: "Baú de ouro"
+slots: 135
+craft: {tier: 2, ingredients: {CHEST: 2, casing_industrial: 1, GOLD_INGOT: 6}}

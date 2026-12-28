@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.DeviceView;
 import com.sack.rpgroll.utilities.api.ItemHandler;
+import com.sack.rpgroll.utilities.store.ChestType;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 
@@ -118,8 +119,12 @@ public final class Device implements DeviceView {
 
     public static Device fromRow(DeviceRow r, DeviceType type, Stacks stacks) {
         Map<String, String> data = r.dataJson() == null ? null : GSON.fromJson(r.dataJson(), DATA);
-        DeviceInventory inv = new DeviceInventory(type.inventorySize(), stacks);
-        byte[][] snap = new byte[type.inventorySize()][];
+        int size = type.inventorySize();
+        if (type instanceof ChestType) { // con menos huecos en su archivo, lo que hay en los que sobran sigue ahí
+            for (int slot : r.inventory().keySet()) size = Math.max(size, slot + 1);
+        }
+        DeviceInventory inv = new DeviceInventory(size, stacks);
+        byte[][] snap = new byte[size][];
         r.inventory().forEach((slot, b) -> {
             if (slot < snap.length) {
                 snap[slot] = b;

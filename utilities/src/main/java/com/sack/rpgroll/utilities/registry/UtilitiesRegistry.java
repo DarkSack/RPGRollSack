@@ -4,6 +4,7 @@ import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.EnergyRole;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.api.MenuSection;
+import com.sack.rpgroll.utilities.store.ChestType;
 import org.bukkit.Material;
 import org.bukkit.plugin.Plugin;
 
@@ -45,8 +46,9 @@ public final class UtilitiesRegistry {
             throw new IllegalArgumentException("Portador inválido para " + id + ": " + c);
         }
         int size = type.inventorySize();
-        if (size < 0 || size > 54 || size % 9 != 0) { // el menú muestra filas completas de un cofre doble como mucho
-            throw new IllegalArgumentException("inventorySize de " + id + " debe ser múltiplo de 9 entre 0 y 54: " + size);
+        int most = type instanceof ChestType ? 270 : 54; // el menú muestra filas completas de un cofre doble como mucho; un cofre mejorado va por páginas
+        if (size < 0 || size > most || size % 9 != 0) {
+            throw new IllegalArgumentException("inventorySize de " + id + " debe ser múltiplo de 9 entre 0 y " + most + ": " + size);
         }
         if (type.plainDrop()) { // sin fila ni inventario que conservar al romperlo: solo cables o dispositivos sin energía
             if (size > 0) {
