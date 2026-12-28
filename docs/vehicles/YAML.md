@@ -154,6 +154,23 @@ Otro oficio, `professions/driller.yml`: conduce una perforadora y cava la zona q
 - **Tras un corte** sigue por donde iba. Si alguien mueve la máquina, el encargo se anula. Recogerla lo borra.
 - **config.yml:** `workers.reach` (de su hogar a donde está aparcada) y `workers.mine: {length: 48, lanes: 9}`, lo más grande que puede ser la zona.
 
+## Los taladores
+
+Otro oficio, `professions/feller.yml`: conduce la Taladora industrial por la zona que elijas (`/workersadmin spawn feller`). Lo dicho de los perforistas
+sobre contratarlo, pararlo, despedirlo, el cofre, la energía, los cortes y estar conectado vale igual para él.
+
+- **Qué máquina:** una que lleve delante un módulo con `work: {type: dig, fell: true}`. Las que talan con un brazo necesitan un jugador.
+- **La zona:** botón del hacha en su panel. Se elige el largo y el ancho, hacia donde mira la máquina, y se ve en el mundo antes de empezar.
+- **Cómo trabaja:** mira qué árboles hay, va al más cercano al que pueda llegar, lo tala entero, planta su brote si lleva alguno y va a por otro. Vuelve a
+  descargar cuando le quedan menos de 8 ranuras libres. Se guarda una pila de cada brote para replantar.
+- **No termina nunca:** cuando no queda ninguno espera en casa y vuelve a mirar cada minuto, hasta que lo pares.
+- **Por dónde va:** rodea muros, agua, pozos y vallas, sube y baja escalones de un bloque, y puede salirse hasta 6 bloques de la zona para rodear algo.
+  Los árboles que le cierran el paso los tala.
+- **Qué no toca:** los troncos sin hojas propias (casas, cercas, pilas), las hojas puestas a mano y los árboles de fuera de la zona. Un árbol con el que no
+  pudo, por protegido o porque no llega, lo deja 10 minutos.
+- **Bajo techo no los ve:** un árbol dentro de una cueva o de una nave no cuenta.
+- **config.yml:** la misma `workers.mine`; de ancho, 8 bloques por cada `lanes`.
+
 ## Una máquina nueva
 
 Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloques por segundo y el giro en grados por segundo.

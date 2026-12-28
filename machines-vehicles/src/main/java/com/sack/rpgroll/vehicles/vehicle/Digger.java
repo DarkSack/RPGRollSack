@@ -135,6 +135,7 @@ public final class Digger implements Listener {
             double least = Double.MAX_VALUE;
             for (Block b : layer) {
                 if (b.isLiquid() || b.isEmpty()) continue;
+                if (v.shift != null && v.woods != null && !v.woods.may(b)) continue; // un trabajador no se mete con las casas
                 if (work.only().empty() ? b.isPassable() : !work.only().has(b.getType())) continue;
                 // Con lista o en una palada, lo que no puede romper no lo para: lo deja y sigue con lo demás
                 if ((!work.only().empty() || work.type() == Work.Type.HEAD) && untouchable(b, b.getType().getHardness(), power)) {
@@ -151,6 +152,7 @@ public final class Digger implements Listener {
             }
             if (best == null) continue;
             Block trunk = work.fell() ? Forester.trunk(best) : null;
+            if (trunk != null && v.shift != null && v.woods != null && !v.woods.may(trunk)) trunk = null; // el de fuera de su zona se queda
             if (trunk != null) {
                 v.trunk = trunk;
                 v.tree.addAll(Forester.tree(trunk));

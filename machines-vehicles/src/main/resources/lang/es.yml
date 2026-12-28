@@ -727,6 +727,9 @@ tank:
   empty: "vacío"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  searching: "&ebuscando árboles"
+  heading: "&ede camino"
+  growing: "&7esperando árboles"
   returning: "&evolviendo"
   unloading: "&adescargando"
   processing: "&aprocesando"
@@ -817,14 +820,42 @@ mine:
   protected: "&eTu perforista dio con una zona protegida en {x} {y} {z}. Seguirá con otra galería."
   lava: "&eTu perforista encontró lava en {x} {y} {z}. Seguirá con otra galería."
   moved: "&eAlguien movió la perforadora ({x} {y} {z}). Encarga la zona otra vez."
+fell:
+  driving: "&eLa lleva un talador. Páralo en el panel (Mayús + clic derecho) y volverá."
+  started: "&aZona encargada. Un talador tuyo la trabajará mientras estés conectado."
+  started_no_chest: "&aZona encargada. &eSin cofre de descarga parará cuando se llene la bodega."
+  waiting: "&7esperando a un talador"
+  no_trees: "&eTu talador no ve más árboles a su alcance ({x} {y} {z}). Volverá a mirar cada minuto."
+  full: "&eTu talador no puede descargar: falta cofre o está lleno ({x} {y} {z})."
+  no_energy: "&eA la taladora de tu talador le falta energía ({x} {y} {z})."
+  stranded: "&cLa taladora se quedó sin energía a medio camino ({x} {y} {z})."
+  blocked: "&cLa taladora no encuentra por dónde volver ({x} {y} {z}). Lo seguirá intentando."
+  protected: "&eTu talador dio con un árbol protegido en {x} {y} {z}. Seguirá con otro."
+  moved: "&eAlguien movió la taladora ({x} {y} {z}). Encarga la zona otra vez."
 menu:
   mine:
     title: "&8Zona del perforista"
     name: "&ePerforista"
     lore: "&7Un trabajador la conduce y cava una zona."
+  fell:
+    title: "&8Zona del talador"
+    name: "&eTalador"
+    lore: "&7Un trabajador la conduce, tala y replanta."
+  fell_lanes:
+    name: "&eAncho: &f{width} bloques"
+    lore: "&7Clic: más. Clic derecho: menos. Máximo {max}."
+  fell_zone:
+    name: "&eZona: &f{length} × {width}"
+    lore: "&7Hacia donde mira la máquina. Clic: verla en el mundo."
+  fell_on:
+    name: "&aEn marcha"
+    lore: "&7{status}&7. Clic: vuelve y para."
+  fell_off:
+    name: "&eEmpezar"
+    lore: "&7Necesita un talador contratado cerca. Sigue hasta que lo pares."
   mine_none:
-    name: "&8Perforista"
-    lore: "&8Hace falta un taladro que abra túnel y RPGRoll-Workers."
+    name: "&8Trabajador"
+    lore: "&8Hace falta RPGRoll-Workers y un taladro que abra túnel o un cabezal de tala."
   mine_length:
     name: "&eLargo: &f{length} bloques"
     lore: "&7Clic: más. Clic derecho: menos. Máximo {max}."

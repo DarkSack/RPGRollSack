@@ -727,6 +727,9 @@ tank:
   empty: "empty"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  searching: "&elooking for trees"
+  heading: "&eon its way"
+  growing: "&7waiting for trees"
   returning: "&ecoming back"
   unloading: "&aunloading"
   processing: "&aprocessing"
@@ -817,14 +820,42 @@ mine:
   protected: "&eYour driller reached a protected area at {x} {y} {z}. It will go on with another tunnel."
   lava: "&eYour driller found lava at {x} {y} {z}. It will go on with another tunnel."
   moved: "&eSomeone moved the drill ({x} {y} {z}). Assign the area again."
+fell:
+  driving: "&eA feller is driving it. Stop it from the panel (Shift + right click) and it will come back."
+  started: "&aArea assigned. One of your fellers will work it while you are online."
+  started_no_chest: "&aArea assigned. &eWithout an unloading chest it will stop when the cargo is full."
+  waiting: "&7waiting for a feller"
+  no_trees: "&eYour feller sees no more trees within reach ({x} {y} {z}). It will look again every minute."
+  full: "&eYour feller cannot unload: the chest is missing or full ({x} {y} {z})."
+  no_energy: "&eYour feller's machine needs energy ({x} {y} {z})."
+  stranded: "&cThe feller buncher ran out of energy on the way ({x} {y} {z})."
+  blocked: "&cThe feller buncher finds no way back ({x} {y} {z}). It will keep trying."
+  protected: "&eYour feller reached a protected tree at {x} {y} {z}. It will go on with another one."
+  moved: "&eSomeone moved the feller buncher ({x} {y} {z}). Assign the area again."
 menu:
   mine:
     title: "&8Driller area"
     name: "&eDriller"
     lore: "&7A worker drives it and digs an area."
+  fell:
+    title: "&8Feller area"
+    name: "&eFeller"
+    lore: "&7A worker drives it, fells and replants."
+  fell_lanes:
+    name: "&eWidth: &f{width} blocks"
+    lore: "&7Click: more. Right click: less. Maximum {max}."
+  fell_zone:
+    name: "&eArea: &f{length} × {width}"
+    lore: "&7Where the machine faces. Click: see it in the world."
+  fell_on:
+    name: "&aWorking"
+    lore: "&7{status}&7. Click: come back and stop."
+  fell_off:
+    name: "&eStart"
+    lore: "&7It needs a hired feller nearby. It goes on until you stop it."
   mine_none:
-    name: "&8Driller"
-    lore: "&8It needs a drill that opens a tunnel, and RPGRoll-Workers."
+    name: "&8Worker"
+    lore: "&8It needs RPGRoll-Workers and a drill that opens a tunnel or a felling head."
   mine_length:
     name: "&eLength: &f{length} blocks"
     lore: "&7Click: more. Right click: less. Maximum {max}."

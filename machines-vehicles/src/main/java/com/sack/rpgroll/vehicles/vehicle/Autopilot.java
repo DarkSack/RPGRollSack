@@ -13,6 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -31,13 +32,17 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Una perforadora que lleva un minero: sale de donde está aparcada, cava una galería, vuelve marcha atrás por el mismo camino, descarga en su
- * cofre y va a por la siguiente. Cava en nombre de quien lo contrató y solo con él conectado: las protecciones solo entienden de jugadores.
+ * Una máquina que lleva un trabajador: sale de donde está aparcada, trabaja, vuelve, descarga en su cofre y sale otra vez. Una perforadora cava
+ * una galería y vuelve marcha atrás por ella; una taladora va de árbol en árbol ({@link Woods}). Lo hace en nombre de quien lo contrató y solo con
+ * él conectado: las protecciones solo entienden de jugadores.
  */
 public final class Autopilot {
     /** Ticks: lo que espera si se acabó el mundo cargado, lo que da por atascada la vuelta, y cada cuánto vacía. */
-    private static final int REST = 1200, STUCK = 200, UNLOAD_EVERY = 10;
+    static final int REST = 1200;
+    private static final int STUCK = 200, UNLOAD_EVERY = 10;
     private static final double DROP = 3;
+    /** De cuánto en cuánto se ensancha la zona de una taladora. */
+    public static final int PLOT = 8;
     /** Con menos vuelve; y en casa espera hasta tener esto. */
     private static final double RETURN = .1, LEAVE = .3;
     /** De pie no cabe en la cabina: mientras conduce es más pequeño. No se guarda con él. */
@@ -56,6 +61,8 @@ public final class Autopilot {
         int until, wait, stuck;
         /** Dio por acabada la galería. */
         boolean over;
+        /** No hay camino a casa. */
+        boolean lost;
         /** Lo último que se le dijo a su jefe: la cola de una clave {@code mine.}. */
         String said;
         /** Lo que le estorba para dar el siguiente paso; se quita antes que nada. */
@@ -83,8 +90,17 @@ public final class Autopilot {
 
     // --- El encargo ---
 
+    /** Si un trabajador puede llevarla. */
+    public static boolean able(Vehicle v) { return drills(v) || fells(v); }
+
+    /** Si lleva delante un cabezal que tala árboles enteros. */
+    public static boolean fells(Vehicle v) {
+        var m = v.module(SlotType.FRONT);
+        return m != null && m.work().type() == Work.Type.DIG && m.work().fell() && !v.def.fixed() && !v.def.rails();
+    }
+
     /** Si lleva un taladro que abre un túnel en el que ella cabe. */
-    public static boolean able(Vehicle v) {
+    private static boolean drills(Vehicle v) {
         var m = v.module(SlotType.FRONT);
         return m != null && m.work().type() == Work.Type.DIG && m.work().only().empty() && !m.work().level() && m.work().width() == 0 && m.work().height() == 0
                 && !v.def.fixed() && !v.def.rails() && v.def.tunnelWidth() >= v.def.width() && v.def.tunnelHeight() >= v.def.height();
@@ -94,8 +110,8 @@ public final class Autopilot {
     public String assign(Vehicle v, int length, int lanes, boolean on) {
         if (v.shift != null || v.mine != null && v.mine.on()) return "mine.working";
         if (v.body == null || v.speed != 0 || v.towedBy != null || v.tow != null || v.hungBy != null || v.reeledBy != null || v.reeled != null) return "mine.parked";
-        int width = v.def.tunnelWidth();
-        boolean odd = width % 2 == 1;
+        boolean fells = fells(v), odd = v.def.tunnelWidth() % 2 == 1;
+        int width = fells ? PLOT : v.def.tunnelWidth();
         double x = odd ? Math.floor(v.x) + .5 : Math.round(v.x), z = odd ? Math.floor(v.z) + .5 : Math.round(v.z);
         float yaw = Math.round(v.yaw / 90) * 90, was = v.yaw;
         if (on) { // recta y al borde de los bloques, para que las galerías salgan justas
@@ -108,7 +124,7 @@ public final class Autopilot {
             v.z = z;
             v.awake = true;
         }
-        Fan zone = new Fan(x, z, yaw, length, Math.min(lanes, Fan.most(length, width)), width);
+        Fan zone = new Fan(x, z, yaw, length, fells ? lanes : Math.min(lanes, Fan.most(length, width)), width);
         MineJob old = v.mine;
         boolean same = old != null && old.zone().equals(zone) && !old.done(); // pararla y volver a ponerla no repite lo cavado
         v.mine = new MineJob(zone, Math.round(v.y * 100) / 100.0, same ? old.lane() : 0, on);
@@ -143,11 +159,11 @@ public final class Autopilot {
 
     // --- El minero ---
 
-    /** La perforadora con encargo y sin nadie más cercana a su hogar; null si no hay o quien lo contrató no está conectado. */
-    public Vehicle open(UUID boss, Location home, double reach) {
+    /** La taladora ({@code fells}) o la perforadora con encargo y sin nadie más cercana a su hogar; null si no hay o quien lo contrató no está conectado. */
+    public Vehicle open(UUID boss, Location home, double reach, boolean fells) {
         if (Bukkit.getPlayer(boss) == null) return null;
         return service.all().stream().filter(v -> home.getWorld().getName().equals(v.world) && v.mine != null && v.mine.on() && !v.mine.done() && v.shift == null
-                        && far(v, home) <= reach * reach && ready(v) && allows(v, boss))
+                        && far(v, home) <= reach * reach && ready(v) && fells(v) == fells && allows(v, boss))
                 .min(Comparator.comparingDouble(v -> far(v, home))).orElse(null);
     }
 
@@ -167,7 +183,10 @@ public final class Autopilot {
     public boolean board(Vehicle v, LivingEntity worker, UUID boss, Location rest, int ticks) {
         if (v.shift != null || v.mine == null || !ready(v)) return false;
         Shift t = new Shift(worker.getUniqueId(), boss, rest);
-        t.s = v.mine.zone().near(v.mine.lane(), v.x, v.z);
+        Fan zone = v.mine.zone();
+        double out = Math.hypot(v.x - zone.x(), v.z - zone.z());
+        if (!fells(v)) t.s = zone.near(v.mine.lane(), v.x, v.z);
+        else t.s = out < .05 ? 0 : out < Math.hypot(zone.length(), zone.lanes() * zone.width() / 2.0) + Woods.MARGIN * 2 ? out : -1;
         if (t.s < 0) { // la movieron
             stop(v);
             tell(t, v, "moved");
@@ -192,6 +211,7 @@ public final class Autopilot {
     void leave(Vehicle v) {
         Shift t = v.shift;
         if (t == null) return;
+        if (v.woods != null) v.woods.pause(v);
         v.shift = null;
         v.drill = false;
         v.speed = 0;
@@ -215,11 +235,14 @@ public final class Autopilot {
         e.teleport(new Location(w, v.x, v.y + .05, v.z));
     }
 
-    private void tell(Shift t, Vehicle v, String what) {
+    /** La clave de ese aviso para quien lleva esa máquina: el perforista o el talador. */
+    public static String text(Vehicle v, String what) { return (fells(v) ? "fell." : "mine.") + what; }
+
+    void tell(Shift t, Vehicle v, String what) {
         if (what.equals(t.said)) return; // una vez por motivo
         t.said = what;
         Player p = Bukkit.getPlayer(t.boss);
-        if (p != null) lang.send(p, "mine." + what, "x", (int) Math.floor(v.x), "y", (int) Math.floor(v.y), "z", (int) Math.floor(v.z));
+        if (p != null) lang.send(p, text(v, what), "x", (int) Math.floor(v.x), "y", (int) Math.floor(v.y), "z", (int) Math.floor(v.z));
     }
 
     // --- Cada tick ---
@@ -235,27 +258,31 @@ public final class Autopilot {
         Player boss = Bukkit.getPlayer(t.boss);
         MineJob job = v.mine;
         boolean go = job.on() && !job.done() && now < t.until && boss != null && allows(v, t.boss);
-        double before = t.s;
+        double ox = v.x, oz = v.z;
+        if (!fells(v)) v.woods = null;
+        else if (v.woods == null || !v.woods.zone.equals(job.zone())) v.woods = new Woods(job.zone(), this, digger);
         int broken = 0;
         t.blocking = List.of();
         switch (t.leg) {
             case HOME -> home(w, v, t, job, go, now, phase);
             case OUT -> {
-                v.drill = true;
-                if (!go || v.energy < reserve(v, t)) back(v, t);
+                boolean midway = v.woods != null && !v.tree.isEmpty() && boss != null; // el árbol empezado se acaba
+                v.drill = v.woods == null || v.drill;
+                if (!go && !midway || v.energy < reserve(v, t)) back(v, t);
                 else if (v.overheated) {
                     v.speed = 0;
                     v.status = "hot";
                     digger.stop(v);
-                } else if (phase % 5 == 0 && lava(w, v, t)) {
+                } else if (v.woods != null) broken = v.woods.out(w, v, t, boss, phase, allowed);
+                else if (phase % 5 == 0 && lava(w, v, t)) {
                     tell(t, v, "lava");
                     over(v, t);
                 } else broken = out(w, v, t, job, boss, phase, allowed);
             }
-            case BACK -> broken = reverse(w, v, t, job, boss, phase, allowed);
+            case BACK -> broken = v.woods != null ? v.woods.back(w, v, t, boss, phase, allowed) : reverse(w, v, t, job, boss, phase, allowed);
         }
         if (v.shift == null) return broken;
-        if (t.s != before) v.energy = Math.max(0, v.energy - v.driveEnergy());
+        if (v.x != ox || v.z != oz) v.energy = Math.max(0, v.energy - v.driveEnergy());
         // Donde no lo ve nadie, de vez en cuando
         if (phase % 20 == 0 || !body.getLocation().getNearbyPlayers(48).isEmpty()) sit(w, v, body);
         return broken;
@@ -279,10 +306,13 @@ public final class Autopilot {
 
     /** Lo que se guarda para volver, con holgura. */
     private static double reserve(Vehicle v, Shift t) {
+        // Por el monte nunca se vuelve en línea recta
+        if (v.woods != null) return Math.max(v.battery() * RETURN, 3 * Math.hypot(v.x - v.woods.zone.x(), v.z - v.woods.zone.z()) * 20 / Math.max(.1, v.def.forward() * v.stats().mul("speed")) * v.driveEnergy());
         return Math.max(v.battery() * RETURN, 1.5 * t.s * 20 / Math.max(.1, v.def.reverse()) * v.driveEnergy());
     }
 
-    private void back(Vehicle v, Shift t) {
+    void back(Vehicle v, Shift t) {
+        if (v.woods != null) v.woods.pause(v);
         t.leg = Leg.BACK;
         v.speed = 0;
         v.drill = false;
@@ -385,7 +415,10 @@ public final class Autopilot {
             leave(v);
             return;
         }
-        if (now < t.wait || v.overheated) return;
+        if (now < t.wait || v.overheated) {
+            if (v.woods != null) v.status = "growing";
+            return;
+        }
         if (v.cargoUsed() > v.cargo().size() / 2) {
             v.status = "full";
             tell(t, v, "full");
@@ -394,7 +427,7 @@ public final class Autopilot {
             tell(t, v, "no_energy");
         } else {
             t.leg = Leg.OUT;
-            t.said = null;
+            if (!"no_trees".equals(t.said)) t.said = null;
         }
     }
 
@@ -408,8 +441,13 @@ public final class Autopilot {
         return true;
     }
 
-    /** Lo que se queda en la bodega: el combustible y las antorchas que gasta ella misma. */
-    static boolean keeps(Vehicle v, ItemStack s) {
+    /** Si la pila de esa ranura se queda en la bodega: el combustible y las antorchas que gasta ella misma, y una de cada brote para replantar. */
+    static boolean keeps(Vehicle v, int slot) {
+        ItemStack s = v.cargo().get(slot);
+        if (Tag.SAPLINGS.isTagged(s.getType()) && fells(v)) {
+            for (int i = 0; i < slot; i++) if (v.cargo().get(i).getType() == s.getType()) return false;
+            return true;
+        }
         if (Vehicle.lifted(s) || s.getType() == Material.TORCH && v.stats().has("torches")) return true;
         return !s.hasItemMeta() && v.fitted().stream().anyMatch(m -> m.stat("burn", 0) > 0 && m.items().has(s.getType()));
     }

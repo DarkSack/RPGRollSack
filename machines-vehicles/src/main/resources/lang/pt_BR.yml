@@ -727,6 +727,9 @@ tank:
   empty: "vazio"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
+  searching: "&eprocurando árvores"
+  heading: "&ea caminho"
+  growing: "&7esperando árvores"
   returning: "&evoltando"
   unloading: "&adescarregando"
   processing: "&aprocessando"
@@ -817,14 +820,42 @@ mine:
   protected: "&eSeu perfurador chegou a uma área protegida em {x} {y} {z}. Vai seguir com outra galeria."
   lava: "&eSeu perfurador encontrou lava em {x} {y} {z}. Vai seguir com outra galeria."
   moved: "&eAlguém moveu a perfuratriz ({x} {y} {z}). Encomende a área de novo."
+fell:
+  driving: "&eUm derrubador está conduzindo. Pare-o no painel (Shift + clique direito) e ele voltará."
+  started: "&aÁrea encomendada. Um derrubador seu vai trabalhar enquanto você estiver conectado."
+  started_no_chest: "&aÁrea encomendada. &eSem baú de descarga, ele para quando a carga encher."
+  waiting: "&7esperando um derrubador"
+  no_trees: "&eSeu derrubador não vê mais árvores ao alcance ({x} {y} {z}). Vai olhar de novo a cada minuto."
+  full: "&eSeu derrubador não consegue descarregar: falta baú ou está cheio ({x} {y} {z})."
+  no_energy: "&eA derrubadora do seu derrubador precisa de energia ({x} {y} {z})."
+  stranded: "&cA derrubadora ficou sem energia no caminho ({x} {y} {z})."
+  blocked: "&cA derrubadora não encontra por onde voltar ({x} {y} {z}). Vai continuar tentando."
+  protected: "&eSeu derrubador chegou a uma árvore protegida em {x} {y} {z}. Vai seguir com outra."
+  moved: "&eAlguém moveu a derrubadora ({x} {y} {z}). Encomende a área de novo."
 menu:
   mine:
     title: "&8Área do perfurador"
     name: "&ePerfurador"
     lore: "&7Um trabalhador conduz a máquina e cava uma área."
+  fell:
+    title: "&8Área do derrubador"
+    name: "&eDerrubador"
+    lore: "&7Um trabalhador conduz, derruba e replanta."
+  fell_lanes:
+    name: "&eLargura: &f{width} blocos"
+    lore: "&7Clique: mais. Clique direito: menos. Máximo {max}."
+  fell_zone:
+    name: "&eÁrea: &f{length} × {width}"
+    lore: "&7Para onde a máquina aponta. Clique: ver no mundo."
+  fell_on:
+    name: "&aTrabalhando"
+    lore: "&7{status}&7. Clique: volta e para."
+  fell_off:
+    name: "&eComeçar"
+    lore: "&7Precisa de um derrubador contratado por perto. Continua até você parar."
   mine_none:
-    name: "&8Perfurador"
-    lore: "&8Precisa de uma broca que abra túnel e do RPGRoll-Workers."
+    name: "&8Trabalhador"
+    lore: "&8Precisa do RPGRoll-Workers e de uma broca que abra túnel ou de um cabeçote de corte."
   mine_length:
     name: "&eComprimento: &f{length} blocos"
     lore: "&7Clique: mais. Clique direito: menos. Máximo {max}."

@@ -45,7 +45,7 @@ class ResourcesTest {
         Catalog c = catalog();
         Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible", "menus/energy", "menus/cargo", "menus/modules", "menus/look_on",
                 "menus/look_off", "menus/drill_on"));
-        models.addAll(List.of("cab_rim", "menus/staff", "menus/mine", "menus/mine_length", "menus/mine_lanes", "menus/mine_zone", "menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul", "menus/pump_in", "menus/pump_out", "menus/previous", "menus/next", "menus/plant_0", "menus/plant_1", "menus/plant_2", "menus/plant_3", "menus/plant_4", "menus/plant_5", "menus/plant_6"));
+        models.addAll(List.of("cab_rim", "menus/staff", "menus/mine", "menus/fell", "menus/fell_lanes", "menus/mine_length", "menus/mine_lanes", "menus/mine_zone", "menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul", "menus/pump_in", "menus/pump_out", "menus/previous", "menus/next", "menus/plant_0", "menus/plant_1", "menus/plant_2", "menus/plant_3", "menus/plant_4", "menus/plant_5", "menus/plant_6"));
         for (SlotType t : SlotType.values()) models.add("menus/empty_" + t.key());
         for (com.sack.rpgroll.vehicles.vehicle.ViewMode m : com.sack.rpgroll.vehicles.vehicle.ViewMode.values()) models.add("menus/view_" + m.key());
         c.vehicles().values().forEach(v -> models.add(v.item().split(":")[1]));

@@ -169,6 +169,19 @@ def icons():
     d.arc([1, 1, 15, 15], 250, 20, fill=steel, width=3)
     d.pieslice([0, 6, 9, 15], 180, 360, fill=YELLOW, outline=ink)
     d.rectangle([0, 10, 10, 11], fill=YELLOW, outline=ink)
+    d = new('fell')  # el casco y un hacha
+    d.line([(4, 14), (12, 3)], fill=(134, 96, 67), width=2)
+    d.polygon([(9, 0), (15, 4), (15, 9), (11, 7), (8, 3)], fill=steel, outline=ink)
+    d.pieslice([0, 6, 9, 15], 180, 360, fill=YELLOW, outline=ink)
+    d.rectangle([0, 10, 10, 11], fill=YELLOW, outline=ink)
+    d = new('fell_lanes')  # dos árboles y el ancho que abarcan
+    for x in (0, 8):
+        d.rectangle([x + 3, 7, x + 4, 11], fill=(134, 96, 67))
+        d.polygon([(x + 3, 0), (x + 4, 0), (x + 7, 8), (x, 8)], fill=(76, 160, 82), outline=ink)
+    d.line([(1, 13), (14, 13)], fill=YELLOW)
+    for x, a in ((0, 1), (15, -1)):
+        d.line([(x, 13), (x + a * 2, 11)], fill=YELLOW)
+        d.line([(x, 13), (x + a * 2, 15)], fill=YELLOW)
     d = new('mine_length')  # una galería y hasta dónde llega
     d.rectangle([0, 5, 15, 10], fill=BLACK, outline=steel)
     d.polygon([(1, 8), (5, 5), (5, 11)], fill=YELLOW)

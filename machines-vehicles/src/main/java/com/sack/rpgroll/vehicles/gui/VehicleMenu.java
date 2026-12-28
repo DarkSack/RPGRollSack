@@ -25,7 +25,12 @@ public abstract class VehicleMenu extends InventoryGUI {
     protected final LangManager lang;
 
     VehicleMenu(Player player, Vehicle v, Menus menus, String id, int size) {
-        super(player, MenuSkin.get(MODULE).title(id, menus.lang().component("menu." + id + ".title",
+        this(player, v, menus, id, id, size);
+    }
+
+    /** @param texts la sección de {@code menu} con su título, si no es la de su fondo */
+    VehicleMenu(Player player, Vehicle v, Menus menus, String id, String texts, int size) {
+        super(player, MenuSkin.get(MODULE).title(id, menus.lang().component("menu." + texts + ".title",
                 "vehicle", UtilitiesItems.typeName(menus.lang(), v.def.id()))), size);
         this.v = v;
         this.menus = menus;

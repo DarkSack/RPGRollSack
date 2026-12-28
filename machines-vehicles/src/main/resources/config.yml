@@ -28,6 +28,7 @@ workers:
   # Cuántas cosas lleva en cada viaje.
   load: 64
   # Lo más grande que puede ser la zona de un perforista: hasta dónde llega cada galería, en bloques, y cuántas (se usan números impares).
+  # La de un talador llega lo mismo de lejos, y de ancho 8 bloques por cada una de esas galerías.
   mine: {length: 48, lanes: 9}
 
 # Mundos donde no se pueden colocar.

@@ -88,9 +88,19 @@ Un oficio nuevo, el perforista. Lo decidido, y por qué:
 - **Solo con el jefe conectado.** La rotura se anuncia en su nombre; sin jugador, las protecciones no pueden decidir. La cantera de Machines hace lo mismo.
 - **Va sentado sin ser pasajero:** se le lleva a la cabina en cada tick. Así su cuerpo con skin, que lo pone Workers, también se ve dentro.
 
+### Hecho: conducir la taladora (2026-12-28)
+
+Otro oficio, el talador, con el mismo encargo, menú y piloto que el perforista. Lo propio:
+
+- **Aquí la ruta sí se busca** (`drive/Flood`): se extiende desde la máquina, unos cuantos sitios por tick, hasta el árbol más cercano al que se llega. Una
+  sola búsqueda dice a la vez cuál toca y por dónde. Volver a casa es otra búsqueda, así que no depende del camino de ida.
+- **Los árboles cuentan como paso libre** en la ruta, porque los tala; los que no son suyos y todo lo demás, como pared.
+- **Primero se mira la zona y se apuntan los troncos de árboles de verdad** (`vehicle/Woods`), y solo se tala lo apuntado: así no toca una casa. No se
+  guarda: tras un corte se vuelve a mirar.
+
 ### Falta: más pilotos · sin fecha
 
-El leñador con la taladora y el minero con una excavadora. El primero necesita buscar árboles y rodearlos; el segundo, mover el brazo sin mirada.
+El minero con una excavadora: necesita mover el brazo sin mirada.
 
 ## Sistemas
 

@@ -1,0 +1,20 @@
+# El talador: lleva la taladora de RPGRoll-Vehicles de quien lo contrata por la zona que se elige en el panel de la máquina.
+# RPGRoll-Vehicles copia este archivo a la carpeta de RPGRoll-Workers si no está; edítalo allí.
+id: feller
+display-name: "&2Talador"
+icon: IRON_AXE
+description: "Conduce tu taladora: busca árboles en la zona que elijas, los tala, replanta y descarga. Solo contigo conectado."
+entity-type: VILLAGER
+skills: []
+wage-amount: 80
+wage-type: HOURLY
+ai-rules:
+  - condition: HUNGRY
+    action: EAT
+    priority: 10
+  - condition: NIGHT
+    action: GO_HOME
+    priority: 40
+  - condition: ALWAYS
+    action: WORK
+    priority: 100

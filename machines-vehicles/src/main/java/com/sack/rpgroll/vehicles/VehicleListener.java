@@ -11,6 +11,7 @@ import com.sack.rpgroll.vehicles.drive.Mover;
 import com.sack.rpgroll.vehicles.drive.Rails;
 import com.sack.rpgroll.vehicles.gui.Menus;
 import com.sack.rpgroll.vehicles.gui.PanelMenu;
+import com.sack.rpgroll.vehicles.vehicle.Autopilot;
 import com.sack.rpgroll.vehicles.vehicle.Vehicle;
 import com.sack.rpgroll.vehicles.vehicle.VehicleBody;
 import com.sack.rpgroll.vehicles.vehicle.VehicleItems;
@@ -184,7 +185,7 @@ final class VehicleListener implements Listener {
         } else if (v.hungBy != null) {
             lang.send(p, "drive.hanging");
         } else if (v.manned()) {
-            lang.send(p, "mine.driving");
+            lang.send(p, Autopilot.text(v, "driving"));
         } else if (v.body.pilot() == null) {
             v.body.root().addPassenger(p);
             lang.send(p, "drive.hint");
@@ -214,7 +215,7 @@ final class VehicleListener implements Listener {
         } else if (v.body.pilot() != null) {
             lang.send(p, "drive.busy");
         } else if (v.manned()) {
-            lang.send(p, "mine.driving");
+            lang.send(p, Autopilot.text(v, "driving"));
         } else if (p.getInventory().firstEmpty() < 0) {
             lang.send(p, "menu.inventory_full");
         } else {

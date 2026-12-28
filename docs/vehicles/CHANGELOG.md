@@ -46,6 +46,8 @@ Necesita RPGRoll-Utilities 1.2.0. RPGRoll-Machines no cambia.
   cofres pegados. Las plantas también las atiende de quien confíe en ti. Workers no cambia y sigue siendo opcional.
 - Perforistas: otro oficio, `driller`. Aparca una perforadora mirando a la roca, elige en su panel el largo, las galerías y el cofre de descarga, y el
   perforista que contrates la conduce: cava, descarga y vuelve, contigo conectado. Rodea lo que no puede romper, la lava, los pozos y las zonas protegidas.
+- Taladores: otro oficio, `feller`. Conduce la Taladora industrial por la zona que elijas en su panel: busca los árboles, rodea lo que haya en medio, los
+  tala enteros, replanta y descarga, y sigue con los que crezcan. No toca casas ni troncos sueltos.
 - 160 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la

@@ -195,6 +195,7 @@ public final class VehicleService {
         v.world = null;
         v.takeFrom = v.leaveIn = null; // en otro sitio serán otros
         v.mine = null;
+        v.woods = null;
         relist();
         save(v);
     }

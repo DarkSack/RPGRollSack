@@ -15,9 +15,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** El perforista de RPGRoll-Workers: se sube a una perforadora con zona encargada y la lleva. Solo se carga con Workers puesto. */
-public final class Driller implements ProfessionBehavior {
-    public static final String ID = "driller";
+/** Los oficios de RPGRoll-Workers que conducen: se suben a una máquina de las suyas con zona encargada y la llevan. Solo se carga con Workers puesto. */
+public final class Operator implements ProfessionBehavior {
+    /** El perforista, con las perforadoras, y el talador, con las taladoras. */
+    public static final String DRILLER = "driller", FELLER = "feller";
     /** Ticks que sigue a los mandos desde la última vez que le tocó trabajar, y lo que se le da para llegar andando: después, sube igual. */
     private static final int HOLD = 300, WALK = 600;
 
@@ -26,16 +27,19 @@ public final class Driller implements ProfessionBehavior {
 
     private final Autopilot machines;
     private final double reach;
+    private final boolean fells;
     private final Map<UUID, Walk> walks = new HashMap<>();
 
-    private Driller(Autopilot machines, double reach) {
+    private Operator(Autopilot machines, double reach, boolean fells) {
         this.machines = machines;
         this.reach = reach;
+        this.fells = fells;
     }
 
-    /** Da de alta el oficio. */
+    /** Da de alta los dos oficios. */
     public static void register(Autopilot machines, double reach) {
-        WorkersAPI.get().registerBehavior(ID, new Driller(machines, reach));
+        WorkersAPI.get().registerBehavior(DRILLER, new Operator(machines, reach, false));
+        WorkersAPI.get().registerBehavior(FELLER, new Operator(machines, reach, true));
     }
 
     @Override public void work(Worker worker, LivingEntity body, Profession profession) {
@@ -47,7 +51,7 @@ public final class Driller implements ProfessionBehavior {
             return;
         }
         Location home = worker.homeLocation() != null && body.getWorld().equals(worker.homeLocation().getWorld()) ? worker.homeLocation() : body.getLocation();
-        v = machines.open(boss, home, reach);
+        v = machines.open(boss, home, reach, fells);
         if (v == null) {
             walks.remove(worker.id());
             MovementUtil.stop(body);

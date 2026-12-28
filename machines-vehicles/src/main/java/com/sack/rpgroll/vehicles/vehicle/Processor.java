@@ -285,7 +285,7 @@ final class Processor {
         int moved = 0;
         for (int i = v.plant() ? v.inputs() : 0; i < v.cargo().size() && moved < out; i++) {
             ItemStack s = v.cargo().get(i);
-            if (!v.plant() && Autopilot.keeps(v, s)) continue;
+            if (!v.plant() && Autopilot.keeps(v, i)) continue;
             int n = s.isEmpty() ? 0 : api.chests().insert(BlockPos.of(to), s.asQuantity(Math.min(out - moved, s.getAmount())), simulate);
             if (n == 0) continue;
             moved += n;

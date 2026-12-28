@@ -10,8 +10,8 @@ import com.sack.rpgroll.utilities.api.ExpansionTexts;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import com.sack.rpgroll.vehicles.def.Catalog;
 import com.sack.rpgroll.vehicles.gui.ChestPick;
-import com.sack.rpgroll.vehicles.staff.Driller;
 import com.sack.rpgroll.vehicles.staff.Machinist;
+import com.sack.rpgroll.vehicles.staff.Operator;
 import com.sack.rpgroll.vehicles.vehicle.Attendant;
 import com.sack.rpgroll.vehicles.gui.Menus;
 import com.sack.rpgroll.vehicles.gui.PanelMenu;
@@ -138,7 +138,7 @@ public final class VehiclesPlugin extends JavaPlugin {
         Attendant plants = service.attendant(getConfig().getDouble("workers.reach", 24), getConfig().getInt("workers.load", 64));
         try {
             boolean fresh = false;
-            for (String id : List.of(Machinist.ID, Driller.ID)) {
+            for (String id : List.of(Machinist.ID, Operator.DRILLER, Operator.FELLER)) {
                 File job = new File(workers.getDataFolder(), "professions/" + id + ".yml");
                 if (job.exists()) continue;
                 fresh = true;
@@ -148,7 +148,7 @@ public final class VehiclesPlugin extends JavaPlugin {
                 }
             }
             Machinist.register(plants);
-            Driller.register(service.autopilot(), plants.reach());
+            Operator.register(service.autopilot(), plants.reach());
             if (fresh) Machinist.reread();
         } catch (java.io.IOException | RuntimeException | LinkageError e) { // sin maquinistas, las máquinas siguen valiendo
             getLogger().log(java.util.logging.Level.WARNING, "RPGRoll-Workers está, pero no se pudieron dar de alta sus oficios", e);
