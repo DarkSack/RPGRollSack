@@ -10,9 +10,13 @@ import com.sack.rpgroll.utilities.multiblock.FrameType;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import com.sack.rpgroll.utilities.store.DrawerClicks;
+import com.sack.rpgroll.utilities.store.DrawerClicks.Did;
+import com.sack.rpgroll.utilities.store.DrawerType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -26,7 +30,10 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -45,6 +52,7 @@ public final class DeviceListener implements Listener {
     private final BiConsumer<Player, Device> menuOpener;
     private final Consumer<Event> events;
     private BiPredicate<Player, Block> canBreak = Protection::canBreak;
+    private DrawerClicks drawers; // null: sin cajones
 
     public DeviceListener(DeviceService service, ChunkIndex index, UtilitiesItems items, UtilitiesRegistry registry,
             PlacementRules rules, TrustRepository trust, LangManager lang, BiConsumer<Player, Device> menuOpenerOrNull,
@@ -62,6 +70,10 @@ public final class DeviceListener implements Listener {
 
     public void rules(PlacementRules rules) {
         this.rules = rules;
+    }
+
+    public void drawers(DrawerClicks clicks) {
+        this.drawers = clicks;
     }
 
     /** Para las pruebas: sin servidor no se puede preguntar a los plugins de protección. */
@@ -173,6 +185,10 @@ public final class DeviceListener implements Listener {
             lang.send(p, "device.access-denied");
             return;
         }
+        if (drawers != null && d.get().type instanceof DrawerType && Front.toward(e.getBlockFace()) == Front.face(d.get())
+                && tell(p, drawers.right(p, d.get(), bin(p, d.get()))) != Did.MENU) {
+            return;
+        }
         if (menuOpener == null) {
             lang.send(p, "device.menu-unavailable");
         } else {
@@ -187,6 +203,9 @@ public final class DeviceListener implements Listener {
      */
     private void leftClick(PlayerInteractEvent e) {
         Player p = e.getPlayer();
+        if (front(e)) {
+            return;
+        }
         if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.ADVENTURE) {
             return;
         }
@@ -196,17 +215,62 @@ public final class DeviceListener implements Listener {
             return;
         }
         e.setCancelled(true);
-        if (!allowed(p, d.get(), false, "rpgutilities.machine.break")) {
-            lang.send(p, "device.access-denied");
-            return;
-        }
         if (Body.of(d.get().type) != null && !p.isSneaking()) { // de un golpe sin querer se desmontaría entera
             lang.send(p, "device.sneak_to_break");
             return;
         }
-        if (canBreak.test(p, b)) { // si no, el plugin de protección ya avisó
-            service.breakDevice(d.get(), p);
+        pick(p, d.get(), b);
+    }
+
+    /** Lo rompe si ese jugador puede, con el permiso de romper y la protección del terreno; si no, se lo dice. */
+    public void pick(Player p, Device d) {
+        pick(p, d, p.getWorld().getBlockAt(d.pos.x(), d.pos.y(), d.pos.z()));
+    }
+
+    private void pick(Player p, Device d, Block b) {
+        if (!allowed(p, d, false, "rpgutilities.machine.break")) {
+            lang.send(p, "device.access-denied");
+        } else if (canBreak.test(p, b)) { // si no, la protección ya avisó
+            service.breakDevice(d, p);
         }
+    }
+
+    /** Un golpe en el frente de un cajón saca y nunca rompe, tampoco en creativo: cancelado aquí, el juego no llega a romper. */
+    private boolean front(PlayerInteractEvent e) {
+        Player p = e.getPlayer();
+        Optional<Device> d = drawers == null ? Optional.empty() : index.at(BlockPos.of(e.getClickedBlock()))
+                .filter(x -> x.type instanceof DrawerType && Front.toward(e.getBlockFace()) == Front.face(x));
+        if (d.isEmpty()) {
+            return false;
+        }
+        e.setCancelled(true);
+        if (allowed(p, d.get(), true, "rpgutilities.machine.use")) {
+            tell(p, drawers.left(p, d.get(), bin(p, d.get())));
+        } else {
+            lang.send(p, "device.access-denied");
+        }
+        return true;
+    }
+
+    /** El compartimento al que mira; el evento no dice el punto en un golpe. */
+    private static int bin(Player p, Device d) {
+        if (d.type.bins().size() == 1) {
+            return 0;
+        }
+        RayTraceResult hit = p.rayTraceBlocks(6);
+        return hit == null ? 0 : DrawerClicks.bin((DrawerType) d.type, Front.face(d),
+                hit.getHitPosition().subtract(new Vector(d.pos.x(), d.pos.y(), d.pos.z())));
+    }
+
+    private Did tell(Player p, Did did) {
+        switch (did) {
+            case PUT, PUT_ALL -> p.playSound(p, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.5f, 1);
+            case TOOK -> p.playSound(p, Sound.ENTITY_ITEM_PICKUP, 0.3f, 1);
+            case OTHER_ITEM, FULL, POCKETS_FULL, NO_STACK ->
+                    p.sendActionBar(lang.component("device.drawer." + did.name().toLowerCase(Locale.ROOT)));
+            case NOTHING, MENU -> { }
+        }
+        return did;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

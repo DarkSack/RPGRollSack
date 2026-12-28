@@ -32,7 +32,7 @@ public final class BlockFile {
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
             "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
             "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve",
-            "link", "bridge", "signal", "indexer");
+            "link", "bridge", "signal", "indexer", "drawer");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -128,6 +128,12 @@ public final class BlockFile {
                     List<?> carries = y.getList("carries", List.of());
                     check(!carries.isEmpty() && carries.stream().allMatch(c -> Carry.of(c) != null)
                             && carries.stream().distinct().count() == carries.size(), "carries");
+                }
+                case "drawer" -> {
+                    long bins = number(y, "bins", null, 1, 4, "bins");
+                    check(bins == 1 || bins == 4, "bins");
+                    numbers.put("bins", bins);
+                    numbers.put("capacity", number(y, "capacity", null, 1, 1_000_000, "capacity"));
                 }
                 case "extractor", "transfer_node" -> numbers.put("rate", number(y, "rate", null, 1, 1_024, "rate"));
                 case "machine", "multiblock" -> {

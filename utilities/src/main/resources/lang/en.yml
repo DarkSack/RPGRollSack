@@ -19,6 +19,11 @@ device:
   debug_buffer:
     name: "Diagnostic buffer"
   sneak_to_break: "&eSneak and hit to break the whole machine."
+  drawer:
+    other_item: "&eThat drawer holds something else."
+    full: "&eThe drawer is full."
+    pockets_full: "&eYou can't carry any more."
+    no_stack: "&eItems that don't stack don't fit in a drawer: use a chest."
   switch:
     open: "&aSwitch open"
     closed: "&cSwitch closed"
@@ -172,6 +177,20 @@ menu:
     hint: "&7Mark items in the row above; they are not used up. With no marks, it collects everything."
     mode_hint: "&7Click to change."
     full: "&cThis filter cannot hold more items with data. Remove a mark."
+  drawer:
+    locked: "&eLocked"
+    locked_hint: "&7Keeps its item even when empty. Click to unlock it."
+    unlocked: "&eUnlocked"
+    unlocked_hint: "&7When empty, it takes another item. Click to lock it."
+    voids: "&eDiscards the excess"
+    voids_hint: "&7What comes through pipes and fits nowhere else is deleted. Click to turn it off."
+    keeps: "&eKeeps what fits"
+    keeps_hint: "&7When full, it takes no more. Click to discard the excess."
+    pick: "&ePick up"
+    pick_hint: "&7Removes it with everything inside."
+    amount: "&7{count} / {max}"
+    empty: "&eEmpty"
+    priority_hint: "&7On low it receives after the machines."
   end:
     only: "&eOnly marked items pass"
     except: "&eEverything but marked items passes"

@@ -7,6 +7,7 @@ import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.index.Withdraw.Result;
 import com.sack.rpgroll.utilities.index.Withdraw.Why;
 import com.sack.rpgroll.utilities.machine.Filter;
+import com.sack.rpgroll.utilities.store.PlayerSaves;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -37,7 +38,8 @@ class WithdrawTest extends IndexerFixture {
     final Set<BlockPos> closed = new HashSet<>();
     final AuditLog audit = mock(AuditLog.class);
     final List<String> saved = new ArrayList<>();
-    final Withdraw withdraw = new Withdraw(nets, chests, (p, at) -> !closed.contains(at), STACKS, STACKS::kind, audit, () -> saved.add("cofres"));
+    final PlayerSaves saves = new PlayerSaves(() -> saved.add("cofres"), audit, STACKS::kind);
+    final Withdraw withdraw = new Withdraw(nets, chests, (p, at) -> !closed.contains(at), STACKS, STACKS::kind, audit, saves);
     final ItemStack[] mine = new ItemStack[36];
     final Player player = player("Sack", mine);
 
@@ -162,16 +164,16 @@ class WithdrawTest extends IndexerFixture {
 
     @Test void whoTookSomethingIsSavedOnceASecondAfterTheChests() {
         box(near, of(STONE, 64));
-        withdraw.second();
+        saves.second();
         for (int i = 0; i < 5; i++) take(STONE, 1, near);
         assertEquals(List.of(), saved);
-        withdraw.second();
+        saves.second();
         assertEquals(List.of("cofres", "Sack"), saved);
-        withdraw.second();
+        saves.second();
         assertEquals(2, saved.size());
         take(STONE, 1, near);
         when(player.isConnected()).thenReturn(false); // al salir ya lo guardó el servidor
-        withdraw.second();
+        saves.second();
         assertEquals(List.of("cofres", "Sack", "cofres"), saved);
     }
 

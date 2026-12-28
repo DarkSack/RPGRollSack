@@ -592,4 +592,15 @@ class BlockFileTest {
         assertNotNull(parse("x", "{type: indexer, tier: 4}").def());
         assertNotNull(parse("x", "{type: signal, tier: 2}").def());
     }
+
+    @Test void drawerFields() {
+        BlockFile.Result r = parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 2048}");
+        assertNull(r.reason());
+        assertEquals(java.util.Map.of("bins", 1L, "capacity", 2048L), r.def().numbers());
+        assertNotEquals(r.def().restart(), parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 100}").def().restart());
+        assertEquals("bins", parse("d", "{type: drawer, tier: 1, bins: 3, capacity: 2048}").reason());
+        assertEquals("bins", parse("d", "{type: drawer, tier: 1, capacity: 2048}").reason());
+        assertEquals("capacity", parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 0}").reason());
+        assertEquals("capacity", parse("d", "{type: drawer, tier: 1, bins: 1}").reason());
+    }
 }

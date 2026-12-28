@@ -1,0 +1,42 @@
+# Cajón (drawer_single) de RPGRoll-Utilities-Storage. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, bins y capacity. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con lo que guardan y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Guarda mucho de un solo objeto y lo enseña en su frente con la cantidad.
+#   Clic derecho en su frente guarda lo de la mano; dos seguidos, todo lo que lleves de eso. Golpear el frente saca una pila;
+#   agachado, uno. Por otro lado se abre su menú y se rompe. Al romperlo conserva lo que guarda.
+#   Lo que no se apila no entra. Cuenta en limits.storage-* de config.yml de RPGRoll-Utilities.
+#
+# Campos
+#   type        drawer (guarda mucho de pocos objetos)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo (item_model, "pack:modelo")
+#   bins        1 o 4: cuántos objetos distintos guarda
+#   capacity    cuánto cabe de cada uno, de 1 a 1000000. Si la bajas con alguno más lleno, no se pierde nada: solo deja de entrar
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: drawer
+enabled: true
+tier: 1
+name:
+  es: "Cajón"
+  en: "Drawer"
+  pt_BR: "Gaveta"
+bins: 1
+capacity: 2048
+craft: {tier: 1, amount: 2, ingredients: {CHEST: 1, plate_metal: 1, OAK_PLANKS: 4}}

@@ -19,6 +19,11 @@ device:
   debug_buffer:
     name: "Buffer de diagnóstico"
   sneak_to_break: "&eAgache-se e bata para quebrar a máquina inteira."
+  drawer:
+    other_item: "&eEssa gaveta guarda outra coisa."
+    full: "&eA gaveta está cheia."
+    pockets_full: "&eNão cabe mais nada com você."
+    no_stack: "&eO que não empilha não vai numa gaveta: use um baú."
   switch:
     open: "&aInterruptor aberto"
     closed: "&cInterruptor fechado"
@@ -172,6 +177,20 @@ menu:
     hint: "&7Marque itens na fileira de cima; não são gastos. Sem marcas, recolhe tudo."
     mode_hint: "&7Clique para mudar."
     full: "&cNão cabem mais itens com dados neste filtro. Tire alguma marca."
+  drawer:
+    locked: "&eBloqueada"
+    locked_hint: "&7Continua sendo desse item mesmo vazia. Clique para soltar."
+    unlocked: "&eSem bloquear"
+    unlocked_hint: "&7Vazia, aceita outra coisa. Clique para bloquear."
+    voids: "&eDescarta o excesso"
+    voids_hint: "&7O que chega por tubo e não cabe em nenhum outro lugar é apagado. Clique para desligar."
+    keeps: "&eGuarda o que cabe"
+    keeps_hint: "&7Cheia, não aceita mais. Clique para descartar o excesso."
+    pick: "&eRecolher"
+    pick_hint: "&7Tira a gaveta com tudo o que tem dentro."
+    amount: "&7{count} / {max}"
+    empty: "&eVazia"
+    priority_hint: "&7Em baixa, recebe depois das máquinas."
   end:
     only: "&eSó passa o marcado"
     except: "&ePassa tudo menos o marcado"

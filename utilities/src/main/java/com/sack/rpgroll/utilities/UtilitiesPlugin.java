@@ -93,6 +93,12 @@ import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.gui.IndexerMenu;
 import com.sack.rpgroll.utilities.gui.IndexerMenus;
+import com.sack.rpgroll.utilities.gui.DrawerMenu;
+import com.sack.rpgroll.utilities.store.BukkitFronts;
+import com.sack.rpgroll.utilities.store.DrawerClicks;
+import com.sack.rpgroll.utilities.store.DrawerFronts;
+import com.sack.rpgroll.utilities.store.DrawerType;
+import com.sack.rpgroll.utilities.store.PlayerSaves;
 import com.sack.rpgroll.utilities.pipe.IndexerType;
 import com.sack.rpgroll.utilities.pipe.NetChests;
 import com.sack.rpgroll.utilities.pipe.Pipes;
@@ -250,6 +256,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private static final long INDEXER_NANOS = 2_000_000;
     private int indexerMax;
     private NetChests netChests;
+    private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))));
     /** Null si no se pudo leer qué cofres ve cada indexador: hasta reiniciar, solo se ven los cargados. */
     private FarChests farChests;
     private FarFetch farFetch;
@@ -260,6 +267,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private DeviceListener deviceListener;
     private DeviceService devices;
     private static final int TRANSPORT_PLAYER = 300;
+    private static final int STORAGE_PLAYER = 500;
+    private static final int STORAGE_CHUNK = 128;
     private static final int TRANSPORT_CHUNK = 64;
 
     private EnergyService energy;
@@ -384,10 +393,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             energy.onActivate(d);
             networks.forEach(g -> g.activate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.arrived(d);
+            if (d.type instanceof DrawerType) fronts.show(d);
         }, d -> {
             energy.onDeactivate(d);
             networks.forEach(g -> g.deactivate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.left(d);
+            fronts.hide(d);
         });
         CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig, BukkitChestWorld::isChest);
         ChestArms chestArms = new ChestArms(index, arms::refresh, () -> {
@@ -473,7 +484,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, () -> indexerMax, front::now);
         farChests();
         IndexerMenus indexerMenus = new IndexerMenus();
-        Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, devices::flushMoves);
+        PlayerSaves saves = new PlayerSaves(devices::flushMoves, audit, this::itemKey);
+        Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, saves);
         if (farChests != null) {
             farFetch = new FarFetch(ChunkLoads.bukkit(this), withdraw, farChests, netChests, chests, activeChunks,
                     (p, d) -> IndexerMenu.usable(p, d, index, canUse), System::currentTimeMillis);
@@ -487,7 +499,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             indexerMenus.tick(elapsed, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
         });
-        scheduler.addSystemTask("indexer-players", 20, now -> withdraw.second());
+        scheduler.addSystemTask("player-saves", 20, now -> saves.second());
+        scheduler.addSystemTask("drawer-fronts", 10, now -> fronts.tick());
         List<FluidRoutes> liquids = List.of(
                 new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),
                 new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves, crossings));
@@ -532,6 +545,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
             case "signal" -> new SignalType(d, look);
             case "indexer" -> new IndexerType(d, look);
+            case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, x -> {
+                devices.moved(x);
+                fronts.changed(x);
+            });
             case "switch" -> new SwitchType(d, look, front, x -> {
                 grids.get(Carry.ITEM).deactivate(x);
                 grids.get(Carry.ITEM).activate(x);
@@ -562,6 +579,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
             case LinkType t when t.receives(d) -> new ReceiverMenu(p, d, lang, index, trust, main, canUse, crossingTools);
             case Crossing t -> new CrossingMenu(p, d, lang, index, trust, main, canUse, crossingTools);
+            case DrawerType t -> new DrawerMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, (who, x) -> deviceListener.pick(who, x));
             case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
             case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
             case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
@@ -571,6 +589,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         deviceListener = new DeviceListener(devices, index, items, registry, placementRules(), trust, lang,
                 openDevice,
                 Bukkit.getPluginManager()::callEvent);
+        deviceListener.drawers(new DrawerClicks(Stacks.BUKKIT, front::now, saves));
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
         getServer().getPluginManager().registerEvents(guard, this);
@@ -779,7 +798,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     }
 
     private PlacementRules placementRules() {
-        return new PlacementRules(limit("", 50, 16), limit("cables-", 2000, 256), limit("transport-", TRANSPORT_PLAYER, TRANSPORT_CHUNK),
+        return new PlacementRules(limit("", 50, 16), limit("cables-", 2000, 256), limit("transport-", TRANSPORT_PLAYER, TRANSPORT_CHUNK), limit("storage-", STORAGE_PLAYER, STORAGE_CHUNK),
                 new HashSet<>(getConfig().getStringList("disabled-worlds")));
     }
 
@@ -802,6 +821,12 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             c.set("limits.transport-per-player", TRANSPORT_PLAYER);
             c.set("limits.transport-per-chunk", TRANSPORT_CHUNK);
             c.setComments("limits.transport-per-player", java.util.List.of("Extractores, insertadores, nodos, enlaces y puentes; las tuberías cuentan como cables."));
+            added = true;
+        }
+        if (!c.contains("limits.storage-per-player", true) && !c.contains("limits.storage-per-chunk", true)) {
+            c.set("limits.storage-per-player", STORAGE_PLAYER);
+            c.set("limits.storage-per-chunk", STORAGE_CHUNK);
+            c.setComments("limits.storage-per-player", java.util.List.of("Cajones, barriles, cofres mejorados y las demás piezas de almacén."));
             added = true;
         }
         if (!c.contains("links.wireless-range", true)) {
@@ -1300,6 +1325,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         step("planos", () -> {
             if (ghost != null) ghost.clear();
         });
+        step("frentes de los cajones", fronts::stop);
         step("cofres lejanos", () -> {
             if (farFetch != null) farFetch.stop();
             if (farChests != null) farChests.stop();

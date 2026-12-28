@@ -19,6 +19,11 @@ device:
   debug_buffer:
     name: "Búfer de diagnóstico"
   sneak_to_break: "&eAgáchate y golpea para romper la máquina entera."
+  drawer:
+    other_item: "&eEse cajón guarda otra cosa."
+    full: "&eEl cajón está lleno."
+    pockets_full: "&eNo te cabe nada más."
+    no_stack: "&eLo que no se apila no va en un cajón: usa un cofre."
   switch:
     open: "&aInterruptor abierto"
     closed: "&cInterruptor cerrado"
@@ -172,6 +177,20 @@ menu:
     hint: "&7Marca ítems en la fila de arriba; no se gastan. Sin marcas, recoge todo."
     mode_hint: "&7Clic: cambiar."
     full: "&cNo caben más ítems con datos en este filtro. Quita alguna marca."
+  drawer:
+    locked: "&eBloqueado"
+    locked_hint: "&7Sigue siendo de eso aunque se vacíe. Clic para soltarlo."
+    unlocked: "&eSin bloquear"
+    unlocked_hint: "&7Vacío, acepta otra cosa. Clic para bloquearlo."
+    voids: "&eTira lo que sobre"
+    voids_hint: "&7Lo que llega por tubería y no cabe en ningún otro sitio se borra. Clic para apagarlo."
+    keeps: "&eGuarda lo que cabe"
+    keeps_hint: "&7Lleno, no admite más. Clic para tirar lo que sobre."
+    pick: "&eRecoger"
+    pick_hint: "&7Lo quita con todo lo que lleva dentro."
+    amount: "&7{count} / {max}"
+    empty: "&eVacío"
+    priority_hint: "&7En baja recibe después que las máquinas."
   end:
     only: "&eSolo pasa lo marcado"
     except: "&ePasa todo menos lo marcado"

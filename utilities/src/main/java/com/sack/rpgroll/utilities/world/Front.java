@@ -7,6 +7,7 @@ import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.multiblock.Body;
 import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.EndType;
+import com.sack.rpgroll.utilities.store.DrawerType;
 import org.bukkit.block.BlockFace;
 
 /** La cara por la que trabaja una máquina, o la que da a quien puso una de varios bloques, en el orden de {@code BlockPos.neighbours()}: N, S, E, W, UP, DOWN. */
@@ -23,7 +24,12 @@ public final class Front {
     private Front() {}
 
     public static boolean has(DeviceType t) {
-        return t instanceof WorkMachine m && m.front() || t instanceof EndType || t instanceof BridgeType || Body.of(t) != null;
+        return t instanceof WorkMachine m && m.front() || t instanceof EndType || t instanceof BridgeType || side(t);
+    }
+
+    /** Si su frente es siempre una cara lateral, la que mira a quien la pone. */
+    private static boolean side(DeviceType t) {
+        return Body.of(t) != null || t instanceof DrawerType;
     }
 
     /** La cara hacia la que mira un jugador. */
@@ -57,7 +63,7 @@ public final class Front {
 
     /** El que le toca a ese tipo al colocarlo. */
     public static int looking(DeviceType t, float yaw, float pitch) {
-        return Body.of(t) != null ? facing(yaw) : of(yaw, pitch);
+        return side(t) ? facing(yaw) : of(yaw, pitch);
     }
 
     public static int face(DeviceView d) {
