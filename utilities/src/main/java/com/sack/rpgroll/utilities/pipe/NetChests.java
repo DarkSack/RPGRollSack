@@ -7,6 +7,8 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.energy.EnergyGraph;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.store.ControllerType;
+import com.sack.rpgroll.utilities.store.DrawerWall;
 import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.inventory.ItemStack;
@@ -26,7 +28,7 @@ import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 
-/** Los cofres que dan a la red de un indexador, mientras no cambie. Solo hilo principal. */
+/** Los cofres que dan a la red de un indexador, mientras no cambie, o los cajones de un controlador. Solo hilo principal. */
 public final class NetChests {
     /** Lo que nadie avisa, como un cofre puesto por un comando, se ve pasados estos ticks. */
     private static final int KEEP = 100;
@@ -49,16 +51,18 @@ public final class NetChests {
     private final Hangers nets;
     private final ChestStore chests;
     private final Crossings crossings;
+    private final DrawerWall wall;
     private final IntSupplier max;
     private final LongSupplier now;
     private final Map<Device, Seen> seen = new WeakHashMap<>();
 
     /** @param grid la red de objetos; max, cuántos cofres ve un indexador */
-    public NetChests(DeviceGrid grid, ChestStore chests, Crossings crossings, IntSupplier max, LongSupplier now) {
+    public NetChests(DeviceGrid grid, ChestStore chests, Crossings crossings, DrawerWall wall, IntSupplier max, LongSupplier now) {
         this.grid = grid;
         this.nets = new Hangers(Carry.ITEM, grid, crossings.links());
         this.chests = chests;
         this.crossings = crossings;
+        this.wall = wall;
         this.max = max;
         this.now = now;
     }
@@ -86,6 +90,7 @@ public final class NetChests {
 
     /** Si eso puede llegar de ese cofre al indexador ahora. */
     public boolean arrives(Device indexer, Found from, ItemStack s) {
+        if (indexer.type instanceof ControllerType) return true;
         Set<EnergyGraph.Network> mine = nets.networks(indexer, f -> true);
         if (!Collections.disjoint(mine, from.networks())) return true;
         for (EnergyGraph.Network n : mine) {
@@ -94,7 +99,14 @@ public final class NetChests {
         return false;
     }
 
+    /** Lo de su pared; de un controlador no hay más. */
+    private List<Found> pieces(Device controller) {
+        return wall.pieces(controller).stream().filter(p -> chests.ready(p.device().pos) == ChestStore.Ready.YES)
+                .map(p -> new Found(p.device().pos, List.of(p.device().pos), p.way(), Set.of())).toList();
+    }
+
     private List<Found> all(Device indexer) {
+        if (indexer.type instanceof ControllerType) return pieces(indexer);
         Set<Hangers.Step> steps = new LinkedHashSet<>();
         Predicate<Hangers.Step> open = step -> crossings.lets(step.by(), step.to(), Carry.ITEM) && (steps.add(step) || true);
         for (EnergyGraph.Network n : nets.networks(indexer, f -> true)) nets.sources(n, v -> true, open);
@@ -150,6 +162,15 @@ public final class NetChests {
     }
 
     private void add(Map<BlockPos, Found> found, Map<BlockPos, Found> known, BlockPos touched, Spot last, BlockPos pipe, boolean[] waiting) {
+        Device d = grid.at(touched);
+        if (d != null && d.type instanceof ControllerType) {
+            for (DrawerWall.Piece p : wall.pieces(d)) {
+                List<ChunkKey> way = last.way();
+                for (ChunkKey k : p.way()) way = with(way, k);
+                add(found, known, p.device().pos, new Spot(p.device().pos, way), pipe, waiting);
+            }
+            return;
+        }
         Collection<EnergyGraph.Network> here = grid.graph().networksOf(pipe);
         Found before = known.get(touched);
         if (before != null) {

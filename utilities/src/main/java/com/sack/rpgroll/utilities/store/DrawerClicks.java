@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -18,6 +19,7 @@ public final class DrawerClicks {
 
     /** Dos clics derechos dentro de estos ticks guardan todo lo que lleves de eso. */
     private static final int DOUBLE = 10;
+    private static final int HOTBAR = 9;
 
     private record Last(UUID device, ItemStack item, long at) {}
 
@@ -72,6 +74,25 @@ public final class DrawerClicks {
         if (moved == 0) return Did.NOTHING;
         saves.moved(p, d, what, moved);
         return Did.PUT_ALL;
+    }
+
+    /** Guarda en esos cajones todo lo que lleva y ya tiene sitio en uno, menos la barra; cuánto. */
+    public int stow(Player p, List<Device> drawers) {
+        ItemStack[] has = p.getInventory().getStorageContents();
+        int all = 0;
+        for (int i = HOTBAR; i < has.length; i++) {
+            if (stacks.empty(has[i])) continue;
+            int left = has[i].getAmount();
+            for (Device d : drawers) {
+                int in = left == 0 ? 0 : ((DrawerType) d.type).insert(d, stacks.withAmount(has[i], left), false);
+                saves.moved(p, d, has[i], in);
+                left -= in;
+            }
+            if (left == has[i].getAmount()) continue;
+            all += has[i].getAmount() - left;
+            p.getInventory().setItem(i, left == 0 ? null : stacks.withAmount(has[i], left));
+        }
+        return all;
     }
 
     /** Saca una pila, o uno si está agachado; solo lo que cabe. */

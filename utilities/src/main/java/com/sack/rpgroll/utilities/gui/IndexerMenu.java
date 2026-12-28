@@ -19,6 +19,7 @@ import com.sack.rpgroll.utilities.index.Stock.Order;
 import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.pipe.IndexerType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import com.sack.rpgroll.utilities.store.ControllerType;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,7 +36,7 @@ import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
-/** El menú del indexador: lo que hay entre todos los cofres de su red, y un clic lo saca. */
+/** El menú del indexador y el del controlador de cajones: lo que hay entre todos los suyos, y un clic lo saca. */
 public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private static final int PAGE = 45;
     private static final int PREV = 45;
@@ -75,10 +76,10 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private long redraw;
     private boolean fetching;
 
-    /** @param device uno de tipo {@link IndexerType} */
+    /** @param device un indexador o un controlador de cajones */
     public IndexerMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust, Executor main,
             BiPredicate<Player, Device> access, Tools tools) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title("indexer", lang.component("menu.machine.title",
+        super(player, MenuSkin.get(MainMenu.MODULE).title(device.type instanceof ControllerType ? "drawer_controller" : "indexer", lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
         this.lang = lang;
@@ -102,7 +103,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     }
 
     void watching(boolean in) {
-        ((IndexerType) device.type).watch(device, in);
+        if (device.type instanceof IndexerType t) t.watch(device, in);
     }
 
     /** Lee otro poco; falso si ya no está delante del jugador. */
@@ -221,7 +222,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         if (mine()) {
             lore.add(lang.component("menu.indexer.chests_hint"));
         }
-        return new ItemBuilder(Material.CHEST).setName(lang.component("menu.indexer.chests", "count", session.chests().size())).setLore(lore).build();
+        return new ItemBuilder(Material.CHEST).setName(lang.component(device.type instanceof ControllerType ? "menu.indexer.pieces" : "menu.indexer.chests", "count", session.chests().size())).setLore(lore).build();
     }
 
     @Override

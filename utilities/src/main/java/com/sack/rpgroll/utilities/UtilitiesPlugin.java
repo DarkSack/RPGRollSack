@@ -96,11 +96,14 @@ import com.sack.rpgroll.utilities.gui.IndexerMenus;
 import com.sack.rpgroll.utilities.gui.DrawerMenu;
 import com.sack.rpgroll.utilities.store.BukkitFronts;
 import com.sack.rpgroll.utilities.store.Compacting;
+import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
 import com.sack.rpgroll.utilities.store.DrawerFronts;
 import com.sack.rpgroll.utilities.store.DrawerType;
+import com.sack.rpgroll.utilities.store.DrawerWall;
 import com.sack.rpgroll.utilities.store.PlayerSaves;
 import com.sack.rpgroll.utilities.store.StoreContainers;
+import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.store.VanillaCompacting;
 import com.sack.rpgroll.utilities.pipe.IndexerType;
 import com.sack.rpgroll.utilities.pipe.NetChests;
@@ -259,6 +262,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private static final long INDEXER_NANOS = 2_000_000;
     private int indexerMax;
     private NetChests netChests;
+    private DrawerWall wall;
     private final Compacting compacting = new Compacting(this::compactingPairs, Stacks.BUKKIT);
     private StoreContainers stores; // null con una Lib anterior a la 1.1.19
     private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))));
@@ -399,12 +403,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             networks.forEach(g -> g.activate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.arrived(d);
             if (d.type instanceof DrawerType) fronts.show(d);
+            stored(d);
             if (stores != null) stores.arrived(d);
         }, d -> {
             energy.onDeactivate(d);
             networks.forEach(g -> g.deactivate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.left(d);
             fronts.hide(d);
+            stored(d);
             if (stores != null) stores.left(d);
         });
         CableDisplays arms = new CableDisplays(index, displays, main, getLogger(), () -> fluidsConfig, BukkitChestWorld::isChest);
@@ -472,6 +478,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 && DeviceListener.canAccess(b.owner, a.owner, a.access, trust, true);
         MachineMenu.Blueprint blueprint = multiblocks(devices, displays, mutual);
         BukkitFrontWorld front = new BukkitFrontWorld(signals::on);
+        wall = new DrawerWall(index, mutual, front::now);
         PipeFx fx = new PipeFx(() -> pipeFx && scheduler.level() == DegradeLevel.NORMAL, front::now);
         PipeStats pipeStats = new PipeStats(front::now);
         PipeRoutes[] routing = new PipeRoutes[1]; // los extremos envían por ella y ella les entrega
@@ -488,7 +495,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         energy.crossings(links::receivers, d -> crossings.lets(d, Carry.ENERGY), (from, to, n) -> crossings.passed(from, to, Carry.ENERGY, n));
         energy.onMoved(d -> devices.moved(d, d));
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
-        netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, () -> indexerMax, front::now);
+        netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, wall, () -> indexerMax, front::now);
         farChests();
         IndexerMenus indexerMenus = new IndexerMenus();
         PlayerSaves saves = new PlayerSaves(devices::flushMoves, audit, this::itemKey);
@@ -552,6 +559,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
             case "signal" -> new SignalType(d, look);
             case "indexer" -> new IndexerType(d, look);
+            case "drawer_controller" -> new ControllerType(d, look, wall, Stacks.BUKKIT);
             case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, compacting, x -> {
                 devices.moved(x);
                 fronts.changed(x);
@@ -588,6 +596,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case Crossing t -> new CrossingMenu(p, d, lang, index, trust, main, canUse, crossingTools);
             case DrawerType t -> new DrawerMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, (who, x) -> deviceListener.pick(who, x));
             case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
+            case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
             case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
             case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
             default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
@@ -969,6 +978,13 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private void publishRecipes() {
         Bukkit.getServicesManager().unregister(RecipeSource.class, recipeSource);
         RecipeSource.register(this, recipeSource);
+    }
+
+    /** Una pieza de almacén llegó o se fue: las paredes y lo que ve cada indexador se miran otra vez. */
+    private void stored(Device d) {
+        if (wall == null || !(d.type instanceof StoreType)) return;
+        wall.changed();
+        if (netChests != null) netChests.forget();
     }
 
     /** Lo que compactan los cajones: lo del juego y los comprimidos. */

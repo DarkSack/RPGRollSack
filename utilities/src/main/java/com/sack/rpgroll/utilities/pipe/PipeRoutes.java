@@ -6,6 +6,7 @@ import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.inventory.ItemStack;
@@ -13,8 +14,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -86,17 +89,23 @@ public final class PipeRoutes {
     }
 
     private int share(Device from, Device[] last, List<Hangers.Leg> legs, ItemStack s, boolean balanced, BlockPos chest) {
-        List<Hangers.Hanging> all = new ArrayList<>();
+        List<Device> all = new ArrayList<>();
         List<Hangers.Leg> where = new ArrayList<>();
-        for (Hangers.Leg l : legs) for (Hangers.Hanging h : l.all()) {
-            all.add(h);
-            where.add(l);
-        }
         List<Target> found = new ArrayList<>();
-        for (Hangers.Hanging h : all) found.add(target(from, h));
+        // Un cajón puede tocar la red y además estar en la pared de un controlador que la toca: cuenta una vez
+        Set<Device> stored = new HashSet<>(pieces(from, chest == null ? null : grid.at(chest)));
+        for (Hangers.Leg l : legs) for (Hangers.Hanging h : l.all()) {
+            boolean wall = h.device().type instanceof ControllerType;
+            for (Device d : wall ? pieces(from, h.device()) : List.of(h.device())) {
+                if (d.type instanceof StoreType && !stored.add(d)) continue;
+                all.add(d);
+                where.add(l);
+                found.add(wall ? target(from, d, true) : target(from, d, h.admits()));
+            }
+        }
         for (int i = 0, n = found.size(); i < n; i++) {
             if (!(found.get(i) instanceof Stored t) || t.type().discard(t.device(), s) == 0) continue;
-            all.add(all.get(i));
+            all.add(t.device());
             where.add(where.get(i));
             found.add(new Rest(t.device(), t.type()));
         }
@@ -105,7 +114,7 @@ public final class PipeRoutes {
         for (Priority p : Priority.values()) {
             List<Integer> turn = new ArrayList<>();
             int at = -1;
-            for (int i = 0; i < targets.length && at < 0; i++) if (last[p.ordinal()] != null && all.get(i).device() == last[p.ordinal()]) at = i;
+            for (int i = 0; i < targets.length && at < 0; i++) if (last[p.ordinal()] != null && all.get(i) == last[p.ordinal()]) at = i;
             for (int k = 1; k <= targets.length; k++) {
                 int i = (at + k) % targets.length;
                 if (targets[i] != null && targets[i].priority() == p) turn.add(i);
@@ -144,13 +153,17 @@ public final class PipeRoutes {
         return mutual.test(from, t.device()) && t.open() && (chest == null || !chest.equals(t.chest()) && !chest.equals(t.device().pos));
     }
 
+    /** Los cajones de un controlador; ninguno si no lo es o no lo puede usar. */
+    private List<Device> pieces(Device from, Device d) {
+        return d != null && d.type instanceof ControllerType c && ItemPusher.ready(d) && mutual.test(from, d) ? c.pieces(d) : List.of();
+    }
+
     /** Lo que ya se sabe que no puede ser destino es null. */
-    private Target target(Device from, Hangers.Hanging h) {
-        Device d = h.device();
+    private Target target(Device from, Device d, boolean admits) {
         if (d == from || d.type instanceof IndexerType || !ItemPusher.ready(d)) return null;
         if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
         if (d.type instanceof StoreType t) return new Stored(d, t);
-        return h.admits() ? new Machine(d) : null;
+        return admits ? new Machine(d) : null;
     }
 
     /** Una pieza que guarda. */

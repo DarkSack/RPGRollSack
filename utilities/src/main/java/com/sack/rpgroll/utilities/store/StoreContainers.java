@@ -80,7 +80,8 @@ public final class StoreContainers implements ItemContainers, Listener {
         @Override public int slots() { return type.slots(d); }
         @Override public ItemStack item(int slot) { return type.item(d, slot); }
         @Override public long amount(int slot) { return type.amount(d, slot); }
-        @Override public boolean may(Player p) { return mayUse.test(p, d); }
+        /** Por el controlador se llega a todos sus cajones: hace falta permiso en cada uno. */
+        @Override public boolean may(Player p) { return mayUse.test(p, d) && (!(type instanceof ControllerType c) || c.pieces(d).stream().allMatch(x -> mayUse.test(p, x))); }
         @Override public int insert(ItemStack s, boolean simulate) { return ItemPusher.ready(d) ? type.insert(d, s, simulate) : 0; }
         @Override public int take(int slot, int amount) { return ItemPusher.ready(d) ? type.take(d, slot, amount) : 0; }
     }

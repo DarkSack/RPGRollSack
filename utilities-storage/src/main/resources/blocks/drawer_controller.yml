@@ -1,0 +1,40 @@
+# Controlador de cajones (drawer_controller) de RPGRoll-Utilities-Storage. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con lo que guardan y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Une los cajones y barriles pegados a él y entre sí, en cualquier dirección menos en diagonal: hasta 128, a 16 bloques como mucho,
+#   que su dueño pueda usar. Con una tubería en el controlador, la red y el indexador ven la pared entera. No guarda nada suyo.
+#   Clic derecho con algo en la mano guarda todo lo que lleves y ya tenga cajón, menos la barra. Con la mano vacía abre su buscador,
+#   que enseña lo de toda la pared y lo saca con un clic.
+#   Lo que llega por la red va al cajón que ya es de eso, el de más prioridad y luego el más cercano; no estrena cajones vacíos.
+#   Cuenta en limits.storage-* de config.yml de RPGRoll-Utilities.
+#
+# Campos
+#   type        drawer_controller (une una pared de cajones)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo (item_model, "pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: drawer_controller
+enabled: true
+tier: 2
+name:
+  es: "Controlador de cajones"
+  en: "Drawer Controller"
+  pt_BR: "Controlador de gavetas"
+craft: {tier: 2, ingredients: {CHEST: 2, casing_industrial: 1, circuit_advanced: 2, COMPARATOR: 1}}

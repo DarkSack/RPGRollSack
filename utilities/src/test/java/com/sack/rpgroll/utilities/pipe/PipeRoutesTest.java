@@ -579,4 +579,28 @@ class PipeRoutesTest {
         mutual = (a, b) -> false;
         assertEquals(0, routes.send(from, EAST, iron(4)));
     }
+
+    @Test void whatReachesAControllerGoesToTheDrawerThatHoldsIt() {
+        var wall = new com.sack.rpgroll.utilities.store.DrawerWall(index, (a, b) -> a.owner.equals(b.owner), () -> 0);
+        var type = new com.sack.rpgroll.utilities.store.ControllerType(com.sack.rpgroll.utilities.block.TestBlocks.def("c", "{type: drawer_controller, tier: 2}"),
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("c"), wall, STACKS);
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        put(type, 1, 0, 1);
+        index.put(grid.at(at(1, 0, 1)));
+        Device near = drawer(2, 90);                       // toca la tubería y es de la pared
+        Device far = device(drawer, 2, 0, 2);
+        far.bins.add(0, iron(1), 1, false);
+        Device gold = device(drawer, 1, 0, 2);
+        com.sack.rpgroll.utilities.store.StorePriority.cycle(far);
+        for (Device d : List.of(near, far, gold)) index.put(d);
+        assertEquals(64, routes.send(from, EAST, iron(64)));
+        assertEquals(List.of(90L, 65L), List.of(near.bins.amount(0), far.bins.amount(0)), "su prioridad manda");
+        assertEquals(45, routes.send(from, EAST, iron(64)));
+        assertEquals(List.of(100L, 100L), List.of(near.bins.amount(0), far.bins.amount(0)));
+        assertTrue(gold.bins.free(0));
+        com.sack.rpgroll.utilities.store.DrawerType.toggleVoids(far);
+        assertEquals(3, routes.send(from, EAST, iron(3)));
+        assertTrue(moved.stream().allMatch(m -> m.getLast().type == drawer), "se guarda el cajón, no el controlador");
+    }
 }

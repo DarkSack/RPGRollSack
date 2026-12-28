@@ -25,6 +25,8 @@ device:
     pockets_full: "&eNão cabe mais nada com você."
     no_stack: "&eO que não empilha não vai numa gaveta: use um baú."
     no_forms: "&eEsse item não compacta: não tem outra forma de ida e volta."
+    stowed: "&aGuardado: &f{count}"
+    nothing_stowed: "&eNada do que você leva já tem gaveta aqui. A barra não é tocada."
   switch:
     open: "&aInterruptor aberto"
     closed: "&cInterruptor fechado"
@@ -249,6 +251,7 @@ menu:
     by_amount: "&eOrdem: &fpor quantidade"
     by_name: "&eOrdem: &fpor nome"
     chests: "&eBaús: &f{count}"
+    pieces: "&7Gavetas: &f{count}"
     chests_hint: "&7Clique para ver onde estão."
     chests_title: "Baús do indexador"
     left: "&cOutros {count} ficam de fora: são demais para um indexador"

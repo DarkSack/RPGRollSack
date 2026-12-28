@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.multiblock.FrameType;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
 import com.sack.rpgroll.utilities.store.DrawerClicks.Did;
 import com.sack.rpgroll.utilities.store.DrawerType;
@@ -187,6 +188,12 @@ public final class DeviceListener implements Listener {
         }
         if (drawers != null && d.get().type instanceof DrawerType && Front.toward(e.getBlockFace()) == Front.face(d.get())
                 && tell(p, drawers.right(p, d.get(), bin(p, d.get()))) != Did.MENU) {
+            return;
+        }
+        if (drawers != null && d.get().type instanceof ControllerType t && !p.getInventory().getItemInMainHand().isEmpty()) {
+            int n = drawers.stow(p, t.pieces(d.get()).stream().filter(x -> allowed(p, x, true, "rpgutilities.machine.use")).toList());
+            if (n > 0) p.playSound(p, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.5f, 1);
+            p.sendActionBar(n > 0 ? lang.component("device.drawer.stowed", "count", UtilitiesItems.number(n)) : lang.component("device.drawer.nothing_stowed"));
             return;
         }
         if (menuOpener == null) {

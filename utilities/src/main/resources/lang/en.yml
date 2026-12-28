@@ -25,6 +25,8 @@ device:
     pockets_full: "&eYou can't carry any more."
     no_stack: "&eItems that don't stack don't fit in a drawer: use a chest."
     no_forms: "&eThat item can't be compacted: it has no form that converts back."
+    stowed: "&aStored: &f{count}"
+    nothing_stowed: "&eNothing you carry has a drawer here yet. The hotbar is left alone."
   switch:
     open: "&aSwitch open"
     closed: "&cSwitch closed"
@@ -249,6 +251,7 @@ menu:
     by_amount: "&eOrder: &fby amount"
     by_name: "&eOrder: &fby name"
     chests: "&eChests: &f{count}"
+    pieces: "&7Drawers: &f{count}"
     chests_hint: "&7Click to see where they are."
     chests_title: "Indexer chests"
     left: "&cAnother {count} are left out: too many for one indexer"

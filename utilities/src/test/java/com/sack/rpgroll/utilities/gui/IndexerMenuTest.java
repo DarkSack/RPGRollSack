@@ -315,4 +315,15 @@ class IndexerMenuTest extends MachineMenuFixture {
         assertEquals(DeviceState.OFF, device.state);
         verify(session, times(4)).step(anyLong());
     }
+
+    /** El de un controlador es el mismo, sobre su pared. */
+    @Test void aControllerShowsHowManyDrawersItJoins() {
+        put(new com.sack.rpgroll.utilities.store.ControllerType(TestBlocks.def("drawer_controller", "{type: drawer_controller, tier: 2}"),
+                () -> BlockLook.of("drawer_controller"), null, stacks));
+        fill(at(1), 1);
+        IndexerMenu m = show();
+        assertEquals("menu.indexer.pieces count 2", names.get(top[CHESTS]));
+        click(m, 0, ClickType.LEFT);
+        verify(withdraw).take(eq(player), eq(device), eq(List.of(at(1))), any(), eq(64));
+    }
 }

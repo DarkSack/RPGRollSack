@@ -30,7 +30,8 @@ class StorageYmlTest {
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel, compartimentos y capacidad. */
     private static final Map<String, String> BLOCKS = Map.of("drawer_single", "drawer 1 1 2048", "barrel_mass", "drawer 3 1 65536",
-            "drawer_multi", "drawer 2 4 1024", "drawer_compacting", "drawer 2 1 1024");
+            "drawer_multi", "drawer 2 4 1024", "drawer_compacting", "drawer 2 1 1024",
+            "drawer_controller", "drawer_controller 2 null null");
 
     private static YamlConfiguration yaml(Path p) {
         File f = p.toFile();

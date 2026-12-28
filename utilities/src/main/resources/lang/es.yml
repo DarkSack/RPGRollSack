@@ -25,6 +25,8 @@ device:
     pockets_full: "&eNo te cabe nada más."
     no_stack: "&eLo que no se apila no va en un cajón: usa un cofre."
     no_forms: "&eEse objeto no se compacta: no tiene otra forma de ida y vuelta."
+    stowed: "&aGuardado: &f{count}"
+    nothing_stowed: "&eNada de lo que llevas tiene ya cajón aquí. La barra no se toca."
   switch:
     open: "&aInterruptor abierto"
     closed: "&cInterruptor cerrado"
@@ -249,6 +251,7 @@ menu:
     by_amount: "&eOrden: &fpor cantidad"
     by_name: "&eOrden: &fpor nombre"
     chests: "&eCofres: &f{count}"
+    pieces: "&7Cajones: &f{count}"
     chests_hint: "&7Clic para ver dónde están."
     chests_title: "Cofres del indexador"
     left: "&cOtros {count} no entran: ya son demasiados para un indexador"
