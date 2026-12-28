@@ -33,6 +33,8 @@ public final class DeviceInventory implements ItemHandler {
 
     public void setFilter(java.util.function.BiPredicate<Integer, ItemStack> filter) { this.filter = filter; }
 
+    Stacks stacks() { return stacks; }
+
     public boolean changed() { return changed; }
 
     public void setChanged(boolean c) { changed = c; }

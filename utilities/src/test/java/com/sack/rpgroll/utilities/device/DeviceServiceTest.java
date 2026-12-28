@@ -1842,4 +1842,72 @@ class DeviceServiceTest {
         }
         assertEquals(List.of("failed 1", "failed 1", "saved 1"), chests.heard);
     }
+
+    // --- Fase 6A: cantidades ---
+
+    private Device binned() {
+        when(type.bins()).thenReturn(List.of(2048L));
+        return placed(DeviceState.OFF);
+    }
+
+    private long storedBin(Device d) {
+        var a = repo.loadById(d.id).join().orElseThrow().bins().get(0);
+        return a == null ? 0 : a.amount();
+    }
+
+    @Test void unloadSavesChangedBins() {
+        Device d = binned();
+        d.bins.add(0, stacks.of("A", 1), 700, false); // sin markDirty
+        service.onChunkUnload(chunk);
+        settle();
+        assertEquals(700, storedBin(d));
+    }
+
+    @Test void pendingBinsSurviveANewerRowWithoutThem() {
+        Device d = binned();
+        DeviceService s2 = spied(this, failing(1));
+        index.remove(d.id);
+        d.bins.add(0, stacks.of("A", 1), 700, false);
+        DeviceRow full = d.toFlushRow();
+        d.clearChanged();
+        s2.save(List.of(full));
+        settle();
+        d.data("x", "1");
+        DeviceRow onlyData = d.toFlushRow();
+        assertNull(onlyData.bins());
+        s2.save(List.of(onlyData));
+        settle();
+        assertEquals(700, storedBin(d));
+    }
+
+    @Test void failedSaveMarksBinsChangedAgain() {
+        Device d = binned();
+        DeviceService s2 = spied(this, failing(1));
+        d.bins.add(0, stacks.of("A", 1), 700, false);
+        DeviceRow row = d.toFlushRow();
+        d.clearChanged();
+        s2.save(List.of(row));
+        settle();
+        assertTrue(d.bins.changed());
+        assertTrue(d.unsaved());
+    }
+
+    @Test void movedPairSavesBinsTogether() {
+        Device a = binned();
+        a.bins.add(0, stacks.of("A", 1), 1000, false);
+        service.saveNow(a);
+        settle();
+        Device b = partner();
+        DeviceService s2 = spied(this, failing(1));
+        assertEquals(400, b.bins.add(0, stacks.of("A", 1), a.bins.remove(0, 400, true), false));
+        s2.moved(a, b);
+        s2.saveNow(b); // falla el lote entero: ninguno de los dos se guarda
+        settle();
+        assertEquals(1000, storedBin(a));
+        assertEquals(0, storedBin(b));
+        s2.saveNow(b);
+        settle();
+        assertEquals(600, storedBin(a));
+        assertEquals(400, storedBin(b));
+    }
 }

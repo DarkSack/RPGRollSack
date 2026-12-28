@@ -32,6 +32,7 @@ public final class Device implements DeviceView {
     public final Map<String, String> data;
     public final DeviceInventory inventory;
     public final FluidTanks fluids;
+    public final Bins bins;
     public long lastTick;
     public boolean dirty;
     public boolean busy;
@@ -56,23 +57,24 @@ public final class Device implements DeviceView {
         if (type != null && inventory != null) inventory.setFilter((slot, item) -> type.accepts(this, slot, item));
         this.fluids = new FluidTanks(type == null ? List.of() : type.tanks(),
                 (tank, fluid) -> type.acceptsFluid(this, tank, fluid));
+        this.bins = new Bins(type == null ? List.of() : type.bins(), inventory == null ? Stacks.BUKKIT : inventory.stacks());
     }
 
     private static final Gson GSON = new Gson();
     private static final Type DATA = new TypeToken<Map<String, String>>() { }.getType();
 
-    /** Fila completa, con el inventario y los fluidos siempre (colocar, forma de ítem). */
+    /** Fila completa, con todo su contenido siempre (colocar, forma de ítem). */
     public DeviceRow toRow() {
-        return row(true, true);
+        return row(true, true, true);
     }
 
     /**
-     * Fila para el volcado: sin inventario o sin fluidos (null) si no cambiaron, así no se reserializan ni se
-     * reescriben. Quien la toma limpia {@code inventory.changed()} y {@code fluids.changed()}; si el guardado falla,
+     * Fila para el volcado: sin inventario, fluidos o cantidades (null) si no cambiaron, así no se reserializan ni se
+     * reescriben. Quien la toma llama a {@link #clearChanged}; si el guardado falla,
      * {@code DeviceService.save} los restaura.
      */
     public DeviceRow toFlushRow() {
-        return row(inventory.changed(), fluids.changed());
+        return row(inventory.changed(), fluids.changed(), bins.changed());
     }
 
     /** Esas entidades ya están dentro: el próximo guardado las apunta con el contenido. */
@@ -85,9 +87,9 @@ public final class Device implements DeviceView {
         return !absorbed.isEmpty();
     }
 
-    /** Si hay algo sin volcar: datos, inventario o fluidos. */
+    /** Si hay algo sin volcar: datos, inventario, fluidos o cantidades. */
     public boolean unsaved() {
-        return dirty || inventory.changed() || fluids.changed();
+        return dirty || inventory.changed() || fluids.changed() || bins.changed();
     }
 
     /** Lo hace quien toma una fila de volcado: ya va camino de la base. */
@@ -95,10 +97,11 @@ public final class Device implements DeviceView {
         dirty = false;
         inventory.setChanged(false);
         fluids.setChanged(false);
+        bins.setChanged(false);
         absorbed.clear();
     }
 
-    private DeviceRow row(boolean withInventory, boolean withFluids) {
+    private DeviceRow row(boolean withInventory, boolean withFluids, boolean withBins) {
         Map<Integer, byte[]> inv = null;
         if (withInventory) {
             byte[][] snap = inventory.snapshot();
@@ -110,7 +113,7 @@ public final class Device implements DeviceView {
             }
         }
         return new DeviceRow(id, type.id(), pos, owner, access, state, GSON.toJson(data), false, inv,
-                withFluids ? fluids.snapshot() : null, List.copyOf(absorbed));
+                withFluids ? fluids.snapshot() : null, withBins ? bins.snapshot() : null, List.copyOf(absorbed));
     }
 
     public static Device fromRow(DeviceRow r, DeviceType type, Stacks stacks) {
@@ -126,6 +129,7 @@ public final class Device implements DeviceView {
         Device d = new Device(r.id(), type, r.pos(), r.owner(), r.access(), r.state(),
                 data == null ? new HashMap<>() : data, inv);
         if (r.fluids() != null) d.fluids.load(r.fluids());
+        if (r.bins() != null) d.bins.load(r.bins());
         return d;
     }
 
