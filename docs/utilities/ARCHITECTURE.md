@@ -364,6 +364,23 @@ El código está en la base (`…utilities.pipe`, `chest` y `network`); RPGRoll-
   estar aún en el disco. Borrarlos antes duplicaba lo sacado si el servidor se caía.
 - **Nombres:** `GameNames` baja de Mojang los nombres en español y portugués, comprueba su sha1 y los guarda en `names/`.
 
+### Almacenes (fase 6A)
+
+El código está en la base (`…utilities.store`, `device/Bins`); RPGRoll-Utilities-Storage trae los bloques, las recetas y el arte.
+
+- **Cantidades grandes:** `Bins` guarda por compartimento un objeto y un `long`, en `u_device_bin` (v6). Va en la misma fila y transacción que el resto
+  del dispositivo. Lo que no se puede leer, o sobra al bajar la capacidad, queda escondido y nunca se borra.
+- **Lo común:** `StoreType` es lo que cumplen cajón, cofre y controlador: huecos, meter, sacar, contar y prioridad. Lo usan `PipeRoutes`, `NetChests`,
+  `ItemPusher` y `StoreContainers`, que los publica por `ItemContainers`.
+- **Compactador:** guarda en la forma menor. `Compacting` lee las parejas de las recetas del juego y de los comprimidos: solo las que van y vuelven.
+- **Controlador:** `DrawerWall` recorre la pared pegada, hasta 128 piezas a 16 bloques. Un cajón que toca la red y además está en una pared cuenta una vez.
+- **Reparto:** a igual prioridad va antes el almacén que ya tiene eso. `Priority.LAST`, que no se elige, es para papeleras y cajones que tiran lo que sobra.
+- **Clics:** `DrawerClicks` en el frente y `FreeSlots` en las casillas de cofres y papeleras. Cada uno mira lo que hay de verdad antes de mover.
+- **El jugador y la base, juntos:** `PlayerSaves` guarda a quien movió algo una vez por segundo, justo detrás de la base. Lo usa también el indexador.
+- **Mejorar un cofre:** `DeviceService.retype` cambia el tipo en una transacción, con la pieza fuera de juego hasta que la base confirma.
+- **Frentes:** `DrawerFronts` pone el objeto y la cifra solo con alguien a menos de 24 bloques, 20 cajones por tick, y los redibuja dos veces por
+  segundo como mucho. No se guardan con el mundo.
+
 ### Contenedores de otros plugins
 
 `com.sack.rpgroll.common.block.ItemContainers`, en RPGRoll-Lib 1.1.19. Un plugin publica los suyos y avisa cuando aparecen y desaparecen:

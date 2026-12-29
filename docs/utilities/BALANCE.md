@@ -290,7 +290,7 @@ lleno se perdería en la mesa; el cambio de un cofre por otro mejor se hace en e
 | Papelera de fluidos | T1 | Borra hasta 1 000 mB por tick | Lo mismo + 1 cubo |
 | Papelera de energía | T1 | Gasta hasta 10 000 RE por tick | Lo mismo que la de objetos + 4 redstone |
 
-Límites de serie: los de `limits.storage-*`, aparte de los de las máquinas.
+Límites de serie: 500 por jugador y 128 por chunk (`limits.storage-*`), aparte de los de las máquinas.
 
 ## 4. Discos de almacenamiento
 

@@ -1,8 +1,25 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-27.
+Última actualización: 2026-12-28.
 
-## Fase actual: 5D · Indexador — probada en el banco y vista en el cliente
+## Fase actual: 6A · Almacenes — probada en el banco
+
+Plan `docs/superpowers/plans/2026-12-28-utilities-fase6a-almacenes.md` (spec `2026-12-28-utilities-fase6-almacenamiento-design.md`, aprobada por Sack).
+Sin publicar ni desplegar: Storage sale a la venta con la 6B y la 6C. Detalle en `QA.md`, «Fase 6A».
+
+| Criterio | Estado |
+|---|---|
+| Miles de un objeto en un bloque, sin perder ni duplicar | Hecho: banco `cien`, `dos` y 20 cortes |
+| Se guarda y se saca por el frente, y un golpe ahí no rompe | Hecho: banco `mano` y `seis` |
+| Una sola red con el indexador, sin insertador | Hecho: banco `red` y `lejos6a` |
+| Cofres mejorables sin vaciarlos | Hecho: banco `mejora` |
+| Las papeleras no borran nada que no se marque | Hecho: banco `basura` |
+| Actualizar no cambia nada | Hecho: desde el mundo de la 5D |
+| 500 frentes quietos, menos de 1 ms | Hecho: +0,4 ms |
+| Indexador con 512 contenedores sin subir 5 ms ningún tick | Sin confirmar: de media +0,3 ms, con ticks sueltos altos también con el menú cerrado |
+| Modelos y menús dibujados | Hechos; falta verlos en el cliente |
+
+## Fase 5D · Indexador — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-26-utilities-fase5d-indexador.md` (spec `2026-12-26-utilities-fase5d-indexador-design.md`, aprobada por Sack).
 A la venta desde el 2026-12-27 con Transport 1.0.0 (4.99 USD / 99.99 MXN) y la base 1.1.0 y en el servidor de Sack desde ese día. Detalle en `QA.md`, «Fase 5D» y «Jars de venta 1.1.0».

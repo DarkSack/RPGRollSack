@@ -987,6 +987,44 @@ Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5
 
 La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
 
+## Fase 6A: almacenes (2026-12-28)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-6a-20261228`: `utilities-qa-6a` (Paper 26.1.2) y `-cliente` (26.3). Pasos en `scripts/qa6a.js`,
+`cortes6a.js`, `cortesbot6a.js`, `mina6a.js`, `mundo6a.js`, `lejos6a.js`, `version6a.js`, `carga6a.js` y `cliente6a.js`.
+
+| Paso | Resultado |
+|---|---|
+| `mano` y `seis`: guardar y sacar por el frente, por cuartos, del compactador; de lado se recoge con todo dentro, en supervivencia y en creativo | PASS |
+| `cofre` y `mejora`: páginas, arrastre, orden, guardado rápido, y de hierro a oro con todo dentro | PASS |
+| `red`, `basura` y `xp`: tuberías, indexador, controlador, papeleras y tanque de experiencia | PASS |
+| `cien`: 64 512 objetos dentro y 64 512 fuera de un barril | PASS: exactos |
+| `dos`: dos bots en el mismo cajón y en el mismo cofre a la vez | PASS: exactos |
+| `amigo` y `medidor` | PASS |
+| `mina6a`: una mina de una hora (72 000 ticks) contra cajones | PASS: nueve materiales exactos y ninguna máquina con algo dentro |
+| 20 `docker kill`: 10 entre piezas y 10 con un bot en cajón, cofre y tanque de experiencia | PASS: 20 exactos |
+| `mundo6a`: pistones, TNT, creeper cargado, Wither, agua, tolvas, WorldEdit y GriefPrevention | PASS |
+| `lejos6a`: sacar de cajón, barril, compactador, cofre de 270 y pared, cargados y no | PASS: 18 de 18 |
+| Actualizar el mundo de la 5D, sin Storage y con él, y con RPGRoll-Lib 1.1.16 | PASS: 443 dispositivos, 125 casillas y 7 depósitos idénticos. Storage con la Lib 1.1.16 avisa y se desactiva |
+| Repetido de la 5D (`almacen`, `muebles`, `lejos`) y de la 5B (`universal`) | PASS |
+| Carga, tres jugadores: 500 cajones, 100 extractores y unas 400 tuberías | Vacío, 3,19 ms por tick; quieto, 4,69; con los extractores moviendo, 5,49 |
+| 500 frentes quietos (tope 1 ms) | PASS: +0,4 ms. Antes de crearlos solo con alguien cerca, +1,8 |
+| Indexador con 512 contenedores, la mitad cajones de cuatro | Cerrado, 4,73 ms de media; abierto y buscando, 5,01. Leerlos, 0,25-0,3 s; la primera vez tras arrancar, 1,9 s |
+| Guardar un cofre de 270 lleno | 2,8 ms de media; antes 4,4, porque se reescribía entero |
+
+- Encontrado y arreglado: la experiencia de un tanque no se guardaba a la vez que el jugador; la base no cargaba con una Lib anterior a la 1.1.19; un
+  extractor sacaba dos veces lo mismo de un compactador; sacar de lejos justo cuando el chunk se descarga decía que aún se estaba cargando; y lo
+  movido a mano podía quedar sin apuntar en la auditoría.
+- Sin confirmar: que ningún tick suba más de 5 ms con el indexador. Hay ticks sueltos de 23 a 45 ms con el menú abierto y también cerrado, sin causa conocida.
+- Sabido: lo borrado por la red en el último minuto no llega a la auditoría si el servidor muere de golpe, y el medidor de energía no cuenta la papelera.
+
+### Trampas nuevas
+
+- Los pasos de `qa6a.js` gastan lo sembrado: `siembra` antes de repetir `mano`.
+- Las cantidades se vuelcan cada 30 s: leer la base antes hace creer que no se mueve nada.
+- El banco va en `difficulty peaceful`: un zombi mató al bot a mitad de una prueba.
+- El primer arranque de una copia del banco con SackResourcePack tarda minutos: copia el paquete archivo a archivo por la carpeta de Windows. RCON
+  «clave rechazada» en ese rato solo quiere decir que aún no escucha.
+
 ## Fase 5A: tuberías de objetos (2026-12-26)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-5a-20261226`, Paper 26.1.2: `utilities-qa-5a` (copia del de la 4E, con GriefPrevention y WorldEdit) y dos ligeros,

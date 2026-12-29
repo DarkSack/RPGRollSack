@@ -3,7 +3,25 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
-## Sin publicar — RPGRoll-Utilities 1.2.0
+## Sin publicar — RPGRoll-Utilities 1.2.0, RPGRoll-Utilities-Storage 1.0.0 y RPGRoll-Lib 1.1.20
+
+### Almacenes (fase 6A)
+
+- Expansión nueva, RPGRoll-Utilities-Storage. Pide RPGRoll-Lib 1.1.20, la base 1.2.0 y, para unir los almacenes, Transport 1.0.0.
+- Cajón, cajón de cuatro, cajón compactador y barril: de 1 024 a 65 536 de un mismo objeto. Se ven, se llenan y se vacían por el frente.
+- Controlador de cajones: una pared entera se ve, se busca y se llena desde un sitio.
+- Cofres de 90, 135, 180 y 270 huecos, con páginas, buscador, orden y guardado rápido. Uno mejor se pone encima del que hay, agachándose, y conserva lo
+  de dentro.
+- Tanque de experiencia y papeleras de objetos, de líquidos y de energía. Las papeleras solo borran lo que se les marca, y después que nadie.
+- Las tuberías, el extractor y el indexador trabajan con todas las piezas sin insertador. Un cajón vacío no se estrena por tubería.
+- Límite propio en `config.yml`: `limits.storage-per-player` (500) y `limits.storage-per-chunk` (128).
+
+### Cambios en la base
+
+- Un clic en el indexador justo cuando el chunk de lo pedido se descarga ya no dice «todavía se está cargando»: se repite solo.
+- Al guardar un inventario se escriben solo los huecos que cambiaron.
+- La base vuelve a cargar con una RPGRoll-Lib anterior a la 1.1.19.
+- Los menús de los plugins pueden atender el arrastre de objetos (Lib 1.1.20, `InventoryGUI.handleDrag`).
 
 ### API para expansiones con datos propios
 
@@ -14,7 +32,8 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - `machineRecipes`, `recipeItems`, `chests`, `fluidOf`, `fluidIn` y `fluidName`: las recetas de las máquinas, los cofres sin duplicar y los fluidos.
 - La usa RPGRoll-Vehicles. Nada de lo que ya había cambia.
 
-Actualización: cambiar el jar de la base y reiniciar. No migra nada y no hace falta tocar Transport ni Machines.
+Actualización: cambiar los jars de la Lib y la base y reiniciar. Crea sola la tabla `u_device_bin`; lo que ya había no cambia. Hacer copia antes. No hace
+falta tocar Transport ni Machines.
 
 ## 2026-12-27 — RPGRoll-Utilities 1.1.1
 

@@ -35,7 +35,7 @@ Estado: fases 1–3 cerradas y en main; fase 4 en curso, por partes (2026-12-02)
 | 3 | Recetas y estaciones | `RecipeRegistry` completo, mesas T1–T3, visor básico y `RecipeSource` para RPGRoll-Recipes | Cada ítem de las fases 1–3 tiene receta o un método documentado. El visor muestra cómo se hace y para qué sirve. RPGRoll-Recipes las lista. |
 | 4 | Máquinas | `utilities-machines`: trituradora, horno eléctrico, fundidora, compactadora, lavadora, prensa, y después el resto del catálogo. Mejoras y caras configurables | 100 máquinas procesando a la vez con MSPT medido. Una mejora de velocidad sube el consumo según la tabla. No hay multiplicadores ilimitados. |
 | 5 | Transporte | `utilities-transport`: tubería, extractor, insertador, filtros, distribuidor, conducto de fluidos y universal | 1000 nodos sin reconstruir la red en cada tick. Ningún ítem aparece ni desaparece en una prueba de 10 000 transferencias con reinicio a mitad. |
-| 6 | Almacenamiento | `utilities-storage`: cofres mejorables, cajones, tanques, papeleras, controlador digital, discos, terminales y autocrafteo | El pedido de 64 procesadores avanzados se resuelve de forma recursiva. Dos pedidos simultáneos no consumen los mismos materiales. Una receta circular se detecta. Los discos conservan componentes, encantamientos y PDC. |
+| 6 | Almacenamiento | `utilities-storage`: cofres mejorables, cajones, tanque de experiencia, papeleras, discos, terminales y pedidos | El pedido de 64 procesadores avanzados se resuelve de forma recursiva. Dos pedidos simultáneos no consumen los mismos materiales. Una receta circular se detecta. Los discos conservan componentes, encantamientos y PDC. |
 | 7 | Progresión | Árbol de investigación, estación, desbloqueos y ámbitos (jugador, equipo con Guilds, global) | Investigación con todos los tipos de requisito. Apagar la progresión desbloquea todo. |
 | 8 | Agricultura y mobs | `utilities-farming` y `utilities-mobs`, con captura y MythicMobs | Un jefe y un mob de misión no se pueden capturar ni automatizar sin permiso del admin. Una captura no duplica la criatura con un reinicio a mitad. |
 | 9 | Herramientas y mundo | `utilities-tools` y `utilities-world`: martillos, varitas, anillos, quarries avanzada, cuántica y dimensional, elevadores avanzados, teletransportadores y cargadores de chunks | El martillo y las quarries respetan WorldGuard, GriefPrevention y `MachineBreakEvent`. Los cargadores se apagan con TPS bajo y respetan el tope por jugador. |
@@ -74,6 +74,16 @@ Diseño: `docs/superpowers/specs/2026-12-25-utilities-fase5-transporte-design.md
 | 5B | Fluidos y experiencia: conducto de fluidos, de experiencia y universal, y válvula. Diseño: `docs/superpowers/specs/2026-12-26-utilities-fase5b-fluidos-design.md`. Plan: `docs/superpowers/plans/2026-12-26-utilities-fase5b-fluidos.md` |
 | 5C | Lejos y señales: transmisor y receptor inalámbricos, conector dimensional, puente de red y cable de señales. Diseño: `docs/superpowers/specs/2026-12-26-utilities-fase5c-enlaces-design.md`. Plan: `docs/superpowers/plans/2026-12-26-utilities-fase5c-enlaces.md` |
 | 5D | Indexador: una máquina unida por tuberías a los cofres, que busca un objeto y lo saca, también de los no cargados. Pedido por Sack el 2026-12-26; diseño en `docs/superpowers/specs/2026-12-26-utilities-fase5d-indexador-design.md`. Plan: `docs/superpowers/plans/2026-12-26-utilities-fase5d-indexador.md` |
+
+### Partes de la fase 6 (Sack, 2026-12-28)
+
+Diseño: `docs/superpowers/specs/2026-12-28-utilities-fase6-almacenamiento-design.md`. **Storage sale a la venta cuando estén las tres.**
+
+| Parte | Contenido |
+|---|---|
+| 6A | Almacenes: cofres, cajones, barril, controlador, tanque de experiencia y papeleras. Plan: `docs/superpowers/plans/2026-12-28-utilities-fase6a-almacenes.md` |
+| 6B | Discos: unidad, ocho discos, terminal, terminal inalámbrica, transmisor de alcance y monitor |
+| 6C | Pedidos: la red fabrica sola, también con las máquinas |
 
 ## Publicación por tandas (Sack, 2026-11-25)
 
