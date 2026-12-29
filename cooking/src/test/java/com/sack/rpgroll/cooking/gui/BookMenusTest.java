@@ -52,7 +52,7 @@ class BookMenusTest {
         s.click(BookMenu.NEXT);
         s.click(BookMenu.NEXT);
         s.click(BookMenu.NEXT);
-        assertEquals(167 - 3 * 45, s.between(0, 44).size());
+        assertEquals(177 - 3 * 45, s.between(0, 44).size());
     }
 
     /** Lo que solo pide agua o leche también cuenta el cubo que lleva. */

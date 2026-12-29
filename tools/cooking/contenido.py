@@ -11,7 +11,7 @@ from catalogo import BYN, CAT, CROPS, R, SEC, ST, TAG, closure, crops, foods  # 
 RES = Path(__file__).resolve().parents[2] / 'cooking' / 'src' / 'main' / 'resources'
 # Los cultivos de la 0.2.0, que van primero en _raw.yml.
 C1 = set('tomato onion garlic corn chili lemon olive basil oregano peppercorn strawberry cilantro bean cinnamon_bark'.split())
-S1 = [s for s in ST if s != 'banquet']  # la mesa de banquetes llega con sus porciones
+S1 = list(ST)
 VESSEL = {'bowl': 'minecraft:bowl', 'bottle': 'minecraft:glass_bottle'}
 
 # id|inglés|portugués|material de reserva
@@ -219,9 +219,19 @@ warrior_meal|Warrior's Meal|Refeição do Guerreiro|COOKED_BEEF
 revitalizing_soup|Revitalizing Soup|Sopa Revitalizante|RABBIT_STEW
 focus_infusion|Focus Infusion|Infusão de Concentração|MUSHROOM_STEW
 endurance_meal|Endurance Meal|Refeição de Resistência|RABBIT_STEW
-arcane_meal|Arcane Pie|Torta Arcana|PUMPKIN_PIE"""
+arcane_meal|Arcane Pie|Torta Arcana|PUMPKIN_PIE
+garden_salad|Garden Salad|Salada da Horta|BEETROOT_SOUP
+golden_cider|Golden Cider|Sidra Dourada|HONEY_BOTTLE
+meat_feast|Roast Feast|Banquete de Carne|COOKED_BEEF
+veggie_feast|Garden Feast|Banquete Vegetariano|BEETROOT_SOUP
+seafood_feast|Seafood Feast|Banquete de Frutos do Mar|COOKED_SALMON
+festive_feast|Festive Feast|Banquete Festivo|CAKE
+adventurer_feast|Adventurers' Feast|Banquete dos Aventureiros|RABBIT_STEW
+legendary_feast|Legendary Feast|Banquete Lendário|ENCHANTED_GOLDEN_APPLE
+expedition_feast|Expedition Feast|Banquete de Expedição|BUNDLE
+"""
 NAMES = {l.split('|')[0]: l.split('|')[1:] for l in NAMES.strip().split('\n')}
-SPANISH = {'cilantro': 'Cilantro', 'basil': 'Albahaca', 'oregano': 'Orégano', 'peppercorn': 'Pimienta en grano', 'olive': 'Aceituna',
+SPANISH = {'golden_cider': 'Sidra dorada', 'cilantro': 'Cilantro', 'basil': 'Albahaca', 'oregano': 'Orégano', 'peppercorn': 'Pimienta en grano', 'olive': 'Aceituna',
            'coffee_cherry': 'Cereza de café', 'tea_leaf': 'Hojas de té', 'golden_pippin': 'Reineta dorada', 'vanilla_pod': 'Vaina de vainilla',
            'cumin': 'Comino', 'ginger': 'Jengibre', 'shiitake': 'Shiitake', 'moon_lotus': 'Loto lunar', 'ember_root': 'Raíz de brasa',
            'oat': 'Avena en grano', 'avocado': 'Aguacate', 'soybean': 'Soja', 'spark_tonic': 'Tónico chispa', 'moon_infusion': 'Infusión lunar'}
@@ -247,6 +257,7 @@ STATIONS = {
     'fridge': ('Refrigerador', 'Refrigerator', 'Geladeira', 'IRON_BLOCK', ('III', 'IPI', 'IRI'), dict(I=IRON, P='minecraft:packed_ice', R='minecraft:redstone')),
     'smoker': ('Ahumador', 'Smoker', 'Defumador', 'SMOKER', ('III', 'WTW', 'BKB'), dict(I=IRON, W='minecraft:dark_oak_planks', T='minecraft:tripwire_hook', B=BRICKS, K='minecraft:campfire')),
     'barrel': ('Barril de conservación', 'Aging Barrel', 'Barril de Cura', 'BARREL', ('CWC', 'WBW', 'S S'), dict(C=C_, W=W, B=BARREL, S=SLAB)),
+    'banquet': ('Mesa de banquetes', 'Banquet Table', 'Mesa de Banquetes', 'CARTOGRAPHY_TABLE', ('NGN', 'WWW', 'W W'), dict(N='minecraft:red_carpet', G='minecraft:gold_ingot', W=W)),
     'sink': ('Fregadero', 'Sink', 'Pia', 'CAULDRON', ('CC ', 'QBQ', 'WWW'), dict(C=C_, Q='minecraft:quartz', B='minecraft:bucket', W=W)),
 }
 KNIVES = [  # material, es, en, pt, usos, velocidad, ingrediente, reserva
@@ -266,7 +277,8 @@ VESSELS = {
     'jar': ('Tarro', 'Jar', 'Pote', 'GLASS_BOTTLE', ('L', 'G', 'G'), dict(L=SLAB, G=GLASS), 4),
     'plate': ('Plato', 'Plate', 'Prato', 'BOWL', ('BBB',), dict(B=BRICK), 4),
     'cup': ('Taza', 'Cup', 'Xícara', 'FLOWER_POT', ('B B', ' B '), dict(B='minecraft:clay_ball'), 4),
-    'glass': ('Vaso', 'Glass', 'Copo', 'GLASS_BOTTLE', ('G G', 'G G'), dict(G='minecraft:glass_pane'), 4)}
+    'glass': ('Vaso', 'Glass', 'Copo', 'GLASS_BOTTLE', ('G G', 'G G'), dict(G='minecraft:glass_pane'), 4),
+    'tray_large': ('Bandeja de banquete', 'Feast Platter', 'Bandeja de Banquete', 'LIGHT_WEIGHTED_PRESSURE_PLATE', ('N N', 'CCC'), dict(N='minecraft:gold_nugget', C=C_), 1)}
 
 # efecto de effects.yml: los platos que lo dan
 EFFECTS = {
@@ -288,7 +300,15 @@ EFFECTS = {
     'focused': 'focus_infusion',
     'enduring': 'endurance_meal',
     'arcane': 'arcane_meal',
+    'roasted': 'meat_feast',
+    'garden': 'veggie_feast',
+    'high_tide': 'seafood_feast',
+    'party': 'festive_feast',
+    'fellowship': 'adventurer_feast',
+    'legend': 'legendary_feast',
+    'expedition': 'expedition_feast',
 }
+PORTIONS = {'expedition_feast': 6, 'festive_feast': 10, 'legendary_feast': 12}  # los demás, 8
 DRINKS = {i for i in R if CAT[i] == 'Bebidas'} | {'focus_infusion'}
 BROTHS = {'seafood_broth', 'pozole', 'ramen'}
 EFFECT = {dish: e for e, dishes in EFFECTS.items() for dish in dishes.split()}
@@ -317,6 +337,8 @@ def cooked(i):
     out = [f'{i}:', *head(SPANISH.get(i, r['name']), *NAMES[i])]
     if i in DRINKS:
         out.append('  kind: drink')
+    if i.endswith('_feast'):
+        out += ['  kind: feast', f'  portions: {PORTIONS.get(i, 8)}']
     if r['ves']:
         out.append(f'  vessel: {q(VESSEL.get(r["ves"], "rpgcooking:" + r["ves"]))}')
     if i in EFFECT:

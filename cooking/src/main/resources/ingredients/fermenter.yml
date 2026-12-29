@@ -66,3 +66,15 @@ fermented_cocoa:
       - {item: "minecraft:cocoa_beans", amount: 3}
     amount: 3
     duration_ticks: 4800
+
+golden_cider:
+  name: {es: "Sidra dorada", en: "Golden Cider", pt_BR: "Sidra Dourada"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:glass"
+  recipe:
+    station: fermenter
+    ingredients:
+      - {item: "rpgcooking:golden_pippin", amount: 3}
+      - {item: "rpgcooking:cinnamon_powder"}
+    amount: 2
+    duration_ticks: 4800

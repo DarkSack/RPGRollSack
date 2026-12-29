@@ -133,6 +133,20 @@ mayonnaise:
     amount: 3
     duration_ticks: 120
 
+dressing:
+  name: {es: "Aderezo", en: "Dressing", pt_BR: "Molho de Salada"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:jar"
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:vinegar"}
+      - {item: "rpgcooking:dried_herbs"}
+      - {item: "rpgcooking:salt"}
+    amount: 3
+    duration_ticks: 120
+
 chocolate:
   name: {es: "Chocolate", en: "Chocolate", pt_BR: "Chocolate"}
   fallback: BRICK

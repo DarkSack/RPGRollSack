@@ -3,6 +3,7 @@ package com.sack.rpgroll.cooking.served;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.item.Live;
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Feast;
 import com.sack.rpgroll.cooking.item.Look;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemKind;
@@ -24,6 +25,12 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.VoxelShape;
 
 import java.util.ArrayList;
+import java.util.stream.Collectors;
+import java.util.WeakHashMap;
+import java.util.UUID;
+import java.util.Set;
+import java.util.Optional;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +47,8 @@ import static org.mockito.Mockito.when;
 /** Una mesa con sus entidades de mentira, que nacen, llevan pasajeros, guardan datos y mueren. */
 final class Table {
 
+    private static final Map<ItemStack, Feast> FEASTS = new WeakHashMap<>();
+
     final World world = new World();
     final List<Entity> entities = new ArrayList<>();
     final List<String> eaten = new ArrayList<>();
@@ -49,13 +58,31 @@ final class Table {
     int tick = 1000;
     boolean mine = true;
     boolean cancelMeal;
+    int shared;
     final ServedDisplays displays = new ServedDisplays(item -> new Look(item, true),
-            item -> Live.ref(item).toString().getBytes(), bytes -> Live.stack(ItemRef.parse(new String(bytes)), 1));
+            item -> (Live.ref(item) + of(item).map(f -> " " + f.portions() + " " + f.left() + " " + String.join(",", f.guests().stream()
+                    .map(Object::toString).toList())).orElse("")).getBytes(), Table::read);
     final ServedService service = new ServedService(displays, () -> rules, Table::meal, (p, b, i) -> mine, (p, b) -> mine, (p, item) -> {
         if (!cancelMeal) {
             eaten.add(Live.ref(item).id());
         }
         return !cancelMeal;
+    }, new ServedService.Portions() {
+        @Override
+        public Optional<Feast> of(ItemStack item) {
+            return Table.of(item);
+        }
+
+        @Override
+        public ItemStack with(ItemStack item, Feast feast) {
+            return feast(Live.ref(item).id(), feast);
+        }
+
+        @Override
+        public ItemStack shared(ItemStack item) {
+            shared++;
+            return item;
+        }
     }, lang, () -> tick);
 
     Table() {
@@ -74,6 +101,27 @@ final class Table {
         when(world.world.getNearbyEntities(any(BoundingBox.class), any())).thenAnswer(i -> entities.stream()
                 .filter(e -> i.<BoundingBox>getArgument(0).contains(e.getLocation().toVector()))
                 .filter(i.<Predicate<Entity>>getArgument(1)).toList());
+    }
+
+    /** Un banquete que va así. */
+    static ItemStack feast(String id, Feast feast) {
+        ItemStack item = Live.stack(ItemRef.own(id), 1);
+        FEASTS.put(item, feast);
+        when(item.clone()).thenAnswer(i -> feast(id, feast));
+        return item;
+    }
+
+    static Optional<Feast> of(ItemStack item) {
+        return Optional.ofNullable(FEASTS.get(item));
+    }
+
+    private static ItemStack read(byte[] bytes) {
+        String[] parts = new String(bytes).split(" ", -1);
+        if (parts.length == 1) {
+            return Live.stack(ItemRef.parse(parts[0]), 1);
+        }
+        Set<UUID> guests = Arrays.stream(parts[3].split(",")).filter(g -> !g.isEmpty()).map(UUID::fromString).collect(Collectors.toSet());
+        return feast(ItemRef.parse(parts[0]).id(), new Feast(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), guests));
     }
 
     /** Un bloque macizo hasta esa altura; 0, nada. */
@@ -101,7 +149,7 @@ final class Table {
             return null;
         }
         int hunger = new Effort(Bundled.get()).hunger(def.ref());
-        return new Meal(hunger, hunger * Effort.SATURATION, def.kind() == ItemKind.DRINK, def.vessel() == null ? null : Live.stack(def.vessel(), 1));
+        return new Meal(hunger, hunger * Effort.SATURATION, def.kind() != ItemKind.FOOD, def.vessel() == null ? null : Live.stack(def.vessel(), 1));
     }
 
     Entity entity(Class<? extends Entity> type, Location at) {

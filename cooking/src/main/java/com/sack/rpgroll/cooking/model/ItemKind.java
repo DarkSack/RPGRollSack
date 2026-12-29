@@ -7,10 +7,12 @@ public enum ItemKind {
     /** Preparación intermedia. */
     PREP, FOOD, DRINK, VESSEL, UTENSIL, STATION, BOOK, SEED,
     /** Compost y abonos: se hacen como un plato y se gastan en un cultivo. */
-    FERTILIZER;
+    FERTILIZER,
+    /** Se come por porciones y solo servido en una mesa. */
+    FEAST;
 
     public boolean edible() {
-        return this == FOOD || this == DRINK;
+        return this == FOOD || this == DRINK || this == FEAST;
     }
 
     /** Se consigue sin una receta de estación: cosechando o en la mesa de crafteo. */

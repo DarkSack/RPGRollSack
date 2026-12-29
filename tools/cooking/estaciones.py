@@ -414,6 +414,13 @@ def models(on):
                    box(3, 2, 2, 13, 15, 16, 'cask', 'cask_top', 'cask_end'), box(1.5, 4, 2.2, 14.5, 13, 15.8, 'cask', 'cask_top', 'cask_end'),
                    box(7, 4.5, 0, 9, 6, 2, 'copper'), box(7.5, 6, 0.3, 8.5, 7.5, 1.3, 'red'),
                    *([box(7, 15, 7, 9, 17, 9, 'steel', 'water'), box(7.5, 17, 7.5, 8.5, 18.5, 8.5, 'copper')] if on else [box(6.8, 15, 6.8, 9.2, 16, 9.2, 'wood')])],
+        'banquet': [box(1, 0, 1, 3, 3, 3, 'dark'), box(13, 0, 1, 15, 3, 3, 'dark'), box(1, 0, 13, 3, 3, 15, 'dark'), box(13, 0, 13, 15, 3, 15, 'dark'),
+                    box(0, 2, 0, 16, 16, 16, 'drape', 'cloth'), box(7, 16, 11, 9, 17, 13, 'gold'), box(7.5, 17, 11.5, 8.5, 21, 12.5, 'gold'),
+                    box(4, 21, 11.5, 12, 22, 12.5, 'gold'), *[box(x, 22, 11.4, x + 1.2, 25, 12.6, 'enamel') for x in (3.9, 7.4, 10.9)],
+                    *([box(x + 0.35, 25, 11.75, x + 0.85, 26.2, 12.25, 'flame') for x in (3.9, 7.4, 10.9)] if on else []),
+                    *([box(2, 16, 2, 14, 16.8, 10, 'gold')] if on else
+                      [box(5, 16, 3, 11, 16.6, 9, 'enamel'), box(6, 16.6, 4, 10, 17.1, 8, 'copper'), box(2.6, 16, 3, 3.2, 16.4, 9, 'steel'),
+                       box(12.8, 16, 3, 13.4, 16.4, 9, 'steel')])],
         'sink': cube('cabinet_side', 'cabinet', 'enamel') + vat(1, 1, 15, 11, 16, 18, 'enamel', 'water') + tap()
                 + ([box(7.5, 17, 7.25, 8.5, 19.5, 8.25, 'water')] if on else []),
     }
@@ -523,6 +530,24 @@ def _(d):
         d.line([(x, 0), (x, 15)], fill=mix(WOOD, INK, 0.35))
     d.rectangle([1, 0, 14, 12], outline=DARK)
     d.rectangle([5, 3, 10, 5], fill=(252, 244, 230), outline=RED)
+
+
+@tile('drape')
+def _(d):
+    """Mantel largo de gala: pliegues y fleco dorado."""
+    for x in range(16):
+        d.line([(x, 0), (x, 15)], fill=mix(RED, INK, (0.05, 0.2, 0.34, 0.16)[x % 4]))
+    gold = (240, 194, 92)
+    d.rectangle([0, 0, 15, 1], fill=gold)
+    d.line([(0, 12), (15, 12)], fill=gold)
+    for x in range(0, 16, 2):
+        d.line([(x, 13), (x, 14)], fill=gold)
+    d.polygon([(8, 4), (11, 7), (8, 10), (5, 7)], fill=gold)
+    d.point((8, 7), fill=RED)
+
+
+material('gold', (240, 194, 92), 0.12)
+material('flame', (255, 206, 84), 0.1)
 
 
 def sheet():

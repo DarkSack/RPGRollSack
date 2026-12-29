@@ -1,0 +1,16 @@
+veggie_feast:
+  name: {es: "Banquete vegetariano", en: "Garden Feast", pt_BR: "Banquete Vegetariano"}
+  fallback: BEETROOT_SOUP
+  kind: feast
+  portions: 8
+  vessel: "rpgcooking:tray_large"
+  effect: garden
+  recipe:
+    station: banquet
+    ingredients:
+      - {item: "rpgcooking:vegetable_soup", amount: 2}
+      - {item: "rpgcooking:pasta", amount: 2}
+      - {item: "rpgcooking:guacamole"}
+      - {item: "rpgcooking:garden_salad", amount: 2}
+    amount: 1
+    duration_ticks: 80

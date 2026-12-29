@@ -126,9 +126,11 @@ public final class World {
         return out;
     }
 
+    private int players = 7;
+
     public Player player(PlayerInventory inventory) {
         Player player = mock(Player.class);
-        when(player.getUniqueId()).thenReturn(new UUID(0, 7));
+        when(player.getUniqueId()).thenReturn(new UUID(0, players++));
         when(player.hasPermission(anyString())).thenReturn(true);
         when(player.getInventory()).thenReturn(inventory);
         when(player.getWorld()).thenReturn(world);

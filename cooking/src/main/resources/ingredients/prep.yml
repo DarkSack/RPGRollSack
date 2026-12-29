@@ -44,3 +44,18 @@ dumpling_wrapper:
     amount: 6
     duration_ticks: 80
     utensil: roller
+
+garden_salad:
+  name: {es: "Ensalada de la huerta", en: "Garden Salad", pt_BR: "Salada da Horta"}
+  fallback: BEETROOT_SOUP
+  vessel: "minecraft:bowl"
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:lettuce"}
+      - {item: "rpgcooking:tomato"}
+      - {item: "rpgcooking:cucumber"}
+      - {item: "rpgcooking:dressing"}
+    amount: 2
+    duration_ticks: 80
+    utensil: knife

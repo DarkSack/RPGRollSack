@@ -68,13 +68,13 @@ public final class Effort {
         return raw(ref) * Math.min(MAX_FACTOR, 1 + PER_STEP * steps(ref));
     }
 
-    /** Puntos de hambre, de 1 a 14; una bebida quita la mitad. Lo escrito en el YAML manda. */
+    /** Puntos de hambre, de 1 a 14; una bebida quita la mitad y un banquete reparte su valor entre las porciones. Lo escrito en el YAML manda. */
     public int hunger(ItemRef ref) {
         CookItem item = content.item(ref).orElse(null);
         if (item != null && item.hunger() != null) {
             return item.hunger();
         }
-        long hunger = Math.clamp(Math.round(2 + 2.2 * Math.sqrt(value(ref))), 1, MAX_HUNGER);
+        long hunger = Math.clamp(Math.round(2 + 2.2 * Math.sqrt(value(ref) / (item == null ? 1 : Math.max(1, item.portions())))), 1, MAX_HUNGER);
         return (int) (item != null && item.kind() == ItemKind.DRINK ? Math.max(1, hunger / 2) : hunger);
     }
 }

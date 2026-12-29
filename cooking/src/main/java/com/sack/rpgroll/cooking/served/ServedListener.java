@@ -45,13 +45,21 @@ public final class ServedListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getItem() == null
-                || e.getBlockFace() != BlockFace.UP || !e.getPlayer().isSneaking() || taken.test(e.getClickedBlock())
+                || e.getBlockFace() != BlockFace.UP || !e.getPlayer().isSneaking() && !service.feast(e.getItem()) || taken.test(e.getClickedBlock())
                 || taken.test(e.getClickedBlock().getRelative(BlockFace.UP))) {
             return;
         }
         switch (service.serve(e.getPlayer(), e.getClickedBlock(), e.getItem())) {
             case OK, DENIED, FULL -> e.setCancelled(true);
             case NO_ROOM, NOT_FOOD -> { } // como si el plugin no estuviera: agachado también se come
+        }
+    }
+
+    /** Con un banquete en la mano no pasa nada al pulsar al aire: se dice dónde va. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onAir(PlayerInteractEvent e) {
+        if (e.getAction() == Action.RIGHT_CLICK_AIR && e.getHand() == EquipmentSlot.HAND && e.getItem() != null && service.feast(e.getItem())) {
+            service.hint(e.getPlayer());
         }
     }
 

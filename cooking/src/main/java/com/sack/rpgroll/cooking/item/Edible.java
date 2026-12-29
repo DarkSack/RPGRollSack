@@ -14,9 +14,10 @@ import org.bukkit.inventory.ItemStack;
 /**
  * Lo que hace un plato al comerlo.
  *
+ * @param feast     si solo se come servido: lleva lo que da una porción, y nada que deje consumirlo en la mano
  * @param remainder recipiente que deja, o null
  */
-record Edible(int hunger, float saturation, boolean drink, ItemRef remainder) {
+record Edible(int hunger, float saturation, boolean drink, boolean feast, ItemRef remainder) {
 
     /** Null si no se come. */
     static Edible of(CookItem item, Effort effort) {
@@ -24,15 +25,17 @@ record Edible(int hunger, float saturation, boolean drink, ItemRef remainder) {
             return null;
         }
         int hunger = effort.hunger(item.ref());
-        return new Edible(hunger, hunger * Effort.SATURATION, item.kind() == ItemKind.DRINK, item.vessel());
+        return new Edible(hunger, hunger * Effort.SATURATION, item.kind() == ItemKind.DRINK, item.kind() == ItemKind.FEAST, item.vessel());
     }
 
     /** @param vessel el recipiente ya creado, o null */
     void apply(ItemStack item, ItemStack vessel) {
         item.setData(DataComponentTypes.FOOD, FoodProperties.food().nutrition(hunger).saturation(saturation)
-                .canAlwaysEat(drink).build());
-        item.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
-                .animation(drink ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT).hasConsumeParticles(!drink).build());
+                .canAlwaysEat(drink || feast).build());
+        if (!feast) {
+            item.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
+                    .animation(drink ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT).hasConsumeParticles(!drink).build());
+        }
         if (vessel != null) {
             item.setData(DataComponentTypes.USE_REMAINDER, UseRemainder.useRemainder(vessel));
         }

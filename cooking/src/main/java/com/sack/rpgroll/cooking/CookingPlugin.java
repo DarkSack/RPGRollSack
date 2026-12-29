@@ -39,6 +39,8 @@ import com.sack.rpgroll.cooking.integration.CookingRecipeSource;
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.CraftRecipes;
 import com.sack.rpgroll.cooking.item.ExternalItems;
+import com.sack.rpgroll.cooking.item.Feast;
+import com.sack.rpgroll.cooking.item.Feasts;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.item.Look;
 import com.sack.rpgroll.cooking.item.VanillaFoods;
@@ -94,6 +96,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
@@ -181,7 +184,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             Predicate<Block> notATable = block -> opens.test(block) || stations.at(block).isPresent() || crops.at(block).isPresent();
             ServedService dishes = new ServedService(new ServedDisplays(this::servedLook, ItemStack::serializeAsBytes, ItemStack::deserializeBytes),
                     () -> served, Meal::of, canPlace::allows, Protection::canBreak,
-                    (player, item) -> new PlayerItemConsumeEvent(player, item, EquipmentSlot.HAND).callEvent(), lang, Bukkit::getCurrentTick);
+                    (player, item) -> new PlayerItemConsumeEvent(player, item, EquipmentSlot.HAND).callEvent(), portions(), lang,
+                    Bukkit::getCurrentTick);
             getServer().getPluginManager().registerEvents(new ServedListener(dishes, notATable,
                     task -> getServer().getScheduler().runTask(this, task)), this);
             nutrition = new NutritionService(kitchen, new PlayerBody(), extras(),
@@ -333,9 +337,28 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         return packServed ? modelled(ItemStack.of(Material.BARREL), "station/" + station + "_part") : null;
     }
 
+    private ServedService.Portions portions() {
+        return new ServedService.Portions() {
+            @Override
+            public Optional<Feast> of(ItemStack item) {
+                return Feasts.of(item);
+            }
+
+            @Override
+            public ItemStack with(ItemStack item, Feast feast) {
+                return Feasts.with(item, feast, lang.component("served.portions", "left", feast.left(), "total", feast.portions()));
+            }
+
+            @Override
+            public ItemStack shared(ItemStack item) {
+                return Feasts.shared(item);
+            }
+        };
+    }
+
     /** Un plato servido. Uno añadido en los YAML no trae modelo 3D: su icono, tumbado. */
     private Look servedLook(ItemStack item) {
-        String id = item.getType() == Material.BOWL ? "bowl" : CookingItems.id(item).orElse("");
+        String id = item.getType() == Material.BOWL ? "bowl" : item.getType() == Material.GLASS_BOTTLE ? "bottle" : CookingItems.id(item).orElse("") + Feasts.of(item).map(f -> f.stage().suffix).orElse("");
         boolean solid = packServed && servedModels.computeIfAbsent(id,
                 i -> getResource("resourcepack/assets/" + CookingItems.NAMESPACE + "/items/served/" + i + ".json") != null);
         return new Look(solid ? modelled(ItemStack.of(Material.BOWL), "served/" + id) : item, solid);

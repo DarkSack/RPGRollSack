@@ -50,6 +50,9 @@ served:
   denied: "&cYou can't serve or pick up dishes here."
   full: "&cNo more dishes can be served around here. The limit is {max} per area."
   not_hungry: "&7You're not hungry right now."
+  already: "&7You already had your portion. {left} left for the others."
+  feast: "&7Right-click a table to serve the feast"
+  portions: "&7Portions: &f{left} of {total}"
 
 amount:
   one: "&eOne batch"
@@ -90,9 +93,11 @@ recipe:
   time: "&7Time: &f{seconds} s"
   station: "&7Station: &f{station}"
   hunger: "&6Hunger: &f{amount}"
+  portions: "&6Portions: &f{amount}&7, one per player"
   gives: "&7Gives: &f{list}"
   nutrient: "{nutrient} {amount}"
   serve: "&7Sneak and right-click a table to serve it"
+  serve_feast: "&7Right-click a table to serve it. Each guest right-clicks it"
   raw: "&7Harvested, found or crafted at a table"
   leftover: "&7Left over from: &f{item}"
   any_of: "&7Any of these works"
@@ -327,6 +332,7 @@ enum:
     ALL: "all"
     FOOD: "foods"
     DRINK: "drinks"
+    FEAST: "feasts"
     PREP: "preparations"
   ItemKind:
     RAW: "harvest"
@@ -339,3 +345,4 @@ enum:
     BOOK: "books"
     SEED: "seeds"
     FERTILIZER: "fertilizers"
+    FEAST: "feasts"

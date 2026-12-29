@@ -46,7 +46,8 @@ for _name, _color, _grain in (
         ('husk', (206, 204, 124), 0.14), ('tin', (124, 136, 154), 0.08), ('leaf', (106, 134, 74), 0.16), ('twine', (222, 190, 130), 0.1),
         ('batter', (248, 208, 118), 0.16), ('oat', (232, 208, 164), 0.14), ('moon', (92, 104, 200), 0.1), ('lilac', (126, 90, 214), 0.12),
         ('spark', (255, 200, 60), 0.08), ('ember', (232, 92, 30), 0.2), ('soba', (222, 156, 72), 0.12), ('ribs', (164, 62, 34), 0.18),
-        ('spinach', (62, 126, 58), 0.18), ('ice_pink', (250, 170, 188), 0.06), ('wrap', (248, 230, 196), 0.08), ('foil', (204, 210, 220), 0.12)):
+        ('spinach', (62, 126, 58), 0.18), ('ice_pink', (250, 170, 188), 0.06), ('wrap', (248, 230, 196), 0.08), ('foil', (204, 210, 220), 0.12),
+        ('gold', (240, 194, 92), 0.08), ('gold_rim', (204, 142, 48), 0.1), ('wax', (252, 246, 226), 0.03)):
     e.material(_name, _color, _grain)
 
 
@@ -189,6 +190,68 @@ def slab(layers, x0, z0, x1, z1):
 
 def tart(fill, tops):
     return plate() + [box(3.4, 0.6, 3.4, 12.6, 1.4, 12.6, 'crust'), *ring(3, 3, 13, 13, 1.2, 3, 'crust'), box(4, 1.4, 4, 12, 2.5, 12, fill), *tops]
+
+
+def bottle():
+    return [box(6, 0, 6, 10, 0.5, 10, 'glass'), *ring(6, 6, 10, 10, 0.5, 1, 'glass', 0.5), *[box(x, 1, z, x + 0.5, 4.6, z + 0.5, 'glass') for x in (6, 9.5) for z in (6, 9.5)],
+            *ring(6, 6, 10, 10, 4.6, 5.2, 'glass', 0.5), *ring(7, 7, 9, 9, 5.2, 7.2, 'glass', 0.5)]
+
+
+def tray():
+    """Bandeja dorada de banquete: ocupa el bloque entero."""
+    return [box(1, 0, 1, 15, 0.7, 15, 'gold'), *ring(0.4, 0.4, 15.6, 15.6, 0.3, 1.5, 'gold_rim', 0.8), box(0, 0.7, 6, 0.4, 1.9, 10, 'gold'),
+            box(15.6, 0.7, 6, 16, 1.9, 10, 'gold')]
+
+
+def feasts(d):
+    """
+    Los banquetes: sus propios platos en miniatura sobre la bandeja. Entero, a medias (faltan los últimos) y restos.
+    """
+    def mini(sid, x, z, k, skip=0):
+        """Un plato ya hecho, a escala k y centrado en x, z; skip le quita las primeras cajas, como la servilleta."""
+        return [{**b, 'a': (x + (b['a'][0] - 8) * k, 0.7 + b['a'][1] * k, z + (b['a'][2] - 8) * k),
+                 'b': (x + (b['b'][0] - 8) * k, 0.7 + b['b'][1] * k, z + (b['b'][2] - 8) * k)} for b in d[sid][skip:]]
+
+    def bread(x, z):
+        return [box(x, 0.7, z, x + 5.6, 2.6, z + 2.6, 'crust'), box(x + 0.5, 2.6, z + 0.4, x + 5.1, 3.2, z + 2.2, 'crust'),
+                *[box(x + 1 + 1.4 * i, 3.2, z + 0.3, x + 1.5 + 1.4 * i, 3.35, z + 2.3, 'crumb') for i in range(3)]]
+
+    def cheese(x, z):
+        return [box(x, 0.7, z, x + 4, 2.7, z + 3.6, 'cheddar'), box(x + 0.8, 2.7, z + 1, x + 1.6, 2.8, z + 1.8, 'honey'), box(x + 2.3, 2.7, z + 2, x + 3.1, 2.8, z + 2.8, 'honey')]
+
+    def candle(x, z):
+        return [box(x, 0.7, z, x + 1.2, 1.4, z + 1.2, 'gold_rim'), box(x + 0.3, 1.4, z + 0.3, x + 0.9, 5.4, z + 0.9, 'wax'), box(x + 0.45, 5.4, z + 0.45, x + 0.75, 6.3, z + 0.75, 'spark')]
+
+    def star():
+        return [box(6.6, 0.7, 6.6, 9.4, 3.2, 9.4, 'gold_rim'), box(7.4, 3.2, 7.4, 8.6, 4.4, 8.6, 'gold'), box(6, 4.4, 7.5, 10, 5.6, 8.5, 'spark'), box(7.4, 4.41, 7.4, 8.6, 7.6, 8.6, 'spark'),
+                box(7.5, 4.6, 6, 8.5, 5.5, 10, 'spark')]
+
+    def lantern():
+        return [box(6.8, 0.7, 6.8, 9.2, 1.2, 9.2, 'tin'), box(7.1, 1.2, 7.1, 8.9, 3.8, 8.9, 'spark'), box(6.8, 3.8, 6.8, 9.2, 4.4, 9.2, 'tin'), box(7.7, 4.4, 7.7, 8.3, 5.4, 8.3, 'tin')]
+
+    spots = ((4.5, 4.4), (11.5, 4.5), (4.6, 11.5), (11.4, 11.4))
+
+    def around(*ids):
+        return [mini(sid, x, z, k, skip) for (sid, k, skip), (x, z) in zip(ids, spots) if k]
+
+    made = {  # lo que se acaba antes, al final; y de qué son las migas
+        'meat_feast': ([mini('roast_chicken', 5, 5.4, 0.62, 5), mini('ribs', 11, 11.2, 0.56, 5), mini('grilled_steak', 11.2, 5, 0.56, 5), bread(2.2, 10.4)], ['bone', 'crust', 'green']),
+        'veggie_feast': ([*around(('pasta', 0.48, 0), ('vegetable_soup', 0.52, 0), ('guacamole', 0.5, 0), ('vegetable_soup', 0.52, 0)),
+                          pile('lechuga', ['green', 'red', 'herb', 'green'], 9, 6, 6, 10, 10, 0.7, 1.3, (0.9, 2.2))], ['green', 'carrot', 'herb']),
+        'seafood_feast': ([mini('grilled_fish', 5.4, 5, 0.66, 5), mini('sushi', 11, 11, 0.56, 0), mini('seafood_broth', 4.6, 11.4, 0.5), mini('lemonade', 12, 5, 0.6)], ['rice', 'fish', 'lemon']),
+        'festive_feast': ([mini('cake', 8, 7.6, 0.72), mini('tamales', 3.9, 12, 0.4, 1), mini('pozole', 12, 12, 0.42), mini('hot_chocolate', 3, 3.6, 0.5), mini('hot_chocolate', 13, 3.6, 0.5), candle(7.4, 12.6)],
+                          ['jam', 'husk', 'sponge']),
+        'adventurer_feast': ([mini('beef_stew', 5, 5.2, 0.62), bread(8.4, 11), mini('beef_stew', 11.6, 5, 0.5), cheese(2.6, 9.8), mini('juice', 8.2, 8.6, 0.42)], ['crust', 'cheddar', 'carrot']),
+        'legendary_feast': ([mini('lasagna', 4.5, 4.4, 0.5), star(), *around(('roast_chicken', 0, 0), ('arcane_meal', 0.5, 0), ('cake', 0.5, 0), ('roast_chicken', 0.52, 0)), candle(7.4, 1.6), candle(7.4, 13)], ['spark', 'crust', 'lilac']),
+        'expedition_feast': ([mini('miner_ration', 4.5, 4.4, 0.48, 1), lantern(), *around(('coffee', 0, 0), ('explorer_ration', 0.5, 1), ('endurance_meal', 0.5, 0), ('coffee', 0.5, 0))], ['twine', 'crust', 'leaf']),
+    }
+    out = {'tray_large': tray()}
+    for sid, (groups, bits) in made.items():
+        crumbs = pile(sid, bits, 10, 2, 2, 14, 14, 0.7, 1.7, (0.2, 0.5))
+        for stage, left in (('', groups), ('_half', groups[:(len(groups) + 1) // 2]), ('_crumbs', groups[:1])):
+            food = [b for group in left for b in group]
+            out[sid + stage] = tray() + food + ([b for b in crumbs if not any(all(g['a'][k] < b['b'][k] and g['b'][k] > b['a'][k] for k in (0, 2)) for g in food)] if stage else [])
+    return out
 
 
 def dishes():
@@ -338,10 +401,15 @@ def dishes():
     }
 
 
+def everything():
+    plain = dishes()
+    return {**plain, 'bottle': bottle(), **feasts(plain)}
+
+
 def main():
     texture = OUT / 'textures' / 'item' / 'served.png'
     e.sheet().save(texture)
-    made = dishes()
+    made = everything()
     for sid, boxes in made.items():
         for b in boxes:
             b['a'], b['b'] = (tuple(round(v, 2) for v in b[corner]) for corner in 'ab')
@@ -353,7 +421,7 @@ def main():
 
 
 def lamina():
-    images = [(sid, e.render(boxes, 9)) for sid, boxes in dishes().items()]
+    images = [(sid, e.render(boxes, 9)) for sid, boxes in everything().items()]
     w, full = images[0][1].size
     top = full - 200  # el render deja sitio para una estación entera
     rows = (len(images) + 9) // 10

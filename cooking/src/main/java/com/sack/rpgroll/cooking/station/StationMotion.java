@@ -60,6 +60,7 @@ final class StationMotion {
             case RACK -> spot(0, 16, 0);
             case SMOKER -> spot(-3, 28, -3);
             case BARREL -> spot(0, 15, -4.5f);
+            case BANQUET -> spot(0, 16, 0);
         };
     }
 

@@ -1,0 +1,16 @@
+meat_feast:
+  name: {es: "Banquete de carne", en: "Roast Feast", pt_BR: "Banquete de Carne"}
+  fallback: COOKED_BEEF
+  kind: feast
+  portions: 8
+  vessel: "rpgcooking:tray_large"
+  effect: roasted
+  recipe:
+    station: banquet
+    ingredients:
+      - {item: "rpgcooking:roast_chicken", amount: 2}
+      - {item: "rpgcooking:ribs", amount: 2}
+      - {item: "rpgcooking:grilled_steak", amount: 2}
+      - {item: "rpgcooking:loaf"}
+    amount: 1
+    duration_ticks: 80

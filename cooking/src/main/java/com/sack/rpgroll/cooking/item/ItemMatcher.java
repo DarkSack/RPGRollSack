@@ -41,7 +41,7 @@ public final class ItemMatcher {
         }
         Optional<String> own = CookingItems.id(item);
         if (own.isPresent()) {
-            return own.map(ItemRef::own);
+            return Feasts.of(item).filter(Feast::started).isPresent() ? Optional.empty() : own.map(ItemRef::own);
         }
         for (Map.Entry<ItemRef, ItemStack> sample : samples.entrySet()) {
             if (sample.getValue().isSimilar(item)) {

@@ -105,3 +105,47 @@ arcane:
   about: {es: "Tienes más suerte al pescar y en los cofres", en: "More luck when fishing and in chests", pt_BR: "Mais sorte ao pescar e nos baús"}
   seconds: 300
   potions: {luck: 1}
+# Los de los banquetes duran más. Con tres jugadores a menos de 8 bloques, un 25 % más todavía.
+roasted:
+  name: {es: "Fuerza del asado", en: "Roast Strength", pt_BR: "Força do Assado"}
+  about: {es: "Pegas un 8 % más fuerte", en: "Hit 8% harder", pt_BR: "Bate 8% mais forte"}
+  seconds: 600
+  attributes: {attack_damage: 0.08}
+garden:
+  name: {es: "Vida de huerta", en: "Garden Life", pt_BR: "Vida da Horta"}
+  about: {es: "Te cansas un 20 % menos", en: "20% less exhaustion", pt_BR: "Cansa 20% menos"}
+  seconds: 600
+  exhaustion: 0.8
+high_tide:
+  name: {es: "Marea alta", en: "High Tide", pt_BR: "Maré Alta"}
+  about: {es: "Respiras bajo el agua y andas un 5 % más rápido", en: "Breathe underwater and walk 5% faster", pt_BR: "Respira debaixo d'água e anda 5% mais rápido"}
+  seconds: 420
+  attributes: {movement_speed: 0.05}
+  potions: {water_breathing: 1}
+party:
+  name: {es: "Fiesta", en: "Party", pt_BR: "Festa"}
+  about: {es: "Andas un 8 % más rápido y no te congelas", en: "Walk 8% faster and no freezing", pt_BR: "Anda 8% mais rápido e não congela"}
+  seconds: 600
+  attributes: {movement_speed: 0.08}
+  freeze-proof: true
+fellowship:
+  name: {es: "Camaradería", en: "Fellowship", pt_BR: "Camaradagem"}
+  about: {es: "Pegas y minas un 5 % mejor, y te cansas un 10 % menos", en: "Hit and mine 5% better, 10% less exhaustion", pt_BR: "Bate e minera 5% melhor e cansa 10% menos"}
+  seconds: 720
+  attributes: {attack_damage: 0.05, mining_speed: 0.05}
+  exhaustion: 0.9
+  stamina: 40
+legend:
+  name: {es: "Leyenda", en: "Legend", pt_BR: "Lenda"}
+  about: {es: "Pegas, minas y andas un 8 % mejor, y te cansas un 15 % menos", en: "Hit, mine and walk 8% better, 15% less exhaustion", pt_BR: "Bate, minera e anda 8% melhor e cansa 15% menos"}
+  seconds: 900
+  attributes: {attack_damage: 0.08, mining_speed: 0.08, movement_speed: 0.08}
+  exhaustion: 0.85
+  stamina: 60
+expedition:
+  name: {es: "Expedición", en: "Expedition", pt_BR: "Expedição"}
+  about: {es: "Minas un 10 % más rápido y ves en la oscuridad", en: "Mine 10% faster and see in the dark", pt_BR: "Minera 10% mais rápido e vê no escuro"}
+  seconds: 900
+  attributes: {mining_speed: 0.1}
+  potions: {night_vision: 1}
+  stamina: 40

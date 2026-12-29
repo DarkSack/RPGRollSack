@@ -34,6 +34,15 @@ class EffortTest {
         assertEquals(3 * effort.raw(own("legendary_feast")), effort.value(own("legendary_feast")), 1e-9);
     }
 
+    /** Una porción sale del valor del banquete entero entre las que tiene. */
+    @Test
+    void feastIsShared() {
+        Effort bundled = new Effort(Bundled.get());
+        double value = bundled.value(own("meat_feast"));
+        assertEquals(Math.min(14, Math.round(2 + 2.2 * Math.sqrt(value / 8))), bundled.hunger(own("meat_feast")));
+        assertTrue(bundled.hunger(own("meat_feast")) >= 6, "alimenta como un plato");
+    }
+
     @Test
     void hungerStaysInRange() {
         for (CookItem item : Catalog.get().items()) {

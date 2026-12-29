@@ -42,9 +42,10 @@ class ServedArtTest {
 
     @Test
     void everyDishHasAModel() throws IOException {
-        Set<String> expected = new TreeSet<>(Set.of("plate", "cup", "glass", "bowl"));
+        Set<String> expected = new TreeSet<>(Set.of("plate", "cup", "glass", "bowl", "bottle", "tray_large"));
         Bundled.get().items().stream().filter(i -> i.kind().edible()).forEach(i -> expected.add(i.id()));
-        assertEquals(73, expected.size());
+        Bundled.get().items().stream().filter(i -> i.portions() > 0).forEach(i -> List.of("_half", "_crumbs").forEach(s -> expected.add(i.id() + s)));
+        assertEquals(96, expected.size());
         assertEquals(expected, ids("items/served"));
         assertEquals(expected, ids("models/served"));
         for (String id : expected) {
@@ -61,13 +62,14 @@ class ServedArtTest {
     void fitsOnATable() throws IOException {
         for (String id : ids("models/served")) {
             List<JsonElement> boxes = json("models/served/" + id + ".json").getAsJsonArray("elements").asList();
-            assertTrue(boxes.size() <= 40, id + ": " + boxes.size() + " cajas");
+            boolean feast = id.contains("_feast") || id.equals("tray_large"); // su bandeja ocupa el bloque entero
+            assertTrue(boxes.size() <= (feast ? 120 : 40), id + ": " + boxes.size() + " cajas");
             for (JsonElement box : boxes) {
                 double[] from = point(box, "from");
                 double[] to = point(box, "to");
                 for (int axis = 0; axis < 3; axis++) {
-                    int low = axis == 1 ? 0 : 1;
-                    int high = axis == 1 ? 9 : 15;
+                    int low = axis == 1 || feast ? 0 : 1;
+                    int high = axis == 1 ? 9 : feast ? 16 : 15;
                     assertTrue(from[axis] >= low && to[axis] <= high && from[axis] < to[axis], id + ": " + box);
                 }
             }

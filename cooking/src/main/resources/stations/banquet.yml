@@ -1,0 +1,6 @@
+banquet:
+  name: {es: "Mesa de banquetes", en: "Banquet Table", pt_BR: "Mesa de Banquetes"}
+  fallback: CARTOGRAPHY_TABLE
+  craft:
+    shape: ["NGN", "WWW", "W W"]
+    keys: {N: "minecraft:red_carpet", G: "minecraft:gold_ingot", W: "minecraft:oak_planks"}

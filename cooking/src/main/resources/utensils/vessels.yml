@@ -35,3 +35,11 @@ glass:
     shape: ["G G", "G G"]
     keys: {G: "minecraft:glass_pane"}
     amount: 4
+
+tray_large:
+  kind: vessel
+  name: {es: "Bandeja de banquete", en: "Feast Platter", pt_BR: "Bandeja de Banquete"}
+  fallback: LIGHT_WEIGHTED_PRESSURE_PLATE
+  craft:
+    shape: ["N N", "CCC"]
+    keys: {N: "minecraft:gold_nugget", C: "minecraft:copper_ingot"}

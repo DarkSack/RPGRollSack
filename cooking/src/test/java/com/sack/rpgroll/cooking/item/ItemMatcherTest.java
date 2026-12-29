@@ -90,4 +90,16 @@ class ItemMatcherTest {
         when(inventory.getStorageContents()).thenReturn(contents);
         assertEquals(Map.of(EGG, 19, ItemRef.own("flour"), 5, TROUT, 2), matcher.count(inventory));
     }
+
+    /** Un banquete festivo empezado no vale para el legendario. */
+    @Test
+    void startedFeastIsNotAnIngredient() {
+        ItemStack whole = Stacks.own("festive_feast", 1);
+        org.bukkit.persistence.PersistentDataContainer data = (org.bukkit.persistence.PersistentDataContainer) whole.getPersistentDataContainer();
+        when(data.get(new org.bukkit.NamespacedKey("rpgroll_cooking", "portions"), org.bukkit.persistence.PersistentDataType.INTEGER)).thenReturn(10);
+        ItemMatcher matcher = new ItemMatcher(java.util.List.of(), ref -> java.util.Optional.empty());
+        assertTrue(matcher.matches(whole, ItemRef.own("festive_feast")));
+        when(data.get(new org.bukkit.NamespacedKey("rpgroll_cooking", "portions_left"), org.bukkit.persistence.PersistentDataType.INTEGER)).thenReturn(9);
+        assertFalse(matcher.matches(whole, ItemRef.own("festive_feast")));
+    }
 }

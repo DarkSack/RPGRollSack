@@ -1,0 +1,16 @@
+seafood_feast:
+  name: {es: "Banquete de mariscos", en: "Seafood Feast", pt_BR: "Banquete de Frutos do Mar"}
+  fallback: COOKED_SALMON
+  kind: feast
+  portions: 8
+  vessel: "rpgcooking:tray_large"
+  effect: high_tide
+  recipe:
+    station: banquet
+    ingredients:
+      - {item: "rpgcooking:grilled_fish", amount: 2}
+      - {item: "rpgcooking:sushi", amount: 2}
+      - {item: "rpgcooking:seafood_broth", amount: 2}
+      - {item: "rpgcooking:lemonade", amount: 2}
+    amount: 1
+    duration_ticks: 80

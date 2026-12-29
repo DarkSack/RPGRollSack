@@ -30,7 +30,8 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
     /** El fondo de cada grupo; el fregadero no tiene menú. */
     static final Map<StationKind.Group, String> IDS = Map.of(StationKind.Group.HAND, "station_hand",
             StationKind.Group.FIRE, "station_fire", StationKind.Group.OVEN, "station_oven",
-            StationKind.Group.TIME, "station_time", StationKind.Group.PRESS, "station_press");
+            StationKind.Group.TIME, "station_time", StationKind.Group.PRESS, "station_press",
+            StationKind.Group.BANQUET, "station_banquet");
 
     /** Cuántas recetas caben, desde la casilla 0. */
     static final int RECIPES = 27;

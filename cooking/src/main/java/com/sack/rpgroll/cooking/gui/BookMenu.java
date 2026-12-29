@@ -25,7 +25,7 @@ public final class BookMenu extends PagedMenu<Recipe> {
     /** Lo que se enseña; {@code kind} null es todo. */
     public enum Section {
         ALL(null, Material.BOOKSHELF), FOOD(ItemKind.FOOD, Material.COOKED_BEEF), DRINK(ItemKind.DRINK, Material.POTION),
-        PREP(ItemKind.PREP, Material.WHEAT);
+        FEAST(ItemKind.FEAST, Material.CAKE), PREP(ItemKind.PREP, Material.WHEAT);
 
         private final ItemKind kind;
         final Material icon;

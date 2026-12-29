@@ -1964,6 +1964,31 @@ sssZZZZZZZZZZs
     'arcane_meal': plate('......F', '.....FWF..n', '..F...F..nnn', '....ppppnpp', '..ppuYppppYppp', '.pYpppuWppppupp', 'nnnnnnnnnnnnnnn', '.nMnTnMnTnMnTn', '..nnnnnnnnnnn', n=(216, 150, 74), M=(250, 204, 132), T=(172, 104, 46), p=(118, 82, 206), u=(180, 150, 250), F=(206, 226, 255), Y=(255, 212, 90)),
 })
 
+
+def platter(*food, **colors):
+    """Bandeja dorada de banquete, con lo que lleva encima (16 letras de ancho)."""
+    return '\n'.join([*food, 'mmmmmmmmmmmmmmmm', '.mMMMMMMMMMMMTm.', '...mmTTTTTTmm...']), {'m': (232, 178, 70), 'M': (255, 230, 146), 'T': (176, 116, 40), **colors}
+
+
+ICONS.update({
+    'tray_large': ('\n'.join(['....mmmmmmmm....', '..mmMMMMMMMMmm..', '.mMMttttttttTTm.', 'mmMttttttttttTmm', 'm.mtttYtttttttm.m'[:16], 'mmMttYttttttttmm', '.mTttttttttttTm.',
+                              '..mmTTTTTTTTmm..', '....mmmmmmmm....']), {'m': (214, 156, 56), 'M': (255, 232, 150), 'T': (176, 116, 40), 't': (240, 196, 92), 'Y': (255, 246, 196)}),
+    'golden_cider': glass('YnnnnY nnYnnn nYnnnn nnnnYn nnYnnn nnnnnn nYnnnn', ('.........E', '.WWWW...EE', '.WFWWWWEE'), n=(240, 170, 44), Y=(255, 226, 120)),
+    'garden_salad': bowl('gHrrgHggg', 'gHgrFgHgnngg', 'ggHggnNngg', 'gHggrrg', ('....gg..gg', '..ggHgrrgHg', '.gHggrFrggHg', '.hhgHgrrgghhh'), n=(196, 226, 150), N=(240, 250, 214)),
+    'meat_feast': platter('....bbbbb.......', '...bMCbbbbb..ff.', '..bMCbbbbbbbffF.', '..bCbbbbbbbBbf..', '.bbbbbbbbbBBb...', '.bbbbbbbbbBblll.', 'gbbBbbbBBBblSlll',
+                          'ggbbBBBbbblSlXll', 'gHgbbbbbgglllXlg'),
+    'veggie_feast': platter('......gg........', '....ggHgg.......', '...gHgggHgg.....', '..ggGrrgggHg.ooo', '..gHrSrrgGgooOoo', '.ggGrrrgHgoOoooT', '.gHggGggggoooTT.', 'rrgHgggGgHgooggr', 'rSrgGgHggGggrSrr'),
+    'seafood_feast': platter('..ooo...........', '.oOoooo.....sss.', '.oX.oOoo..ssLsss', 'oo...oOo.sLssssX', '.....ooosLsssVss', '...ooooosssVsss.', 'YYyyoossssVssyyY', 'yYYyssssssyyYYyy', 'fFfgyyssyyygfFff',
+                             s=(126, 156, 182), y=(250, 220, 76), Y=(255, 244, 170)),
+    'festive_feast': platter('...R...R...R....', '..YY..YY..YY....', '...F...F...F....', '..fffffffffff...', '.fpFfffpFffpff..', '.pppppppppppppkk', '.ccCccccCcccckKk', '.rrrrrrrrrrrrKkk', '.ccccCccccccckKk',
+                             p=(244, 142, 170), Y=(255, 214, 80)),
+    'adventurer_feast': platter('.........tttt...', '........tYttttt.', '..W..W.ttYttTtt.', '.W..W..tttttttt.', '.nnGnnn.bbbbbbb.', 'hnnnOnnhbMbMbMbb', 'hhnnnnhhbbbbbbbb', 'hEhhhhhhbBBBBBb.', '.hhhhhh.rrSrrgg.', n=(150, 80, 42)),
+    'legendary_feast': platter('.......YY.......', '......YWWY......', '..YYYYYWWYYYYY..', '...YyWWWWWWyY...', '....YyWWWWyY....', '..p.YyWyyWyYbb..', '.pup.YY..YYbMCb.', 'ppuppp.rrbbCbbbb', 'pupppurrSrbbbbBb',
+                               y=(250, 190, 56), Y=(255, 222, 96), p=(118, 82, 206), u=(190, 160, 252)),
+    'expedition_feast': platter('.....sss........', '....s...s.......', '....sssss.......', '....sYYYs..nnnn.', '....sYWYs.nNnnnn', '..ssssYYs.nnnXnn', '.sLsssssstttttnn', '.ssVssssstTttTnn', '.sssssss.nnnnnnn',
+                                n=(112, 138, 78), N=(168, 194, 120), Y=(255, 214, 90), t=(218, 184, 122)),
+})
+
 LAMINA = ['flour', 'salt', 'starter', 'bread_dough', 'loaf', 'corn_tortilla', 'red_salsa', 'beef_taco', 'tomato', 'tomato_soup',
           'knife_iron', 'jar']
 

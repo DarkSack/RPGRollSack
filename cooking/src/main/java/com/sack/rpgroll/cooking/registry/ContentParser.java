@@ -64,7 +64,11 @@ final class ContentParser {
         }
         int durability = s.getInt("durability", utensil == null ? 0 : 200);
         double speed = s.getDouble("speed", 1);
-        int maxStack = s.getInt("max-stack", utensil == null ? 64 : 1);
+        int maxStack = s.getInt("max-stack", utensil == null && kind != ItemKind.FEAST ? 64 : 1);
+        int portions = kind == ItemKind.FEAST ? s.getInt("portions", 8) : 0;
+        if (kind == ItemKind.FEAST && (portions < 2 || portions > 16)) {
+            throw new Invalid("item_numbers");
+        }
         if (durability < 0 || !(speed > 0) || maxStack < 1 || maxStack > 99 || s.getInt("hunger") < 0
                 || s.getInt("hydration") < 0 || s.getInt("hydration") > 100) {
             throw new Invalid("item_numbers");
@@ -73,7 +77,7 @@ final class ContentParser {
                 s.contains("vessel") ? ref(s.getString("vessel"), "vessel") : null, utensil, durability, speed, maxStack,
                 s.contains("hunger") ? s.getInt("hunger") : null, s.getString("effect"),
                 s.contains("hydration") ? s.getInt("hydration") : null,
-                s.contains("nutrition") ? NutritionParser.nutrients(s.getConfigurationSection("nutrition")) : null);
+                s.contains("nutrition") ? NutritionParser.nutrients(s.getConfigurationSection("nutrition")) : null, portions);
     }
 
     Recipe recipe(String id, ConfigurationSection s, ItemRef output, ItemRef vessel) throws Invalid {

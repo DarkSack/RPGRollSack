@@ -1,0 +1,16 @@
+expedition_feast:
+  name: {es: "Banquete de expedición", en: "Expedition Feast", pt_BR: "Banquete de Expedição"}
+  fallback: BUNDLE
+  kind: feast
+  portions: 6
+  vessel: "rpgcooking:tray_large"
+  effect: expedition
+  recipe:
+    station: banquet
+    ingredients:
+      - {item: "rpgcooking:explorer_ration", amount: 2}
+      - {item: "rpgcooking:miner_ration", amount: 2}
+      - {item: "rpgcooking:endurance_meal", amount: 2}
+      - {item: "rpgcooking:coffee", amount: 2}
+    amount: 1
+    duration_ticks: 80

@@ -50,6 +50,9 @@ served:
   denied: "&cNo puedes servir ni recoger platos aquí."
   full: "&cNo caben más platos servidos por aquí. El máximo es {max} por zona."
   not_hungry: "&7Ahora no tienes hambre."
+  already: "&7Ya tomaste tu porción. Quedan {left} para los demás."
+  feast: "&7Clic derecho sobre una mesa: servir el banquete"
+  portions: "&7Porciones: &f{left} de {total}"
 
 amount:
   one: "&eUna tanda"
@@ -90,9 +93,11 @@ recipe:
   time: "&7Tiempo: &f{seconds} s"
   station: "&7Estación: &f{station}"
   hunger: "&6Hambre: &f{amount}"
+  portions: "&6Porciones: &f{amount}&7, una por jugador"
   gives: "&7Aporta: &f{list}"
   nutrient: "{nutrient} {amount}"
   serve: "&7Agachado y clic derecho sobre una mesa: servirlo"
+  serve_feast: "&7Clic derecho sobre una mesa: servirlo. Cada invitado, clic derecho"
   raw: "&7Se cosecha, se encuentra o se fabrica en la mesa"
   leftover: "&7Sobra al hacer: &f{item}"
   any_of: "&7Vale cualquiera de estos"
@@ -327,6 +332,7 @@ enum:
     ALL: "todo"
     FOOD: "comidas"
     DRINK: "bebidas"
+    FEAST: "banquetes"
     PREP: "preparaciones"
   ItemKind:
     RAW: "cosechas"
@@ -339,3 +345,4 @@ enum:
     BOOK: "libros"
     SEED: "semillas"
     FERTILIZER: "abonos"
+    FEAST: "banquetes"

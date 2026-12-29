@@ -1,0 +1,16 @@
+festive_feast:
+  name: {es: "Banquete festivo", en: "Festive Feast", pt_BR: "Banquete Festivo"}
+  fallback: CAKE
+  kind: feast
+  portions: 10
+  vessel: "rpgcooking:tray_large"
+  effect: party
+  recipe:
+    station: banquet
+    ingredients:
+      - {item: "rpgcooking:tamales", amount: 4}
+      - {item: "rpgcooking:pozole", amount: 2}
+      - {item: "rpgcooking:cake"}
+      - {item: "rpgcooking:hot_chocolate", amount: 2}
+    amount: 1
+    duration_ticks: 80

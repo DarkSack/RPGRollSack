@@ -1,5 +1,7 @@
 package com.sack.rpgroll.cooking.gui;
 
+import com.sack.rpgroll.cooking.model.CookItem;
+import com.sack.rpgroll.cooking.registry.ContentRegistry;
 import com.sack.rpgroll.cooking.nutrition.Nutrient;
 import com.sack.rpgroll.cooking.nutrition.Nutrients;
 import com.sack.rpgroll.cooking.nutrition.Profile;
@@ -8,6 +10,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 import static com.sack.rpgroll.cooking.registry.Fixture.own;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -92,11 +96,18 @@ class NutritionMenusTest {
         assertInstanceOf(HubMenu.class, s.current());
     }
 
-    /** Hoy hay 31 platos: pedir 45 sería una meta imposible. */
+    /** El último corazón pide 70: si el dueño del servidor deja 60 platos, sería una meta imposible. */
     @Test
     void doesNotPromiseUnreachableHearts() {
-        s.services.content().items().stream().filter(i -> i.kind().edible()).limit(45).forEach(i -> eat(i.id()));
+        List<CookItem> dishes = s.services.content().items().stream().filter(i -> i.kind().edible()).limit(60).toList();
+        dishes.stream().limit(45).forEach(i -> eat(i.id()));
         s.open(() -> new CollectionMenu(s.player, s.services));
+        assertTrue(s.at(CollectionMenu.HEARTS).contains("nutrition.next_heart [count, 70]"), s.at(CollectionMenu.HEARTS));
+        ContentRegistry fewer = spy(s.services.content());
+        doReturn(dishes).when(fewer).items();
+        CookingServices services = spy(s.services);
+        doReturn(fewer).when(services).content();
+        s.open(() -> new CollectionMenu(s.player, services));
         assertTrue(s.at(CollectionMenu.HEARTS).contains("nutrition.all_hearts"), s.at(CollectionMenu.HEARTS));
     }
 
