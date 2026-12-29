@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from catalogo import BYN, CAT, CROPS, R, SEC, ST, TAG, closure, crops, foods  # noqa: E402
 
 RES = Path(__file__).resolve().parents[2] / 'cooking' / 'src' / 'main' / 'resources'
+# Los cultivos de la primera tanda de platos; los demás se siembran, y sus platos llegan con la segunda.
 C1 = set('tomato onion garlic corn chili lemon olive basil oregano peppercorn strawberry cilantro bean cinnamon_bark'.split())
 S1 = [s for s in ST if s not in ('smoker', 'barrel', 'banquet')]
 VESSEL = {'bowl': 'minecraft:bowl', 'bottle': 'minecraft:glass_bottle'}
@@ -29,6 +30,29 @@ basil|Basil|Manjericão|OAK_LEAVES
 oregano|Oregano|Orégano|SHORT_GRASS
 peppercorn|Peppercorn|Pimenta-do-reino|MELON_SEEDS
 olive|Olive|Azeitona|LIME_DYE
+rice|Rice|Arroz|WHEAT
+cabbage|Cabbage|Repolho|MELON
+grape|Grapes|Uva|SWEET_BERRIES
+lettuce|Lettuce|Alface|LILY_PAD
+cucumber|Cucumber|Pepino|SEA_PICKLE
+bell_pepper|Bell Pepper|Pimentão|BEETROOT
+coffee_cherry|Coffee Cherry|Fruto de Café|SWEET_BERRIES
+tea_leaf|Tea Leaves|Folhas de Chá|OAK_LEAVES
+pineapple|Pineapple|Abacaxi|GOLDEN_APPLE
+zucchini|Zucchini|Abobrinha|SEA_PICKLE
+spinach|Spinach|Espinafre|OAK_LEAVES
+eggplant|Eggplant|Berinjela|CHORUS_FRUIT
+orange|Orange|Laranja|ORANGE_DYE
+golden_pippin|Golden Pippin|Maçã Dourada Rara|GOLDEN_APPLE
+vanilla_pod|Vanilla Pod|Fava de Baunilha|STICK
+cumin|Cumin|Cominho|BEETROOT_SEEDS
+ginger|Ginger|Gengibre|POTATO
+shiitake|Shiitake|Shiitake|BROWN_MUSHROOM
+moon_lotus|Moon Lotus|Lótus Lunar|BLUE_ORCHID
+ember_root|Ember Root|Raiz de Brasa|NETHER_WART
+oat|Oats|Aveia em Grãos|WHEAT
+avocado|Avocado|Abacate|SLIME_BALL
+soybean|Soybeans|Soja|GREEN_DYE
 bran|Bran|Farelo|WHEAT_SEEDS
 corn_husk|Corn Husk|Palha de Milho|DRIED_KELP
 salt|Salt|Sal|SUGAR
@@ -115,7 +139,10 @@ juice|Juice|Suco|HONEY_BOTTLE
 smoothie|Smoothie|Vitamina|DRAGON_BREATH
 fruit_water|Fruit Water|Água de Frutas|HONEY_BOTTLE"""
 NAMES = {l.split('|')[0]: l.split('|')[1:] for l in NAMES.strip().split('\n')}
-SPANISH = {'cilantro': 'Cilantro', 'basil': 'Albahaca', 'oregano': 'Orégano', 'peppercorn': 'Pimienta en grano', 'olive': 'Aceituna'}
+SPANISH = {'cilantro': 'Cilantro', 'basil': 'Albahaca', 'oregano': 'Orégano', 'peppercorn': 'Pimienta en grano', 'olive': 'Aceituna',
+           'coffee_cherry': 'Cereza de café', 'tea_leaf': 'Hojas de té', 'golden_pippin': 'Reineta dorada', 'vanilla_pod': 'Vaina de vainilla',
+           'cumin': 'Comino', 'ginger': 'Jengibre', 'shiitake': 'Shiitake', 'moon_lotus': 'Loto lunar', 'ember_root': 'Raíz de brasa',
+           'oat': 'Avena en grano', 'avocado': 'Aguacate', 'soybean': 'Soja'}
 
 W, C_, S_ = 'minecraft:oak_planks', 'minecraft:copper_ingot', 'minecraft:stone'
 IRON, STICK, BRICK, SLAB = 'minecraft:iron_ingot', 'minecraft:stick', 'minecraft:brick', 'minecraft:oak_slab'
@@ -217,10 +244,16 @@ def cooked(i):
 
 
 # id|semilla (es, en, pt)|reserva|forma|temperatura|humedad|minutos por etapa|da|vuelve a la etapa|dónde sale la semilla
+# (bloques, temperatura, humedad, biomas y, si no es el 2 %, la probabilidad; o los cofres y la suya)
 GRASS = 'short_grass tall_grass fern large_fern'
 PLAINS = (GRASS, 'temperate', '', '')
 FOREST = (GRASS, 'temperate', '', 'forest grove')
 SAVANNA = (GRASS, 'warm', 'dry', '')
+TAIGA = (GRASS, '', '', 'taiga')
+JUNGLE = (GRASS, '', '', 'jungle')
+# Donde ya salen varias, a la mitad: si no, una de cada cinco hierbas daría semilla.
+RARE_PLAINS, RARE_SAVANNA = ((*PLAINS, 0.01), (*SAVANNA, 0.01))
+JUNGLE_LEAVES = ('jungle_leaves', '', '', '', 0.01)
 CROP_ROWS = {
     'tomato': ('Semillas de tomate|Tomato Seeds|Sementes de Tomate|PUMPKIN_SEEDS', 'plant', 'temperate warm', '', 4, (2, 3), 3, PLAINS),
     'onion': ('Semillas de cebolla|Onion Seeds|Sementes de Cebola|WHEAT_SEEDS', 'plant', '', '', 3.5, (2, 3), None, PLAINS),
@@ -238,8 +271,37 @@ CROP_ROWS = {
     'olive': ('Semillas de olivo|Olive Seeds|Sementes de Oliveira|BEETROOT_SEEDS', 'tree', 'warm', 'dry', 8, (2, 3), None, ('dark_oak_leaves', '', '', '')),
     'cinnamon': ('Semillas de canelo|Cinnamon Tree Seeds|Sementes de Caneleira|PUMPKIN_SEEDS', 'tree', 'warm', 'humid', 8, (1, 2), None,
                  ('jungle_leaves', '', '', '')),
+    'rice': ('Semillas de arroz|Rice Seeds|Sementes de Arroz|WHEAT_SEEDS', 'plant', '', 'humid', 4, (2, 4), None, (GRASS, '', '', 'swamp')),
+    'cabbage': ('Semillas de repollo|Cabbage Seeds|Sementes de Repolho|BEETROOT_SEEDS', 'plant', 'cold temperate', '', 5, (1, 2), None, TAIGA),
+    'grape': ('Semillas de uva|Grape Seeds|Sementes de Uva|MELON_SEEDS', 'plant', 'temperate warm', '', 5, (2, 4), 3, ('oak_leaves', '', '', '', 0.01)),
+    'lettuce': ('Semillas de lechuga|Lettuce Seeds|Sementes de Alface|WHEAT_SEEDS', 'plant', 'cold temperate', '', 3, (1, 2), None, RARE_PLAINS),
+    'cucumber': ('Semillas de pepino|Cucumber Seeds|Sementes de Pepino|MELON_SEEDS', 'plant', 'temperate', '', 4, (2, 3), 3, RARE_PLAINS),
+    'bell_pepper': ('Semillas de pimiento|Bell Pepper Seeds|Sementes de Pimentão|MELON_SEEDS', 'plant', 'warm', '', 4, (2, 3), 3, RARE_SAVANNA),
+    'coffee': ('Semillas de cafeto|Coffee Plant Seeds|Sementes de Cafeeiro|COCOA_BEANS', 'tall', 'warm', 'humid', 6, (3, 5), 3, JUNGLE_LEAVES),
+    'tea': ('Semillas de té|Tea Plant Seeds|Sementes de Chá|BEETROOT_SEEDS', 'plant', '', 'humid', 4, (3, 4), 2, ('cherry_leaves', '', '', '')),
+    'pineapple': ('Semillas de piña|Pineapple Seeds|Sementes de Abacaxi|MELON_SEEDS', 'plant', 'warm', 'humid', 6, (1, 2), None, JUNGLE),
+    'zucchini': ('Semillas de calabacín|Zucchini Seeds|Sementes de Abobrinha|PUMPKIN_SEEDS', 'plant', 'temperate', '', 4, (2, 3), 3, RARE_PLAINS),
+    'spinach': ('Semillas de espinaca|Spinach Seeds|Sementes de Espinafre|WHEAT_SEEDS', 'plant', 'cold temperate', '', 3, (2, 3), None, TAIGA),
+    'eggplant': ('Semillas de berenjena|Eggplant Seeds|Sementes de Berinjela|MELON_SEEDS', 'plant', 'warm', '', 4, (2, 3), 3, RARE_SAVANNA),
+    'orange': ('Semillas de naranja|Orange Seeds|Sementes de Laranja|MELON_SEEDS', 'tree', 'warm', '', 8, (1, 2), None, ('acacia_leaves', '', '', '', 0.01)),
+    'apple_tree': ('Semillas de reineta dorada|Golden Pippin Seeds|Sementes de Maçã Dourada Rara|MELON_SEEDS', 'tree', 'temperate', '', 12, (1, 1), None,
+                   ('oak_leaves', '', '', '', 0.003)),
+    'vanilla': ('Semillas de vainilla|Vanilla Seeds|Sementes de Baunilha|BEETROOT_SEEDS', 'plant', 'warm', 'humid', 6, (1, 3), 3, JUNGLE_LEAVES),
+    'cumin': ('Semillas de comino|Cumin Seeds|Sementes de Cominho|WHEAT_SEEDS', 'plant', 'warm', 'dry', 3.5, (2, 3), None, RARE_SAVANNA),
+    'ginger': ('Brotes de jengibre|Ginger Sprouts|Brotos de Gengibre|BEETROOT_SEEDS', 'plant', '', 'humid', 5, (2, 3), None, JUNGLE),
+    'shiitake': ('Esporas de shiitake|Shiitake Spores|Esporos de Shiitake|BROWN_DYE', 'plant', '', 'humid', 5, (2, 3), 2,
+                 ('brown_mushroom', '', '', 'dark_forest', 0.1)),
+    'moon_lotus': ('Semillas de loto lunar|Moon Lotus Seeds|Sementes de Lótus Lunar|LAPIS_LAZULI', 'plant', '', '', 8, (1, 2), 2,
+                   ('shipwreck_treasure underwater_ruin_big jungle_temple ancient_city', 0.2)),
+    'ember_root': ('Brotes de raíz de brasa|Ember Root Sprouts|Brotos de Raiz de Brasa|BLAZE_POWDER', 'plant', 'warm', 'dry', 8, (1, 2), None,
+                   ('nether_bridge bastion_bridge bastion_other bastion_hoglin_stable bastion_treasure ruined_portal', 0.2)),
+    'oat': ('Semillas de avena|Oat Seeds|Sementes de Aveia|WHEAT_SEEDS', 'plant', 'cold temperate', '', 3.5, (2, 4), None, RARE_PLAINS),
+    'avocado': ('Semillas de aguacate|Avocado Seeds|Sementes de Abacate|COCOA_BEANS', 'tree', 'warm', 'humid', 8, (1, 2), None, JUNGLE_LEAVES),
+    'soybean': ('Semillas de soja|Soybean Seeds|Sementes de Soja|MELON_SEEDS', 'plant', 'temperate', '', 3.5, (2, 4), None, RARE_PLAINS),
 }
-TREES = {'lemon': 'acacia', 'olive': 'dark_oak', 'cinnamon': 'jungle'}
+ITEMS = {'cinnamon': 'cinnamon_bark', 'coffee': 'coffee_cherry', 'tea': 'tea_leaf', 'vanilla': 'vanilla_pod', 'apple_tree': 'golden_pippin'}
+PLACE = {'rice': ('water', 'sun'), 'moon_lotus': ('water', 'night'), 'shiitake': ('log', 'dark'), 'ember_root': ('soul', 'any')}
+TREES = {'orange': 'acacia', 'apple_tree': 'oak', 'avocado': 'jungle', 'lemon': 'acacia', 'olive': 'dark_oak', 'cinnamon': 'jungle'}
 
 
 def words(text):
@@ -250,15 +312,21 @@ def garden():
     """Cultivos, semillas y abonos."""
     files = {}
     seeds = ['# Semillas. Qué sale de cada una está en crops/. Este archivo sí se carga, como _raw.yml.', '']
-    for k, (names, form, heat, damp, minutes, (low, high), regrow, (blocks, sheat, sdamp, biomes)) in CROP_ROWS.items():
+    for k, (names, form, heat, damp, minutes, (low, high), regrow, source) in CROP_ROWS.items():
         seeds += [f'{k}_seeds:', '  kind: seed', *head(*names.split('|'))]
-        crop = [f'# Qué hace cada clave: crops/_reference_full.yml', f'{k}:', f'  item: {q("rpgcooking:" + ("cinnamon_bark" if k == "cinnamon" else k))}',
+        crop = [f'# Qué hace cada clave: crops/_reference_full.yml', f'{k}:', f'  item: {q("rpgcooking:" + (ITEMS.get(k, k)))}',
                 f'  seed: {q(f"rpgcooking:{k}_seeds")}', f'  form: {form}', f'  climate: {{heat: {words(heat)}, damp: {words(damp)}}}',
                 f'  stage_ticks: {int(minutes * 1200)}']
+        if k in PLACE:
+            crop.insert(5, f'  soil: {PLACE[k][0]}\n  light: {PLACE[k][1]}')
         if form == 'tree':
             crop += ['  fruit_ticks: 12000', f'  tree: {{log: {TREES[k]}_log, leaves: {TREES[k]}_leaves}}']
         crop.append(f'  harvest: {{min: {low}, max: {high}{"" if regrow is None else f", regrow: {regrow}"}}}')
-        crop.append(f'  seed_from: {{blocks: {words(blocks)}, heat: {words(sheat)}, damp: {words(sdamp)}, biomes: {words(biomes)}, chance: 0.02}}')
+        if len(source) == 2:
+            crop.append(f'  seed_from: {{chests: {words(source[0])}, chest_chance: {source[1]}}}')
+        else:
+            blocks, sheat, sdamp, biomes, chance = (*source, 0.02)[:5]
+            crop.append(f'  seed_from: {{blocks: {words(blocks)}, heat: {words(sheat)}, damp: {words(sdamp)}, biomes: {words(biomes)}, chance: {chance}}}')
         files[f'crops/{k}.yml'] = crop
     files['ingredients/_seeds.yml'] = seeds
     rows = [('compost', 'Compost', 'Compost', 'Composto', 'COARSE_DIRT', 'fermenter', '- {tag: compostable, amount: 4}', '- {item: "minecraft:dirt"}'),
@@ -285,14 +353,16 @@ def main():
         if block:
             files[f'ingredients/{st}.yml'] = [f'# Preparaciones de: {STATIONS[st][0].lower()}. Las claves, en recipes/_reference_full.yml', '', *block[:-1]]
     raw = ['# Lo que se cosecha o sobra de otra receta: no tiene receta propia.', '']
-    for k in [*(c for c in CROPS if c in C1), *BYN]:
+    for k in [*(c for c in CROPS if c in C1), *(c for c in CROPS if c not in C1), *BYN]:
         raw += [f'{k}:', '  kind: raw', *head(SPANISH.get(k) or CROPS.get(k) or BYN[k], *NAMES[k])]
     files['ingredients/_raw.yml'] = raw
-    known = C1 | need
+    known = set(CROPS) | need
     files['ingredients/_tags.yml'] = [
         '# Listas para «tag:» en las recetas: vale cualquiera. Puedes añadir ítems de Minecraft o de otros módulos (tipo:id).', '',
         *(line for t, (n, members) in TAG.items() if t != '#stock' for line in (
-            f'# {n}', f'{t[1:]}:', *(f'  - {q(ref(a))}' for a in members if a.startswith('mc:') or a in known)))]
+            f'# {n}', f'{t[1:]}:', *(f'  - {q(ref(a))}' for a in members if a.startswith('mc:') or a in known))),
+        '# Lo que sirve para compost', 'compostable:', '  - "rpgcooking:bran"', '  - "rpgcooking:corn_husk"',
+        *(f'  - "minecraft:{i}"' for i in 'wheat_seeds rotten_flesh poisonous_potato short_grass kelp'.split())]
     for k, (es, en, pt, fb, shape, keys) in STATIONS.items():
         files[f'stations/{k}.yml'] = [f'{k}:', *head(es, en, pt, fb), *craft(shape, keys)]
     files['stations/_heat.yml'] = [

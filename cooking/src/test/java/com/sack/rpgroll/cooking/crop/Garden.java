@@ -33,6 +33,10 @@ public final class Garden {
     public Climate climate = new Climate(Heat.TEMPERATE, Damp.NORMAL);
     public boolean wet = true;
     boolean lit = true;
+    boolean night;
+    boolean shallow = true;
+    /** Si las plantas nuevas van sobre la alfombra, que el juego quita con cualquier cambio al lado. */
+    boolean fragile;
     boolean protectedLand;
     boolean growAllowed = true;
     CropService.Settings settings = new CropService.Settings(144_000, 256);
@@ -90,6 +94,11 @@ public final class Garden {
         }
 
         @Override
+        public boolean fragile(Block block) {
+            return fragile && carries(block);
+        }
+
+        @Override
         public void clear(Block block) {
             block.setType(Material.AIR);
             looks.remove(block);
@@ -118,8 +127,18 @@ public final class Garden {
         }
 
         @Override
-        public boolean lit(Block block) {
-            return lit;
+        public boolean lit(Block block, Crop.Light light) {
+            return switch (light) {
+                case SUN -> lit;
+                case DARK -> !lit;
+                case NIGHT -> night;
+                case ANY -> true;
+            };
+        }
+
+        @Override
+        public boolean shallow(Block water) {
+            return shallow;
         }
     }
 

@@ -1,0 +1,11 @@
+# Qué hace cada clave: crops/_reference_full.yml
+moon_lotus:
+  item: "rpgcooking:moon_lotus"
+  seed: "rpgcooking:moon_lotus_seeds"
+  form: plant
+  soil: water
+  light: night
+  climate: {heat: [], damp: []}
+  stage_ticks: 9600
+  harvest: {min: 1, max: 2, regrow: 2}
+  seed_from: {chests: [shipwreck_treasure, underwater_ruin_big, jungle_temple, ancient_city], chest_chance: 0.2}

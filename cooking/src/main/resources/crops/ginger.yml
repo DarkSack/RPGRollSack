@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+ginger:
+  item: "rpgcooking:ginger"
+  seed: "rpgcooking:ginger_seeds"
+  form: plant
+  climate: {heat: [], damp: [humid]}
+  stage_ticks: 6000
+  harvest: {min: 2, max: 3}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [], damp: [], biomes: [jungle], chance: 0.02}

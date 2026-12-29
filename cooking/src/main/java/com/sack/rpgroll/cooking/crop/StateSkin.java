@@ -8,13 +8,16 @@ import org.bukkit.block.data.BlockData;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Cada dibujo es un estado del hilo, que el paquete de recursos pinta como planta. No usa entidades. */
-public final class WireSkin implements CropSkin {
+/**
+ * Cada dibujo es un estado del hilo o de la alfombra de musgo pálido que no sale jugando, y el paquete de recursos lo pinta como
+ * planta. No usa entidades.
+ */
+public final class StateSkin implements CropSkin {
 
     private final Map<String, BlockData> states = new HashMap<>();
 
-    public WireSkin() {
-        CropLook.states().forEach((look, state) -> states.put(look, Bukkit.createBlockData("minecraft:tripwire[" + state + "]")));
+    public StateSkin() {
+        CropLook.states().forEach((look, state) -> states.put(look, Bukkit.createBlockData("minecraft:" + state)));
     }
 
     private BlockData data(String look) {
@@ -28,7 +31,7 @@ public final class WireSkin implements CropSkin {
 
     @Override
     public boolean shows(Block block, String look) {
-        return block.getType() == Material.TRIPWIRE && block.getBlockData().equals(data(look));
+        return CropLook.CARRIERS.contains(block.getType()) && block.getBlockData().equals(data(look));
     }
 
     @Override
@@ -36,16 +39,22 @@ public final class WireSkin implements CropSkin {
         return carrier(block);
     }
 
-    /** Nadie más deja un hilo desarmado: con Nexo y los demás, que sí los usan, se elige el otro aspecto. */
+    /** Nadie más deja un bloque así: con Nexo y los demás, que sí usan el hilo desarmado, se elige el otro aspecto. */
     @Override
     public boolean onlyOurs(Block block) {
-        return block.getType() == Material.TRIPWIRE && CropLook.ours(block.getBlockData());
+        return CropLook.CARRIERS.contains(block.getType()) && CropLook.ours(block.getBlockData());
+    }
+
+    /** La alfombra no tiene debajo la que pide, y con cualquier cambio al lado el juego la quita. El hilo solo se deforma. */
+    @Override
+    public boolean fragile(Block block) {
+        return block.getType() == Material.PALE_MOSS_CARPET && CropLook.ours(block.getBlockData());
     }
 
     /** El de cualquiera de los dos aspectos, para poder cambiar de uno a otro sin perder lo plantado. */
     static boolean carrier(Block block) {
         Material type = block.getType();
-        return type == Material.STRUCTURE_VOID || type == Material.TRIPWIRE && CropLook.ours(block.getBlockData());
+        return type == Material.STRUCTURE_VOID || CropLook.CARRIERS.contains(type) && CropLook.ours(block.getBlockData());
     }
 
     @Override

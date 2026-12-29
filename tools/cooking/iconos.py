@@ -1095,6 +1095,353 @@ rRrrrrrrrrrrF
 })
 
 
+# ---------------------------------------------------------------- las cosechas de la 0.5.0
+ICONS.update({
+    'rice': ("""
+...........aa
+....a.....aaT
+...aaT...aaT
+..aaT...aaTaa
+..aT.aa.aTaaT
+.aaTaaTaaTaT
+.aTaaTaaTaaT
+..aaTaaTaaT
+..ggaTaaTg
+...ggggTg
+....ggHg
+....RRRR
+....gHgg
+...gg.ggg
+..gg...gg""", dict(a=(240, 220, 142), T=(200, 158, 74), g=(134, 170, 74), H=(178, 206, 110), R=(188, 60, 46))),
+    'cabbage': ("""
+.....gggg
+...ggaaaagg
+..gaaaVaaaag
+.gaaVaVaVaaag
+.gaaaVVVaaaag
+gaaaaaVaaaaaag
+gaVaaaVaaaVaag
+gaaVaaVaaVaaag
+gaaaVaVaVaaaGg
+.gaaaVVVaaaGg
+.ggaaaVaaaGGg
+..gggaVaGGgg
+....ggggg""", dict(g=(96, 162, 88), a=(158, 212, 132), V=(222, 242, 202), G=(112, 176, 98))),
+    'grape': ("""
+......BB
+.ggg..B.ggg
+gHggg.BgHggg
+.ggggBBgggg
+..pppppppp
+.pLpppLpppp
+.pppppppppp
+..pLppLppPp
+..ppppppppp
+...ppLpppP
+...pppppP
+....ppPp
+....pppp
+.....pp""", dict(p=(132, 62, 158), L=(202, 142, 224), P=(94, 40, 116), H=(140, 200, 88))),
+    'lettuce': ("""
+...g..gg..g
+.ggaggaaggagg
+gaaHaaHaaHaaag
+gaHaaHHaaHaaag
+.gaHaaVaaHaag
+gaaHaaVaHaaaag
+gaaaHaVaHaaGag
+.gaaaHVHaaGag
+.ggaaHVHaaGgg
+..ggaaVaaGgg
+...ggaVaGgg
+....gVVVg
+.....vvv""", dict(g=(104, 176, 56), a=(160, 216, 88), H=(204, 238, 136), V=(240, 248, 208), G=(120, 188, 66), v=(226, 238, 190))),
+    'cucumber': ("""
+..........gE
+........gggg
+......gggGgg
+.....ggHgggg
+....ggHgGggg
+...ggHgggGg
+..ggHggGggg
+.ggHggggGg
+.gHgGgggg
+ggHggggg
+gHggGgg
+gggggg
+.gggg""", dict(g=(66, 144, 60), H=(154, 212, 106), G=(40, 104, 42))),
+    'bell_pepper': ("""
+......G
+.....GG
+..rrrGGrrr
+.rrrGGGGrrr
+rrSrrGrrrrrr
+rSSrrRrrrRrr
+rSrrrRrrrRrr
+rSrrrRrrrRrr
+rrrrrRrrrRrr
+.rrrrRrrRrr
+.rrrrRrrRrr
+..rrrRrRrr
+..rrrrrrr
+...rr.rr""", dict(r=(226, 52, 38))),
+    'coffee_cherry': ("""
+.......BB
+...ggg.B
+..gHgggB
+.ggHggBBrrr
+...gggBrrSrr
+..rrr.rrSrrrr
+.rrSrrrrrrrRr
+rrSrrrrrrrRRr
+rrrrrRrrrrRr
+rrrrrRr.rrr
+.rrrRRrrrr
+..rrrrrSrrr
+.....rrrrrr
+......rrrr""", dict(r=(206, 44, 40), H=(136, 196, 96), g=(56, 122, 60))),
+    'tea_leaf': ("""
+......g
+.....ggg
+.....gHg
+.gg.ggHgg
+gHgggHgg.ggg
+gHHggHggggHgg
+ggHHgHggHHHgg
+.gggHHgHHgggg
+..ggGHHHggg
+....gGHgg
+.....gHg
+......B
+......B
+.....BB""", dict(g=(112, 184, 74), H=(186, 230, 124), G=(76, 140, 52))),
+    'pineapple': ("""
+..g..g..g
+..gg.gg.gg
+...ggHggg
+..gggHgggg
+....gggg
+...yyyyyy
+..yYTyyTyy
+.yYyyTTyyyy
+.yTyyTTyyTy
+.yyTTyyTTyy
+.yyTTyyTTDy
+.yTyyTTyyDy
+..yyyTTyDy
+...yyyyyy""", dict(y=(240, 176, 48), Y=(255, 224, 120), T=(188, 118, 34), D=(206, 136, 36), H=(150, 206, 110), g=(74, 146, 78))),
+    'zucchini': ("""
+.........YOY
+........YOOO
+........gYOY
+.......gHggY
+......gHgGgg
+.....gHgggGg
+....gHgGgggg
+...gHgggGgg
+..gHgGgggg
+.ggHgggGg
+.gHgGggg
+.ggggGg
+..gggg""", dict(g=(56, 122, 52), H=(168, 214, 122), G=(112, 172, 80), Y=(255, 206, 70), O=(244, 146, 36))),
+    'spinach': ("""
+.....ggg
+....ggHgg
+....gHgHgg
+...ggHHgggg
+...gggHgggg
+.ggggHHggggg
+gggHgHgggHggg
+gHgHHHggHHgHg
+ggHHgHHHHgHgg
+.ggggHHggggg
+...ggHgggg
+.....HH
+.....RH
+.....RR""", dict(g=(44, 126, 56), H=(140, 202, 106), R=(204, 96, 116))),
+    'eggplant': ("""
+.........GG
+......ggGG
+.....ggggg
+....pgpggpg
+...pppppgpp
+..ppLpppppp
+.ppLLpppppp
+.pLLppppppP
+ppLppppppPp
+ppLppppppPp
+pppppppppP
+.pppppppPp
+..ppppPpp
+...ppppp""", dict(p=(98, 44, 124), L=(184, 124, 208), P=(66, 28, 88), G=(92, 148, 66), g=(110, 166, 78))),
+    'orange': ("""
+.......B.ggg
+......BBgHgg
+...ooooBggg
+..ooooooooo
+.ooYYoooooooo
+.oYYooooooooo
+ooYoooooTooooo
+oooooToooooooo
+oooooooooooDoo
+ooToooooooDDoo
+.ooooooToooDo
+.oooooooooDoo
+..oooooooooo
+....oooooo""", dict(o=(250, 142, 30), Y=(255, 206, 130), T=(226, 112, 16), D=(222, 108, 20), H=(140, 200, 88))),
+    'golden_pippin': ("""
+......B
+......B.gg
+..yyy.BgHgg
+.yyyyyByyyg
+yyWWyyyyyyyy
+yWWyyyyyRyyy
+yWyyyyyRRRyy
+yyyyyyyyRRyy
+yyyyyyyRRRyy
+yyyyyyyyRTyy
+.yyyyyyyTyy
+.yyyyyyTTyy
+..yyyyyyyy
+...yy.yyy""", dict(y=(252, 200, 58), R=(244, 138, 62), T=(218, 150, 34), H=(150, 206, 96))),
+    'vanilla_pod': ("""
+.ww..ww
+.wYwwYw....d
+..wYYw....dd
+.wwYYww..ddd
+.wYwwYw.ddLd
+.ww..ww.dLdd
+.......ddLd
+......ddLdd
+..d..ddLdd
+.dd.ddLdd
+.dLddLdd
+ddLdLdd
+dLddddd
+dddddd
+.dddd""", dict(d=(94, 58, 40), L=(158, 108, 70), w=(250, 244, 214), Y=(240, 200, 80))),
+    'cumin': ("""
+.......cc
+.cc...cDcc
+cDcc..cDc
+.cDc.ccc.cc
+..cc.cDcccDc
+.cc..cDc.cDcc
+cDcccccc..cc
+cDDcccDcc
+.ccccDDc.cc
+..cDcccccDcc
+.ccDc..ccDDc
+.cDcc...cccc
+.ccc""", dict(c=(196, 148, 82), D=(128, 86, 42))),
+    'ginger': ("""
+.........cc
+........cCcc
+..cc...ccCcc
+.cCcc..cCcc
+.cCcccccccc.cc
+..ccCCCccccccCc
+..cCCcccKccccc
+.cCCccccKcccc
+ccCccKccccKc
+cCcccKccccKcc
+ccccccccccccCc
+.ccc.cccc.cccc
+......cc""", dict(c=(222, 178, 114), C=(250, 222, 164), K=(170, 122, 70))),
+    'shiitake': ("""
+.....hhhhh
+...hhMMhhhh
+..hhMMhhhhhh
+.hhMhhhMhhhhh
+hhMhhMhhhhMhhh
+hhhhhhhhhhhhEh
+hEhhMhhhMhhEEh
+.hhhhhhhhhhhh
+...FcFcFcFc
+....cccccc
+.....cccc
+.....cCcc
+.....cccK
+....ccccc""", dict(h=(150, 92, 50), M=(218, 170, 118), E=(112, 64, 34), c=(240, 224, 196), K=(202, 178, 144), F=(214, 190, 156))),
+    'moon_lotus': ("""
+......ww
+.....wWWw
+.a..wWWWWw..a
+aAa.wWWWWw.aAa
+aAAawWWWWwaAAa
+aAAAaWWWWaAAAa
+.aAAAaYYaAAAa
+.aaAAAYYAAAaa
+..aaaAAAAaaa
+...aaaaaaaa
+tttttttttttttt
+.tHHtttttHHtt
+...tttttttt""", dict(a=(118, 146, 230), A=(172, 194, 252), w=(208, 220, 250), Y=(255, 224, 120), t=(48, 104, 126), H=(96, 162, 182))),
+    'ember_root': ("""
+......R...R
+...R..Rg.R
+....RgRgR
+.....ggg
+....eeeee
+..eeeYOeeee
+.eeOYYeeeeee
+.eOYYeeeOeee
+.eeOOeeOYOee
+.eeeeeeOYYee
+..eeOeeeOOe
+...eOYeeee
+....eeOe
+.....eee
+......e""", dict(e=(176, 58, 32), O=(250, 142, 44), Y=(255, 224, 118), g=(120, 52, 52), R=(238, 108, 46))),
+    'oat': ("""
+......t
+.....tTt
+.t...tTt...t
+tTt.t.t.t.tTt
+tTttTttTttTTt
+.t.tTttTt.t
+.tt.t.t.tt
+tTTt.K.tTTt
+.tTtKKKtTt
+..ttKKKtt
+....KKK
+....RRR
+....KKK
+...KK.KK
+..KK...KK""", dict(t=(232, 202, 124), T=(190, 142, 66), K=(214, 178, 98), R=(96, 146, 62))),
+    'avocado': ("""
+.....ddd
+....dcCcd
+...dcCCCcd
+...dcCCCcd
+..dcCCYYccd
+..dcCYYYccd
+.dcCYhhhYccd
+.dcCYhMhhccd
+.dcCYhhhhccd
+.dccYhhhYccd
+.dcccYYYcccd
+..dcccccccd
+...ddcccdd
+.....ddd""", dict(d=(52, 86, 44), c=(168, 202, 90), C=(208, 226, 126), Y=(236, 238, 160), h=(140, 84, 44), M=(206, 150, 94))),
+    'soybean': ("""
+..........gg
+........gggg
+......ggaagg
+.....gaHaag
+....ggaaagg
+...gaagggg.gg
+...gHaag.ggg
+..ggaag.gaagg
+..ggggggHaag
+...ggggaaagg
+....gaaggg
+...gHaag
+...gaag
+...ggg""", dict(g=(120, 160, 64), a=(214, 208, 118), H=(246, 240, 180))),
+})
+
+
 def packet(emblem, band, **colors):
     """Sobre de semillas: la cosecha en 6 filas de 6 (1 a 4, colores planos) y una franja de color."""
     a = emblem.split()
@@ -1118,6 +1465,29 @@ SEEDS = {
     'oregano': ('_33_3_ 3113_3 _11311 __112_ _112__ __2___', (150, 104, 168), {'1': (120, 158, 96), '2': (92, 120, 70), '3': (206, 150, 214)}),
     'peppercorn': ('2_11__ _23111 _1111_ _13111 __111_ ___1__', (60, 60, 70), {'1': (56, 44, 48), '2': GREEN, '3': (150, 130, 132)}),
     'olive': ('___22_ 22_2__ _112__ 13111_ 11111_ _111__', (126, 146, 62), {'1': (128, 142, 50), '2': GREEN, '3': (212, 222, 130)}),
+    'rice': ('___11_ _11_31 31_112 _112__ __2___ __2___', (196, 164, 86), {'1': (228, 200, 110), '2': GREEN, '3': (250, 236, 170)}),
+    'cabbage': ('_1111_ 113311 131131 131131 113311 _1111_', (104, 168, 96), {'1': (116, 184, 100), '3': (206, 236, 180)}),
+    'grape': ('___2__ _1122_ 131131 111111 _1311_ __11__', (122, 58, 146), {'1': (132, 62, 158), '2': GREEN, '3': (204, 146, 226)}),
+    'lettuce': ('1_11_1 131131 113311 _1331_ _1331_ __33__', (138, 200, 74), {'1': (136, 202, 74), '3': (224, 246, 160)}),
+    'cucumber': ('____11 ___131 __131_ _131__ 131___ 11____', (60, 140, 60), {'1': (60, 138, 56), '3': (160, 216, 112)}),
+    'bell_pepper': ('___2__ __22__ 113111 131111 111111 _1__1_', (222, 58, 42), {'1': (222, 52, 38), '2': GREEN, '3': (255, 150, 126)}),
+    'coffee': ('_2222_ 22__22 11__11 31__31 11__11 ______', (118, 74, 46), {'1': (208, 46, 42), '2': (56, 122, 60), '3': (255, 150, 130)}),
+    'tea': ('__1___ _131__ _13_11 __3131 __331_ ___3__', (120, 180, 84), {'1': (110, 182, 74), '3': (64, 128, 48)}),
+    'pineapple': ('2_22_2 _2222_ _1311_ 131131 113111 _1311_', (236, 168, 48), {'1': (242, 180, 52), '2': GREEN, '3': (184, 112, 32)}),
+    'zucchini': ('___4_4 ____4_ __1111 _13311 13311_ 1111__', (58, 124, 56), {'1': (52, 116, 48), '3': (150, 202, 108), '4': (250, 164, 40)}),
+    'spinach': ('__11__ _1311_ 113111 113111 1_3_11 __3___', (40, 112, 54), {'1': (40, 116, 52), '3': (138, 200, 104)}),
+    'eggplant': ('___22_ __22__ _1111_ 131111 131111 _1111_', (108, 54, 134), {'1': (104, 48, 130), '2': GREEN, '3': (190, 132, 212)}),
+    'orange': ('____2_ _1112_ 131111 131111 111111 _1111_', (246, 142, 40), {'1': (250, 144, 34), '2': GREEN, '3': (255, 212, 140)}),
+    'apple_tree': ('___2__ 11_211 131111 131141 111141 _1111_', (232, 184, 60), {'1': (250, 202, 64), '2': GREEN, '3': (255, 246, 190), '4': (240, 128, 60)}),
+    'avocado': ('__11__ _1331_ _1331_ 134431 134431 _1111_', (60, 96, 50), {'1': (56, 92, 48), '3': (206, 224, 124), '4': (146, 88, 46)}),
+    'vanilla': ('33__1_ 343_1_ 33_1_1 __1_1_ _1_1__ 1_1___', (222, 206, 150), {'1': (98, 60, 42), '3': (244, 236, 200), '4': (236, 190, 60)}),
+    'cumin': ('_1__1_ 13_13_ _1_11_ __1__1 _13_13 __1__1', (178, 134, 74), {'1': (150, 104, 54), '3': (222, 180, 116)}),
+    'ginger': ('___11_ 11_13_ 131111 _11311 1311_1 _1____', (216, 170, 104), {'1': (206, 158, 94), '3': (248, 218, 160)}),
+    'shiitake': ('__11__ _1311_ 111131 131111 __44__ __44__', (142, 92, 58), {'1': (150, 92, 50), '3': (220, 172, 120), '4': (232, 214, 184)}),
+    'moon_lotus': ('__33__ 1_33_1 113311 _1441_ __11__ 222222', (92, 112, 196), {'1': (124, 150, 236), '2': (48, 104, 126), '3': (196, 210, 248), '4': (250, 206, 90)}),
+    'ember_root': ('__1_1_ __11__ _1331_ 134431 _1331_ __11__', (188, 66, 36), {'1': (166, 56, 34), '3': (240, 122, 40), '4': (255, 218, 110)}),
+    'oat': ('_1_1__ 131131 _1_13_ 1313__ _122__ __2___', (206, 168, 92), {'1': (214, 176, 92), '2': (150, 130, 62), '3': (248, 228, 160)}),
+    'soybean': ('____11 __1131 _1311_ _1131_ 1311__ 11____', (150, 172, 82), {'1': (128, 160, 64), '3': (232, 222, 136)}),
 }
 ICONS.update({f'{k}_seeds': packet(emblem, band, **colors) for k, (emblem, band, colors) in SEEDS.items()})
 ICONS.update({

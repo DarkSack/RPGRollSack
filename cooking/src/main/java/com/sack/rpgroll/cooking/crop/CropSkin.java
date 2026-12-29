@@ -18,6 +18,11 @@ public interface CropSkin {
         return false;
     }
 
+    /** Si el juego lo rompe en cuanto cambia un vecino, aunque a la planta no le falte nada. */
+    default boolean fragile(Block block) {
+        return false;
+    }
+
     /** Quita la planta y deja aire. */
     void clear(Block block);
 

@@ -13,7 +13,7 @@ public final class CropLogic {
     private CropLogic() {
     }
 
-    /** @param wet si la tierra está húmeda; a un árbol le da igual */
+    /** @param wet si la tierra está húmeda; solo cuenta en la labrada */
     public static double speed(Crop crop, Climate climate, boolean wet, Soil soil, Plant plant) {
         return climate(crop, climate) * water(crop, wet) * soil(soil) * (plant.boosted ? BOOST : 1);
     }
@@ -23,7 +23,7 @@ public final class CropLogic {
     }
 
     public static double water(Crop crop, boolean wet) {
-        return wet || crop.form() == Crop.Form.TREE ? 1 : DRY;
+        return wet || !crop.bed().dries() ? 1 : DRY;
     }
 
     public static double soil(Soil soil) {

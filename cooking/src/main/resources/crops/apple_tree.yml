@@ -1,0 +1,11 @@
+# Qué hace cada clave: crops/_reference_full.yml
+apple_tree:
+  item: "rpgcooking:golden_pippin"
+  seed: "rpgcooking:apple_tree_seeds"
+  form: tree
+  climate: {heat: [temperate], damp: []}
+  stage_ticks: 14400
+  fruit_ticks: 12000
+  tree: {log: oak_log, leaves: oak_leaves}
+  harvest: {min: 1, max: 1}
+  seed_from: {blocks: [oak_leaves], heat: [], damp: [], biomes: [], chance: 0.003}

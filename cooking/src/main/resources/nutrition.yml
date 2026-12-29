@@ -72,6 +72,29 @@ raw:
   "rpgcooking:oregano": {vegetable: 0.25}
   "rpgcooking:peppercorn": {vegetable: 0.25}
   "rpgcooking:cinnamon_bark": {vegetable: 0.25}
+  "rpgcooking:rice": {carbs: 2}
+  "rpgcooking:oat": {carbs: 2}
+  "rpgcooking:soybean": {protein: 2, fat: 0.5}
+  "rpgcooking:avocado": {fat: 2}
+  "rpgcooking:grape": {fruit: 2}
+  "rpgcooking:orange": {fruit: 2}
+  "rpgcooking:pineapple": {fruit: 2}
+  "rpgcooking:golden_pippin": {fruit: 2}
+  "rpgcooking:cabbage": {vegetable: 2}
+  "rpgcooking:cucumber": {vegetable: 2}
+  "rpgcooking:bell_pepper": {vegetable: 2}
+  "rpgcooking:zucchini": {vegetable: 2}
+  "rpgcooking:eggplant": {vegetable: 2}
+  "rpgcooking:shiitake": {vegetable: 2}
+  "rpgcooking:lettuce": {vegetable: 2}
+  "rpgcooking:spinach": {vegetable: 2}
+  "rpgcooking:ember_root": {vegetable: 1}
+  "rpgcooking:moon_lotus": {vegetable: 1}
+  "rpgcooking:ginger": {vegetable: 0.5}
+  "rpgcooking:cumin": {vegetable: 0.25}
+  "rpgcooking:vanilla_pod": {vegetable: 0.25}
+  "rpgcooking:tea_leaf": {vegetable: 0.25}
+  "rpgcooking:coffee_cherry": {vegetable: 0.25}
 
 # Lo que se come sin cocinar aquí. hunger = los puntos que da en Minecraft; el resto, su reparto. La hidratación es la cifra
 # final, y solo cuenta sin Extras, que ya la suma.

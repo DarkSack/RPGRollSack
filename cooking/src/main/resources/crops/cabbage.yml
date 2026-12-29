@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+cabbage:
+  item: "rpgcooking:cabbage"
+  seed: "rpgcooking:cabbage_seeds"
+  form: plant
+  climate: {heat: [cold, temperate], damp: []}
+  stage_ticks: 6000
+  harvest: {min: 1, max: 2}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [], damp: [], biomes: [taiga], chance: 0.02}

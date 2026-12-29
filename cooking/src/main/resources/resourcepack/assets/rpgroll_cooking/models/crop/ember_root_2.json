@@ -1,0 +1,6 @@
+{
+ "parent": "rpgroll_cooking:crop/ember_root",
+ "textures": {
+  "cross": "rpgroll_cooking:block/crop/ember_root_2"
+ }
+}

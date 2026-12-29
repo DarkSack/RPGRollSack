@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+coffee:
+  item: "rpgcooking:coffee_cherry"
+  seed: "rpgcooking:coffee_seeds"
+  form: tall
+  climate: {heat: [warm], damp: [humid]}
+  stage_ticks: 7200
+  harvest: {min: 3, max: 5, regrow: 3}
+  seed_from: {blocks: [jungle_leaves], heat: [], damp: [], biomes: [], chance: 0.01}

@@ -7,6 +7,8 @@ import org.bukkit.block.Block;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static com.sack.rpgroll.cooking.registry.Fixture.own;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,7 +24,7 @@ class CropMenusTest {
     void fromTheHubToACropAndItsRecipes() {
         s.open(() -> new HubMenu(s.player, s.services));
         s.click(HubMenu.CROPS);
-        assertEquals(14, s.between(0, 44).size());
+        assertEquals(37, s.between(0, 44).size());
         s.click(s.slotOf("1 tomato"));
         assertInstanceOf(CropMenu.class, s.current());
         assertEquals(5, s.between(CropMenu.STAGES, CropMenu.STAGES + 4).size());
@@ -41,7 +43,7 @@ class CropMenusTest {
         for (Crop crop : s.services.content().crops()) {
             s.open(() -> new CropMenu(s.player, s.services, crop, () -> { }));
             assertEquals(5, s.between(CropMenu.STAGES, CropMenu.STAGES + 4).size(), crop::id);
-            assertFalse(s.between(CropMenu.USES, CropMenu.USES + 6).isEmpty(), crop::id);
+            assertEquals(s.services.content().using(crop.item()).isEmpty(), s.between(CropMenu.USES, CropMenu.USES + 6).isEmpty(), crop::id);
         }
     }
 
@@ -51,8 +53,19 @@ class CropMenusTest {
         for (Crop crop : s.services.content().crops()) {
             s.open(() -> new CropMenu(s.player, s.services, crop, () -> { }));
             String text = s.at(CropMenu.SOURCE);
-            assertTrue(text.contains("block.minecraft."), text);
+            assertTrue(text.contains("block.minecraft.") || text.contains("crop.source_chests"), text);
             assertFalse(text.contains("SHORT_GRASS") || text.contains("_LEAVES"), text);
+        }
+    }
+
+    @Test
+    void saysWhereAndWithWhichLight() {
+        for (var expected : java.util.Map.of("tomato", List.of("crop.on_farmland"), "rice", List.of("crop.on_water"),
+                "shiitake", List.of("crop.on_log", "crop.in_the_dark"), "moon_lotus", List.of("crop.on_water", "crop.at_night"),
+                "ember_root", List.of("crop.on_soul")).entrySet()) {
+            Crop crop = s.services.content().crop(expected.getKey()).orElseThrow();
+            s.open(() -> new CropMenu(s.player, s.services, crop, () -> { }));
+            expected.getValue().forEach(key -> assertTrue(s.at(CropMenu.SOIL).contains(key), s.at(CropMenu.SOIL)));
         }
     }
 

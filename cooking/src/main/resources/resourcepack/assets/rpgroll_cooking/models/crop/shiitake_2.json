@@ -1,0 +1,6 @@
+{
+ "parent": "rpgroll_cooking:crop/shiitake",
+ "textures": {
+  "cross": "rpgroll_cooking:block/crop/shiitake_2"
+ }
+}

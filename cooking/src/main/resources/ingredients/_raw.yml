@@ -56,6 +56,98 @@ olive:
   kind: raw
   name: {es: "Aceituna", en: "Olive", pt_BR: "Azeitona"}
   fallback: LIME_DYE
+rice:
+  kind: raw
+  name: {es: "Arroz", en: "Rice", pt_BR: "Arroz"}
+  fallback: WHEAT
+cabbage:
+  kind: raw
+  name: {es: "Repollo", en: "Cabbage", pt_BR: "Repolho"}
+  fallback: MELON
+grape:
+  kind: raw
+  name: {es: "Uva", en: "Grapes", pt_BR: "Uva"}
+  fallback: SWEET_BERRIES
+lettuce:
+  kind: raw
+  name: {es: "Lechuga", en: "Lettuce", pt_BR: "Alface"}
+  fallback: LILY_PAD
+cucumber:
+  kind: raw
+  name: {es: "Pepino", en: "Cucumber", pt_BR: "Pepino"}
+  fallback: SEA_PICKLE
+bell_pepper:
+  kind: raw
+  name: {es: "Pimiento", en: "Bell Pepper", pt_BR: "Pimentão"}
+  fallback: BEETROOT
+coffee_cherry:
+  kind: raw
+  name: {es: "Cereza de café", en: "Coffee Cherry", pt_BR: "Fruto de Café"}
+  fallback: SWEET_BERRIES
+tea_leaf:
+  kind: raw
+  name: {es: "Hojas de té", en: "Tea Leaves", pt_BR: "Folhas de Chá"}
+  fallback: OAK_LEAVES
+pineapple:
+  kind: raw
+  name: {es: "Piña", en: "Pineapple", pt_BR: "Abacaxi"}
+  fallback: GOLDEN_APPLE
+zucchini:
+  kind: raw
+  name: {es: "Calabacín", en: "Zucchini", pt_BR: "Abobrinha"}
+  fallback: SEA_PICKLE
+spinach:
+  kind: raw
+  name: {es: "Espinaca", en: "Spinach", pt_BR: "Espinafre"}
+  fallback: OAK_LEAVES
+eggplant:
+  kind: raw
+  name: {es: "Berenjena", en: "Eggplant", pt_BR: "Berinjela"}
+  fallback: CHORUS_FRUIT
+orange:
+  kind: raw
+  name: {es: "Naranja", en: "Orange", pt_BR: "Laranja"}
+  fallback: ORANGE_DYE
+golden_pippin:
+  kind: raw
+  name: {es: "Reineta dorada", en: "Golden Pippin", pt_BR: "Maçã Dourada Rara"}
+  fallback: GOLDEN_APPLE
+vanilla_pod:
+  kind: raw
+  name: {es: "Vaina de vainilla", en: "Vanilla Pod", pt_BR: "Fava de Baunilha"}
+  fallback: STICK
+cumin:
+  kind: raw
+  name: {es: "Comino", en: "Cumin", pt_BR: "Cominho"}
+  fallback: BEETROOT_SEEDS
+ginger:
+  kind: raw
+  name: {es: "Jengibre", en: "Ginger", pt_BR: "Gengibre"}
+  fallback: POTATO
+shiitake:
+  kind: raw
+  name: {es: "Shiitake", en: "Shiitake", pt_BR: "Shiitake"}
+  fallback: BROWN_MUSHROOM
+moon_lotus:
+  kind: raw
+  name: {es: "Loto lunar", en: "Moon Lotus", pt_BR: "Lótus Lunar"}
+  fallback: BLUE_ORCHID
+ember_root:
+  kind: raw
+  name: {es: "Raíz de brasa", en: "Ember Root", pt_BR: "Raiz de Brasa"}
+  fallback: NETHER_WART
+oat:
+  kind: raw
+  name: {es: "Avena en grano", en: "Oats", pt_BR: "Aveia em Grãos"}
+  fallback: WHEAT
+avocado:
+  kind: raw
+  name: {es: "Aguacate", en: "Avocado", pt_BR: "Abacate"}
+  fallback: SLIME_BALL
+soybean:
+  kind: raw
+  name: {es: "Soja", en: "Soybeans", pt_BR: "Soja"}
+  fallback: GREEN_DYE
 bran:
   kind: raw
   name: {es: "Salvado", en: "Bran", pt_BR: "Farelo"}

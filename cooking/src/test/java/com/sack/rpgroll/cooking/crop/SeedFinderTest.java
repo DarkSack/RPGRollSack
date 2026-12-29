@@ -34,13 +34,15 @@ class SeedFinderTest {
     void eachClimateHasItsSeeds() {
         Climate plains = new Climate(Heat.TEMPERATE, Damp.NORMAL);
         Climate savanna = new Climate(Heat.WARM, Damp.DRY);
-        assertEquals(Set.of("tomato", "onion", "corn", "bean", "cilantro"), from(Material.SHORT_GRASS, plains, "plains"));
-        assertEquals(0.1, found / 20_000.0, 0.01);
+        assertEquals(Set.of("tomato", "onion", "corn", "bean", "cilantro", "lettuce", "cucumber", "zucchini", "oat", "soybean"), from(Material.SHORT_GRASS, plains, "plains"));
+        assertEquals(0.15, found / 20_000.0, 0.01);
         assertTrue(from(Material.FERN, plains, "birch_forest").containsAll(Set.of("garlic", "strawberry")));
-        assertEquals(Set.of("chili", "basil", "oregano"), from(Material.SHORT_GRASS, savanna, "savanna"));
-        assertEquals(Set.of("peppercorn", "cinnamon"), from(Material.JUNGLE_LEAVES, new Climate(Heat.WARM, Damp.HUMID), "jungle"));
-        assertEquals(Set.of("lemon"), from(Material.ACACIA_LEAVES, savanna, "savanna"));
+        assertEquals(Set.of("chili", "basil", "oregano", "bell_pepper", "eggplant", "cumin"), from(Material.SHORT_GRASS, savanna, "savanna"));
+        assertEquals(Set.of("peppercorn", "cinnamon", "coffee", "vanilla", "avocado"), from(Material.JUNGLE_LEAVES, new Climate(Heat.WARM, Damp.HUMID), "jungle"));
+        assertEquals(Set.of("lemon", "orange"), from(Material.ACACIA_LEAVES, savanna, "savanna"));
         assertEquals(Set.of("olive"), from(Material.DARK_OAK_LEAVES, plains, "dark_forest"));
+        assertEquals(Set.of("grape", "apple_tree"), from(Material.OAK_LEAVES, plains, "forest"));
+        assertEquals(Set.of("shiitake"), from(Material.BROWN_MUSHROOM, plains, "dark_forest"));
         assertEquals(Set.of(), from(Material.STONE, plains, "plains"));
     }
 }

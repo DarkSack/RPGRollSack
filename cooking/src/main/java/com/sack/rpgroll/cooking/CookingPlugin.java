@@ -23,7 +23,8 @@ import com.sack.rpgroll.cooking.crop.CropListener;
 import com.sack.rpgroll.cooking.crop.CropRepository;
 import com.sack.rpgroll.cooking.crop.CropService;
 import com.sack.rpgroll.cooking.crop.CropSkin;
-import com.sack.rpgroll.cooking.crop.WireSkin;
+import com.sack.rpgroll.cooking.crop.SeedChests;
+import com.sack.rpgroll.cooking.crop.StateSkin;
 import com.sack.rpgroll.cooking.crop.WorldGround;
 import com.sack.rpgroll.cooking.gui.AmountMenu;
 import com.sack.rpgroll.cooking.gui.BookListener;
@@ -146,7 +147,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                         .collect(Collectors.toList())));
         stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak);
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
-        CropSkin skin = wires() ? new WireSkin() : new CropDisplays(look -> cropLook("crop/", look));
+        CropSkin skin = states() ? new StateSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
                 WorldGround::grow, ThreadLocalRandom.current(), () -> farming);
         CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), () -> nutrition,
@@ -163,6 +164,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         Predicate<Block> opens = block -> block.getType().isInteractable()
                 && !(block.getBlockData() instanceof Campfire); // la olla se pone encima sin agacharse
         getServer().getPluginManager().registerEvents(new VanillaGuard(), this);
+        getServer().getPluginManager().registerEvents(new SeedChests(kitchen, ThreadLocalRandom.current()), this);
         getServer().getPluginManager().registerEvents(new BookListener(services, opens), this);
         getServer().getPluginManager().registerEvents(this, this);
 
@@ -231,7 +233,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         cropLook = config.getString("crops.look", "auto").toLowerCase(Locale.ROOT);
         int perChunk = Math.clamp(config.getInt("crops.per-chunk", 256), 1, 4096);
         farming = new CropService.Settings((int) (Math.clamp(config.getDouble("crops.offline-hours", 2), 0, 240) * 72_000),
-                wires() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
+                states() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
         served = ServedRules.read(config);
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
         hardFoods = VanillaFoods.hard(config.getString("vanilla-foods", "keep"));
@@ -302,7 +304,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     }
 
     /** Nexo, ItemsAdder y Oraxen también dibujan sobre el hilo: con los dos, se verían mezclados. */
-    private boolean wires() {
+    private boolean states() {
         return switch (cropLook) {
             case "states" -> true;
             case "displays" -> false;
@@ -316,7 +318,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             return modelled(ItemStack.of(Material.WHEAT_SEEDS), folder + look);
         }
         boolean ripe = look.endsWith("_ripe") || look.contains("_" + Crop.RIPE);
-        return kitchen.get().content().crop(look.split("_")[0]).flatMap(c -> kitchen.get().items().create(ripe ? c.item() : c.seed(), 1))
+        return kitchen.get().content().crop(look.replaceFirst("(_\\d|_young|_fruit|_ripe)(_top)?$", "")).flatMap(c -> kitchen.get().items().create(ripe ? c.item() : c.seed(), 1))
                 .orElseGet(() -> ItemStack.of(Material.WHEAT_SEEDS));
     }
 

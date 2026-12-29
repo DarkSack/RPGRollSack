@@ -134,22 +134,24 @@ final class ContentParser {
         ConfigurationSection climate = section(s, "climate");
         ConfigurationSection from = section(s, "seed_from");
         boolean tree = form == Crop.Form.TREE;
+        Crop.Bed bed = constant(Crop.Bed.class, s.getString("soil", tree ? "dirt" : "farmland"), "crop");
+        if (tree && bed != Crop.Bed.DIRT) {
+            throw new Invalid("crop", "soil");
+        }
         int stage = number(s, "stage_ticks", 1, MAX_TICKS);
         int fruit = tree ? number(s, "fruit_ticks", 1, MAX_TICKS) : 0;
         int min = number(harvest, "min", 1, 64);
         int max = number(harvest, "max", min, 64);
         int regrow = harvest.contains("regrow") ? number(harvest, "regrow", 0, Crop.RIPE - 1) : Crop.REPLANT;
-        double chance = from.getDouble("chance");
-        if (!(chance >= 0 && chance <= 1)) {
-            throw new Invalid("crop", "chance");
-        }
         Set<Climate.Heat> heat = constants(Climate.Heat.class, climate, "heat");
         ConfigurationSection shape = tree ? section(s, "tree") : null;
-        return new Crop(id, ref(s.getString("item"), "crop"), ref(s.getString("seed"), "seed"), form,
+        return new Crop(id, ref(s.getString("item"), "crop"), ref(s.getString("seed"), "seed"), form, bed,
+                constant(Crop.Light.class, s.getString("light", "sun"), "crop"),
                 heat.isEmpty() ? Set.of(Climate.Heat.values()) : heat, constants(Climate.Damp.class, climate, "damp"), stage, fruit,
                 min, max, regrow,
                 new Crop.SeedSource(blocks(from.getStringList("blocks")), constants(Climate.Heat.class, from, "heat"),
-                        constants(Climate.Damp.class, from, "damp"), Set.copyOf(from.getStringList("biomes")), chance),
+                        constants(Climate.Damp.class, from, "damp"), Set.copyOf(from.getStringList("biomes")), chance(from, "chance"),
+                        Set.copyOf(from.getStringList("chests")), chance(from, "chest_chance")),
                 tree ? new Crop.TreeShape(block(shape, "log", "_LOG", "_WOOD", "_STEM", "_HYPHAE"), block(shape, "leaves", "_LEAVES")) : null);
     }
 
@@ -159,6 +161,14 @@ final class ContentParser {
             throw new Invalid("crop", key);
         }
         return found;
+    }
+
+    private static double chance(ConfigurationSection s, String key) throws Invalid {
+        double chance = s.getDouble(key);
+        if (!(chance >= 0 && chance <= 1)) {
+            throw new Invalid("crop", key);
+        }
+        return chance;
     }
 
     private static int number(ConfigurationSection s, String key, int min, int max) throws Invalid {
