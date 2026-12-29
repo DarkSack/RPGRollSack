@@ -74,6 +74,25 @@ class DiskRepositoryTest {
         assertEquals(1, repo.inside(drive).join().size());
     }
 
+    @Test void onlyTheOnesLostLongAgoAreForgotten() {
+        UUID old = UUID.randomUUID(), recent = UUID.randomUUID(), out = UUID.randomUUID(), inside = UUID.randomUUID(), used = UUID.randomUUID();
+        Map<Integer, BinAmount> one = Map.of(0, new BinAmount(new byte[]{1}, 5));
+        db.transaction(DiskRepository.write(List.of(
+                new Row(old, "disk_1k", "a", null, who, 999L, true, one), new Row(recent, "disk_1k", "a", null, who, 1_000L, true, one),
+                new Row(out, "disk_1k", "a", null, who, null, true, one), new Row(inside, "disk_1k", "a", drive, who, 1L, true, one),
+                new Row(used, "disk_1k", "a", null, UUID.randomUUID(), 1L, true, one)), List.of())).join();
+        assertEquals(4, repo.heldBy(who).join().size());
+        assertEquals(1, repo.forgetLost(1_000, List.of(used)).join());
+        assertTrue(repo.byId(old).join().isEmpty());
+        for (UUID id : List.of(recent, out, inside, used)) assertEquals(1, repo.byId(id).join().orElseThrow().lines().size());
+        assertEquals(4, db.submit(c -> {
+            try (var rs = c.createStatement().executeQuery("SELECT COUNT(*) FROM u_disk_item")) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }).join());
+    }
+
     @Test void theSqlOfMysqlIsTheSame() {
         List<String> v7 = new CoreMigrations().versions(Dialect.MYSQL).get(6);
         assertTrue(v7.stream().anyMatch(s -> s.contains("u_disk_item") && s.contains("MEDIUMBLOB") && s.contains("ON DELETE CASCADE")));

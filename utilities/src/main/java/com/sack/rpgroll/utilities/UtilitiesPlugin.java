@@ -113,6 +113,7 @@ import com.sack.rpgroll.utilities.store.Compacting;
 import com.sack.rpgroll.utilities.disk.DiskGuard;
 import com.sack.rpgroll.utilities.disk.DiskItems;
 import com.sack.rpgroll.utilities.disk.DiskRepository;
+import com.sack.rpgroll.utilities.disk.DiskRescue;
 import com.sack.rpgroll.utilities.disk.DiskStore;
 import com.sack.rpgroll.utilities.disk.DriveClicks;
 import com.sack.rpgroll.utilities.disk.DriveType;
@@ -247,6 +248,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -290,6 +292,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private static final long MONITOR_NANOS = 500_000;
     private NetCounts counts;
     private int indexerMax;
+    /** Los días que se guarda un disco perdido. */
+    private int keepLost = 30;
     private NetChests netChests;
     private DrawerWall wall;
     private TrashLog trashLog;
@@ -701,6 +705,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var repo = new DeviceRepository(database);
         var admin = new RpguAdminCommands(lang, getDataFolder().toPath(), database, repo, index, devices, audit, items,
                 registry, scheduler, main, adminHost());
+        admin.disks(new DiskRescue(lang, disks, diskItems, Stacks.BUKKIT, saves, audit, Players::find, Bukkit::getPlayer, () -> keepLost, System::currentTimeMillis));
+        scheduler.addSystemTask("disks-lost", 12_000, now -> disks.forgetLost(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(keepLost)).exceptionally(ex -> {
+            getLogger().log(Level.WARNING, "No se pudieron borrar los discos perdidos hace tiempo; se reintenta en diez minutos.", ex);
+            return 0;
+        }));
         admin.extraItem(PortableBattery.ID, battery::create);
         admin.energy(energy);
         var meter = new com.sack.rpgroll.utilities.energy.EnergyMeter(lang, energy, index);
@@ -1279,6 +1288,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Lee {@code menus.pack} y lo registra, y si hay destellos; también para el recargo de la config. */
     public void registerMenuSkin() {
         pipeFx = getConfig().getBoolean("effects.pipes", true);
+        keepLost = Math.clamp(getConfig().getInt("disks.keep-lost-days", 30), 1, 3_650);
         indexerMax = Math.clamp(getConfig().getInt("indexer.max-chests", INDEXER_CHESTS), 1, 4_096);
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
                 MenuSkin.of(getConfig().getString("menus.pack", ""), JAR_MENUS, embeddedPack));

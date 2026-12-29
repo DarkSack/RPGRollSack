@@ -103,9 +103,7 @@ public final class DiskStore implements UtilitiesStorage.Companion {
         if (now(t) != Entry.OK) throw new IllegalStateException("Ese disco no se puede poner: " + now(t));
         Disk d = here.get(t.id());
         d.drive = drive;
-        d.holder = holder;
-        d.lostAt = null;
-        dirty.add(d);
+        found(d, holder);
     }
 
     /** Lo saca, con otra llave; vacío si no guardaba nada: deja de tener número. */
@@ -123,6 +121,23 @@ public final class DiskStore implements UtilitiesStorage.Companion {
         d.holder = holder;
         dirty.add(d);
         return Optional.of(new Ticket(id, d.key));
+    }
+
+    /** Vuelve a estar en manos de alguien. */
+    private void found(Disk d, UUID holder) {
+        d.whole |= d.lostAt != null; // la limpieza pudo borrar su fila mientras tanto: se escribe entero
+        d.lostAt = null;
+        d.holder = holder;
+        dirty.add(d);
+    }
+
+    /** Uno que está fuera pasa a tener otra llave: el ítem de antes deja de valer. */
+    public Ticket renew(UUID id, UUID holder) {
+        Disk d = here.get(id);
+        if (d.drive != null) throw new IllegalStateException("Ese disco está puesto en una unidad");
+        d.key = key();
+        found(d, holder);
+        return new Ticket(id, d.key);
     }
 
     private static String key() { return UUID.randomUUID().toString(); }
@@ -174,6 +189,32 @@ public final class DiskStore implements UtilitiesStorage.Companion {
     }
 
     // --- Perdidos ---
+
+    /** El de ese número, esté donde esté; responde en el hilo principal. */
+    public CompletableFuture<Optional<Disk>> find(UUID id) {
+        return rows(repo.byId(id).thenApply(r -> r.stream().toList())).thenApply(v -> dead.contains(id) ? Optional.empty() : get(id));
+    }
+
+    /** Los que esa persona fue la última en tener. */
+    public CompletableFuture<List<Disk>> heldBy(UUID who) {
+        return rows(repo.heldBy(who)).thenApply(v -> here.values().stream().filter(d -> who.equals(d.holder)).toList());
+    }
+
+    private CompletableFuture<Void> rows(CompletableFuture<List<Row>> read) {
+        CompletableFuture<Void> out = new CompletableFuture<>();
+        read.whenComplete((rows, ex) -> main.execute(() -> {
+            if (ex != null) {
+                out.completeExceptionally(ex);
+                return;
+            }
+            rows.forEach(this::remember);
+            out.complete(null);
+        }));
+        return out;
+    }
+
+    /** Borra los que se perdieron antes de ese momento y nadie está usando. */
+    public CompletableFuture<Integer> forgetLost(long before) { return repo.forgetLost(before, Set.copyOf(here.keySet())); }
 
     /** Se vio destruirse el ítem con ese número. De una copia que ya no vale no se hace caso. */
     public CompletableFuture<Void> lost(Ticket t) {

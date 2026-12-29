@@ -10,6 +10,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.DeviceRepository;
 import com.sack.rpgroll.utilities.device.DeviceRow;
 import com.sack.rpgroll.utilities.device.DeviceService;
+import com.sack.rpgroll.utilities.disk.DiskRescue;
 import com.sack.rpgroll.utilities.energy.EnergyService;
 import com.sack.rpgroll.utilities.math.SafeMath;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
@@ -193,6 +194,11 @@ public final class RpguAdminCommands {
             case "admin" -> {
                 if (args.length == 2) {
                     out.addAll(List.of("energy", "network"));
+                    if (rescue != null) out.add("disk");
+                } else if (args[1].equalsIgnoreCase("disk")) {
+                    if (args.length == 3) out.addAll(List.of("list", "restore"));
+                    else if (args.length == 4 && args[2].equalsIgnoreCase("list")) Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
+                    else if (args.length == 5 && args[2].equalsIgnoreCase("restore")) out.add("confirm");
                 } else if (args.length == 3) {
                     out.addAll(args[1].equalsIgnoreCase("energy") ? List.of("set", "add")
                             : args[1].equalsIgnoreCase("network") ? List.of("inspect") : List.of());
@@ -229,6 +235,13 @@ public final class RpguAdminCommands {
         this.energy = energy;
     }
 
+    private DiskRescue rescue;
+
+    /** Para {@code admin disk}; hasta entonces no hace nada. */
+    public void disks(DiskRescue rescue) {
+        this.rescue = rescue;
+    }
+
     private List<FluidRoutes> liquids = List.of();
     private Collection<DeviceGrid> grids = List.of();
     private Crossings crossings;
@@ -251,6 +264,8 @@ public final class RpguAdminCommands {
             energyCmd(s, Arrays.copyOfRange(a, 1, a.length));
         } else if (energy != null && what.equals("network")) {
             networkCmd(s, Arrays.copyOfRange(a, 1, a.length));
+        } else if (rescue != null && what.equals("disk")) {
+            rescue.handle(s, Arrays.copyOfRange(a, 1, a.length));
         } else if (s instanceof Player p) {
             host.openAdminMenu(p);
         } else {

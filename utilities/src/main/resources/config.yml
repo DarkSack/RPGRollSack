@@ -54,3 +54,8 @@ indexer:
   # Baja de Mojang, una sola vez, los nombres del juego en español y portugués para buscar en ellos. No envía nada.
   # false = se busca por el nombre en inglés y por el id.
   download-names: true
+
+# Los discos de RPGRoll-Utilities-Storage. Se aplica con /rpgu reload.
+disks:
+  # Un disco que cayó al vacío o se destruyó se puede volver a dar con /rpgu admin disk durante estos días; después se borra.
+  keep-lost-days: 30

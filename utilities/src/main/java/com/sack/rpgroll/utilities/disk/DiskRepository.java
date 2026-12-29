@@ -38,6 +38,25 @@ public final class DiskRepository {
     /** Los que están puestos en esa unidad. */
     public CompletableFuture<List<Row>> inside(UUID drive) { return db.submit(c -> read(c, "drive = ?", drive)); }
 
+    /** Los que esa persona fue la última en tener. */
+    public CompletableFuture<List<Row>> heldBy(UUID who) { return db.submit(c -> read(c, "holder = ?", who)); }
+
+    /** Borra los que se perdieron antes de ese momento, menos esos; cuántos. */
+    public CompletableFuture<Integer> forgetLost(long before, Collection<UUID> but) {
+        return db.transaction(c -> {
+            List<UUID> old = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement("SELECT id FROM u_disk WHERE lost_at < ? AND drive IS NULL")) {
+                ps.setLong(1, before);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) old.add(id(rs.getString(1)));
+                }
+            }
+            old.removeAll(but);
+            write(List.of(), old).run(c);
+            return old.size();
+        });
+    }
+
     /** Marca como perdido el de esa llave, si está fuera. */
     public CompletableFuture<Void> lost(UUID id, String key, long now) {
         return db.transaction(c -> {
