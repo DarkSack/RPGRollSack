@@ -3,6 +3,12 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
+## Sin publicar — RPGRoll-Utilities 1.2.1
+
+- La leche es un fluido, con su cubo. Se añade sola al `fluids.yml` que ya exista.
+- API: `UtilitiesApi.push` de una máquina de trabajo saca solo lo terminado, por sus caras de salida. De los demás dispositivos, todo, como antes.
+- La necesita RPGRoll-Cooking-Industrial.
+
 ## Sin publicar — RPGRoll-Utilities-Storage 1.0.0
 
 ### Almacenes (fase 6A)

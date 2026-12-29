@@ -365,9 +365,9 @@ final class CookingMachine implements WorkMachine {
         return measures == 0 ? Integer.MAX_VALUE : d.fluids().amount(tank) / mB(measures);
     }
 
-    /** Hacia arriba: un cubo da justo tres medidas de una vez. */
+    /** Hacia abajo: de un cubo tienen que salir tres tandas de una medida. */
     static long mB(int measures) {
-        return Math.ceilDiv(measures * BUCKET, MEASURES);
+        return measures * BUCKET / MEASURES;
     }
 
     /** Lo que se puede cocinar y cabe; null si falta algo, y sin tandas si lo que no hay es sitio. */

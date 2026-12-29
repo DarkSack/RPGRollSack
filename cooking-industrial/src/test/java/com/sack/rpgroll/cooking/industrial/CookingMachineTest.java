@@ -247,6 +247,21 @@ class CookingMachineTest {
     }
 
     @Test
+    void aBucketIsThreeMeasures() {
+        Device d = place("kitchen_industrial");
+        d.fluids.fill("milk", 1000, false);
+        CookPlan.costs(recipe("oatmeal")).forEach(p -> put(d, p.options().getFirst().toString(), p.amount() * 4));
+        d.type.tick(d, 20_000);
+        assertEquals(List.of("oatmeal", "oatmeal", "oatmeal"), cooked);
+        assertEquals(DeviceState.NO_INPUT, tickAgain(d));
+    }
+
+    private static DeviceState tickAgain(Device d) {
+        d.type.tick(d, 1);
+        return d.state;
+    }
+
+    @Test
     void withoutWaterItDoesNotStart() {
         Recipe wet = CONTENT.recipes().stream().filter(r -> r.water() > 0 && r.unlock() == null && r.station().id().equals("pot")).findFirst().orElseThrow();
         Device d = place("kitchen_industrial");

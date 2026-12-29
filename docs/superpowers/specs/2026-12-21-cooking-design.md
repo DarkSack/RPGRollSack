@@ -352,6 +352,9 @@ Reglas: la automática cocina como máximo en calidad Excelente y da la cuarta p
 son del cocinero **[Claude]**. Sembrar, transportar, almacenar y autocraftear llegan con Utilities-Farming, Transport y
 Storage. No se hace nada paralelo.
 
+**Hecho en la 0.9.0:** módulo `cooking-industrial`, sobre `WorkMachine`, que ya da el menú, las caras y las mejoras. De Utilities hicieron falta la
+leche como fluido y que `push` sacara solo lo terminado. Lo que no hace y lo probado está en `docs/cooking/QA-0.9.0.md`.
+
 ## 11. Menús, modelos y arte
 
 - **Menús** (todos con fondo dibujado, en el jar, con `menus.pack: auto`): principal, libro, árbol de receta, perfil, nutrición,
