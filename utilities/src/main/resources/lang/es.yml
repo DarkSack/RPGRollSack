@@ -77,6 +77,23 @@ face_mode:
   out: "Salida"
   "off": "Cerrada"
 menu:
+  monitor:
+    none: "&eSin objeto"
+    pick_hint: "&7Clic en algo de tu inventario para mirarlo: no se gasta."
+    clear_hint: "&7Clic derecho en el objeto: dejar de mirarlo."
+    seen: "&eEn la red: &f{count}"
+    unseen: "&eAún no se ha contado"
+    signal_none: "&eSeñal: &fapagada"
+    signal_above: "&eSeñal: &fcon {count} o más"
+    signal_below: "&eSeñal: &fcon menos de {count}"
+    at: "&eCantidad: &f{count}"
+    at_hint: "&7Clic: escribirla."
+    not_a_number: "&cEso no es una cantidad. Escribe solo cifras."
+    too_big: "&cEse objeto lleva demasiados datos para mirarlo."
+    ask:
+      title: "&eCantidad para la señal"
+      prompt: "&eEscribe un número."
+      go: "Poner"
   terminal:
     store: "&eGuardar todo"
     store_hint: "&7Lo de tu inventario, menos la barra, la armadura y la otra mano."

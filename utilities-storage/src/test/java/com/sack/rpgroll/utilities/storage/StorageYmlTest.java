@@ -33,6 +33,7 @@ class StorageYmlTest {
             Map.entry("disk_drive", "drive 2 {energy=8, energy-per-disk=2}"),
             Map.entry("terminal_storage", "terminal 3 {range=64}"),
             Map.entry("terminal_wireless", "wireless 3 {}"),
+            Map.entry("storage_monitor", "monitor 2 {}"),
             Map.entry("range_transmitter", "range 3 {range=64}"),
             Map.entry("disk_1k", "disk 2 {bytes=1024}"),
             Map.entry("disk_4k", "disk 2 {bytes=4096}"),

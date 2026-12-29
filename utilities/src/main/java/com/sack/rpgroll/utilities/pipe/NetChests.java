@@ -112,9 +112,17 @@ public final class NetChests {
     }
 
     /** La pieza que es ese contenedor; null si es un cofre del juego o de otro plugin. */
-    public Device store(Found f) {
-        Device d = grid.at(f.chest());
+    public Device store(Found f) { return store(f.chest()); }
+
+    /** Lo mismo por su sitio. */
+    public Device store(BlockPos at) {
+        Device d = grid.at(at);
         return d != null && d.type instanceof StoreType ? d : null;
+    }
+
+    /** Las redes que toca, por su número: cambia si la red cambia. */
+    public Set<Long> networks(Device d) {
+        return nets.networks(d, f -> true).stream().map(EnergyGraph.Network::id).collect(java.util.stream.Collectors.toSet());
     }
 
     /** Lo que cuelga de las redes desde las que algo puede llegar a esa pieza. */

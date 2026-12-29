@@ -77,6 +77,23 @@ face_mode:
   out: "Saída"
   "off": "Fechada"
 menu:
+  monitor:
+    none: "&eSem item"
+    pick_hint: "&7Clique em algo do seu inventário para vigiar: não é gasto."
+    clear_hint: "&7Clique direito no item: parar de vigiar."
+    seen: "&eNa rede: &f{count}"
+    unseen: "&eAinda não foi contado"
+    signal_none: "&eSinal: &fdesligado"
+    signal_above: "&eSinal: &fcom {count} ou mais"
+    signal_below: "&eSinal: &fcom menos de {count}"
+    at: "&eQuantidade: &f{count}"
+    at_hint: "&7Clique: escrever."
+    not_a_number: "&cIsso não é uma quantidade. Escreva só números."
+    too_big: "&cEsse item leva dados demais para ser vigiado."
+    ask:
+      title: "&eQuantidade para o sinal"
+      prompt: "&eEscreva um número."
+      go: "Definir"
   terminal:
     store: "&eGuardar tudo"
     store_hint: "&7O seu inventário, menos a barra, a armadura e a outra mão."

@@ -95,9 +95,12 @@ import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.command.Players;
 import com.sack.rpgroll.utilities.index.Deposit;
+import com.sack.rpgroll.utilities.index.NetCounts;
 import com.sack.rpgroll.utilities.index.TerminalAccess;
 import com.sack.rpgroll.utilities.index.WirelessItem;
 import com.sack.rpgroll.utilities.index.WirelessReach;
+import com.sack.rpgroll.utilities.store.Fronted;
+import com.sack.rpgroll.utilities.store.MonitorType;
 import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.gui.IndexerMenu;
@@ -194,6 +197,7 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
+import com.sack.rpgroll.utilities.gui.MonitorMenu;
 import com.sack.rpgroll.utilities.gui.PeopleMenu;
 import com.sack.rpgroll.utilities.gui.SearchDialog;
 import com.sack.rpgroll.utilities.gui.TextDialog;
@@ -282,6 +286,9 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private boolean pipeFx;
     /** Lo que leen por tick entre todos los menús de indexador abiertos. */
     private static final long INDEXER_NANOS = 2_000_000;
+    /** Lo mismo, entre todos los monitores. */
+    private static final long MONITOR_NANOS = 500_000;
+    private NetCounts counts;
     private int indexerMax;
     private NetChests netChests;
     private DrawerWall wall;
@@ -432,15 +439,17 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         devices.lifecycle(d -> {
             energy.onActivate(d);
             networks.forEach(g -> g.activate(d));
-            if (farChests != null && d.type instanceof IndexerType) farChests.arrived(d);
-            if (d.type instanceof DrawerType) fronts.show(d);
+            if (farChests != null && Pipes.sees(d.type)) farChests.arrived(d);
+            if (d.type instanceof MonitorType && counts != null) counts.arrived(d);
+            if (d.type instanceof Fronted) fronts.show(d);
             if (d.type instanceof DriveType t) t.arrived(d);
             stored(d);
             if (stores != null) stores.arrived(d);
         }, d -> {
             energy.onDeactivate(d);
             networks.forEach(g -> g.deactivate(d));
-            if (farChests != null && d.type instanceof IndexerType) farChests.left(d);
+            if (farChests != null && Pipes.sees(d.type)) farChests.left(d);
+            if (d.type instanceof MonitorType && counts != null) counts.left(d);
             fronts.hide(d);
             if (d.type instanceof DriveType t) t.left(d);
             stored(d);
@@ -545,6 +554,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         PipeRoutes routes = routing[0] = new PipeRoutes(grids.get(Carry.ITEM), mutual, devices::moved, ends::target, Stacks.BUKKIT, crossings);
         netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, wall, () -> indexerMax, front::now);
         farChests();
+        counts = new NetCounts(netChests, chests, mutual, front, () -> recipeItems, Stacks.BUKKIT, ItemStack::asOne, System::nanoTime, farChests);
         IndexerMenus indexerMenus = new IndexerMenus();
         TerminalAccess rights = new TerminalAccess(canUse, BukkitChestWorld::mayUse, index);
         WirelessReach reach = new WirelessReach(index, netChests, rights, p -> activeChunks == null ? index.at(p).isPresent() : activeChunks.test(p.chunk()));
@@ -563,6 +573,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         scheduler.addSystemTask("indexer", 1, elapsed -> {
             indexerMenus.tick(elapsed, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
+            counts.tick(elapsed, MONITOR_NANOS);
         });
         trashLog = new TrashLog(audit, this::itemKey);
         scheduler.addSystemTask("trash-log", 1_200, now -> trashLog.minute());
@@ -613,6 +624,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "signal" -> new SignalType(d, look);
             case "indexer", "terminal" -> new IndexerType(d, look);
             case "range" -> new RangeType(d, look);
+            case "monitor" -> new MonitorType(d, look, counts::of, zone, () -> recipeItems, Stacks.BUKKIT, fronts::changed);
             case "chest" -> new ChestType(d, look, Stacks.BUKKIT, devices::moved);
             case "drive" -> new DriveType(d, energyConfig, look, Stacks.BUKKIT, disks, diskItems, () -> recipeItems, devices::moved);
             case "trash" -> new TrashType(d, look, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, trashLog, devices::moved);
@@ -663,6 +675,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     (menu, back) -> new FilterMenu(p, d, lang, index, canUse, () -> recipeItems, Stacks.BUKKIT, back).open(), (who, x) -> deviceListener.pick(who, x)));
             case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, indexerTools);
             case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, indexerTools);
+            case MonitorType t -> new MonitorMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, indexerTools.people().ask());
             case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
             case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
             default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);

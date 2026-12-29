@@ -38,7 +38,7 @@ class StoragePackTest {
 
     /** Ninguno sin su modelo, ni un modelo de más. */
     @Test void everyBlockHasItsModel() {
-        assertEquals(StorageYmlTest.ids().stream().filter(id -> !id.matches("(disk_|terminal_|range_).*")).toList(), MODELS.stream().filter(m -> !m.endsWith("_on")).sorted().toList());
+        assertEquals(StorageYmlTest.ids().stream().filter(id -> !id.matches("(disk_|terminal_|range_|storage_).*")).toList(), MODELS.stream().filter(m -> !m.endsWith("_on")).sorted().toList());
     }
 
     @Test void everyPieceHasItsModelsWhole() throws IOException {

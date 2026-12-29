@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.index;
 
+import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.chest.ChestStore;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
@@ -45,6 +46,9 @@ public final class Session {
     private StockReader reader;
     private int read;
     private boolean complete;
+    /** Si a lo recordado de los lejanos le falta llegar, y si en esta vuelta había algo a medio cargar. */
+    private boolean owed;
+    private boolean unsure;
 
     /**
      * @param owner  si mira su dueño: solo él ve los lejanos
@@ -69,7 +73,8 @@ public final class Session {
             for (Found f : nets.of(indexer)) now.put(f.chest(), f);
             for (BlockPos p : known.keySet()) if (!now.containsKey(p)) stock.forget(p);
             known = now;
-            away(false);
+            away(owed);
+            unsure = false;
             read = 0;
             reader = new StockReader(List.copyOf(now.keySet()), this::contents, (p, has) -> stock.put(p, has, false), clock);
         }
@@ -100,12 +105,16 @@ public final class Session {
             if (stock.far(p)) stock.forget(p);
         }
         away = now;
-        memory.of(indexer, Set.copyOf(known.keySet())).thenAccept(photos -> photos.forEach((f, has) -> {
-            if (!away.contains(f.chest())) return; // ya se cargó, o se soltó
-            stock.put(f.chest(), has, true);
-            far.put(f.chest(), f);
-            arrived = true;
-        }));
+        owed = true;
+        memory.of(indexer, Set.copyOf(known.keySet())).thenAccept(photos -> {
+            owed = false;
+            photos.forEach((f, has) -> {
+                if (!away.contains(f.chest())) return; // ya se cargó, o se soltó
+                stock.put(f.chest(), has, true);
+                far.put(f.chest(), f);
+                arrived = true;
+            });
+        });
     }
 
     /** Lo recordado de los lejanos cambió: se vuelve a pedir. */
@@ -117,6 +126,7 @@ public final class Session {
     private List<ItemStack> contents(BlockPos p) {
         read++;
         Found f = known.get(p);
+        if (f != null && loading(f)) unsure = true;
         if (f == null || chests.ready(p) != ChestStore.Ready.YES
                 || !allowed.computeIfAbsent(p, k -> chests.halves(k).stream().allMatch(half -> mayUse.test(half)))) {
             stock.forget(p);
@@ -130,6 +140,19 @@ public final class Session {
         for (ItemStack s : chests.contents(p)) if (!stacks.empty(s) && nets.arrives(indexer, f, s)) out.add(s);
         return out;
     }
+
+    /** Si lo que tiene se sabrá enseguida y ahora no. */
+    private boolean loading(Found f) {
+        if (chests.ready(f.chest()) == ChestStore.Ready.WAITING) return true;
+        Device d = nets.store(f);
+        return d != null && d.type instanceof DriveType t && !t.works(d) && (d.state() == DeviceState.OFF || d.state() == DeviceState.ON);
+    }
+
+    /** Si la última vuelta lo leyó todo, también lo recordado. */
+    public boolean sure() { return complete && !unsure && !owed; }
+
+    /** Vuelve a preguntar a las protecciones por cada uno. */
+    public void ask() { allowed.clear(); }
 
     /** Los que se acaban de tocar, sin esperar a la vuelta siguiente. */
     public void reread(Collection<BlockPos> touched) {

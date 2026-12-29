@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  * Cajón o barril (tipo {@code drawer} de blocks/): miles de un mismo objeto por compartimento, que se ven, se meten y se sacan por
  * el frente. Una barrera como portador: el cliente no intenta picarla y cada golpe llega entero.
  */
-public final class DrawerType implements StoreType {
+public final class DrawerType implements StoreType, Fronted {
     private static final String LOCKED = "locked";
     private static final String VOIDS = "voids";
 
@@ -180,6 +180,12 @@ public final class DrawerType implements StoreType {
     /** Nunca estrena un compartimento: lo que guarda cada uno se elige a mano. */
     @Override public int insert(Device d, ItemStack s, boolean simulate) { return insert(d, s, -1, simulate); }
     @Override public int discard(Device d, ItemStack s) { return voids(d) && holds(d, s) ? s.getAmount() : 0; }
+
+    // --- Su frente ---
+
+    @Override public int panels(Device d) { return slots(d); }
+    @Override public ItemStack shown(Device d, int panel) { return item(d, panel); }
+    @Override public long number(Device d, int panel) { return amount(d, panel); }
 
     // --- Dispositivo ---
 

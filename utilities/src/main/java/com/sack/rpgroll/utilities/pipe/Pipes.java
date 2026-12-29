@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.api.DeviceType;
 import java.util.function.Supplier;
 import com.sack.rpgroll.utilities.fluid.FluidsConfig;
 import com.sack.rpgroll.utilities.fluid.Experience;
@@ -9,6 +10,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 import com.sack.rpgroll.utilities.store.ControllerType;
+import com.sack.rpgroll.utilities.store.MonitorType;
 import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.store.TrashType;
@@ -59,7 +61,10 @@ public final class Pipes {
     }
 
     /** Lo que se une a las tuberías para saber de la red, y no recibe nada. */
-    static boolean looks(Device d) { return d.type instanceof IndexerType || d.type instanceof RangeType; }
+    static boolean looks(Device d) { return sees(d.type) || d.type instanceof RangeType; }
+
+    /** Lo que mira qué cofres hay en su red, y recuerda los que ahora no están cargados. */
+    public static boolean sees(DeviceType t) { return t instanceof IndexerType || t instanceof MonitorType; }
 
     /** Lo que tiene inventario, un depósito para algo de eso o energía. */
     private static boolean uses(Device d, Carry c, Supplier<FluidsConfig> fluids) {

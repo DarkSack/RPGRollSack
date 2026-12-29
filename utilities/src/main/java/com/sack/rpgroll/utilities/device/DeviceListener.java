@@ -20,6 +20,7 @@ import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
 import com.sack.rpgroll.utilities.store.DrawerClicks.Did;
 import com.sack.rpgroll.utilities.store.DrawerType;
+import com.sack.rpgroll.utilities.store.MonitorType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -225,6 +226,11 @@ public final class DeviceListener implements Listener {
             int n = drawers.stow(p, t.pieces(d.get()).stream().filter(x -> allowed(p, x, true, "rpgutilities.machine.use")).toList());
             if (n > 0) p.playSound(p, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.5f, 1);
             p.sendActionBar(n > 0 ? lang.component("device.drawer.stowed", "count", UtilitiesItems.number(n)) : lang.component("device.drawer.nothing_stowed"));
+            return;
+        }
+        if (d.get().type instanceof MonitorType t && Front.toward(e.getBlockFace()) == Front.face(d.get()) && !p.getInventory().getItemInMainHand().isEmpty()) {
+            if (t.pick(d.get(), p.getInventory().getItemInMainHand())) p.playSound(p, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.5f, 1);
+            else lang.send(p, "menu.monitor.too_big");
             return;
         }
         if (drives != null && d.get().type instanceof DriveType && drives.disk(p.getInventory().getItemInMainHand())) {

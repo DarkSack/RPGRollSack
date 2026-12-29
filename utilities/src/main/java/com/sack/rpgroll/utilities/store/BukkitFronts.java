@@ -56,11 +56,12 @@ public final class BukkitFronts implements DrawerFronts.Canvas {
 
     @Override public void draw(Device d) {
         List<Panel> has = panels.computeIfAbsent(d.id, id -> spawn(d));
-        DrawerType type = (DrawerType) d.type;
+        Fronted type = (Fronted) d.type;
         for (int i = 0; i < has.size(); i++) {
-            ItemStack item = type.item(d, i);
+            ItemStack item = type.shown(d, i);
             has.get(i).item().setItemStack(item);
-            has.get(i).text().text(item.isEmpty() ? Component.empty() : Component.text(DrawerFronts.amount(type.amount(d, i), locale.get())));
+            long n = type.number(d, i);
+            has.get(i).text().text(item.isEmpty() || n < 0 ? Component.empty() : Component.text(DrawerFronts.amount(n, locale.get())));
         }
     }
 
@@ -75,7 +76,7 @@ public final class BukkitFronts implements DrawerFronts.Canvas {
             default -> BlockFace.SOUTH;
         };
         List<Panel> out = new ArrayList<>();
-        for (Place p : places(((DrawerType) d.type).slots(d))) {
+        for (Place p : places(((Fronted) d.type).panels(d))) {
             Location at = new Location(w, d.pos.x() + 0.5 + f.getModX() * OUT + right.getModX() * p.right(), d.pos.y() + 0.5 + p.up(),
                     d.pos.z() + 0.5 + f.getModZ() * OUT + right.getModZ() * p.right(), Front.yaw(face), 0);
             ItemDisplay item = w.spawn(at, ItemDisplay.class, e -> {

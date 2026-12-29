@@ -35,6 +35,7 @@ public record BlockLook(String model, String modelOn, String menu, String whole)
             case "trash" -> of("trash_item");
             case "terminal" -> of("terminal_storage");
             case "wireless" -> of("terminal_wireless");
+            case "monitor" -> of("storage_monitor");
             case "range" -> of("range_transmitter");
             case "drive" -> of("disk_drive");
             case "disk" -> of("disk_1k");

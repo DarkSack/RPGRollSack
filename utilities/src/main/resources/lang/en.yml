@@ -77,6 +77,23 @@ face_mode:
   out: "Output"
   "off": "Closed"
 menu:
+  monitor:
+    none: "&eNo item"
+    pick_hint: "&7Click something in your inventory to watch it: it is not used up."
+    clear_hint: "&7Right click the item: stop watching it."
+    seen: "&eIn the network: &f{count}"
+    unseen: "&eNot counted yet"
+    signal_none: "&eSignal: &foff"
+    signal_above: "&eSignal: &fwith {count} or more"
+    signal_below: "&eSignal: &fwith less than {count}"
+    at: "&eAmount: &f{count}"
+    at_hint: "&7Click: type it."
+    not_a_number: "&cThat is not an amount. Type digits only."
+    too_big: "&cThat item carries too much data to be watched."
+    ask:
+      title: "&eAmount for the signal"
+      prompt: "&eType a number."
+      go: "Set"
   terminal:
     store: "&eStore everything"
     store_hint: "&7Your inventory, except the hotbar, armor and off hand."
