@@ -1,5 +1,7 @@
 package com.sack.rpgroll.cooking.crop;
 
+import com.sack.rpgroll.cooking.model.Quality;
+
 import java.util.random.RandomGenerator;
 
 /** Las reglas de crecer y cosechar. */
@@ -9,6 +11,12 @@ public final class CropLogic {
     private static final double DRY = 0.6;
     private static final double BOOST = 1.5;
     private static final int YIELD = 2;
+    /** Puntos de calidad: lo de siempre, y lo que suman el clima, el riego, el abono y la suerte. */
+    private static final int PLAIN = 10;
+    private static final int LIKED = 10;
+    private static final int WATERED = 10;
+    private static final int FINE = 20;
+    private static final int LUCK = 10;
 
     private CropLogic() {
     }
@@ -60,6 +68,28 @@ public final class CropLogic {
         return plant.stage != before;
     }
 
+    /**
+     * De qué calidad sale su cosecha; excelente, como mucho.
+     *
+     * @param extra los puntos que pone quien cosecha
+     */
+    public static Quality quality(Plant plant, Crop crop, Climate climate, boolean wet, Soil soil, double extra, RandomGenerator random) {
+        int points = PLAIN + (crop.likes(climate) ? LIKED : 0) + (wet || !crop.bed().dries() ? WATERED : 0) + (plant.fine ? FINE : 0)
+                + switch (soil.level()) {
+                    case POOR -> -10;
+                    case NORMAL -> 0;
+                    case RICH -> 10;
+                    case EXCELLENT -> 20;
+                };
+        Quality out = Quality.of(points + extra + random.nextDouble(-LUCK, LUCK));
+        return out.compareTo(Quality.EXCELLENT) > 0 ? Quality.EXCELLENT : out;
+    }
+
+    /** Quien se dedica al campo saca una más de cada cuatro veces. */
+    public static int bonus(double extra, RandomGenerator random) {
+        return extra > 0 && random.nextInt(4) == 0 ? 1 : 0;
+    }
+
     /** La deja como queda tras cosecharla y dice cuánto dio; 0 si no estaba madura. */
     public static int harvest(Plant plant, Crop crop, Soil soil, RandomGenerator random) {
         if (!plant.ripe()) {
@@ -73,6 +103,7 @@ public final class CropLogic {
             amount += YIELD;
         }
         plant.rich = false;
+        plant.fine = false;
         plant.boosted = false;
         plant.progress = 0;
         plant.stage = plant.fruit ? Crop.RIPE - 1 : Math.max(0, crop.regrow());

@@ -9,6 +9,7 @@ bacon:
       - {item: "rpgcooking:cured_pork", amount: 2}
     amount: 4
     duration_ticks: 1200
+    specialty: grill
 
 smoked_salmon:
   name: {es: "Salmón ahumado", en: "Smoked Salmon", pt_BR: "Salmão Defumado"}
@@ -20,3 +21,4 @@ smoked_salmon:
       - {item: "minecraft:salmon", amount: 2}
     amount: 2
     duration_ticks: 1200
+    specialty: grill

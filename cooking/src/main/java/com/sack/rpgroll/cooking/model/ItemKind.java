@@ -9,7 +9,11 @@ public enum ItemKind {
     /** Compost y abonos: se hacen como un plato y se gastan en un cultivo. */
     FERTILIZER,
     /** Se come por porciones y solo servido en una mesa. */
-    FEAST;
+    FEAST,
+    /** Enseña una receta a quien la lee. */
+    PAGE,
+    /** La bolsa de ingredientes. */
+    BAG, APRON, GLOVES;
 
     public boolean edible() {
         return this == FOOD || this == DRINK || this == FEAST;

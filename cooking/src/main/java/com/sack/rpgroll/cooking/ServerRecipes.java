@@ -4,6 +4,7 @@ import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.CraftRecipes;
 import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.model.Shape;
 import com.sack.rpgroll.cooking.registry.GainCheck;
 import com.sack.rpgroll.cooking.station.Kitchen;
@@ -19,6 +20,7 @@ import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.StonecuttingRecipe;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,9 +39,13 @@ record ServerRecipes(Supplier<Kitchen.Items> items) implements CraftRecipes.Tabl
         shape.keys().forEach((letter, ref) -> {
             ItemStack item = items.get().create(ref, 1).orElseThrow();
             recipe.setIngredient(letter, ref.type().equals(ItemRef.VANILLA) ? new RecipeChoice.MaterialChoice(item.getType())
-                    : new RecipeChoice.ExactChoice(item));
+                    : anyQuality(item));
         });
         Bukkit.addRecipe(recipe);
+    }
+
+    private RecipeChoice anyQuality(ItemStack item) {
+        return new RecipeChoice.ExactChoice(Arrays.stream(Quality.values()).map(q -> items.get().graded(item, q)).distinct().toList());
     }
 
     /** Lo que da cada receta del servidor por unidad de cada ingrediente. Las nuestras no: salen de los YAML. */
@@ -109,7 +115,7 @@ record ServerRecipes(Supplier<Kitchen.Items> items) implements CraftRecipes.Tabl
             return false;
         }
         ShapelessRecipe recipe = new ShapelessRecipe(key, made.get());
-        recipe.addIngredient(new RecipeChoice.ExactChoice(given.get()));
+        recipe.addIngredient(anyQuality(given.get()));
         Bukkit.removeRecipe(key);
         Bukkit.addRecipe(recipe);
         return true;

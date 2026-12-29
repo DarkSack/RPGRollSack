@@ -12,3 +12,5 @@ pizza:
     amount: 1
     duration_ticks: 800
     utensil: tray
+    specialty: bakery
+    unlock: {level: 8}

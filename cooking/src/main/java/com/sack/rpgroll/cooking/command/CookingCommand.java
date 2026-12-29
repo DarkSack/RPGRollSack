@@ -6,6 +6,7 @@ import com.sack.rpgroll.cooking.gui.CookingServices;
 import com.sack.rpgroll.cooking.gui.HubMenu;
 import com.sack.rpgroll.cooking.gui.NutritionMenu;
 import com.sack.rpgroll.cooking.gui.ProblemsMenu;
+import com.sack.rpgroll.cooking.gui.ProfileMenu;
 import com.sack.rpgroll.cooking.gui.RecipeMenu;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -30,7 +31,7 @@ import java.util.stream.Stream;
 /** {@code /rpgcooking}: los menús para el jugador; dar ítems, validar y recargar para quien administra. */
 public final class CookingCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> PLAYER = List.of("menu", "recipes", "recipe", "nutrition");
+    private static final List<String> PLAYER = List.of("menu", "recipes", "recipe", "nutrition", "profile");
     private static final List<String> ADMIN = List.of("give", "validate", "reload", "admin", "resetnutrition");
     private static final int MAX_GIVE = 2304;
     private static final int LISTED = 10;
@@ -58,6 +59,7 @@ public final class CookingCommand implements CommandExecutor, TabCompleter {
             case "recipe" -> item(sender, args).ifPresent(item -> asPlayer(sender,
                     p -> new RecipeMenu(p, s, item.ref(), () -> new HubMenu(p, s).open()).open()));
             case "nutrition" -> asPlayer(sender, p -> new NutritionMenu(p, s).open());
+            case "profile" -> asPlayer(sender, p -> new ProfileMenu(p, s).open());
             case "admin" -> asPlayer(sender, p -> new AdminMenu(p, s).open());
             case "give" -> give(sender, args);
             case "resetnutrition" -> reset(sender, args.length < 2 ? "?" : args[1]);

@@ -14,3 +14,4 @@ expedition_feast:
       - {item: "rpgcooking:coffee", amount: 2}
     amount: 1
     duration_ticks: 80
+    unlock: {challenge: varied_table}

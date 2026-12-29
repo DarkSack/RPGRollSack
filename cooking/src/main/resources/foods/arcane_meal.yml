@@ -14,3 +14,5 @@ arcane_meal:
     amount: 1
     duration_ticks: 800
     utensil: mold
+    specialty: pastry
+    unlock: {level: 25}

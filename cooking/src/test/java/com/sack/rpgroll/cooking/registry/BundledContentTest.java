@@ -50,8 +50,8 @@ class BundledContentTest {
             assertEquals(1, i.maxStack(), i.id());
         });
         assertEquals(98, count(ItemKind.PREP));
-        assertEquals(3, count(ItemKind.FERTILIZER));
-        assertEquals(177, content.recipes().size());
+        assertEquals(4, count(ItemKind.FERTILIZER));
+        assertEquals(178, content.recipes().size());
         assertEquals(StationKind.values().length, count(ItemKind.STATION));
         for (StationKind kind : StationKind.values()) {
             assertTrue(content.item(kind.id()).filter(i -> i.kind() == ItemKind.STATION).isPresent(), kind::id);
@@ -75,8 +75,12 @@ class BundledContentTest {
     @Test
     void itemsHaveTheirOwnIcon() throws Exception {
         Map<Integer, String> seen = new HashMap<>();
+        assertTrue(Files.exists(ASSETS.resolve("items/recipe_page.json"))); // el de todas las páginas
         for (CookItem item : content.items()) {
             String id = item.id();
+            if (item.kind() == ItemKind.PAGE) {
+                continue;
+            }
             assertTrue(Files.exists(ASSETS.resolve("items/" + id + ".json")), id);
             if (item.kind() == ItemKind.STATION) {
                 for (String model : List.of("station/" + id, "station/" + id + "_on")) {

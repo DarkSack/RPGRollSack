@@ -14,3 +14,5 @@ tempura:
     amount: 2
     duration_ticks: 240
     utensil: spatula
+    specialty: grill
+    unlock: {level: 15}

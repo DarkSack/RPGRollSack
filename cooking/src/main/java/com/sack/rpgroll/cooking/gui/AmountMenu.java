@@ -1,5 +1,8 @@
 package com.sack.rpgroll.cooking.gui;
 
+import net.kyori.adventure.text.Component;
+import java.util.ArrayList;
+import java.util.List;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import com.sack.rpgroll.cooking.station.Station;
@@ -17,6 +20,7 @@ public final class AmountMenu extends CookingMenu {
     static final int SIXTEEN = 12;
     static final int MAX = 13;
     static final int BACK = 15;
+    static final int QUALITY = 16;
 
     private final Station station;
     private final Recipe recipe;
@@ -29,13 +33,16 @@ public final class AmountMenu extends CookingMenu {
 
     @Override
     public void build() {
+        List<Component> lore = new ArrayList<>(needs(recipe, s.carried(player)));
+        s.stations().guess(player, station, recipe).ifPresent(guess -> lore.add(QualityMenu.expected(this, guess)));
         int possible = CookPlan.batches(recipe, s.carried(player), StationService.MAX_BATCHES);
-        setItem(DISH, MenuIcons.withLore(dish(recipe), needs(recipe, s.carried(player))));
+        setItem(DISH, MenuIcons.withLore(dish(recipe), lore));
         button(ONE, Material.PAPER, "amount.one");
         button(FOUR, Material.PAPER, "amount.four");
         button(SIXTEEN, Material.PAPER, "amount.sixteen");
         button(MAX, Material.CHEST, "amount.max", text("amount.possible", "batches", possible, "units", possible * recipe.amount()));
         button(BACK, Material.BARRIER, "general.back");
+        button(QUALITY, Material.NETHER_STAR, "quality.button", text("quality.button_about"));
     }
 
     @Override
@@ -45,6 +52,7 @@ public final class AmountMenu extends CookingMenu {
             case FOUR -> order(4);
             case SIXTEEN, MAX -> order(StationService.MAX_BATCHES);
             case BACK -> back();
+            case QUALITY -> new QualityMenu(player, s, station, recipe).open();
             default -> {
             }
         }

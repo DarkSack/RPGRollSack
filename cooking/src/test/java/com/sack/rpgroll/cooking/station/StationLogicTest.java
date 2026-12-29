@@ -47,6 +47,7 @@ class StationLogicTest {
         private final Map<String, Recipe> recipes = new HashMap<>();
         private final Set<String> changed = new HashSet<>();
         private final Map<String, String> vessels = new HashMap<>();
+        private final List<String> finished = new ArrayList<>();
 
         private Recipe add(Recipe r) {
             recipes.put(r.id(), r);
@@ -74,7 +75,7 @@ class StationLogicTest {
         }
 
         @Override
-        public List<Thing> outputsOf(Recipe r) {
+        public List<Thing> outputsOf(Recipe r, List<Thing> batch, Thing utensil, Hand hand) {
             return List.of(new Thing(r.output().id(), r.amount()));
         }
 
@@ -118,6 +119,11 @@ class StationLogicTest {
         public boolean similar(Thing a, Thing b) {
             return a.id().equals(b.id());
         }
+
+        @Override
+        public void finished(Running<Thing> running) {
+            finished.add(running.recipe() + " " + running.by().getLeastSignificantBits());
+        }
     }
 
     private final Kitchen kitchen = new Kitchen();
@@ -128,7 +134,7 @@ class StationLogicTest {
 
     private static Recipe recipe(String id, StationKind kind, int ticks, int water, int milk, Heat heat, String utensil) {
         return new Recipe(id, kind, List.of(new Part(List.of(ItemRef.own("stuff")), 1)), water, milk, ItemRef.own(id),
-                1, ticks, heat, utensil, null, null, 0);
+                1, ticks, heat, utensil, null, null, 0, null, null);
     }
 
     private static StationState<Thing> station(StationKind kind) {
@@ -138,7 +144,7 @@ class StationLogicTest {
     }
 
     private StationLogic.Result queue(StationState<Thing> state, Recipe r, int batches) {
-        return StationLogic.enqueue(state, r, SOMEONE,
+        return StationLogic.enqueue(state, r, SOMEONE, Hand.NONE,
                 IntStream.range(0, batches).mapToObj(i -> List.of(new Thing("stuff", 1))).toList(), kitchen);
     }
 
@@ -154,6 +160,31 @@ class StationLogicTest {
         for (int i = 0; i < StationState.OUTPUTS; i++) {
             state.output(i, new Thing("junk" + i, 64));
         }
+    }
+
+    @Test
+    void tellsOncePerBatchAndOnlyWhenItsResultIsOut() {
+        StationState<Thing> state = station(StationKind.POT);
+        queue(state, soup, 2);
+        StationLogic.advance(state, 99, kitchen);
+        assertEquals(List.of(), kitchen.finished);
+        fill(state);
+        StationLogic.advance(state, 1, kitchen);
+        assertEquals(List.of(), kitchen.finished);
+        state.output(0, null);
+        StationLogic.advance(state, 1, kitchen);
+        assertEquals(List.of("soup 1"), kitchen.finished);
+        StationLogic.advance(state, 1000, kitchen);
+        assertEquals(List.of("soup 1", "soup 1"), kitchen.finished);
+    }
+
+    @Test
+    void aFastCookTakesLess() {
+        StationState<Thing> state = station(StationKind.BOARD);
+        state.utensil(new Thing("knife fast", 1, 9));
+        StationLogic.enqueue(state, slices, SOMEONE, new Hand(0, 1.25, 1), List.of(List.of(new Thing("stuff", 1))), kitchen);
+        StationLogic.advance(state, 0, kitchen);
+        assertEquals(16, state.running().total());
     }
 
     @Test
@@ -253,7 +284,7 @@ class StationLogicTest {
     void returnsVessels() {
         kitchen.vessels.put("salsa", "jar");
         StationState<Thing> state = station(StationKind.POT);
-        StationLogic.enqueue(state, soup, SOMEONE, List.of(List.of(new Thing("salsa", 2), new Thing("stuff", 1))), kitchen);
+        StationLogic.enqueue(state, soup, SOMEONE, Hand.NONE, List.of(List.of(new Thing("salsa", 2), new Thing("stuff", 1))), kitchen);
         StationLogic.advance(state, 100, kitchen);
         assertEquals(List.of("1 soup", "2 jar"), outputs(state));
     }
@@ -399,7 +430,7 @@ class StationLogicTest {
     @Test
     void cancelSplitsWhatFits() {
         StationState<Thing> state = station(StationKind.POT);
-        StationLogic.enqueue(state, soup, SOMEONE, List.of(List.of(new Thing("stuff", 10))), kitchen);
+        StationLogic.enqueue(state, soup, SOMEONE, Hand.NONE, List.of(List.of(new Thing("stuff", 10))), kitchen);
         StationLogic.cancel(state, 0, item -> new Thing("stuff", 7), kitchen);
         assertEquals(List.of("7 stuff"), outputs(state));
     }
@@ -434,7 +465,7 @@ class StationLogicTest {
     @Test
     void bigResultsUseSeveralSlots() {
         Recipe crumbs = kitchen.add(new Recipe("crumbs", StationKind.BOARD, soup.parts(), 0, 0, ItemRef.own("crumbs"), 50, 1,
-                Heat.NONE, null, null, null, 0));
+                Heat.NONE, null, null, null, 0, null, null));
         StationState<Thing> state = station(StationKind.BOARD);
         queue(state, crumbs, 3);
         StationLogic.advance(state, 10, kitchen);

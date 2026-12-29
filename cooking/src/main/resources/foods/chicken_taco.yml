@@ -12,3 +12,4 @@ chicken_taco:
       - {item: "rpgcooking:red_salsa"}
     amount: 2
     duration_ticks: 80
+    specialty: grill

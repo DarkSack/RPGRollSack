@@ -12,3 +12,4 @@ lemonade:
     water: 2
     amount: 2
     duration_ticks: 120
+    specialty: drinks

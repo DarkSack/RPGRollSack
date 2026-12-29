@@ -11,6 +11,7 @@ loaf:
     amount: 1
     duration_ticks: 800
     utensil: mold
+    specialty: bakery
 
 bun:
   name: {es: "Pan de hamburguesa", en: "Burger Bun", pt_BR: "Pão de Hambúrguer"}
@@ -22,6 +23,7 @@ bun:
     amount: 3
     duration_ticks: 800
     utensil: tray
+    specialty: bakery
 
 roasted_cocoa:
   name: {es: "Cacao tostado", en: "Roasted Cocoa", pt_BR: "Cacau Torrado"}
@@ -45,3 +47,4 @@ sponge:
     amount: 2
     duration_ticks: 800
     utensil: mold
+    specialty: pastry

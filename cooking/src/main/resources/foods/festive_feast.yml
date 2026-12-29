@@ -14,3 +14,4 @@ festive_feast:
       - {item: "rpgcooking:hot_chocolate", amount: 2}
     amount: 1
     duration_ticks: 80
+    unlock: {challenge: home_cook}

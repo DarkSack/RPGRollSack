@@ -14,3 +14,4 @@ roast_chicken:
     amount: 2
     duration_ticks: 800
     utensil: tray
+    specialty: grill

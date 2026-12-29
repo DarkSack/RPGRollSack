@@ -1,0 +1,61 @@
+# Desafíos de cocina. Se cumplen solos, con lo que el cocinero ya ha hecho: puedes añadir, quitar o cambiar los que quieras.
+#   count            cuántos platos distintos ha cocinado
+#   dish + count     cuántas tandas de ese plato o preparación
+#   quality + count  cuántos platos distintos le han salido de esa calidad o mejor (good, excellent, gourmet, legendary)
+# Una receta pide uno con «unlock: {challenge: <id>}».
+
+first_menu:
+  name: {es: "Primer menú", en: "First Menu", pt_BR: "Primeiro Cardápio"}
+  count: 5
+
+varied_table:
+  name: {es: "Mesa variada", en: "Varied Table", pt_BR: "Mesa Variada"}
+  count: 15
+
+home_cook:
+  name: {es: "Cocina de casa", en: "Home Cook", pt_BR: "Cozinha de Casa"}
+  count: 30
+
+grand_menu:
+  name: {es: "Gran carta", en: "Grand Menu", pt_BR: "Grande Cardápio"}
+  count: 50
+
+daily_bread:
+  name: {es: "El pan de cada día", en: "Daily Bread", pt_BR: "O Pão de Cada Dia"}
+  dish: loaf
+  count: 25
+
+taco_stand:
+  name: {es: "Taquería", en: "Taco Stand", pt_BR: "Taqueria"}
+  dish: beef_taco
+  count: 25
+
+stock_pot:
+  name: {es: "Fondo de olla", en: "Stock Pot", pt_BR: "Fundo de Panela"}
+  dish: vegetable_stock
+  count: 25
+
+barista:
+  name: {es: "Barista", en: "Barista", pt_BR: "Barista"}
+  dish: coffee
+  count: 25
+
+good_hand:
+  name: {es: "Buena mano", en: "Good Hand", pt_BR: "Boa Mão"}
+  quality: good
+  count: 10
+
+fine_dining:
+  name: {es: "Mantel blanco", en: "Fine Dining", pt_BR: "Toalha Branca"}
+  quality: excellent
+  count: 10
+
+gourmet_kitchen:
+  name: {es: "Cocina gourmet", en: "Gourmet Kitchen", pt_BR: "Cozinha Gourmet"}
+  quality: gourmet
+  count: 5
+
+legend:
+  name: {es: "Plato de leyenda", en: "A Dish of Legend", pt_BR: "Prato Lendário"}
+  quality: legendary
+  count: 1

@@ -18,6 +18,7 @@ public final class CropCodec {
     private static final int FRUIT = 1;
     private static final int BOOSTED = 2;
     private static final int RICH = 4;
+    private static final int FINE = 8;
 
     private CropCodec() {
     }
@@ -33,7 +34,7 @@ public final class CropCodec {
                 cell(out, e.getKey());
                 out.writeShort(index(names, p.crop));
                 out.writeByte(p.stage);
-                out.writeByte((p.fruit ? FRUIT : 0) | (p.boosted ? BOOSTED : 0) | (p.rich ? RICH : 0));
+                out.writeByte((p.fruit ? FRUIT : 0) | (p.boosted ? BOOSTED : 0) | (p.rich ? RICH : 0) | (p.fine ? FINE : 0));
                 out.writeDouble(p.progress);
                 out.writeLong(p.lastTick);
             }
@@ -74,6 +75,7 @@ public final class CropCodec {
                 plant.fruit = (flags & FRUIT) != 0;
                 plant.boosted = (flags & BOOSTED) != 0;
                 plant.rich = (flags & RICH) != 0;
+                plant.fine = (flags & FINE) != 0;
                 plant.progress = in.readDouble();
                 plant.lastTick = in.readLong();
                 if (plant.stage < 0 || plant.stage > Crop.RIPE || !(plant.progress >= 0)) {

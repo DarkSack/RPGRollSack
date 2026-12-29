@@ -12,3 +12,4 @@ grilled_fish:
       - {item: "rpgcooking:dried_herbs"}
     amount: 1
     duration_ticks: 300
+    specialty: grill

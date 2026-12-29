@@ -59,6 +59,9 @@ public final class StationService {
     private static final ItemRef WATER_BUCKET = new ItemRef(ItemRef.VANILLA, "water_bucket");
     private static final ItemRef WATER_BOTTLE = new ItemRef(ItemRef.VANILLA, "potion");
 
+    /** El «utensil:» del mortero portátil. */
+    public static final String MORTAR = "mortar";
+
     private static final Logger LOG = Logger.getLogger("RPGRoll-Cooking");
 
     /** Un menú abierto sobre una estación. */
@@ -73,16 +76,18 @@ public final class StationService {
     private final StationRepository repository;
     private final StationDisplays displays;
     private final BiPredicate<Player, Block> canBreak;
+    private final Cooks cooks;
     private final Map<Station, Map<UUID, Viewer>> viewers = new HashMap<>();
     /** Las que ya se avisó que fallan. */
     private final Set<Station> failed = Collections.newSetFromMap(new WeakHashMap<>());
 
     public StationService(Supplier<Kitchen> kitchen, StationRepository repository, StationDisplays displays,
-            BiPredicate<Player, Block> canBreak) {
+            BiPredicate<Player, Block> canBreak, Cooks cooks) {
         this.kitchen = kitchen;
         this.repository = repository;
         this.displays = displays;
         this.canBreak = canBreak;
+        this.cooks = cooks;
     }
 
     public Kitchen kitchen() {
@@ -140,7 +145,11 @@ public final class StationService {
         }
         drops.add(state.utensil());
         if (state.running() != null) {
-            drops.addAll(state.running().done() < state.running().total() ? state.running().spent() : state.running().outputs());
+            boolean done = state.running().done() >= state.running().total();
+            drops.addAll(done ? state.running().outputs() : state.running().spent());
+            if (done) {
+                env(station).finished(state.running());
+            }
         }
         state.queue().forEach(order -> drops.addAll(order.items()));
         if (dropItself) {
@@ -266,7 +275,7 @@ public final class StationService {
     }
 
     private StationEnv env(Station station) {
-        return new StationEnv(kitchen(), station.block());
+        return new StationEnv(kitchen(), station.block(), cooks);
     }
 
     /** Tras cualquier cosa que hizo un jugador: empieza lo que ya pueda empezar, se escribe y se avisa. */
@@ -299,7 +308,8 @@ public final class StationService {
     /** Encarga tandas con lo que lleva encima y devuelve cuántas entraron. */
     public int enqueue(Player player, Station station, Recipe recipe, int batches) {
         if (!allowed(player, station) || recipe.station() != station.state().kind()
-                || kitchen().content().recipe(recipe.id()).filter(recipe::equals).isEmpty()) { // cambió al recargar
+                || kitchen().content().recipe(recipe.id()).filter(recipe::equals).isEmpty() // cambió al recargar
+                || !cooks.knows(player, recipe)) {
             return 0;
         }
         advance(station);
@@ -310,9 +320,51 @@ public final class StationService {
         if (chosen.isEmpty() || StationLogic.check(station.state(), recipe, env(station)) != StationLogic.Result.OK) {
             return 0;
         }
-        StationLogic.enqueue(station.state(), recipe, player.getUniqueId(), withdraw(inventory, chosen), env(station));
+        StationLogic.enqueue(station.state(), recipe, player.getUniqueId(), cooks.hand(player, recipe), withdraw(inventory, chosen),
+                env(station));
         touched(station);
         return chosen.size();
+    }
+
+    /** Lo que muele el mortero portátil: sin líquidos ni utensilio, que no tiene dónde ponerlos. */
+    public static boolean byHand(Recipe recipe) {
+        return recipe.station() == StationKind.MORTAR && recipe.water() + recipe.milk() == 0 && recipe.utensil() == null;
+    }
+
+    /** Una tanda en el acto con el mortero que lleva en la mano. Lo que no cabe cae a sus pies. */
+    public boolean grind(Player player, Recipe recipe) {
+        PlayerInventory inventory = player.getInventory();
+        ItemStack mortar = inventory.getItemInMainHand();
+        if (!byHand(recipe) || !player.hasPermission("rpgcooking.use") || !cooks.knows(player, recipe)
+                || CookingItems.id(mortar).flatMap(kitchen().content()::item).filter(i -> MORTAR.equals(i.utensil())).isEmpty()
+                || kitchen().content().recipe(recipe.id()).filter(recipe::equals).isEmpty()) {
+            return false;
+        }
+        List<Map<ItemRef, Integer>> chosen = CookPlan.selections(recipe, kitchen().matcher().count(inventory), 1);
+        if (chosen.isEmpty()) {
+            return false;
+        }
+        Hand hand = cooks.hand(player, recipe);
+        List<ItemStack> batch = withdraw(inventory, chosen).getFirst();
+        List<ItemStack> made = StationLogic.results(recipe, batch, null, hand, new StationEnv(kitchen(), player.getLocation().getBlock(), cooks));
+        inventory.setItemInMainHand(CookingItems.damageUtensil(mortar, 1));
+        cooks.finished(player.getUniqueId(), recipe, made.getFirst(), hand);
+        for (ItemStack item : made) {
+            ItemStack rest = give(player, item);
+            if (rest != null) {
+                player.getWorld().dropItemNaturally(player.getLocation(), rest);
+            }
+        }
+        return true;
+    }
+
+    /** De dónde saldría la calidad de la próxima tanda; vacío si no lleva los ingredientes. */
+    public Optional<QualityMath.Guess> guess(Player player, Station station, Recipe recipe) {
+        List<Map<ItemRef, Integer>> chosen = CookPlan.selections(recipe, kitchen().matcher().count(player.getInventory()), 1);
+        StationEnv env = env(station);
+        return chosen.isEmpty() ? Optional.empty() : Optional.of(new QualityMath.Guess(
+                env.ingredients(recipe, pick(player.getInventory().getStorageContents().clone(), chosen).getFirst()),
+                env.tool(recipe, station.state().utensil()), cooks.skill(player, recipe)));
     }
 
     /** Por qué no se puede encargar ahora, sin contar los ingredientes. */
@@ -332,6 +384,13 @@ public final class StationService {
 
     private List<List<ItemStack>> withdraw(PlayerInventory inventory, List<Map<ItemRef, Integer>> chosen) {
         ItemStack[] slots = inventory.getStorageContents();
+        List<List<ItemStack>> out = pick(slots, chosen);
+        inventory.setStorageContents(slots);
+        return out;
+    }
+
+    /** Lo saca de esos huecos, de lo primero a lo último. */
+    private List<List<ItemStack>> pick(ItemStack[] slots, List<Map<ItemRef, Integer>> chosen) {
         List<List<ItemStack>> out = new ArrayList<>();
         for (Map<ItemRef, Integer> batch : chosen) {
             List<ItemStack> taken = new ArrayList<>();
@@ -349,7 +408,6 @@ public final class StationService {
             });
             out.add(taken);
         }
-        inventory.setStorageContents(slots);
         return out;
     }
 

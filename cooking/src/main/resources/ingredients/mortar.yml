@@ -21,6 +21,7 @@ breadcrumbs:
       - {item: "rpgcooking:toast"}
     amount: 2
     duration_ticks: 100
+    specialty: bakery
 
 corn_dough:
   name: {es: "Masa de maíz", en: "Corn Dough", pt_BR: "Massa de Milho"}
@@ -32,6 +33,7 @@ corn_dough:
       - {item: "rpgcooking:salt"}
     amount: 4
     duration_ticks: 100
+    specialty: bakery
 
 cinnamon_powder:
   name: {es: "Canela molida", en: "Ground Cinnamon", pt_BR: "Canela em Pó"}
@@ -43,6 +45,7 @@ cinnamon_powder:
       - {item: "rpgcooking:cinnamon_bark", amount: 2}
     amount: 3
     duration_ticks: 100
+    specialty: pastry
 
 ground_pepper:
   name: {es: "Pimienta molida", en: "Ground Pepper", pt_BR: "Pimenta Moída"}
@@ -79,6 +82,7 @@ curry_powder:
       - {item: "rpgcooking:chili_powder"}
     amount: 4
     duration_ticks: 100
+    specialty: stews
 
 red_salsa:
   name: {es: "Salsa roja", en: "Red Salsa", pt_BR: "Molho Vermelho"}
@@ -93,6 +97,7 @@ red_salsa:
       - {item: "rpgcooking:salt"}
     amount: 3
     duration_ticks: 100
+    specialty: stews
 
 ember_paste:
   name: {es: "Pasta de brasa", en: "Ember Paste", pt_BR: "Pasta de Brasa"}

@@ -1,9 +1,11 @@
 package com.sack.rpgroll.cooking.station;
 
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Qualities;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import org.bukkit.Material;
@@ -19,7 +21,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /** Lo que rodea a una estación del mundo: su bloque de abajo, el cielo, las recetas y los ítems de verdad. */
-record StationEnv(Kitchen kitchen, Block block) implements StationLogic.Env<ItemStack> {
+record StationEnv(Kitchen kitchen, Block block, Cooks cooks) implements StationLogic.Env<ItemStack> {
 
     /** Lo que deja un ítem de Minecraft al gastarse en una receta. */
     private static final Map<Material, String> VANILLA_VESSELS = Map.of(Material.HONEY_BOTTLE, "glass_bottle",
@@ -62,13 +64,31 @@ record StationEnv(Kitchen kitchen, Block block) implements StationLogic.Env<Item
     }
 
     @Override
-    public List<ItemStack> outputsOf(Recipe r) {
+    public List<ItemStack> outputsOf(Recipe r, List<ItemStack> batch, ItemStack utensil, Hand hand) {
         List<ItemStack> out = new ArrayList<>();
-        kitchen.items().fresh(r.output(), r.amount()).ifPresent(out::add);
+        Quality quality = QualityMath.quality(ingredients(r, batch), tool(r, utensil), hand.points());
+        kitchen.items().fresh(r.output(), r.amount()).map(item -> kitchen.items().graded(item, quality)).ifPresent(out::add);
         if (r.byproduct() != null) {
             kitchen.items().fresh(r.byproduct(), r.byproductAmount()).ifPresent(out::add);
         }
         return out;
+    }
+
+    double tool(Recipe r, ItemStack utensil) {
+        return QualityMath.tool(kitchen.content(), r.utensil() == null || utensil == null ? null : def(utensil).orElse(null));
+    }
+
+    /** Lo que valen de media, por cantidad. El recipiente no cuenta; si solo lleva agua, como lo común. */
+    double ingredients(Recipe r, List<ItemStack> batch) {
+        double worth = 0;
+        int amount = 0;
+        for (ItemStack item : batch) {
+            if (r.vessel() == null || !kitchen.matcher().paid(item).equals(Optional.of(r.vessel()))) {
+                worth += Qualities.of(item).worth * item.getAmount();
+                amount += item.getAmount();
+            }
+        }
+        return amount == 0 ? Quality.COMMON.worth : worth / amount;
     }
 
     @Override
@@ -117,5 +137,12 @@ record StationEnv(Kitchen kitchen, Block block) implements StationLogic.Env<Item
     @Override
     public boolean similar(ItemStack a, ItemStack b) {
         return a.isSimilar(b);
+    }
+
+    @Override
+    public void finished(Running<ItemStack> running) {
+        if (running.by() != null) {
+            kitchen.content().recipe(running.recipe()).ifPresent(r -> cooks.finished(running.by(), r, running.outputs().getFirst(), running.hand()));
+        }
     }
 }

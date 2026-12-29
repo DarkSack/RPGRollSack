@@ -12,3 +12,4 @@ fruit_water:
     water: 3
     amount: 3
     duration_ticks: 120
+    specialty: drinks

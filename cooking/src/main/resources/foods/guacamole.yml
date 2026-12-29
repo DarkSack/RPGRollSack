@@ -14,3 +14,4 @@ guacamole:
       - {item: "rpgcooking:salt"}
     amount: 2
     duration_ticks: 100
+    specialty: stews

@@ -65,6 +65,12 @@ public final class RecipeMenu extends CookingMenu {
             about.add(text("recipe.raw"));
         } else if (!recipe.output().equals(item)) {
             about.add(text("recipe.leftover", "item", s.name(recipe.output())));
+        } else {
+            if (recipe.specialty() != null) {
+                about.add(text("recipe.specialty", "specialty", recipe.specialty()));
+            }
+            about.addAll(mastery(item.id()));
+            about.addAll(locked(recipe));
         }
         setItem(DISH, MenuIcons.withLore(s.item(item, recipe != null && recipe.output().equals(item) ? recipe.amount() : 1), about));
         if (recipe != null) {

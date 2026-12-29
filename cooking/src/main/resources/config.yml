@@ -10,6 +10,24 @@ language: es
 menus:
   pack: auto
 
+# Dónde se guardan los niveles y la maestría de los cocineros: sqlite (un archivo en esta carpeta) o mysql (también MariaDB).
+# Una base por servidor; no compartirla entre servidores. Cambiar esto pide reiniciar.
+storage:
+  type: sqlite
+  sqlite:
+    file: data.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: rpgrollcooking
+    user: root
+    password: ""
+
+# Lo que paga por unidad el comprador de RPGRoll-Economy, por id de ítem. Vacío, no compra nada de Cooking. La calidad lo multiplica:
+# buena ×1.1, excelente ×1.25, gourmet ×1.4 y legendaria ×1.6. Un ítem hecho antes de ponerle precio no se apila con los nuevos.
+# prices: {tomato_soup: 12, loaf: 8}
+prices: {}
+
 # Cultivos. Cada uno tiene su archivo en crops/.
 crops:
   # Cómo se ven: auto, states o displays. states dibuja cada planta sobre un estado del hilo y no usa entidades; displays pone un

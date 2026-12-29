@@ -13,3 +13,5 @@ smoothie:
     milk: 1
     amount: 2
     duration_ticks: 120
+    specialty: drinks
+    unlock: {level: 5}

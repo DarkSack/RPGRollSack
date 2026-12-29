@@ -28,6 +28,10 @@ public record CookItem(String id, ItemKind kind, Map<String, String> names, Stri
         names = Map.copyOf(names);
     }
 
+    public static CookItem page(String id, Map<String, String> names) {
+        return new CookItem(id, ItemKind.PAGE, names, "PAPER", null, null, 0, 1, 16, null, null, null, null, 0, null);
+    }
+
     public CookItem withoutEffect() {
         return new CookItem(id, kind, names, fallback, vessel, utensil, durability, speed, maxStack, hunger, null, hydration, nutrition,
                 portions, keeps);

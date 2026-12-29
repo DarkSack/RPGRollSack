@@ -10,6 +10,7 @@ flour:
     amount: 2
     duration_ticks: 200
     byproduct: {item: "rpgcooking:bran", amount: 1}
+    specialty: bakery
 
 oat_flakes:
   name: {es: "Copos de avena", en: "Rolled Oats", pt_BR: "Flocos de Aveia"}
@@ -20,6 +21,7 @@ oat_flakes:
       - {item: "rpgcooking:oat", amount: 2}
     amount: 2
     duration_ticks: 200
+    specialty: bakery
 
 cocoa_paste:
   name: {es: "Pasta de cacao", en: "Cocoa Paste", pt_BR: "Pasta de Cacau"}
@@ -30,6 +32,7 @@ cocoa_paste:
       - {item: "rpgcooking:roasted_cocoa", amount: 3}
     amount: 2
     duration_ticks: 200
+    specialty: pastry
 
 ground_coffee:
   name: {es: "Café molido", en: "Ground Coffee", pt_BR: "Café Moído"}
@@ -40,3 +43,4 @@ ground_coffee:
       - {item: "rpgcooking:roasted_coffee", amount: 2}
     amount: 3
     duration_ticks: 200
+    specialty: drinks

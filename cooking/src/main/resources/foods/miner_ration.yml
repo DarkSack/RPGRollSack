@@ -12,3 +12,4 @@ miner_ration:
       - {item: "rpgcooking:potato_hash"}
     amount: 3
     duration_ticks: 80
+    specialty: grill

@@ -12,3 +12,5 @@ fish_taco:
       - {item: "rpgcooking:lemon"}
     amount: 2
     duration_ticks: 80
+    specialty: grill
+    unlock: {level: 8}

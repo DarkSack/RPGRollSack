@@ -3,6 +3,7 @@ package com.sack.rpgroll.cooking.station;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.nutrition.NutrientTable;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
@@ -31,6 +32,11 @@ public record Kitchen(ContentRegistry content, Effort effort, NutrientTable nutr
         /** Recién hecho o cosechado: con fecha, si la conservación está encendida. */
         default Optional<ItemStack> fresh(ItemRef ref, int amount) {
             return create(ref, amount);
+        }
+
+        /** El mismo con esa calidad, si es de los que la llevan. */
+        default ItemStack graded(ItemStack item, Quality quality) {
+            return item;
         }
 
         /** Al sacarlo del refrigerador. */

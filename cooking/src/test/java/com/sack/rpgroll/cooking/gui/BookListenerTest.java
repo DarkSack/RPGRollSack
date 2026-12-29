@@ -22,7 +22,10 @@ class BookListenerTest {
     private final BookListener listener = new BookListener(screen.services, block -> block.getType() == Material.CHEST);
 
     private void use(String item, Block block) {
-        ItemStack hand = Live.stack(own(item), 1);
+        use(Live.stack(own(item), 1), block);
+    }
+
+    private void use(ItemStack hand, Block block) {
         PlayerInteractEvent e = mock(PlayerInteractEvent.class);
         when(e.getAction()).thenReturn(block == null ? Action.RIGHT_CLICK_AIR : Action.RIGHT_CLICK_BLOCK);
         when(e.getHand()).thenReturn(EquipmentSlot.HAND);
@@ -44,5 +47,25 @@ class BookListenerTest {
         assertNull(screen.current());
         use("recipe_book", null);
         assertInstanceOf(BookMenu.class, screen.current());
+    }
+
+    @Test
+    void opensTheMortarAndTheBag() {
+        use("portable_mortar", null);
+        assertInstanceOf(MortarMenu.class, screen.current());
+        use("ingredient_bag", null);
+        assertInstanceOf(BagMenu.class, screen.current());
+    }
+
+    /** La página se gasta solo cuando enseña algo. */
+    @Test
+    void aPageTeachesOnce() {
+        screen.progression.set("locks", true);
+        ItemStack page = Live.stack(own("page_ramen"), 2);
+        use(page, null);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.Set.of("ramen"), screen.chef.learned);
+        org.junit.jupiter.api.Assertions.assertEquals(1, page.getAmount());
+        use(page, null);
+        org.junit.jupiter.api.Assertions.assertEquals(1, page.getAmount());
     }
 }

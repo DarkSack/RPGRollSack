@@ -10,3 +10,5 @@ pudding:
       - {item: "rpgcooking:caramel"}
     amount: 2
     duration_ticks: 1200
+    specialty: pastry
+    unlock: {level: 12}

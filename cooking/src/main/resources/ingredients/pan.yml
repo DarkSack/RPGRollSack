@@ -10,6 +10,7 @@ flour_tortilla:
     amount: 4
     duration_ticks: 240
     utensil: spatula
+    specialty: bakery
 
 corn_tortilla:
   name: {es: "Tortilla de maíz", en: "Corn Tortilla", pt_BR: "Tortilha de Milho"}
@@ -21,6 +22,7 @@ corn_tortilla:
     amount: 4
     duration_ticks: 240
     utensil: spatula
+    specialty: bakery
 
 tortilla_chips:
   name: {es: "Totopos", en: "Tortilla Chips", pt_BR: "Totopos"}
@@ -33,6 +35,7 @@ tortilla_chips:
     amount: 4
     duration_ticks: 240
     utensil: spatula
+    specialty: bakery
 
 caramel:
   name: {es: "Caramelo", en: "Caramel", pt_BR: "Caramelo"}
@@ -45,6 +48,7 @@ caramel:
     amount: 2
     duration_ticks: 240
     utensil: spatula
+    specialty: pastry
 
 roasted_coffee:
   name: {es: "Café tostado", en: "Roasted Coffee", pt_BR: "Café Torrado"}
@@ -57,6 +61,7 @@ roasted_coffee:
     amount: 3
     duration_ticks: 240
     utensil: spatula
+    specialty: drinks
 
 roasted_tea:
   name: {es: "Té tostado", en: "Roasted Tea", pt_BR: "Chá Torrado"}
@@ -69,6 +74,7 @@ roasted_tea:
     amount: 3
     duration_ticks: 240
     utensil: spatula
+    specialty: drinks
 
 adobo_chicken:
   name: {es: "Pollo adobado", en: "Adobo Chicken", pt_BR: "Frango no Adobo"}
@@ -81,6 +87,7 @@ adobo_chicken:
     amount: 2
     duration_ticks: 240
     utensil: spatula
+    specialty: grill
 
 fried_fish:
   name: {es: "Pescado rebozado", en: "Battered Fish", pt_BR: "Peixe Empanado"}
@@ -94,6 +101,7 @@ fried_fish:
     amount: 2
     duration_ticks: 240
     utensil: spatula
+    specialty: grill
 
 ground_beef_cooked:
   name: {es: "Carne guisada", en: "Seasoned Beef", pt_BR: "Carne Refogada"}
@@ -107,6 +115,7 @@ ground_beef_cooked:
     amount: 2
     duration_ticks: 240
     utensil: spatula
+    specialty: grill
 
 potato_hash:
   name: {es: "Papas doradas", en: "Golden Potatoes", pt_BR: "Batatas Douradas"}
@@ -121,3 +130,4 @@ potato_hash:
     amount: 2
     duration_ticks: 240
     utensil: spatula
+    specialty: grill

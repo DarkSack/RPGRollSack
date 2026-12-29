@@ -2,10 +2,14 @@ package com.sack.rpgroll.cooking.crop;
 
 import com.sack.rpgroll.cooking.crop.Climate.Damp;
 import com.sack.rpgroll.cooking.crop.Climate.Heat;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.plan.Bundled;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -125,5 +129,39 @@ class CropLogicTest {
         assertTrue(CropLogic.advance(fruit, lemon, 1, 1, Crop.RIPE));
         assertTrue(CropLogic.harvest(fruit, lemon, Soil.FRESH, new Random(1)) >= 1);
         assertEquals(Crop.RIPE - 1, fruit.stage);
+    }
+
+    /** Cuántas de mil salen de cada calidad. */
+    private Map<Quality, Integer> thousand(Climate climate, boolean wet, int fertility, boolean fine, double extra) {
+        Map<Quality, Integer> out = new EnumMap<>(Quality.class);
+        Random random = new Random(11);
+        Plant plant = ripe(tomato);
+        plant.fine = fine;
+        for (int i = 0; i < 1000; i++) {
+            out.merge(CropLogic.quality(plant, tomato, climate, wet, soil(fertility), extra, random), 1, Integer::sum);
+        }
+        return out;
+    }
+
+    @Test
+    void careMakesBetterHarvests() {
+        assertEquals(Set.of(Quality.COMMON), thousand(TAIGA, false, 10, false, 0).keySet());
+        assertEquals(500, thousand(PLAINS, true, 50, false, 0).get(Quality.GOOD), 60);
+        assertEquals(Set.of(Quality.GOOD), thousand(PLAINS, true, 70, false, 0).keySet());
+        assertEquals(Set.of(Quality.EXCELLENT), thousand(PLAINS, true, 100, true, 0).keySet());
+    }
+
+    /** Ni con todo a favor pasa de excelente: lo demás es cosa de cocinar. */
+    @Test
+    void aHarvestIsNeverGourmet() {
+        assertEquals(Set.of(Quality.EXCELLENT), thousand(PLAINS, true, 100, true, 100).keySet());
+    }
+
+    @Test
+    void theQualityFertilizerIsSpentToo() {
+        Plant plant = ripe(tomato);
+        plant.fine = true;
+        CropLogic.harvest(plant, tomato, soil(50), new Random(1));
+        assertFalse(plant.fine);
     }
 }

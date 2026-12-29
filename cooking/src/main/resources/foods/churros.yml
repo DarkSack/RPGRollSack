@@ -12,3 +12,4 @@ churros:
     amount: 4
     duration_ticks: 240
     utensil: spatula
+    specialty: pastry

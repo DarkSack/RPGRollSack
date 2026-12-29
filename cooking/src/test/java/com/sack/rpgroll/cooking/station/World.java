@@ -48,6 +48,34 @@ public final class World {
     public Heat heat = Heat.HIGH;
     public boolean protectedLand;
     public Kitchen.Items items = Live::create;
+    public Hand hand = Hand.NONE;
+    /** Las recetas que nadie sabe. */
+    public final Set<String> unknown = new java.util.HashSet<>();
+    /** «quién receta experiencia», por tanda acabada. */
+    public final List<String> finished = new ArrayList<>();
+    public final Cooks cooks = new Cooks() {
+        @Override
+        public boolean knows(Player player, com.sack.rpgroll.cooking.model.Recipe recipe) {
+            return !unknown.contains(recipe.id());
+        }
+
+        @Override
+        public QualityMath.Skill skill(Player player, com.sack.rpgroll.cooking.model.Recipe recipe) {
+            return QualityMath.Skill.NONE;
+        }
+
+        @Override
+        public Hand hand(Player player, com.sack.rpgroll.cooking.model.Recipe recipe) {
+            return hand;
+        }
+
+        @Override
+        public void finished(UUID by, com.sack.rpgroll.cooking.model.Recipe recipe, ItemStack made, Hand hand) {
+            finished.add(by.getLeastSignificantBits() + " " + recipe.id() + " " + hand.xp());
+        }
+    };
+    /** Los de verdad, si los hay. */
+    public Cooks chefs;
     public StationRepository repository;
     public StationService service;
 
@@ -102,11 +130,11 @@ public final class World {
         repository = new StationRepository(new StationCodec<>(this::write, this::read));
         service = new StationService(() -> new Kitchen(content, new Effort(content), new com.sack.rpgroll.cooking.nutrition.NutrientTable(content, new Effort(content)),
                 new ItemMatcher(Set.of(), ref -> Optional.empty(), item -> false), items, below -> heat,
-                Map.of(Material.COAL, 1600)), repository, displays, (player, block) -> !protectedLand);
+                Map.of(Material.COAL, 1600)), repository, displays, (player, block) -> !protectedLand, chefs == null ? cooks : chefs);
         service.load(chunk);
     }
 
-    private byte[] write(List<ItemStack> items) {
+    public byte[] write(List<ItemStack> items) {
         StringBuilder out = new StringBuilder();
         for (ItemStack item : items) {
             out.append(item == null ? "-" : Live.ref(item) + "*" + item.getAmount()).append(';');
@@ -114,7 +142,7 @@ public final class World {
         return out.toString().getBytes();
     }
 
-    private List<ItemStack> read(byte[] bytes) {
+    public List<ItemStack> read(byte[] bytes) {
         List<ItemStack> out = new ArrayList<>();
         for (String part : new String(bytes).split(";")) {
             if (part.isEmpty()) {

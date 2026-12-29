@@ -15,6 +15,8 @@ public final class Plant {
     public boolean boosted;
     /** Con abono de rendimiento, hasta la próxima cosecha. */
     public boolean rich;
+    /** Con abono de calidad, hasta la próxima cosecha. */
+    public boolean fine;
 
     public Plant(String crop, long now) {
         this.crop = crop;
@@ -28,6 +30,6 @@ public final class Plant {
     @Override
     public String toString() {
         return crop + " " + stage + " +" + progress + " @" + lastTick + (fruit ? " fruta" : "") + (boosted ? " crecimiento" : "")
-                + (rich ? " rendimiento" : "");
+                + (rich ? " rendimiento" : "") + (fine ? " calidad" : "");
     }
 }

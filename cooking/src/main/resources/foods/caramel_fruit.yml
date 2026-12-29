@@ -10,3 +10,4 @@ caramel_fruit:
     amount: 2
     duration_ticks: 80
     utensil: skewer
+    specialty: pastry

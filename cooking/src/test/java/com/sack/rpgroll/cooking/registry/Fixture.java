@@ -29,7 +29,7 @@ public final class Fixture {
             String[] x = p.split("\\*");
             return new Part(List.of(own(x[0])), x.length > 1 ? Integer.parseInt(x[1]) : 1);
         }).toList();
-        return new Recipe(id, StationKind.BOARD, list, 0, 0, own(id), amount, 20, Heat.NONE, null, null, null, 0);
+        return new Recipe(id, StationKind.BOARD, list, 0, 0, own(id), amount, 20, Heat.NONE, null, null, null, 0, null, null);
     }
 
     public static ContentRegistry load(Path folder, String file, String yaml) throws IOException {

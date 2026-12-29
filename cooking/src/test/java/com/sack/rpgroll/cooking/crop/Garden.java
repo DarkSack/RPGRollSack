@@ -38,6 +38,7 @@ public final class Garden {
     /** Si las plantas nuevas van sobre la alfombra, que el juego quita con cualquier cambio al lado. */
     boolean fragile;
     boolean protectedLand;
+    double farmer;
     boolean growAllowed = true;
     CropService.Settings settings = new CropService.Settings(144_000, 256);
     CropRepository repository;
@@ -64,7 +65,7 @@ public final class Garden {
                         cells.forEach(Block::setType);
                     }
                     return growAllowed;
-                }, new Random(5), () -> settings);
+                }, new Random(5), () -> settings, p -> farmer);
         service.load(world.chunk);
     }
 

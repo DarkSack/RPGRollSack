@@ -29,8 +29,13 @@ public final class StationLogic {
         /** Si eso retirado es justo lo que cuesta ahora una tanda. */
         boolean pays(Recipe recipe, List<S> batch);
 
-        /** El resultado de una tanda, con su subproducto. */
-        List<S> outputsOf(Recipe recipe);
+        /**
+         * El resultado de una tanda, con su subproducto.
+         *
+         * @param batch   lo que gasta
+         * @param utensil el que hay puesto, o null
+         */
+        List<S> outputsOf(Recipe recipe, List<S> batch, S utensil, Hand hand);
 
         /** Los recipientes vacíos que deja ese montón al gastarse, o null. */
         S vesselOf(S item);
@@ -51,15 +56,18 @@ public final class StationLogic {
         int maxStack(S item);
 
         boolean similar(S a, S b);
+
+        /** Esa tanda ya está en las salidas. */
+        void finished(Running<S> running);
     }
 
     private StationLogic() {
     }
 
-    public static <S> Result enqueue(StationState<S> state, Recipe recipe, UUID by, List<List<S>> batches, Env<S> env) {
+    public static <S> Result enqueue(StationState<S> state, Recipe recipe, UUID by, Hand hand, List<List<S>> batches, Env<S> env) {
         Result result = check(state, recipe, env);
         if (result == Result.OK) {
-            state.add(new Order<>(recipe.id(), by, batches));
+            state.add(new Order<>(recipe.id(), by, hand, batches));
         }
         return result;
     }
@@ -131,6 +139,7 @@ public final class StationLogic {
                 return changed;
             }
             state.running(null);
+            env.finished(running);
             changed = true;
         }
     }
@@ -206,7 +215,7 @@ public final class StationLogic {
             }
         }
         write(state, slots);
-        state.order(order, left.isEmpty() ? null : new Order<>(Order.REFUND, by, List.of(left)));
+        state.order(order, left.isEmpty() ? null : new Order<>(Order.REFUND, by, Hand.NONE, List.of(left)));
     }
 
     /** Empieza la primera tanda de la cola si hay de todo y su resultado tiene sitio; solo entonces gasta. */
@@ -219,27 +228,33 @@ public final class StationLogic {
         if (recipe == null || lacks(state, recipe, env).isPresent()) {
             return false;
         }
-        List<S> outputs = new ArrayList<>(env.outputsOf(recipe));
-        for (S item : order.batches().getFirst()) {
-            S vessel = env.vesselOf(item);
-            if (vessel != null) {
-                outputs.add(vessel);
-            }
-        }
+        List<S> outputs = results(recipe, order.batches().getFirst(), state.utensil(), order.hand(), env);
         if (!fits(state, outputs, env)) {
             return false;
         }
-        double speed = 1;
+        double speed = order.hand().speed();
         if (recipe.utensil() != null) {
-            speed = env.speed(state.utensil());
+            speed *= env.speed(state.utensil());
             state.utensil(env.wear(state.utensil()));
         }
         state.water(state.water() - recipe.water());
         state.milk(state.milk() - recipe.milk());
         state.order(0, order.rest());
-        state.running(new Running<>(recipe.id(), order.batches().getFirst(), outputs,
+        state.running(new Running<>(recipe.id(), order.by(), order.hand(), order.batches().getFirst(), outputs,
                 Math.max(1, (int) Math.ceil(recipe.ticks() / speed)), 0, recipe.heat()));
         return true;
+    }
+
+    /** Lo que sale de una tanda, con los recipientes que deja lo que gasta. */
+    static <S> List<S> results(Recipe recipe, List<S> batch, S utensil, Hand hand, Env<S> env) {
+        List<S> out = new ArrayList<>(env.outputsOf(recipe, batch, utensil, hand));
+        for (S item : batch) {
+            S vessel = env.vesselOf(item);
+            if (vessel != null) {
+                out.add(vessel);
+            }
+        }
+        return out;
     }
 
     /** Avanza la tanda en marcha y devuelve los ticks que ha usado. */

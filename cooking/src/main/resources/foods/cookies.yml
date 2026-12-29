@@ -14,3 +14,4 @@ cookies:
     amount: 6
     duration_ticks: 800
     utensil: tray
+    specialty: pastry

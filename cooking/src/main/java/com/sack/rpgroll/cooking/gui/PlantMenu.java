@@ -69,7 +69,7 @@ public final class PlantMenu extends CookingMenu {
 
         setItem(FOOD, MenuIcons.icon(Material.BONE_MEAL, text("plant.food"), List.of(
                 text(plant.boosted ? "plant.boosted" : "plant.not_boosted"), text(plant.rich ? "plant.rich" : "plant.not_rich"),
-                text("plant.food_about"))));
+                text(plant.fine ? "plant.fine" : "plant.not_fine"), text("plant.food_about"))));
         button(ABOUT, Material.BOOK, "plant.about");
     }
 

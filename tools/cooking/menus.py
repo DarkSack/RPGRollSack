@@ -36,8 +36,8 @@ MENUS = {
     'station_time': ('campo_tiempo', *STATION),
     'station_press': ('campo_prensa', *STATION),
     'station_banquet': ('campo_banquete', *STATION),
-    'amount': ('campo', 3, [], {10: 'x1', 11: 'x4', 12: 'x16', 13: 'maximo', 15: 'volver'}, [4]),
-    'hub': ('campo', 3, [], {9: 'libro', 11: 'puedo', 13: 'cultivos', 15: 'nutricion'}, [17]),
+    'amount': ('campo', 3, [], {10: 'x1', 11: 'x4', 12: 'x16', 13: 'maximo', 15: 'volver', 16: 'calidad'}, [4]),
+    'hub': ('campo', 3, [], {9: 'libro', 11: 'puedo', 13: 'cultivos', 15: 'nutricion', 22: 'cocinero'}, [17]),
     'book': ('campo', 6, list(range(45)), {49: 'volver', 52: 'puedo'}, [45, 47, 53]),
     'recipe': ('campo_receta', 6, list(range(27, 45)), {45: 'volver', 47: 'pasos'}, [4, 11, 13, 15]),
     'steps': ('campo', 6, list(range(45)), {49: 'volver'}, [45, 47, 53]),
@@ -49,6 +49,13 @@ MENUS = {
                   [8, 17, 26, 35, 44]),
     'history': ('campo_cuaderno', 4, list(range(27)), {31: 'volver'}, [29]),
     'collection': ('campo_alacena', 6, list(range(45)), {49: 'volver'}, [45, 47, 53]),
+    'profile': ('campo_perfil', 3, list(range(7)), {10: 'maestria', 13: 'especialidad', 16: 'desafios', 22: 'volver'}, [8]),
+    'mastery': ('campo_vitrina', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'specialty': ('campo_pizarra', 3, [], {22: 'volver'}, [10, 11, 12, 14, 15, 16]),
+    'challenges': ('campo_concurso', 4, list(range(27)), {31: 'volver'}, []),
+    'quality': ('campo_balanza', 3, [], {22: 'volver'}, [4, 10, 12, 14, 16]),
+    'mortar': ('campo_mortero', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'bag': ('campo_bolsa', 3, list(range(9, 18)), {22: 'cerrar'}, []),
     'problems': ('campo', 6, list(range(45)), {47: 'validar', 49: 'volver'}, [45, 53]),
 }
 
@@ -473,6 +480,192 @@ def kitchen(m, mj):
                 d.arc([x + 6, 113, x + 12, 119], 270, 90, fill=INK)
                 L(d, x + 2, 113, x + 2, 118, mix(c, WHITE, 0.5))
 
+    GOLD, GOLD_LIGHT = (240, 190, 72), (255, 236, 150)
+
+    def star(d, cx, cy, r, fill, outline=INK):
+        from math import cos, pi, sin
+        d.polygon([(cx + (r if k % 2 == 0 else r * 0.45) * sin(k * pi / 5), cy - (r if k % 2 == 0 else r * 0.45) * cos(k * pi / 5))
+                   for k in range(10)], fill=fill, outline=outline)
+
+    def medal(d, cx, cy, face=GOLD, shine=GOLD_LIGHT, ribbon=(204, 62, 54)):
+        """Medalla con su cinta."""
+        d.polygon([(cx - 5, cy - 8), (cx - 1, cy - 8), (cx + 2, cy - 1), (cx - 2, cy - 1)], fill=ribbon, outline=INK)
+        d.polygon([(cx + 5, cy - 8), (cx + 1, cy - 8), (cx - 2, cy - 1), (cx + 2, cy - 1)], fill=mix(ribbon, WHITE, 0.25), outline=INK)
+        d.ellipse([cx - 5, cy - 2, cx + 5, cy + 8], fill=face, outline=INK)
+        d.ellipse([cx - 3, cy, cx + 3, cy + 6], outline=shine)
+        d.point((cx, cy + 3), fill=shine)
+
+    def hat(d, cx, cy):
+        """Gorro de cocinero."""
+        for dx, dy, q in ((-5, -2, 4), (5, -2, 4), (0, -4, 5)):
+            d.ellipse([cx + dx - q, cy + dy - q + 1, cx + dx + q, cy + dy + q + 1], fill=WHITE, outline=INK)
+        R(d, cx - 6, cy - 2, cx + 6, cy + 2, WHITE)
+        R(d, cx - 6, cy + 2, cx + 6, cy + 7, (244, 240, 230), INK)
+        for x in (cx - 3, cx, cx + 3):
+            L(d, x, cy - 3, x, cy + 1, (206, 206, 214))
+        L(d, cx - 5, cy + 6, cx + 5, cy + 6, (204, 62, 54))
+
+    def trophy(d, cx, cy):
+        d.arc([cx - 9, cy - 7, cx - 2, cy + 1], 90, 270, fill=INK, width=2)
+        d.arc([cx + 2, cy - 7, cx + 9, cy + 1], 270, 90, fill=INK, width=2)
+        d.polygon([(cx - 5, cy - 8), (cx + 5, cy - 8), (cx + 4, cy - 1), (cx + 1, cy + 2), (cx - 1, cy + 2), (cx - 4, cy - 1)], fill=GOLD, outline=INK)
+        L(d, cx - 3, cy - 6, cx - 3, cy - 2, GOLD_LIGHT)
+        R(d, cx - 1, cy + 2, cx + 1, cy + 4, GOLD, INK)
+        R(d, cx - 5, cy + 5, cx + 5, cy + 7, (112, 66, 38), INK)
+
+    class Perfil(Campo):
+        """El cocinero: perchero con su gorro, el delantal, un cazo y dos medallas."""
+        name = 'campo_perfil'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            R(d, 2, 53, W - 3, 70, (206, 158, 98), INK)
+            for y in (58, 64):
+                L(d, 3, y, W - 4, y, (176, 128, 74))
+            hat(d, 18, 62)
+            d.polygon([(33, 55), (45, 55), (48, 69), (30, 69)], fill=(204, 62, 54), outline=INK)
+            R(d, 35, 61, 43, 66, (252, 244, 230), INK)
+            medal(d, 60, 62); medal(d, 74, 62, (206, 210, 216), WHITE, (86, 120, 180))
+            star(d, 104, 62, 7, GOLD)
+            for x, c in ((118, (96, 164, 74)), (131, (240, 160, 60)), (144, (186, 84, 140))):
+                R(d, x, 57, x + 9, 69, c, INK)
+                L(d, x + 2, 59, x + 2, 67, mix(c, WHITE, 0.5))
+                R(d, x + 4, 60, x + 7, 62, (252, 244, 230))
+            L(d, 163, 55, 163, 63, INK); d.ellipse([159, 61, 167, 69], fill=(150, 156, 166), outline=INK)
+
+    class Vitrina(Campo):
+        """Maestría: vitrina de roble oscuro con luz dorada y, abajo, la balda de las medallas."""
+        name = 'campo_vitrina'
+        base, light, dark, edge = (196, 158, 96), (228, 196, 132), (156, 118, 64), (66, 40, 22)
+        slot_fill, slot_shadow, slot_light = (250, 232, 186), (186, 146, 84), (255, 250, 226)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 107, W - 3, 124, (104, 62, 36), INK)
+            R(d, 2, 121, W - 3, 124, (196, 140, 84), INK)
+            for x in range(4, W - 5, 4):
+                d.point((x, 109), fill=GOLD)
+            for x, face, ribbon in ((36, (206, 138, 84), (96, 164, 74)), (54, (206, 210, 216), (86, 120, 180)), (72, GOLD, (204, 62, 54)),
+                                    (104, GOLD, (204, 62, 54)), (122, (206, 210, 216), (86, 120, 180)), (140, (206, 138, 84), (96, 164, 74))):
+                medal(d, x, 114, face, mix(face, WHITE, 0.6), ribbon)
+
+    class Pizarra(Campo):
+        """Especialidad: la pizarra del restaurante, con dibujos de tiza y seis casillas enmarcadas."""
+        name = 'campo_pizarra'
+        base, light, dark = (52, 78, 66), (64, 94, 80), (42, 64, 54)
+        slot_fill, slot_shadow, slot_light = (226, 206, 166), (120, 84, 50), (250, 238, 208)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0 + 3, y1, 7):
+                for x in range(x0 + y * 5 % 23, x1 - 9, 31):
+                    L(d, x, y, x + 8, y - 1, self.light)
+
+        def banner(self, d, y0, y1):
+            chalk = (214, 228, 216)
+            for x in (22, 88, 154):  # tenedor, plato y cuchillo de tiza
+                d.ellipse([x - 7, 20, x + 7, 33], outline=chalk)
+                d.ellipse([x - 4, 23, x + 4, 30], outline=chalk)
+                L(d, x - 11, 20, x - 11, 33, chalk); L(d, x - 13, 20, x - 13, 24, chalk); L(d, x - 9, 20, x - 9, 24, chalk)
+                L(d, x + 11, 20, x + 11, 33, chalk); L(d, x + 12, 20, x + 12, 26, chalk)
+            for x in (46, 118):
+                star(d, x + 6, 27, 5, None, chalk)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 53, W - 3, 70, (150, 104, 60), INK)  # el marco, con sus tizas
+            L(d, 3, 54, W - 4, 54, (206, 158, 98))
+            for x, c in ((10, WHITE), (26, (250, 214, 110)), (42, (240, 150, 150)), (110, (150, 200, 240)), (126, WHITE), (142, (170, 226, 150))):
+                R(d, x, 62, x + 11, 65, c, INK)
+            R(d, 58, 58, 74, 66, (92, 92, 104), INK); R(d, 58, 64, 74, 66, (240, 230, 206), INK)
+
+    class Concurso(Campo):
+        """Desafíos: carpa a rayas, banderines y el podio con sus copas."""
+        name = 'campo_concurso'
+        base, light, dark = (238, 222, 190), (252, 244, 226), (222, 128, 116)
+
+        def fill(self, d, x0, y0, x1, y1):
+            for k, x in enumerate(range(x0, x1 + 1, 11)):
+                R(d, x, y0, min(x + 10, x1), y1, ((250, 240, 216), (232, 176, 160))[k % 2])
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 71, W - 3, 88, (86, 120, 180), INK)
+            L(d, 3, 72, W - 4, 72, (150, 184, 232))
+            for k, x in enumerate(range(3, W - 10, 10)):
+                d.polygon([(x, 72), (x + 9, 72), (x + 4, 78)], fill=((250, 200, 60), (204, 62, 54), (252, 244, 230), (96, 164, 74))[k % 4], outline=INK)
+            for x, h in ((22, 82), (44, 80), (66, 82), (110, 82), (132, 80), (154, 82)):
+                R(d, x - 8, h + 4, x + 8, 88, (252, 244, 230), INK)
+            for x, c in ((22, (206, 210, 216)), (66, (206, 138, 84)), (110, (206, 210, 216)), (154, (206, 138, 84))):
+                d.polygon([(x - 4, 77), (x + 4, 77), (x + 2, 83), (x - 2, 83)], fill=c, outline=INK)
+                R(d, x - 1, 83, x + 1, 85, c, INK)
+            for x in (44, 132):
+                star(d, x, 79, 5, GOLD)
+
+    class Balanza(Campo):
+        """Calidad: una báscula de cocina con su esfera y cinco estrellas."""
+        name = 'campo_balanza'
+
+        def banner(self, d, y0, y1):
+            """Una balda con estrellas: el plato va en el centro."""
+            R(d, 4, y0, W - 5, y1, (246, 232, 200), self.edge)
+            R(d, 5, y1 - 3, W - 6, y1 - 1, (196, 148, 92))
+            for x in (14, 30, 46, 62, 113, 129, 145, 161):
+                star(d, x, (y0 + y1) // 2 - 1, 6, GOLD)
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            for x in (24, 118):  # básculas
+                R(d, x, 60, x + 32, 69, (204, 62, 54), INK)
+                d.pieslice([x + 6, 53, x + 26, 73], 180, 360, fill=(252, 244, 230), outline=INK)
+                L(d, x + 16, 62, x + 21, 57, (204, 62, 54))
+                R(d, x - 2, 55, x + 4, 57, (206, 210, 216), INK); R(d, x + 28, 55, x + 34, 57, (206, 210, 216), INK)
+
+    class Mortero(Campo):
+        """Mortero portátil: mantel de viaje sobre la hierba, con hierbas, especias y el mortero."""
+        name = 'campo_mortero'
+        base, light, dark = (134, 178, 96), (168, 208, 124), (100, 146, 72)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0 + 4, y1, 7):
+                for x in range(x0 + 3 + y * 3 % 13, x1 - 3, 17):
+                    tuft(d, x, y, self.dark if (x + y) % 2 else self.light)
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            for x in (36, 136):  # morteros
+                L(d, x + 4, 116, x + 10, 107, (146, 92, 54)); L(d, x + 5, 116, x + 11, 107, (146, 92, 54))
+                d.pieslice([x - 9, 105, x + 9, 123], 0, 180, fill=(168, 166, 176), outline=INK)
+                R(d, x - 10, 112, x + 10, 114, (206, 206, 214), INK)
+            for x, c in ((54, (214, 60, 48)), (66, (236, 176, 60)), (104, (112, 176, 84)), (116, (150, 92, 54))):
+                d.polygon([(x - 5, 122), (x, 113), (x + 5, 122)], fill=c, outline=INK)
+
+    class Bolsa(Campo):
+        """La bolsa por dentro: lona con costuras, hebilla y un parche."""
+        name = 'campo_bolsa'
+        base, light, dark, edge = (196, 152, 98), (222, 184, 132), (166, 122, 72), (70, 44, 26)
+        slot_fill, slot_shadow, slot_light = (150, 108, 66), (108, 72, 42), (226, 190, 140)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0, y1 + 1, 3):
+                for x in range(x0 + y % 2 * 2, x1, 4):
+                    d.point((x, y), fill=self.dark if (x + y) % 3 else self.light)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 18, W - 3, 33, (130, 84, 48), INK)  # la solapa, con su costura
+            for y in (20, 31):
+                for x in range(5, W - 6, 6):
+                    L(d, x, y, x + 3, y, (240, 206, 150))
+            R(d, 78, 20, 97, 33, (206, 210, 216), INK); R(d, 82, 24, 93, 29, (130, 84, 48), INK)
+            for x, c in ((14, (214, 60, 48)), (32, (240, 160, 60)), (50, (112, 176, 84)), (108, (250, 214, 110)), (126, (186, 84, 140)), (144, (214, 60, 48))):
+                d.ellipse([x, 22, x + 8, 30], fill=c, outline=INK)
+                L(d, x + 4, 21, x + 6, 20, (70, 136, 58))
+            for y in (55, 68):
+                for x in range(5, W - 6, 6):
+                    L(d, x, y, x + 3, y, (240, 206, 150))
+            R(d, 20, 57, 42, 66, (204, 62, 54), INK)
+            for x in (24, 30, 36):
+                d.point((x, 61), fill=WHITE)
+
     def plate(d, cx, cy):
         divided(d, cx - 8, cy - 8, cx + 8, cy + 8)
 
@@ -492,6 +685,8 @@ def kitchen(m, mj):
         d.rectangle([cx - 8, cy + 3, cx + 7, cy + 5], fill=base, outline=ink)
         d.line([(cx - 4, cy), (cx - 2, cy - 2)], fill=shine)
 
+    BAR_ITEMS['medal'] = lambda d: medal(d, 8, 7)
+    BAR_ITEMS['medal_off'] = lambda d: medal(d, 8, 7, (150, 146, 140), (190, 186, 178), (120, 116, 112))
     BAR_ITEMS['untried'] = lambda d: cloche(d, 8, 9, (58, 44, 38), (44, 32, 28), (92, 74, 64))
 
     def piece(color, quarters):
@@ -599,10 +794,23 @@ def kitchen(m, mj):
         d.line(check, fill=ink, width=4)
         d.line(check, fill=(120, 240, 130), width=2)
 
-    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Banquete(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
+    def quality(d, cx, cy):
+        star(d, cx, cy, 8, GOLD)
+        L(d, cx - 2, cy - 1, cx, cy - 4, GOLD_LIGHT)
+
+    def badge(d, cx, cy):
+        """Escudo con una espiga."""
+        d.polygon([(cx - 7, cy - 7), (cx + 7, cy - 7), (cx + 7, cy + 1), (cx, cy + 8), (cx - 7, cy + 1)], fill=(186, 84, 140), outline=INK)
+        d.polygon([(cx - 5, cy - 5), (cx, cy - 5), (cx, cy + 5), (cx - 5, cy)], fill=(222, 130, 176))
+        L(d, cx, cy + 4, cx, cy - 4, GOLD)
+        for y in (cy - 3, cy, cy + 3):
+            d.point([(cx - 2, y - 1), (cx + 2, y - 1), (cx - 1, y), (cx + 1, y)], fill=GOLD_LIGHT)
+
+    for family in (Perfil(), Vitrina(), Pizarra(), Concurso(), Balanza(), Mortero(), Bolsa(), Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Banquete(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
         mj.FAMILIES[family.name] = family
     mj.ICONS.update(recoger=take, libro=book, puedo=ready, x1=number('x1'), x4=number('x4'), x16=number('x16'), maximo=heap,
-                    pasos=stairs, nutricion=plate, historial=notebook, coleccion=cloche, cultivos=sprout, ficha=page, problemas=warning, validar=validate)
+                    pasos=stairs, nutricion=plate, historial=notebook, coleccion=cloche, cultivos=sprout, ficha=page, problemas=warning, validar=validate,
+                    cocinero=hat, calidad=quality, maestria=medal, especialidad=badge, desafios=trophy)
 
 
 # Ítems sueltos: nombre → cómo se dibuja. Lo llena kitchen().
@@ -639,6 +847,18 @@ def sample(m, menu_id, image):
                     OUT / 'textures' / 'item' / 'menus' / f'bar_{nutrient}_{min(max(steps - (col - 1) * 4, 0), 4)}.png').convert('RGBA')
                 im.alpha_composite(icon, (x + 1, y + 1))
         content = []
+    if menu_id == 'profile':
+        from PIL import Image
+        for col in range(1, 7):
+            x, y = m.slot_xy(col)
+            im.alpha_composite(Image.open(OUT / 'textures' / 'item' / 'menus' / f'bar_fat_{4 if col < 5 else 0}.png').convert('RGBA'), (x + 1, y + 1))
+        content = [0]
+    if menu_id == 'challenges':
+        from PIL import Image
+        for slot in range(12):
+            x, y = m.slot_xy(slot)
+            im.alpha_composite(Image.open(OUT / 'textures' / 'item' / 'menus' / f'{"medal" if slot < 5 else "medal_off"}.png').convert('RGBA'), (x + 1, y + 1))
+        content = []
     if menu_id == 'collection':
         from PIL import Image
         for slot in range(22, 45):
@@ -649,7 +869,7 @@ def sample(m, menu_id, image):
     for n, slot in enumerate(cells):
         x, y = m.slot_xy(slot)
         im.alpha_composite(iconos.draw(shown[n % len(shown)]), (x + 1, y + 1))
-    for slot, icon in zip(sockets, ('previous', 'knife_iron', 'jar', 'cup', 'tomato_soup') if len(sockets) > 4 else ('beef_taco', 'plate', 'knife_iron', 'cup')):
+    for slot, icon in zip(sockets, ('previous', 'knife_iron', 'jar', 'cup', 'tomato_soup', 'loaf') if len(sockets) > 4 else ('beef_taco', 'plate', 'knife_iron', 'cup')):
         if icon != 'previous':
             x, y = m.slot_xy(slot)
             im.alpha_composite(iconos.draw(icon), (x + 1, y + 1))

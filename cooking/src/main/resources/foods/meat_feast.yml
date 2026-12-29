@@ -14,3 +14,5 @@ meat_feast:
       - {item: "rpgcooking:loaf"}
     amount: 1
     duration_ticks: 80
+    specialty: grill
+    unlock: {challenge: daily_bread}

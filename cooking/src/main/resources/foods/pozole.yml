@@ -16,3 +16,5 @@ pozole:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
+    unlock: {level: 15}

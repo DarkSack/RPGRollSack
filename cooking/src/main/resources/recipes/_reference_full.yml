@@ -19,3 +19,6 @@ toast_from_rolls:                    # id: minúsculas, números y guion bajo
   heat: medium                       # none, low, medium o high; si falta, el de la estación
   utensil: knife                     # se gasta un uso; si falta, ninguno
   byproduct: {item: "minecraft:bone_meal", amount: 1}   # lo que sobra
+  specialty: bakery                  # bakery, grill, stews, pastry o drinks: a quien la tenga le sale mejor y le da más experiencia
+  unlock: {level: 12}                # cómo se aprende; basta con cumplir una. Sin este bloque, la saben todos
+  # unlock: {level: 12, dish: toast, challenge: daily_bread}   # nivel, haber cocinado ese plato, o un desafío de challenges.yml

@@ -101,7 +101,7 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
     }
 
     private boolean possible(Recipe r) {
-        return CookPlan.batches(r, have, 1) > 0;
+        return CookPlan.batches(r, have, 1) > 0 && s.cooks().knows(player, r);
     }
 
     private boolean hasNext() {
@@ -109,7 +109,8 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
     }
 
     private ItemStack icon(Recipe r) {
-        List<Component> lore = needs(r, have);
+        List<Component> lore = new ArrayList<>(locked(r));
+        lore.addAll(needs(r, have));
         boolean possible = possible(r);
         lore.add(text(possible ? "station.cook" : "station.see_recipe"));
         ItemStack item = MenuIcons.withLore(dish(r), lore);

@@ -14,3 +14,5 @@ seafood_feast:
       - {item: "rpgcooking:lemonade", amount: 2}
     amount: 1
     duration_ticks: 80
+    specialty: stews
+    unlock: {challenge: good_hand}

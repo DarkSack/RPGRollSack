@@ -11,3 +11,4 @@ tea:
     water: 2
     amount: 2
     duration_ticks: 600
+    specialty: drinks
