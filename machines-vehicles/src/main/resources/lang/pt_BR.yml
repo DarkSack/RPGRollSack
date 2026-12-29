@@ -727,7 +727,7 @@ tank:
   empty: "vazio"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
-  searching: "&eprocurando árvores"
+  searching: "&eprocurando"
   heading: "&ea caminho"
   growing: "&7esperando árvores"
   returning: "&evoltando"
@@ -832,6 +832,21 @@ fell:
   blocked: "&cA derrubadora não encontra por onde voltar ({x} {y} {z}). Vai continuar tentando."
   protected: "&eSeu derrubador chegou a uma árvore protegida em {x} {y} {z}. Vai seguir com outra."
   moved: "&eAlguém moveu a derrubadora ({x} {y} {z}). Encomende a área de novo."
+dig:
+  driving: "&eUm escavador está conduzindo. Pare-o no painel (Shift + clique direito) e ele voltará."
+  started: "&aBuraco encomendado. Um escavador seu vai cavá-lo enquanto você estiver conectado."
+  started_no_chest: "&aBuraco encomendado. &eSem baú de descarga, ele para quando a carga encher."
+  waiting: "&7esperando um escavador"
+  done: "&aSeu escavador terminou o buraco de {x} {y} {z}."
+  full: "&eSeu escavador não consegue descarregar: falta baú ou está cheio ({x} {y} {z})."
+  no_energy: "&eA escavadeira do seu escavador precisa de energia ({x} {y} {z})."
+  stranded: "&cA escavadeira ficou sem energia no caminho ({x} {y} {z})."
+  blocked: "&cA escavadeira não encontra por onde voltar ({x} {y} {z}). Vai continuar tentando."
+  protected: "&eSeu escavador chegou a blocos protegidos perto de {x} {y} {z}. Ele os deixa e segue com o resto."
+  wet: "&eSeu escavador encontrou água ou lava perto de {x} {y} {z}. Ele a deixa tapada e segue com o resto."
+  hard: "&eSeu escavador encontrou blocos que a ferramenta não consegue tirar perto de {x} {y} {z}. Ele os deixa e segue."
+  far: "&eSeu escavador não alcança uma parte do buraco de {x} {y} {z}. Ele a deixa e segue."
+  moved: "&eAlguém moveu a escavadeira ({x} {y} {z}). Encomende o buraco de novo."
 menu:
   mine:
     title: "&8Área do perfurador"
@@ -853,9 +868,22 @@ menu:
   fell_off:
     name: "&eComeçar"
     lore: "&7Precisa de um derrubador contratado por perto. Continua até você parar."
+  dig:
+    title: "&8Buraco do escavador"
+    name: "&eEscavador"
+    lore: "&7Um trabalhador conduz e abre um buraco com o braço."
+  dig_depth:
+    name: "&eProfundidade: &f{depth} blocos"
+    lore: "&7Clique: mais. Clique direito: menos. Com este comprimento, {max}."
+  dig_on:
+    name: "&aTrabalhando: &f{done}/{depth} camadas"
+    lore: "&7{status}&7. Clique: volta e para."
+  dig_off:
+    name: "&eComeçar &7({done}/{depth} camadas)"
+    lore: "&7Precisa de um escavador contratado por perto."
   mine_none:
     name: "&8Trabalhador"
-    lore: "&8Precisa do RPGRoll-Workers e de uma broca que abra túnel ou de um cabeçote de corte."
+    lore: "&8Precisa do RPGRoll-Workers e de uma broca que abra túnel, de um cabeçote de corte ou de uma escavadeira com caçamba."
   mine_length:
     name: "&eComprimento: &f{length} blocos"
     lore: "&7Clique: mais. Clique direito: menos. Máximo {max}."

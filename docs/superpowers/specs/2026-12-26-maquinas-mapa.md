@@ -98,9 +98,22 @@ Otro oficio, el talador, con el mismo encargo, menú y piloto que el perforista.
 - **Primero se mira la zona y se apuntan los troncos de árboles de verdad** (`vehicle/Woods`), y solo se tala lo apuntado: así no toca una casa. No se
   guarda: tras un corte se vuelve a mirar.
 
+### Hecho: conducir la excavadora (2026-12-28)
+
+El tercer oficio, el excavador, con el mismo encargo, menú y piloto. Lo propio:
+
+- **Baja al hoyo en vez de cavar desde el borde.** Desde arriba el brazo solo alcanza unos bloques de hondo y no llega al centro. Por capas de un bloque
+  siempre puede subir de una a otra, y la rampa del centro (`drive/Quarry`) la deja salir del fondo.
+- **Antes de cada capa se comprueba la vuelta:** recorre desde casa el hoyo como quedará sin esa capa y solo cava desde los sitios a los que se llega. Sin
+  eso, lo que se deja (agua, lava, lo protegido) la acababa dejando en una isla.
+- **El camino se busca como el del talador.** Lo común a los dos está en `vehicle/Rover`; lo de los árboles, en `Woods`, y lo del hoyo, en `Pit`.
+- **El brazo se apunta sin mirada:** el piloto pone el bloque y la cara, y la palada es la misma que la de un jugador.
+- **Se guarda cuántas capas lleva, y nada más.** Tras un corte se vuelve a mirar la capa en la que iba.
+- **Se pregunta el permiso antes de cada palada**, y otra vez al romper.
+
 ### Falta: más pilotos · sin fecha
 
-El minero con una excavadora: necesita mover el brazo sin mirada.
+La dragalina y la retroexcavadora, y las que talan con un brazo.
 
 ## Sistemas
 

@@ -135,8 +135,8 @@ public final class Vehicle {
     double pulled;
     /** El minero que la lleva, o null. */
     Autopilot.Shift shift;
-    /** Lo que sabe del monte quien lleva una taladora, o null. */
-    Woods woods;
+    /** Lo que sabe del terreno quien la lleva, o null si va por galerías. */
+    Rover rover;
     public int scanAt;
     public double progress;
     public Block target;

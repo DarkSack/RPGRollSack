@@ -727,7 +727,7 @@ tank:
   empty: "vacío"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
-  searching: "&ebuscando árboles"
+  searching: "&ebuscando"
   heading: "&ede camino"
   growing: "&7esperando árboles"
   returning: "&evolviendo"
@@ -832,6 +832,21 @@ fell:
   blocked: "&cLa taladora no encuentra por dónde volver ({x} {y} {z}). Lo seguirá intentando."
   protected: "&eTu talador dio con un árbol protegido en {x} {y} {z}. Seguirá con otro."
   moved: "&eAlguien movió la taladora ({x} {y} {z}). Encarga la zona otra vez."
+dig:
+  driving: "&eLa lleva un excavador. Páralo en el panel (Mayús + clic derecho) y volverá."
+  started: "&aHoyo encargado. Un excavador tuyo lo cavará mientras estés conectado."
+  started_no_chest: "&aHoyo encargado. &eSin cofre de descarga parará cuando se llene la bodega."
+  waiting: "&7esperando a un excavador"
+  done: "&aTu excavador terminó el hoyo de {x} {y} {z}."
+  full: "&eTu excavador no puede descargar: falta cofre o está lleno ({x} {y} {z})."
+  no_energy: "&eA la excavadora de tu excavador le falta energía ({x} {y} {z})."
+  stranded: "&cLa excavadora se quedó sin energía a medio camino ({x} {y} {z})."
+  blocked: "&cLa excavadora no encuentra por dónde volver ({x} {y} {z}). Lo seguirá intentando."
+  protected: "&eTu excavador dio con bloques protegidos cerca de {x} {y} {z}. Los deja y sigue con lo demás."
+  wet: "&eTu excavador encontró agua o lava cerca de {x} {y} {z}. La deja tapada y sigue con lo demás."
+  hard: "&eTu excavador encontró bloques que su cabezal no puede quitar cerca de {x} {y} {z}. Los deja y sigue."
+  far: "&eTu excavador no llega a una parte del hoyo de {x} {y} {z}. La deja y sigue."
+  moved: "&eAlguien movió la excavadora ({x} {y} {z}). Encarga el hoyo otra vez."
 menu:
   mine:
     title: "&8Zona del perforista"
@@ -853,9 +868,22 @@ menu:
   fell_off:
     name: "&eEmpezar"
     lore: "&7Necesita un talador contratado cerca. Sigue hasta que lo pares."
+  dig:
+    title: "&8Hoyo del excavador"
+    name: "&eExcavador"
+    lore: "&7Un trabajador la conduce y abre un hoyo con el brazo."
+  dig_depth:
+    name: "&eHondura: &f{depth} bloques"
+    lore: "&7Clic: más. Clic derecho: menos. Con este largo, {max}."
+  dig_on:
+    name: "&aEn marcha: &f{done}/{depth} capas"
+    lore: "&7{status}&7. Clic: vuelve y para."
+  dig_off:
+    name: "&eEmpezar &7({done}/{depth} capas)"
+    lore: "&7Necesita un excavador contratado cerca."
   mine_none:
     name: "&8Trabajador"
-    lore: "&8Hace falta RPGRoll-Workers y un taladro que abra túnel o un cabezal de tala."
+    lore: "&8Hace falta RPGRoll-Workers y un taladro que abra túnel, un cabezal de tala o una excavadora con cucharón."
   mine_length:
     name: "&eLargo: &f{length} bloques"
     lore: "&7Clic: más. Clic derecho: menos. Máximo {max}."

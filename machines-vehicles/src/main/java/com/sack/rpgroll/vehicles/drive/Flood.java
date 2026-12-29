@@ -24,9 +24,9 @@ public final class Flood {
 
     private final Ground ground;
     private final Predicate<Spot> goal;
-    private final Map<Long, Double> costs = new HashMap<>();
+    private final Map<Long, Reached> known = new HashMap<>();
     private final PriorityQueue<Reached> edge = new PriorityQueue<>(Comparator.comparingDouble(Reached::cost));
-    private Reached end;
+    private Reached end, now;
 
     public Flood(Spot from, Ground ground, Predicate<Spot> goal) {
         this.ground = ground;
@@ -35,9 +35,9 @@ public final class Flood {
     }
 
     private void add(Reached r) {
-        Double known = costs.get(key(r.spot.x, r.spot.z));
-        if (known != null && known <= r.cost) return;
-        costs.put(key(r.spot.x, r.spot.z), r.cost);
+        Reached old = known.get(key(r.spot.x, r.spot.z));
+        if (old != null && old.cost <= r.cost) return;
+        known.put(key(r.spot.x, r.spot.z), r);
         edge.add(r);
     }
 
@@ -49,7 +49,8 @@ public final class Flood {
             Reached r = edge.poll();
             if (r == null) return true;
             Spot s = r.spot;
-            if (r.cost > costs.get(key(s.x, s.z))) continue;
+            if (r.cost > known.get(key(s.x, s.z)).cost) continue;
+            now = r;
             if (goal.test(s)) {
                 end = r;
                 break;
@@ -71,11 +72,16 @@ public final class Flood {
         return y;
     }
 
+    /** Lo que se anda hasta el sitio que se está mirando. */
+    public double cost() { return now.cost; }
+
     /** Del primer paso al último, sin contar el sitio de partida; null si no hay camino. */
-    public List<Spot> path() {
-        if (end == null) return null;
+    public List<Spot> path() { return end == null ? null : path(end.spot); }
+
+    /** Lo mismo, hasta un sitio que ya miró. */
+    public List<Spot> path(Spot to) {
         List<Spot> out = new ArrayList<>();
-        for (Reached r = end; r.from != null; r = r.from) out.addFirst(r.spot);
+        for (Reached r = known.get(key(to.x, to.z)); r.from != null; r = r.from) out.addFirst(r.spot);
         return out;
     }
 }

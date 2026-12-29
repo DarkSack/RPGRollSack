@@ -56,4 +56,17 @@ class FloodTest {
                 "00000",
                 "0000X").size());
     }
+
+    @Test void itAlsoTellsTheWayToSomethingItPassedBy() {
+        double[] far = {0};
+        Flood[] f = new Flood[1];
+        f[0] = new Flood(new Spot(0, 0, 0), (x, z, y) -> z == 0 && x >= 0 && x < 6 ? 0 : Flood.NONE, s -> {
+            if (s.x() == 3) far[0] = f[0].cost();
+            return false;
+        });
+        assertTrue(f[0].step(100));
+        assertEquals(3, far[0]);
+        assertNull(f[0].path());
+        assertEquals(List.of(1, 2, 3), f[0].path(new Spot(3, 0, 0)).stream().map(Spot::x).toList());
+    }
 }

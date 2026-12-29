@@ -28,6 +28,7 @@ MENUS = {
     'panel': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16, 21, 22, 23]),
     'mine': ('forja', 3, [], {18: 'volver'}, [10, 11, 12, 14, 16]),
     'fell': ('forja', 3, [], {18: 'volver'}, [10, 11, 12, 14, 16]),
+    'dig': ('forja', 3, [], {18: 'volver'}, [10, 11, 12, 13, 14, 16]),
     'cargo': ('forja', 6, list(range(45)), {45: 'volver'}, [49]),
     'plant': ('forja', 6, [s for s in range(45) if s % 9 != 4], {45: 'volver'}, [4, 22, 31, 40, 49]),
     'modules': ('forja', 5, [s for row in SLOTS for s in row[1]], {36: 'volver'}, [40]),
@@ -105,6 +106,27 @@ def fell(m, im):
     d.rectangle([101, 28, 125, 33], fill=BLACK, outline=m.OUT)
     for x in (104, 111, 118):
         d.rectangle([x, 29, x + 3, 32], fill=YELLOW)
+
+
+def dig(m, im):
+    """La excavadora en el borde de su hoyo: las capas en escalones, la rampa y el cucharón cargado."""
+    d = strip(m, im)
+    d.rectangle([43, 25, 128, 33], fill=(74, 78, 86), outline=m.OUT)
+    d.line([(44, 25), (128, 25)], fill=(96, 130, 62))  # la hierba
+    d.polygon([(48, 24), (92, 24), (92, 26), (88, 26), (88, 28), (84, 28), (84, 30), (80, 30), (80, 32), (56, 32), (56, 29), (52, 29), (52, 27), (48, 27)], fill=BLACK)
+    for x, y in ((46, 30), (87, 31), (95, 29), (104, 31), (117, 29)):  # menas
+        d.rectangle([x, y, x + 1, y + 1], fill=CYAN if x % 2 else YELLOW)
+    # ella, mirando al hoyo: pluma, balancín y cucharón; cabina y motor sobre las orugas
+    d.line([(104, 19), (90, 18), (76, 25)], fill=m.OUT, width=4)
+    d.line([(104, 19), (90, 18), (76, 25)], fill=YELLOW, width=2)
+    d.polygon([(70, 24), (79, 24), (77, 30), (71, 30)], fill=(110, 117, 126), outline=m.OUT)
+    d.rectangle([72, 23, 77, 24], fill=(134, 96, 67))
+    d.rectangle([100, 17, 109, 23], fill=YELLOW, outline=m.OUT)
+    d.rectangle([102, 18, 107, 21], fill=CYAN)
+    d.rectangle([109, 18, 120, 23], fill=YELLOW, outline=m.OUT)
+    d.rectangle([99, 23, 121, 26], fill=BLACK, outline=m.OUT)
+    for x in range(102, 119, 5):
+        d.rectangle([x, 24, x + 2, 25], fill=YELLOW)
 
 
 def cargo(m, im):
@@ -209,6 +231,23 @@ def icons():
     for x, a in ((0, 1), (15, -1)):
         d.line([(x, 13), (x + a * 2, 11)], fill=YELLOW)
         d.line([(x, 13), (x + a * 2, 15)], fill=YELLOW)
+    d = new('dig')  # el casco y una pala
+    d.line([(4, 14), (11, 6)], fill=(134, 96, 67), width=2)
+    d.polygon([(9, 4), (12, 1), (15, 0), (15, 4), (12, 7)], fill=steel, outline=ink)
+    d.pieslice([0, 6, 9, 15], 180, 360, fill=YELLOW, outline=ink)
+    d.rectangle([0, 10, 10, 11], fill=YELLOW, outline=ink)
+    d = new('dig_lanes')  # el hoyo de lado a lado
+    d.polygon([(0, 2), (3, 2), (3, 5), (5, 5), (5, 9), (10, 9), (10, 5), (12, 5), (12, 2), (15, 2), (15, 11), (0, 11)], fill=(134, 96, 67), outline=ink)
+    d.line([(1, 13), (14, 13)], fill=YELLOW)
+    for x, a in ((0, 1), (15, -1)):
+        d.line([(x, 13), (x + a * 2, 11)], fill=YELLOW)
+        d.line([(x, 13), (x + a * 2, 15)], fill=YELLOW)
+    d = new('dig_depth')  # las capas y hasta cuál baja
+    for i, c in enumerate(((96, 150, 62), (134, 96, 67), (110, 117, 126), (74, 78, 86))):
+        d.rectangle([0, 1 + i * 4, 8, 4 + i * 4], fill=c)
+    d.rectangle([0, 0, 9, 15], outline=ink)
+    d.line([(12, 1), (12, 13)], fill=YELLOW)
+    d.polygon([(10, 11), (14, 11), (12, 15)], fill=YELLOW)
     d = new('mine_length')  # una galería y hasta dónde llega
     d.rectangle([0, 5, 15, 10], fill=BLACK, outline=steel)
     d.polygon([(1, 8), (5, 5), (5, 11)], fill=YELLOW)
@@ -354,8 +393,8 @@ def menus(maquinas, preview):
     import menus_jugador as mj
     from PIL import Image
     mj.MENUS_JUGADOR.update(MENUS)
-    sheet = Image.new('RGBA', (6 * (m.W * 2 + 12), 460), (40, 40, 44, 255))
-    for n, (menu_id, finish) in enumerate({'panel': panel, 'cargo': cargo, 'modules': modules, 'plant': plant, 'mine': mine, 'fell': fell}.items()):
+    sheet = Image.new('RGBA', (7 * (m.W * 2 + 12), 460), (40, 40, 44, 255))
+    for n, (menu_id, finish) in enumerate({'panel': panel, 'cargo': cargo, 'modules': modules, 'plant': plant, 'mine': mine, 'fell': fell, 'dig': dig}.items()):
         im = mj.build_jugador(menu_id)
         finish(m, im)
         tex = OUT / 'textures' / 'menus' / f'{menu_id}.png'
@@ -373,6 +412,7 @@ def menus(maquinas, preview):
     shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)] + [(3, 4, 'pump_in'), (3, 22, 'plant_4'), (3, 31, 'energy'), (3, 40, 'pump_out'), (3, 49, 'help'), (3, 53, 'staff')]
     shown += [(0, 21, 'mine'), (4, 10, 'mine_length'), (4, 11, 'mine_lanes'), (4, 12, 'mine_zone'), (4, 14, 'cargo'), (4, 16, 'drill_off')]
     shown += [(5, 10, 'mine_length'), (5, 11, 'fell_lanes'), (5, 12, 'mine_zone'), (5, 14, 'cargo'), (5, 16, 'drill_off')]
+    shown += [(6, 10, 'mine_length'), (6, 11, 'dig_lanes'), (6, 12, 'mine_zone'), (6, 13, 'dig_depth'), (6, 14, 'cargo'), (6, 16, 'drill_off')]
     for n, slot, name in shown:
         x, y = m.slot_xy(slot)
         sheet.alpha_composite(drawn[name].resize((32, 32), Image.NEAREST), (6 + n * (m.W * 2 + 12) + (x + 1) * 2, 6 + (y + 1) * 2))

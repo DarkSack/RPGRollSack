@@ -173,6 +173,23 @@ sobre contratarlo, pararlo, despedirlo, el cofre, la energía, los cortes y esta
   tiene sus troncos pegados a los de una casa, lo deja en pie. Si el servidor se apaga a medio árbol, puede quedar el tronco pelado.
 - **config.yml:** la misma `workers.mine`; de ancho, 8 bloques por cada `lanes`.
 
+## Los excavadores
+
+Otro oficio, `professions/digger.yml`: abre un hoyo a cielo abierto con una excavadora (`/workersadmin spawn digger`). Lo dicho de los perforistas sobre
+contratarlo, pararlo, despedirlo, el cofre, la energía, los cortes y estar conectado vale igual para él.
+
+- **Qué máquina:** una con cabina giratoria (`turret: true`), un brazo articulado delante y un cabezal que cave de todo: los cucharones (menos el ancho,
+  que solo coge tierra), el martillo o las mandíbulas. Con una garra, un gancho o una manguera no vale. Sirven la mini, la hidráulica, la de ruedas y la
+  de orugas. La dragalina, que va por cable, y la retroexcavadora necesitan un jugador.
+- **El hoyo:** botón de la pala en su panel. Se elige el largo, el ancho y la hondura, y se ve en el mundo antes de empezar. Empieza delante de la máquina,
+  sin quitarle el suelo. Cuanto más largo, más hondo puede ser: hace falta sitio para la rampa.
+- **Cómo trabaja:** capa a capa, de arriba abajo; se pone donde más alcance, cava alrededor y se mueve. Deja una rampa en el centro, de un escalón cada dos
+  bloques (tres si la máquina es grande), por la que baja y sale. También quita lo que sobresale del suelo dentro de la zona, hasta 24 bloques de alto si llega con el brazo.
+- **Qué deja:** lo que toque agua o lava, para que no entren; lo protegido; lo que su cabezal no puede quitar, y lo que no alcanza sin quedarse encerrada.
+  Deja también lo que haya debajo, avisa una vez por motivo y sigue con lo demás.
+- **Al acabar** vuelve a su sitio, descarga y se baja. Si cambias la medida, el hoyo se repasa desde arriba.
+- **config.yml:** la misma `workers.mine`; de ancho, 8 bloques por cada `lanes`, y uno más.
+
 ## Una máquina nueva
 
 Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloques por segundo y el giro en grados por segundo.

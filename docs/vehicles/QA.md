@@ -1,5 +1,32 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, los excavadores (2026-12-28)
+
+Pruebas nuevas en `excavador.js` (las carga `tierras.js`), `cortes-excavador.js` y `carga-excavador.js`. Se cava en una meseta de 20 de alto: el mundo del
+banco es plano y no tiene fondo.
+
+| Prueba | Resultado |
+|---|---|
+| Java, `QuarryTest` | Cada columna se encuentra mire a donde mire; la rampa baja un escalón cada dos bloques, tres si la máquina es grande, y llega al fondo |
+| `excavador` | PASS: hoyo de 16 × 17 × 4 en 319 s; 1028 bloques de 1028, ni uno de más, todos en el cofre; queda la rampa; vuelve a su sitio mirando igual |
+| `excavador_para` | PASS: sube del fondo al pararlo y con poca energía, avisa, dice las capas que lleva y sigue por donde iba; si muere, otro la recoge y acaba (516 de 516) |
+| `excavador_peligros` | PASS: lava, agua, un cofre y obsidiana siguen; quita el bulto y el árbol; el resto, hasta el fondo; no se encierra |
+| `excavador_lleno` | PASS: sin cofre para al llenarse y avisa; con cofre sigue |
+| `excavador_otras` | PASS: la mini, la de ruedas y la de orugas; todo lo cavado está en el cofre |
+| `excavador_ajeno`, con `zona.jar` | PASS: ni un bloque de los protegidos, avisa y cava todo lo libre |
+| `cortes-excavador.js`: apagar de golpe mientras cava | 4 cortes: 5046 bloques de 5046 en los cuatro (terreno, bodega y cofre), y sigue solo tras cada arranque. Al irse el jefe vuelve a casa y espera |
+| `carga-excavador.js` | 10 excavadores a la vez: 1,60 ms por tick de este plugin de media, 3,6 en el peor 1 % |
+| Otra vez con el piloto nuevo | PASS: siete del talador, cuatro del perforista, la procesadora forestal y las excavadoras con un jugador |
+| Cliente 26.3 | PENDIENTE: el menú y el brazo no se han visto aún en el cliente |
+
+Fallos que salieron y se arreglaron: se quedaba encima de la columna que dejaba por la lava y cavaba alrededor hasta no poder bajar (ahora comprueba la
+vuelta antes de cada capa); girada, una esquina trepaba por el lado de la rampa y luego se quedaba sin apoyo; y la de orugas no cabía en una rampa tan
+empinada.
+
+Con obstáculos en medio va más despacio: el hoyo de `excavador_peligros` tarda el triple que uno limpio, porque tiene que rodearlos.
+
+Sin probar: más de 10 a la vez, una skin puesta, WorldGuard de verdad, MySQL, hoyos de más de 6 capas y máquinas de otros con medidas raras.
+
 ## 0.1.0, los taladores (2026-12-28)
 
 Pruebas nuevas en `talador.js` (las carga `tierras.js`), `cortes-talador.js` y `carga-talador.js`.

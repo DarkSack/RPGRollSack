@@ -1,0 +1,20 @@
+# El excavador: abre con una excavadora de RPGRoll-Vehicles de quien lo contrata el hoyo que se elige en el panel de la máquina.
+# RPGRoll-Vehicles copia este archivo a la carpeta de RPGRoll-Workers si no está; edítalo allí.
+id: digger
+display-name: "&6Excavador"
+icon: IRON_SHOVEL
+description: "Conduce tu excavadora: abre un hoyo del tamaño que elijas, capa a capa, y descarga. Solo contigo conectado."
+entity-type: VILLAGER
+skills: []
+wage-amount: 80
+wage-type: HOURLY
+ai-rules:
+  - condition: HUNGRY
+    action: EAT
+    priority: 10
+  - condition: NIGHT
+    action: GO_HOME
+    priority: 40
+  - condition: ALWAYS
+    action: WORK
+    priority: 100

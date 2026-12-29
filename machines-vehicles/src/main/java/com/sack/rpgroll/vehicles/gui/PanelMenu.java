@@ -37,12 +37,16 @@ public final class PanelMenu extends VehicleMenu {
             setItem(ARM, icon(Material.BUCKET, way, way, "fluid", v.fluid == null ? lang.raw("tank.empty") : menus.fluidName(v.fluid), "stored", buckets(v.mB), "capacity", buckets(v.tank())));
         } else setItem(ARM, v.armSlot() == null || v.lifts() ? icon(Material.GRAY_DYE, "closed", "arm_none") : icon(Material.LEVER, "arm_" + mode, "arm_" + mode));
         if (!mines()) setItem(MINE, icon(Material.GRAY_DYE, "closed", "mine_none"));
-        else setItem(MINE, Autopilot.fells(v) ? icon(Material.IRON_AXE, "fell", "fell") : icon(Material.IRON_PICKAXE, "mine", "mine"));
+        else setItem(MINE, switch (Autopilot.job(v)) {
+            case DRILL -> icon(Material.IRON_PICKAXE, "mine", "mine");
+            case FELL -> icon(Material.IRON_AXE, "fell", "fell");
+            case DIG -> icon(Material.IRON_SHOVEL, "dig", "dig");
+        });
         setItem(DRILL, !v.switched() ? icon(Material.GRAY_DYE, "closed", "drill_arm") : v.drill ? icon(Material.LIME_DYE, "drill_on", "drill_on") : icon(Material.GRAY_DYE, "drill_off", "drill_off"));
     }
 
-    /** Con RPGRoll-Workers y un taladro que abre túnel o un cabezal que tala, un trabajador puede llevarla. */
-    private boolean mines() { return menus.pick() != null && Autopilot.able(v); }
+    /** Con RPGRoll-Workers y una herramienta que sepa usar, un trabajador puede llevarla. */
+    private boolean mines() { return menus.pick() != null && Autopilot.job(v) != null; }
 
     /** Con depósito y sin brazo, el botón del brazo es el de la bomba. */
     private boolean tank() { return v.tank() > 0 && v.armSlot() == null; }

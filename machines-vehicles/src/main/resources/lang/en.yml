@@ -727,7 +727,7 @@ tank:
   empty: "empty"
   hud: "&9◉ {fluid} {stored}/{capacity}"
 status:
-  searching: "&elooking for trees"
+  searching: "&esearching"
   heading: "&eon its way"
   growing: "&7waiting for trees"
   returning: "&ecoming back"
@@ -832,6 +832,21 @@ fell:
   blocked: "&cThe feller buncher finds no way back ({x} {y} {z}). It will keep trying."
   protected: "&eYour feller reached a protected tree at {x} {y} {z}. It will go on with another one."
   moved: "&eSomeone moved the feller buncher ({x} {y} {z}). Assign the area again."
+dig:
+  driving: "&eAn excavator operator is driving it. Stop it from the panel (Shift + right click) and it will come back."
+  started: "&aPit assigned. One of your excavator operators will dig it while you are online."
+  started_no_chest: "&aPit assigned. &eWithout an unloading chest it will stop when the cargo is full."
+  waiting: "&7waiting for an excavator operator"
+  done: "&aYour excavator operator finished the pit at {x} {y} {z}."
+  full: "&eYour excavator operator cannot unload: the chest is missing or full ({x} {y} {z})."
+  no_energy: "&eYour excavator operator's machine needs energy ({x} {y} {z})."
+  stranded: "&cThe excavator ran out of energy on the way ({x} {y} {z})."
+  blocked: "&cThe excavator finds no way back ({x} {y} {z}). It will keep trying."
+  protected: "&eYour excavator operator reached protected blocks near {x} {y} {z}. It leaves them and goes on."
+  wet: "&eYour excavator operator found water or lava near {x} {y} {z}. It leaves it sealed and goes on."
+  hard: "&eYour excavator operator found blocks its tool cannot remove near {x} {y} {z}. It leaves them and goes on."
+  far: "&eYour excavator operator cannot reach part of the pit at {x} {y} {z}. It leaves it and goes on."
+  moved: "&eSomeone moved the excavator ({x} {y} {z}). Assign the pit again."
 menu:
   mine:
     title: "&8Driller area"
@@ -853,9 +868,22 @@ menu:
   fell_off:
     name: "&eStart"
     lore: "&7It needs a hired feller nearby. It goes on until you stop it."
+  dig:
+    title: "&8Excavator operator pit"
+    name: "&eExcavator operator"
+    lore: "&7A worker drives it and opens a pit with the arm."
+  dig_depth:
+    name: "&eDepth: &f{depth} blocks"
+    lore: "&7Click: more. Right click: less. With this length, {max}."
+  dig_on:
+    name: "&aRunning: &f{done}/{depth} layers"
+    lore: "&7{status}&7. Click: come back and stop."
+  dig_off:
+    name: "&eStart &7({done}/{depth} layers)"
+    lore: "&7It needs a hired excavator operator nearby."
   mine_none:
     name: "&8Worker"
-    lore: "&8It needs RPGRoll-Workers and a drill that opens a tunnel or a felling head."
+    lore: "&8It needs RPGRoll-Workers and a drill that opens a tunnel, a felling head or an excavator with a bucket."
   mine_length:
     name: "&eLength: &f{length} blocks"
     lore: "&7Click: more. Right click: less. Maximum {max}."

@@ -13,6 +13,7 @@ import com.sack.rpgroll.vehicles.gui.ChestPick;
 import com.sack.rpgroll.vehicles.staff.Machinist;
 import com.sack.rpgroll.vehicles.staff.Operator;
 import com.sack.rpgroll.vehicles.vehicle.Attendant;
+import com.sack.rpgroll.vehicles.vehicle.Autopilot;
 import com.sack.rpgroll.vehicles.gui.Menus;
 import com.sack.rpgroll.vehicles.gui.PanelMenu;
 import com.sack.rpgroll.vehicles.gui.VehicleMenu;
@@ -29,6 +30,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -138,7 +140,9 @@ public final class VehiclesPlugin extends JavaPlugin {
         Attendant plants = service.attendant(getConfig().getDouble("workers.reach", 24), getConfig().getInt("workers.load", 64));
         try {
             boolean fresh = false;
-            for (String id : List.of(Machinist.ID, Operator.DRILLER, Operator.FELLER)) {
+            List<String> ids = new ArrayList<>(List.of(Machinist.ID));
+            for (Autopilot.Job job : Autopilot.Job.values()) ids.add(job.id);
+            for (String id : ids) {
                 File job = new File(workers.getDataFolder(), "professions/" + id + ".yml");
                 if (job.exists()) continue;
                 fresh = true;
