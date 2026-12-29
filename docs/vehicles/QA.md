@@ -17,10 +17,13 @@ Pruebas nuevas en `coches.js` (las carga `tierras.js`), `cortes-coches.js` y `ca
 | `cortes-coches.js`: apagar de golpe con un coche y su acompañante en marcha y una pintalíneas pintando | 6 cortes con SQLite y 4 con MariaDB 11.8: un coche y una pintalíneas, el mismo color, y nunca más tinte del que había |
 | `carga-coches.js` | 20 utilitarios a la vez, 0,90 ms por tick de este plugin (2,3 en el peor 1 %); 20 deportivos, 0,52; 100 aparcados, 0,09 |
 | Las demás máquinas y los trabajadores | PASS. Lo que falló en la tanda larga se repitió aparte y pasa: eran restos del banco o tirones de carga |
-| Cliente 26.3 | Visto: a 20 bloques por segundo va igual de liso que a 14, el asfalto, los cristales, la chapa teñida, el interior y bajar junto a la puerta |
+| Cliente 26.3 | Visto: los cuatro coches por delante y por detrás, el acompañante a 20 bloques por segundo, el panel propio, la cámara más lejos, la cuesta a 14 sin frenar, los faros y pilotos de noche, las tres rayas, seis de las siete marcas del rodillo y su menú. Todo va liso, y la pintura sigue tras reiniciar el servidor |
 
-Sin ver en el cliente: el acompañante, la camioneta, la furgoneta, la pintalíneas, el rodillo y sus menús, las marcas en el suelo, los faros más pequeños, la cámara
-más lejos y las luces de noche. Sin probar: `excavador_hondo_ancho` con estos cambios (`excavador_hondo` y `excavador_worldguard`, sí), y MySQL (sí MariaDB).
+Al verlo en el cliente se arregló: una rendija bajo las puertas de la furgoneta, una línea gris en el portón de la camioneta, el rodillo al revés en la mano y los
+nombres de las marcas en minúscula.
+
+Sin ver en el cliente: la flecha a la derecha, la bocina, un acompañante con otro jugador al volante (se vio con un coche que se conduce solo) y conducir la
+camioneta y la furgoneta. Sin probar: `excavador_hondo_ancho` con estos cambios (`excavador_hondo` y `excavador_worldguard`, sí) y MySQL (sí MariaDB).
 
 Fallos que salieron y se arreglaron: las ruedas de coche encajaban en cualquier máquina con ruedas, y al subir un escalón, una de las cinco losas de la
 rampa salía a veces entera (una de cada seis pasadas).

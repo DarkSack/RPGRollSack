@@ -903,11 +903,11 @@ def car(front, back, axles, glass, roof, belt=17, hood=17, tail=17, top=30, w=37
     # Cola
     p += bevel('bumper', (0, 7.6, back + .4), (w, 5.4, 3.4), 'black', edge=1) + [box('plate', (0, 9, back - 1.4), (9, 3, .4), 'white_paint')]
     if bed:
-        p += [box('bedfloor', (0, low + .4, (g0 + back) / 2 - .5), (w - 3, 1.4, g0 - back - 1), 'frame'), box('gate', (0, (belt + 9) / 2, back + 1), (w - 1, belt - 9, 2), 'body'), box('wall', (0, (low + belt) / 2 + 1, g0 - 1), (w - 3, belt - low + 2, 2), 'body')]
+        p += [box('bedfloor', (0, low + .4, (g0 + back) / 2 + .5), (w - 3, 1.4, g0 - back - 3), 'frame'), box('gate', (0, (belt + 9) / 2, back + 1), (w - 1, belt - 9, 2), 'body'), box('wall', (0, (low + belt) / 2 + 1, g0 - 1), (w - 3, belt - low + 2, 2), 'body')]
         p += both([box('rail', (x - 1, belt + .5, (g0 + back) / 2), (2.6, 1, g0 - back), 'black')]) + [box('rib', (0, low + 1.3, (g0 + back) / 2 + k), (w - 5, .5, 1), 'steel') for k in (-8, -4, 0, 4, 8)]
     else:
         p += bevel('trunk', (0, tail - 2, (g0 + back) / 2), (w - 1, 4.4, g0 - back), 'body', edge=1.2) if g0 - back > 3 else []
-        p += [box('back', (0, (9 + tail) / 2, back + 1.2), (w - 1, tail - 9, 2.4), 'body')]
+        p += [box('back', (0, (9 + max(tail, belt)) / 2, back + 1.2), (w - 1, max(tail, belt) - 9, 2.4), 'body')]
     # Habitáculo
     r1, r0 = roof
     p += pane(g1, belt, r1, top - .8, w - 2) + (pane(g0, belt if not bed else belt + 1, r0, top - .8, w - 2) if not blind else [box('doors', (0, (belt + top) / 2, g0 + .6), (w - 3, top - belt, 1.4), 'body'), box('seam', (0, (belt + top) / 2 - 4, g0 - .2), (.6, top - belt + 6, .4), 'black')] + both([box('window', (8, belt + 13, g0 - .2), (10, 8, .5), 'glass')])) + bevel('roof', (0, top, (r1 + r0) / 2), (w - 3, 2, r1 - r0 + 2), 'body', edge=.8)
@@ -956,8 +956,9 @@ def line_sprayer():
 
 
 def road_roller():
-    p = tube('roll', (0, 0, 7), 13, 3.6, 'white_paint', axis='x', round=True) + both(tube('cap', (6.8, 0, 7), .8, 2.4, 'frame', axis='x', round=True))
-    return p + [box('axle', (8, 0, 4), (1, 1, 7), 'steel'), box('bar', (4, 0, .6), (9, 1, 1), 'steel'), box('stem', (0, 0, -4), (1.2, 1.2, 9), 'steel'), box('grip', (0, 0, -13), (3, 3, 11), 'body'), box('ring', (0, 0, -7.6), (3.4, 3.4, 1), 'frame')]
+    """El rulo hacia atrás: así, en la mano, es lo que se ve."""
+    p = tube('roll', (0, 0, -7), 13, 3.6, 'white_paint', axis='x', round=True) + both(tube('cap', (6.8, 0, -7), .8, 2.4, 'frame', axis='x', round=True))
+    return p + [box('axle', (8, 0, -4), (1, 1, 7), 'steel'), box('bar', (4, 0, -.6), (9, 1, 1), 'steel'), box('stem', (0, 0, 4), (1.2, 1.2, 9), 'steel'), box('grip', (0, 0, 13), (3, 3, 11), 'body'), box('ring', (0, 0, 7.6), (3.4, 3.4, 1), 'frame')]
 
 
 def road_wheels(x, w, spokes, rim, mat):
