@@ -57,6 +57,8 @@ public final class Order {
     /** Hasta cuándo no se le vuelve a pedir el turno a una que no pudo acabar lo suyo, ni se usa una que alguien soltó. */
     private final Map<UUID, Long> refused = new HashMap<>();
     private final Map<UUID, Long> barred = new HashMap<>();
+    /** Desde cuándo no trabaja cada una de las que tienen que acabar lo suyo. */
+    private final Map<UUID, Long> still = new HashMap<>();
     /** Las fabricaciones que puede hacer ya. */
     double credit;
     /** Ticks hasta el siguiente intento de entregar. */
@@ -127,7 +129,10 @@ public final class Order {
 
     void out(UUID machine, Out x) { outs.put(machine, x); }
 
-    void back(UUID machine) { outs.remove(machine); }
+    void back(UUID machine) {
+        outs.remove(machine);
+        still.remove(machine);
+    }
 
     /** Si queda por repartir algún paso de esa clase de máquina. */
     boolean wanted(String station, Ways ways) {
@@ -139,6 +144,13 @@ public final class Order {
 
     void refuse(UUID machine, long until) { refused.put(machine, until); }
     boolean refused(UUID machine, long now) { return refused.getOrDefault(machine, 0L) > now; }
+    /** Cuánto lleva sin trabajar una de la que se espera que acabe lo suyo. */
+    long still(UUID machine, boolean works, long now) {
+        if (!works) return now - still.computeIfAbsent(machine, k -> now);
+        still.remove(machine);
+        return 0;
+    }
+
     void bar(UUID machine, long until) { barred.put(machine, until); }
     boolean barred(UUID machine, long now) { return barred.getOrDefault(machine, 0L) > now; }
 

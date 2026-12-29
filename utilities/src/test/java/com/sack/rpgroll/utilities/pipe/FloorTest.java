@@ -287,13 +287,34 @@ class FloorTest extends OrdersFixture {
         assertEquals(1, in(stuck, "COAL"));
     }
 
+    /** Una mina que la llena sin parar: con tres pilas dentro tarda más de un minuto, pero trabaja. */
+    @Test void theMinuteOnlyCountsWhileItDoesNotWork() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 4));
+        Device m = machine(crusher, 4);
+        for (int i = 0; i < 3; i++) m.inventory.set(i, STACKS.of("COBBLESTONE", 64));
+        ask("GRAVEL", 2, 0, false);
+        turn(3);
+        for (int i = 0; i < 4; i++) {
+            clock += Floor.PATIENCE;
+            turn(1);
+            assertEquals(Phase.ASKED, Turn.of(m).orElseThrow().phase(), "trabajando");
+        }
+        for (int i = 0; i < 3; i++) m.inventory.set(i, null);
+        m.inventory.set(0, STACKS.of("COAL", 1));
+        turn(3);
+        assertEquals(Phase.ASKED, Turn.of(m).orElseThrow().phase(), "se acaba de atascar");
+        clock += Floor.PATIENCE;
+        turn(1);
+        assertTrue(Turn.open(m), "un minuto parada");
+    }
+
     @Test void aFullOneSaysSo() {
         chest(at(3, 1, 0), of(COBBLESTONE, 4));
         Device m = machine(crusher, 4);
         m.inventory.set(0, STACKS.of("GRAVEL", 1));
         for (int i = 6; i < 12; i++) m.inventory.set(i, STACKS.of("DIRT", 64));
         ask("GRAVEL", 2, 0, false);
-        turn(2);
+        turn(3);
         clock += Floor.PATIENCE;
         turn(1);
         waits(Why.MACHINE, "output", m);

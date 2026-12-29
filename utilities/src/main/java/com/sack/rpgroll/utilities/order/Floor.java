@@ -32,7 +32,7 @@ import java.util.function.Function;
 public final class Floor {
     /** Tandas que se le dan por delante: cuantas menos, más vuelve al cancelar. */
     private static final int AHEAD = 2;
-    /** Lo que se espera a que una acabe lo suyo, y a volver a pedírselo; y lo que dura «Soltar». */
+    /** Lo que se espera a una que no acaba lo suyo ni trabaja, y a volver a pedírselo; y lo que dura «Soltar». */
     public static final long PATIENCE = 60_000;
     public static final long AWAY = 300_000;
     /** Lo que una vacía espera a que le llegue más trabajo antes de volver a lo suyo. */
@@ -123,7 +123,7 @@ public final class Floor {
             if (h.phase() == Phase.ASKED) {
                 if (type(m).vacant(m)) {
                     hold(m, "", 0);
-                } else if (now - h.since() > PATIENCE) {
+                } else if (o.still(m.id, m.state() == DeviceState.PROCESSING, now) > PATIENCE) {
                     o.refuse(m.id, now + PATIENCE);
                     free(p, o, m);
                     mine.remove(m.id);
