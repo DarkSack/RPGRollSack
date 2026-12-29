@@ -4,7 +4,7 @@
 
 | Jar | SHA-256 |
 |---|---|
-| RPGRoll-Vehicles-1.0.1 | `SHA_PENDIENTE` |
+| RPGRoll-Vehicles-1.0.1 | `d371d440694cbd501e5d454c786d5c71eea3b700f7085a8d380729d25bd99855` |
 
 | Prueba | Resultado |
 |---|---|
