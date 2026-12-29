@@ -133,8 +133,8 @@ Ids de cultivo: los del catálogo, salvo `coffee`, `tea`, `vanilla` y `apple_tre
 
 **Files:** Modify: `docs/cooking/cultivos-prueba.md`; Create: `docs/cooking/QA-0.5.0.md` (lo irán completando las partes B, C y D).
 
-- [ ] **Step 1:** jar de desarrollo en 26.1.2 y 26.3 sobre los mundos de la 0.4.0. Esperado: sin errores; lo plantado sigue y se ve igual.
-- [ ] **Step 2:** bots: sembrar, abonar y cosechar los 23; poner y quitar bloques alrededor; pistón, agua, fuego y explosión; `docker kill` y reinicio.
-- [ ] **Step 3:** 5000 plantas de alfombra. Límite: 1 ms de media por tick.
+- [x] **Step 1:** jar de desarrollo en 26.1.2 y 26.3 sobre los mundos de la 0.4.0. Esperado: sin errores; lo plantado sigue y se ve igual.
+- [x] **Step 2:** bots: sembrar, abonar y cosechar los 23; poner y quitar bloques alrededor; pistón, agua, fuego y explosión; `docker kill` y reinicio.
+- [x] **Step 3:** 5000 plantas de alfombra. Límite: 1 ms de media por tick.
 - [ ] **Step 4:** cliente 26.3, si está libre: las 5 etapas de los 23, un arrozal, y poner un bloque al lado sin que parpadee más de un instante.
-- [ ] **Step 5:** commit `docs(cooking): QA de los cultivos de la 0.5.0`.
+- [x] **Step 5:** commit `docs(cooking): QA de los cultivos de la 0.5.0`.
