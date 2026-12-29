@@ -19,10 +19,11 @@ Jars de venta compilados sin modo de desarrollo desde una copia limpia de `d73db
 | Descarga como comprador | Los dos jars, idénticos a los probados; un producto no cubierto, 403; con la licencia anulada, 403 |
 | Ficha pública | Bien en los tres idiomas, con sus nueve imágenes |
 | GriefPrevention 16.18.7, Paper 26.1.2, con un terreno de otro jugador | PASS: no se coloca dentro, no pica ni rellena un solo bloque del terreno y sigue bien fuera |
+| Cliente 26.3 sobre Paper 26.1.2-74 con ViaVersion 5.12.3 y GriefPrevention | PASS: paquete, colocar, subir, bajar y paneles; el deportivo a 20 b/s, la perforadora con 48 bloques picados y la hidráulica con 16 de tierra; 20 TPS y sin errores |
 
 Conocido: mientras se empuja contra un terreno ajeno con la herramienta encendida, GriefPrevention repite su aviso en el chat (14 veces en 10 s).
 
-Sin probar: un pago de verdad, MySQL, el anticheat Grim y el cliente 26.3 sobre un servidor 26.1.2 con ViaVersion.
+Sin probar: un pago de verdad, MySQL y el anticheat Grim.
 
 ## 0.1.0, carreteras y coches (2026-12-28)
 
