@@ -590,7 +590,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     () -> fluidsConfig, () -> recipeItems);
         };
         fluidIcons = new FluidIcons(lang, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, this::locale, new Emptying(front::now,
-                (who, d, what) -> audit.record(who.getName(), "device.tank.emptied", d.id.toString(), what)));
+                (who, d, what) -> audit.record(who.getName(), "device.tank.emptied", d.id.toString(), what)), (p, d) -> {
+            devices.moved(d);
+            saves.touch(p);
+        });
         CrossingMenu.Tools crossingTools = new CrossingMenu.Tools(crossings, links, () -> recipeItems, Stacks.BUKKIT,
                 d -> grids.values().forEach(g -> g.refresh(d)), d -> rows.byOwner(d.owner, receiverTypes((LinkType) d.type), Links.of(d)),
                 registry::get, (p, d) -> openDevice.accept(p, d));

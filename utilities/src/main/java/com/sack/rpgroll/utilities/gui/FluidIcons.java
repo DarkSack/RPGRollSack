@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -41,9 +42,10 @@ import java.util.function.Supplier;
  * @param fluids   los de fluids.yml; se piden en cada uso, como {@code items} y {@code language}
  * @param language el idioma del servidor, para el nombre de los fluidos
  * @param emptying lo que se tira
+ * @param learned  un jugador metió o sacó su experiencia: su archivo y ese dispositivo se guardan a la vez
  */
 public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Supplier<RecipeItems> items, Stacks stacks,
-                         Supplier<String> language, Emptying emptying) {
+                         Supplier<String> language, Emptying emptying, BiConsumer<Player, Device> learned) {
     private static final String NAMESPACE = "rpgroll_utilities";
 
     /** El depósito de un dispositivo, con lo que hace un clic en él. */
@@ -146,6 +148,7 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
                 return false;
             }
             device.markDirty();
+            learned.accept(player, device);
             return true;
         }
         if (c == ClickType.SHIFT_RIGHT && stacks.empty(event.getCursor()) && device.fluids.amount(tank) > 0) {

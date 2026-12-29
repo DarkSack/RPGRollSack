@@ -269,4 +269,17 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
         click(menu, BUCKET_IN, ClickType.LEFT, stacks.of("BUCKET", 1));
         assertTrue(device.inventory.get(0).getAmount() == 0);
     }
+
+    /** Lo que sale del jugador y lo que entra en el tanque van en el mismo guardado: un corte en medio no lo duplica ni lo pierde. */
+    @Test void experienceIsSavedWithItsPlayer() {
+        var liquids = new com.sack.rpgroll.utilities.fluid.FluidsConfig(java.util.Map.of("experience",
+                new com.sack.rpgroll.utilities.fluid.FluidDef("experience", java.util.Map.of(), 0, null, null)), List.of());
+        put(new TankType(TestBlocks.def("tank_xp", "{type: tank, tier: 2, capacity: 64000, fluid: experience}"), () -> new BlockLook("a:off", "a:on", "tank_xp"),
+                () -> liquids, () -> items, d -> { }));
+        org.mockito.Mockito.when(player.getLevel()).thenReturn(3);
+        org.mockito.Mockito.when(player.calculateTotalExperiencePoints()).thenReturn(27);
+        click(menu(), TANK, ClickType.SHIFT_LEFT, stacks.air());
+        assertEquals(27 * 20, device.fluids.amount(0));
+        assertEquals(List.of(device), learned);
+    }
 }
