@@ -20,7 +20,7 @@ Pruebas nuevas en `coches.js` (las carga `tierras.js`), `cortes-coches.js` y `ca
 | Cliente 26.3 | Visto: a 20 bloques por segundo va igual de liso que a 14, el asfalto, los cristales, la chapa teñida, el interior y bajar junto a la puerta |
 
 Sin ver en el cliente: el acompañante, la camioneta, la furgoneta, la pintalíneas, el rodillo y sus menús, las marcas en el suelo, los faros más pequeños, la cámara
-más lejos y las luces de noche. Sin probar: `excavador_hondo_ancho` y `excavador_worldguard` con estos cambios, y MySQL (sí MariaDB).
+más lejos y las luces de noche. Sin probar: `excavador_hondo_ancho` con estos cambios (`excavador_hondo` y `excavador_worldguard`, sí), y MySQL (sí MariaDB).
 
 Fallos que salieron y se arreglaron: las ruedas de coche encajaban en cualquier máquina con ruedas, y al subir un escalón, una de las cinco losas de la
 rampa salía a veces entera (una de cada seis pasadas).
