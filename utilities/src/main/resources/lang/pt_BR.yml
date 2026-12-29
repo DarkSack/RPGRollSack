@@ -307,6 +307,7 @@ menu:
     info: "&eEsta rede"
     pipes: "&7Tubos: &f{count}"
     ends: "&7Extratores, insersores e nós: &f{count}"
+    stores: "&7Armazéns: &f{count}"
     machines: "&7Máquinas: &f{count}"
     chests: "&7Baús que vê: &f{count}"
     far_chests: "&7Baús distantes que lembra: &f{count}"
@@ -607,7 +608,7 @@ pipe:
   signal_on: "&6Sinal: &aligado&7. Chega em &f{x} {y} {z}"
   signal_off: "&6Sinal: &cdesligado"
   crossing: "&6{type} &7({x} {y} {z}): {why}"
-  network: "&6Tubos: &f{pipes}&7, extremos &f{ends}&7, máquinas &f{machines}&7, último minuto &f{moved} &7itens"
+  network: "&6Tubos: &f{pipes}&7, extremos &f{ends}&7, armazéns &f{stores}&7, máquinas &f{machines}&7, último minuto &f{moved} &7itens"
   liquid: "&6{kind}: trechos &f{pieces}&7, depósitos &f{tanks}&7, válvulas &f{valves}&7, último minuto &f{moved} &7mB"
   indexer: "&6Indexador em {x} {y} {z}: &f{count} &7baús carregados e &f{far} &7distantes"
   kind:

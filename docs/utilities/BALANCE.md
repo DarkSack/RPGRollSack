@@ -271,6 +271,27 @@ Una tolva mueve 2,5 por segundo. Las tuberías no gastan energía. `rate` se cam
 Límites de serie: 300 extremos por jugador y 64 por chunk; tuberías, conductos, válvulas, interruptores y cables de señales cuentan con los cables; puentes,
 enlaces e indexadores, con los extremos. Ninguno de los tres gasta energía: su precio es la receta.
 
+**Almacenes (6A, `RPGRoll-Utilities-Storage`).** Ninguno gasta energía: su precio es la receta. Ninguna receta usa otro almacén, porque uno
+lleno se perdería en la mesa; el cambio de un cofre por otro mejor se hace en el sitio y devuelve el viejo.
+
+| Pieza | Nivel | Guarda | Receta |
+|---|---|---|---|
+| Cofre de hierro | T1 | 90 huecos | 1 cofre + 6 placas de metal |
+| Cofre de oro | T2 | 135 huecos | 2 cofres + 1 carcasa industrial + 6 lingotes de oro |
+| Cofre de diamante | T3 | 180 huecos | 3 cofres + 1 carcasa avanzada + 4 diamantes |
+| Cofre avanzado | T4 | 270 huecos | 4 cofres + 2 carcasas avanzadas + 1 procesador + 4 diamantes |
+| Cajón | T1 | 2 048 de un objeto | 1 cofre + 1 placa de metal + 4 tablones, da 2 |
+| Cajón de cuatro | T2 | 1 024 de cada uno de cuatro | 4 cofres + 1 carcasa industrial + 4 placas de metal |
+| Cajón compactador | T2 | 1 024 de la forma mayor, y se saca en tres | 1 cofre + 1 carcasa industrial + 2 pistones industriales + 1 circuito avanzado |
+| Barril | T3 | 65 536 de un objeto | 2 barriles + 1 carcasa avanzada + 4 placas industriales |
+| Controlador de cajones | T2 | Nada: une hasta 128 piezas a 16 bloques | 2 cofres + 1 carcasa industrial + 2 circuitos avanzados + 1 comparador |
+| Tanque de experiencia | T2 | 256 000 mB: 12 800 puntos | 1 carcasa industrial + 4 placas industriales + 8 cristales + 2 esmeraldas |
+| Papelera de objetos | T1 | Borra lo marcado | 1 carcasa básica + 4 lingotes de hierro + 1 cubo de lava |
+| Papelera de fluidos | T1 | Borra hasta 1 000 mB por tick | Lo mismo + 1 cubo |
+| Papelera de energía | T1 | Gasta hasta 10 000 RE por tick | Lo mismo que la de objetos + 4 redstone |
+
+Límites de serie: los de `limits.storage-*`, aparte de los de las máquinas.
+
 ## 4. Discos de almacenamiento
 
 | Disco | Bytes | Tipos máx. |

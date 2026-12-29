@@ -307,6 +307,7 @@ menu:
     info: "&eThis network"
     pipes: "&7Pipes: &f{count}"
     ends: "&7Extractors, inserters and nodes: &f{count}"
+    stores: "&7Stores: &f{count}"
     machines: "&7Machines: &f{count}"
     chests: "&7Chests it sees: &f{count}"
     far_chests: "&7Far chests it remembers: &f{count}"
@@ -607,7 +608,7 @@ pipe:
   signal_on: "&6Signal: &aon&7. It comes in at &f{x} {y} {z}"
   signal_off: "&6Signal: &coff"
   crossing: "&6{type} &7({x} {y} {z}): {why}"
-  network: "&6Pipes: &f{pipes}&7, ends &f{ends}&7, machines &f{machines}&7, last minute &f{moved} &7items"
+  network: "&6Pipes: &f{pipes}&7, ends &f{ends}&7, stores &f{stores}&7, machines &f{machines}&7, last minute &f{moved} &7items"
   liquid: "&6{kind}: pieces &f{pieces}&7, tanks &f{tanks}&7, valves &f{valves}&7, last minute &f{moved} &7mB"
   indexer: "&6Indexer at {x} {y} {z}: &f{count} &7loaded chests and &f{far} &7far ones"
   kind:

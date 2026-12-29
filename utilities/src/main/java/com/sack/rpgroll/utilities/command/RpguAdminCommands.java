@@ -307,7 +307,7 @@ public final class RpguAdminCommands {
         List<EnergyService.NetworkInfo> nets = pos == null ? List.of() : energy.networksAt(pos);
         Pipes.View tubes = pos == null || pipes == null ? null : Pipes.view(pipes, pos);
         if (tubes != null) {
-            lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "machines", tubes.machines(),
+            lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "stores", tubes.stores(), "machines", tubes.machines(),
                     "moved", tubes.ends().stream().mapToLong(pipeStats::lastMinute).sum());
             for (Device d : tubes.indexers()) {
                 FarChests.Seen sees = seen.apply(d);
