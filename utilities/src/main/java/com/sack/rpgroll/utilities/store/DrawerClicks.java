@@ -9,6 +9,7 @@ import org.bukkit.util.Vector;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.LongSupplier;
@@ -33,6 +34,12 @@ public final class DrawerClicks {
         this.stacks = stacks;
         this.now = now;
         this.saves = saves;
+    }
+
+    /** El cajón al que un segundo clic de ese jugador aún le guardaría todo. */
+    public Optional<UUID> recent(Player p) {
+        Last l = last.get(p);
+        return l == null || now.getAsLong() - l.at() > DOUBLE ? Optional.empty() : Optional.of(l.device());
     }
 
     /** Guarda lo de la mano; a la segunda, todo lo igual del inventario. Agachado y con la mano vacía, el menú. */

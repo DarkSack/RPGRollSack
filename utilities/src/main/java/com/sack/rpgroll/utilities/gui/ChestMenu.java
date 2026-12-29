@@ -114,9 +114,9 @@ public final class ChestMenu extends InventoryGUI implements DeviceGui {
                     : lang.component("menu.chest.found", "slot", found % PAGE + 1, "page", found / PAGE + 1));
         }
         search.add(lang.component("menu.chest.search_hint"));
-        setItem(SEARCH, skin.button(new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.chest.search")).setLore(search).build()));
-        setItem(SORT, skin.button(button(Material.HOPPER, "sort")));
-        setItem(STOW, skin.button(button(Material.CHEST_MINECART, "stow")));
+        setItem(SEARCH, new ItemBuilder(Material.SPYGLASS).setName(lang.component("menu.chest.search")).setLore(search).build());
+        setItem(SORT, button(Material.HOPPER, "sort"));
+        setItem(STOW, button(Material.CHEST_MINECART, "stow"));
         if (AccessMenu.canChange(player, device)) {
             setItem(ACCESS, AccessMenu.button(lang, device));
         }

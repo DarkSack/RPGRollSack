@@ -51,6 +51,16 @@ class DrawerClicksTest extends StoreFixture {
         assertEquals(10, has("STONE"));
     }
 
+    @Test void theLastDrawerIsRememberedAsLongAsADoubleClick() {
+        assertTrue(clicks.recent(player).isEmpty());
+        mine[0] = of("STONE", 40);
+        clicks.right(player, d, 0);
+        now += 10;
+        assertEquals(d.id, clicks.recent(player).orElseThrow());
+        now++;
+        assertTrue(clicks.recent(player).isEmpty());
+    }
+
     @Test void aDoubleClickIsForOneDrawerOnly() {
         Device other = drawer(type);
         mine[0] = of("STONE", 40);

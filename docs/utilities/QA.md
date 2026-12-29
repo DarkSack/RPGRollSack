@@ -1010,10 +1010,16 @@ Banco: `E:\Dev\scratchpad\utilities-qa-6a-20261228`: `utilities-qa-6a` (Paper 26
 | 500 frentes quietos (tope 1 ms) | PASS: +0,4 ms. Antes de crearlos solo con alguien cerca, +1,8 |
 | Indexador con 512 contenedores, la mitad cajones de cuatro | Cerrado, 4,73 ms de media; abierto y buscando, 5,01. Leerlos, 0,25-0,3 s; la primera vez tras arrancar, 1,9 s |
 | Guardar un cofre de 270 lleno | 2,8 ms de media; antes 4,4, porque se reescribía entero |
+| `fantasma`: doble clic con lag, el segundo contra el bloque que el cliente cree haber puesto delante | PASS: guarda los 300 |
+| Cliente Java 26.3 en `-cliente` (`cliente6a.js`), 2026-12-28 | PASS: las trece piezas, los frentes por los cuatro lados, de día y de noche, la pared y la red; guardar, sacar y mantener el botón en supervivencia y en creativo; los ocho menús dibujados; arrastrar, ordenar, buscar y pasar página en un cofre; sacar por el controlador |
 
 - Encontrado y arreglado: la experiencia de un tanque no se guardaba a la vez que el jugador; la base no cargaba con una Lib anterior a la 1.1.19; un
   extractor sacaba dos veces lo mismo de un compactador; sacar de lejos justo cuando el chunk se descarga decía que aún se estaba cargando; y lo
   movido a mano podía quedar sin apuntar en la auditoría.
+- Encontrado con el cliente y arreglado: los botones de buscar, ordenar y guardar de un cofre salían como marcos vacíos, y con lag el doble clic en un
+  cajón solo guardaba la pila de la mano.
+- Con el cliente no se probó lo que pide mantener Mayús (sacar de uno en uno, mejorar un cofre puesto) ni el doble clic rápido: la herramienta no
+  llega. Los tres están probados con bots.
 - Sin confirmar: que ningún tick suba más de 5 ms con el indexador. Hay ticks sueltos de 23 a 45 ms con el menú abierto y también cerrado, sin causa conocida.
 - Sabido: lo borrado por la red en el último minuto no llega a la auditoría si el servidor muere de golpe, y el medidor de energía no cuenta la papelera.
 

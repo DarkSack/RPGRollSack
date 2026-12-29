@@ -515,6 +515,33 @@ class DeviceListenerTest {
         assertTrue(opened.equals(java.util.List.of(d, d)));
     }
 
+    /** Con lag, el cliente cree que puso el bloque delante del cajón y el segundo clic va contra él: aquí solo hay aire. */
+    @Test void theSecondClickOnTheGhostBlockInFrontIsForTheDrawer() {
+        UUID owner = UUID.randomUUID();
+        Device d = drawer(owner);
+        Player p = survival(owner, true);
+        when(p.hasPermission("rpgutilities.machine.use")).thenReturn(true);
+        DeviceListener l = listener(true);
+        l.drawers(clicks);
+        Block front = block(1);
+        when(front.getZ()).thenReturn(1);
+        when(front.isEmpty()).thenReturn(true);
+        when(clicks.recent(p)).thenReturn(java.util.Optional.empty());
+        PlayerInteractEvent stray = on(rightClick(p, front, false), org.bukkit.block.BlockFace.UP);
+        l.onInteract(stray);
+        verify(stray, never()).setCancelled(true);
+        verify(clicks, never()).right(any(), any(), anyInt());
+        when(clicks.recent(p)).thenReturn(java.util.Optional.of(d.id));
+        PlayerInteractEvent e = on(rightClick(p, front, false), org.bukkit.block.BlockFace.UP);
+        l.onInteract(e);
+        verify(e).setCancelled(true);
+        verify(clicks).right(p, d, 0);
+        when(front.getZ()).thenReturn(-1); // detrás, no
+        PlayerInteractEvent behind = on(rightClick(p, front, false), org.bukkit.block.BlockFace.UP);
+        l.onInteract(behind);
+        verify(behind, never()).setCancelled(true);
+    }
+
     @Test void theFrontOfADrawerIsAlwaysASide() {
         Device d = drawer(UUID.randomUUID());
         org.junit.jupiter.api.Assertions.assertTrue(com.sack.rpgroll.utilities.world.Front.has(d.type));

@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-28.
 
-## Fase actual: 6A · Almacenes — probada en el banco
+## Fase actual: 6A · Almacenes — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-28-utilities-fase6a-almacenes.md` (spec `2026-12-28-utilities-fase6-almacenamiento-design.md`, aprobada por Sack).
 Sin publicar ni desplegar: Storage sale a la venta con la 6B y la 6C. Detalle en `QA.md`, «Fase 6A».
@@ -17,7 +17,7 @@ Sin publicar ni desplegar: Storage sale a la venta con la 6B y la 6C. Detalle en
 | Actualizar no cambia nada | Hecho: desde el mundo de la 5D |
 | 500 frentes quietos, menos de 1 ms | Hecho: +0,4 ms |
 | Indexador con 512 contenedores sin subir 5 ms ningún tick | Sin confirmar: de media +0,3 ms, con ticks sueltos altos también con el menú cerrado |
-| Modelos y menús dibujados | Hechos; falta verlos en el cliente |
+| Modelos y menús dibujados | Hecho; vistos en el cliente 26.3 |
 
 ## Fase 5D · Indexador — probada en el banco y vista en el cliente
 

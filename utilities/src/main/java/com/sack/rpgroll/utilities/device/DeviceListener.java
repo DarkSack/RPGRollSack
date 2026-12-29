@@ -177,7 +177,13 @@ public final class DeviceListener implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
-        Optional<Device> d = index.whole(BlockPos.of(e.getClickedBlock())); // de una pieza montada, su controlador
+        BlockPos at = BlockPos.of(e.getClickedBlock());
+        Optional<Device> d = index.whole(at); // de una pieza montada, su controlador
+        // Con lag, el cliente cree que el primer clic puso el bloque delante del cajón y el segundo va contra él
+        boolean ghost = d.isEmpty() && drawers != null && e.getClickedBlock().isEmpty();
+        if (ghost) {
+            d = drawers.recent(e.getPlayer()).flatMap(index::byId).filter(x -> x.pos.neighbour(Front.face(x)).equals(at));
+        }
         if (d.isEmpty() || d.get().type instanceof FrameType) { // una carcasa suelta no tiene menú: se construye encima sin más
             return;
         }
@@ -196,7 +202,7 @@ public final class DeviceListener implements Listener {
             lang.send(p, "device.access-denied");
             return;
         }
-        if (drawers != null && d.get().type instanceof DrawerType && Front.toward(e.getBlockFace()) == Front.face(d.get())
+        if (drawers != null && d.get().type instanceof DrawerType && (ghost || Front.toward(e.getBlockFace()) == Front.face(d.get()))
                 && tell(p, drawers.right(p, d.get(), bin(p, d.get()))) != Did.MENU) {
             return;
         }
