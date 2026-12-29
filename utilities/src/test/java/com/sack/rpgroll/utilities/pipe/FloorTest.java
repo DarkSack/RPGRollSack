@@ -664,7 +664,7 @@ class FloorTest extends OrdersFixture {
         UUID before = order().id();
         Plan p = missing();
         assertEquals(Map.of("COBBLESTONE", (long) inside), p.spends());
-        assertEquals(Did.OK, orders.again(ana, terminal, see(), processor, p));
+        assertEquals(Did.OK, orders.again(ana, terminal, see(), processor, order(), p));
         assertEquals(before, order().id());
         done();
         assertEquals(inside, in(m, "COBBLESTONE"), "lo suyo sigue en su ítem");
@@ -703,12 +703,16 @@ class FloorTest extends OrdersFixture {
         teach(GRAVEL_);
         Plan p = missing();
         org.mockito.Mockito.when(ana.getUniqueId()).thenReturn(new UUID(0, 8));
-        assertEquals(Did.NO_PERMISSION, orders.again(ana, terminal, see(), processor, p));
+        assertEquals(Did.NO_PERMISSION, orders.again(ana, terminal, see(), processor, order(), p));
         org.mockito.Mockito.when(ana.getUniqueId()).thenReturn(ANA);
         enabled = false;
-        assertEquals(Did.OFF, orders.again(ana, terminal, see(), processor, p));
+        assertEquals(Did.OFF, orders.again(ana, terminal, see(), processor, order(), p));
         enabled = true;
-        assertEquals(Did.OK, orders.again(ana, terminal, see(), processor, p));
+        assertEquals(Did.NO_PERMISSION, orders.again(ana, terminal, see(), processor, null, p), "ya es otro");
+        machines.getFirst().data("orders", "NO");
+        assertEquals(Did.NO_PROCESSOR, orders.again(ana, terminal, see(), processor, order(), p), "la máquina ya no quiere");
+        machines.getFirst().data("orders", null);
+        assertEquals(Did.OK, orders.again(ana, terminal, see(), processor, order(), p));
         done();
         assertEquals(8, all().get("GRAVEL"));
     }

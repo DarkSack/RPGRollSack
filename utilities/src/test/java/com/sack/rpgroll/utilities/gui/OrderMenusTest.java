@@ -309,7 +309,7 @@ class OrderMenusTest extends MachineMenuFixture {
         when(orders.of(device)).thenReturn(java.util.Optional.of(o));
         when(orders.stuck(device)).thenReturn(true);
         when(orders.rest(device, o)).thenReturn(8L);
-        when(orders.again(any(), any(), any(), any(), any())).thenReturn(Did.OK);
+        when(orders.again(any(), any(), any(), any(), any(), any())).thenReturn(Did.OK);
         return o;
     }
 
@@ -331,7 +331,7 @@ class OrderMenusTest extends MachineMenuFixture {
         left(m, PlanMenu.AMOUNT);
         assertNull(typed);
         left(m, PlanMenu.START);
-        verify(orders).again(eq(player), eq(device), eq(session), eq(device), argThat(p -> p.key().equals("STICK") && p.amount() == 8 && p.spends().equals(Map.of("OAK_LOG", 1L))));
+        verify(orders).again(eq(player), eq(device), eq(session), eq(device), any(), argThat(p -> p.key().equals("STICK") && p.amount() == 8 && p.spends().equals(Map.of("OAK_LOG", 1L))));
         verify(orders, never()).start(any(), any(), any(), any(), anyBoolean());
         assertInstanceOf(OrdersMenu.class, active());
     }
@@ -343,7 +343,18 @@ class OrderMenusTest extends MachineMenuFixture {
         when(orders.stuck(device)).thenReturn(false);
         left(m, PlanMenu.START);
         verify(lang).send(player, "menu.plan.why.over");
-        verify(orders, never()).again(any(), any(), any(), any(), any());
+        verify(orders, never()).again(any(), any(), any(), any(), any(), any());
+        assertInstanceOf(OrdersMenu.class, active());
+    }
+
+    /** Acabó y ese procesador ya tiene otro, también parado. */
+    @Test void itIsAnotherOrderNow() {
+        stuck(player.getUniqueId());
+        left(list(), 0);
+        PlanMenu m = (PlanMenu) active();
+        stuck(player.getUniqueId());
+        left(m, PlanMenu.START);
+        verify(lang).send(player, "menu.plan.why.over");
         assertInstanceOf(OrdersMenu.class, active());
     }
 

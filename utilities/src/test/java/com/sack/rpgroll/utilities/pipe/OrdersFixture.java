@@ -160,7 +160,7 @@ abstract class OrdersFixture extends IndexerFixture {
 
     Did again() {
         Plan p = missing();
-        return orders.again(ana, terminal, see(), processor, p);
+        return orders.again(ana, terminal, see(), processor, order(), p);
     }
 
     void run(int times) { for (int i = 0; i < times; i++) PROCESSOR.tick(processor, 10); }

@@ -1,6 +1,5 @@
 package com.sack.rpgroll.utilities.order;
 
-import java.util.List;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.sack.rpgroll.utilities.api.DeviceView;
@@ -152,8 +151,8 @@ public final class Asks {
 
     /** El plan de lo que le falta a un pedido parado, contando con lo que ya lleva y solo con lo que puede su procesador. */
     public void again(Player p, Device terminal, Session seen, Device processor, Order o, BiConsumer<Plan, Map<String, Long>> then) {
-        ask(p, terminal, seen, o.key(), orders.rest(processor, o), orders.spare(processor, o), can(p, orders.table(processor), Set.copyOf(orders.kinds(processor))),
-                (planner, ask) -> ask.amount() == 0 ? new Plan(ask.key(), 0, Plan.Verdict.OK, List.of(), Map.of(), Map.of(), Map.of(), 0) : planner.plan(ask), then);
+        ask(p, terminal, seen, o.key(), orders.rest(processor, o), orders.held(processor), can(p, orders.table(processor), Set.copyOf(orders.kinds(processor))),
+                Planner::plan, then);
     }
 
     private interface Work<T> { T of(Planner planner, Ask ask); }

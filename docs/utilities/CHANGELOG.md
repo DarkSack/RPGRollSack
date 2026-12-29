@@ -3,6 +3,15 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
+## Sin publicar — RPGRoll-Utilities 1.3.0
+
+- Lo que hace falta para los pedidos de RPGRoll-Utilities-Storage: con ella, el menú de cada máquina de recetas tiene dos botones más, si da turno a los
+  pedidos y para quién trabaja ahora. Sin Storage no salen y nada cambia.
+- Sección nueva `orders` en `config.yml`; se añade sola.
+- `/rpgu admin orders` lista y cancela los pedidos del servidor.
+
+Actualización: cambiar el jar y reiniciar. No migra nada de la base. Machines y Transport valen los que haya.
+
 ## RPGRoll-Utilities 1.2.1 (2026-12-29)
 
 - La leche es un fluido, con su cubo. Se añade sola al `fluids.yml` que ya exista.
@@ -13,7 +22,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 
 ### Almacenes (fase 6A)
 
-- Expansión nueva, RPGRoll-Utilities-Storage. Pide RPGRoll-Lib 1.1.20, la base 1.2.0 y, para unir los almacenes, Transport 1.0.0.
+- Expansión nueva, RPGRoll-Utilities-Storage. Pide RPGRoll-Lib 1.1.20, la base 1.3.0 y, para unir los almacenes, Transport 1.0.0.
 - Cajón, cajón de cuatro, cajón compactador y barril: de 1 024 a 65 536 de un mismo objeto. Se ven, se llenan y se vacían por el frente.
 - Controlador de cajones: una pared entera se ve, se busca y se llena desde un sitio.
 - Cofres de 90, 135, 180 y 270 huecos, con páginas, buscador, orden y guardado rápido. Uno mejor se pone encima del que hay, agachándose, y conserva lo
@@ -33,6 +42,19 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Lista de personas en la terminal: mirar, guardar y sacar, cada cosa por separado.
 - Terminal inalámbrica y transmisor de alcance: la red en la mano, a 64 bloques de la terminal o de un transmisor.
 - Monitor: enseña cuánto hay de un objeto en la red y da señal por encima o por debajo de una cantidad.
+
+### Pedidos (fase 6C)
+
+- Procesador de fabricación: desde la terminal se pide un objeto y la red lo hace sola, con las recetas de la mesa de crafteo, las de las mesas de Utilities
+  (con una mesa dentro) y las de las máquinas. No hacen falta plantillas.
+- Antes de empezar enseña el plan: qué gasta, qué fabrica, qué sobra, cuánto tarda y la energía. Se puede elegir otra manera de hacer algo y apartar
+  lo que no se quiera gastar.
+- Cada procesador lleva un pedido; con varios, varios a la vez. Un paso se reparte entre todas las máquinas que valgan, hasta 64.
+- Las máquinas de la red dan turno: acaban lo suyo, trabajan para el pedido y vuelven a lo suyo. Su dueño elige en su menú entre dar turno, solo si está libre
+  y nunca, y puede soltarla en cualquier momento.
+- Cancelar devuelve al almacén lo no gastado y lo ya hecho. Si se rompe una máquina con piezas dentro, se vuelve a pedir solo esa parte.
+- Permiso nuevo en la lista de personas de la terminal: pedir.
+- `/rpgu admin orders` lista los pedidos de todo el servidor y cancela uno. Empezar, acabar y cancelar quedan en la auditoría.
 
 ## 2026-12-29 — RPGRoll-Utilities 1.2.0 y RPGRoll-Lib 1.1.21
 

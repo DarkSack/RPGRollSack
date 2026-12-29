@@ -288,7 +288,7 @@ final class PlanMenu extends OrderGui {
                 return;
             }
             Orders.Did did = stuck == null ? kit.orders().start(player, terminal, session, now, pocket)
-                    : over() ? Orders.Did.NO_PERMISSION : kit.orders().again(player, terminal, session, stuck, now);
+                    : kit.orders().again(player, terminal, session, stuck, order, now);
             if (did != Orders.Did.OK) {
                 lang.send(player, "menu.plan.why." + did.name().toLowerCase(Locale.ROOT));
                 show(now, had);

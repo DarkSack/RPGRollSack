@@ -250,12 +250,8 @@ public final class Orders {
         return of(d).filter(o -> o.state() == State.WORKING && (o.why() == Why.LOST || o.why() == Why.RECIPE)).isPresent();
     }
 
-    /** Lo que ese procesador ya tiene para acabar su pedido, sin lo pedido que ya está hecho. */
-    Map<String, Long> spare(Device d, Order o) {
-        Map<String, Long> out = new HashMap<>(type(d).held(d));
-        out.remove(o.key());
-        return out;
-    }
+    /** Lo que ese procesador ya tiene. */
+    Map<String, Long> held(Device d) { return type(d).held(d); }
 
     /** Lo pedido que aún no está hecho. */
     public long rest(Device d, Order o) {
@@ -267,12 +263,12 @@ public final class Orders {
     /**
      * Vuelve a pedir lo que le falta a uno parado: el mismo pedido, con ese plan para el resto.
      *
+     * @param o    el que se vio parado
      * @param plan de {@link Asks#again}, recién calculado
      */
-    public Did again(Player p, Device terminal, Session seen, Device d, Plan plan) {
+    public Did again(Player p, Device terminal, Session seen, Device d, Order o, Plan plan) {
         if (!on()) return Did.OFF;
-        Order o = of(d).orElse(null);
-        if (o == null || !stuck(d) || !o.requester().equals(p.getUniqueId()) || t.at().apply(terminal.pos).orElse(null) != terminal
+        if (of(d).orElse(null) != o || !stuck(d) || !o.requester().equals(p.getUniqueId()) || t.at().apply(terminal.pos).orElse(null) != terminal
                 || !t.rights().may(p, terminal, TerminalAccess.Right.ORDER)) return Did.NO_PERMISSION;
         if (plan.verdict() != Plan.Verdict.OK) return Did.TOO_LONG;
         if (!processors(terminal).contains(d) || !can(d, plan)) return Did.NO_PROCESSOR;

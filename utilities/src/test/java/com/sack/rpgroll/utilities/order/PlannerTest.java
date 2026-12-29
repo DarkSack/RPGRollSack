@@ -295,4 +295,12 @@ class PlannerTest {
         }
         assertTrue(ok > 150, "la prueba tiene que ver planes buenos: " + ok);
     }
+
+    /** Al volver a pedir uno que ya tiene hecho todo lo pedido. */
+    @Test void nothingLeftIsAnEmptyPlan() {
+        Plan p = planner(way("plate", "plate", 1, need(1, "ingot"))).plan(ask("plate", 0, Map.of()));
+        assertEquals(Verdict.OK, p.verdict());
+        assertEquals(List.of(), p.steps());
+        assertEquals(Map.of(), p.spends());
+    }
 }
