@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -201,13 +202,7 @@ public final class DeviceRepository {
             }
         }
         // null = solo cambiaron datos, estado o acceso: lo guardado sigue valiendo
-        if (r.inventory() != null) {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ?")) {
-                del.setString(1, r.id().toString());
-                del.executeUpdate();
-            }
-            writeInventory(c, r);
-        }
+        writeInventory(c, r);
         writeFluids(c, r);
         writeBins(c, r);
         writeAbsorbed(c, r);
@@ -258,10 +253,6 @@ public final class DeviceRepository {
             ps.setString(1, r.dataJson()); // lo no volcado aún (la energía) viaja con el ítem
             ps.setString(2, r.id().toString());
             ps.executeUpdate();
-        }
-        try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ?")) {
-            del.setString(1, r.id().toString());
-            del.executeUpdate();
         }
         writeInventory(c, r);
         writeFluids(c, r);
@@ -465,14 +456,35 @@ public final class DeviceRepository {
         void bind(PreparedStatement ps) throws SQLException;
     }
 
+    /** Deja guardado ese inventario tocando solo los huecos que cambiaron: un cofre lleno tiene 270. Con {@code null}, nada. */
     private static void writeInventory(Connection c, DeviceRow r) throws SQLException {
         if (r.inventory() == null) {
             return;
         }
+        String id = r.id().toString();
+        Map<Integer, byte[]> was = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT slot, item FROM u_device_inv WHERE device_id = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    was.put(rs.getInt(1), rs.getBytes(2));
+                }
+            }
+        }
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ? AND slot = ?")) {
+            for (var e : was.entrySet()) {
+                if (Arrays.equals(e.getValue(), r.inventory().get(e.getKey()))) continue;
+                ps.setString(1, id);
+                ps.setInt(2, e.getKey());
+                ps.executeUpdate();
+            }
+        }
         try (PreparedStatement ps = c.prepareStatement(
                 "INSERT INTO u_device_inv(device_id, slot, item) VALUES(?,?,?)")) {
             for (var e : r.inventory().entrySet()) {
-                ps.setString(1, r.id().toString());
+                byte[] old = was.get(e.getKey());
+                if (old != null && Arrays.equals(e.getValue(), old)) continue; // uno nulo tiene que fallar aquí
+                ps.setString(1, id);
                 ps.setInt(2, e.getKey());
                 ps.setBytes(3, e.getValue());
                 ps.executeUpdate();

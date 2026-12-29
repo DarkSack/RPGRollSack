@@ -66,6 +66,33 @@ class DeviceRepositoryTest {
         assertEquals(DeviceState.ON, g.state());
     }
 
+    /** Un cofre de 270 huecos se guarda cada segundo mientras alguien lo usa. */
+    @Test void savingTouchesOnlyTheSlotsThatChanged() {
+        UUID id = UUID.randomUUID();
+        repo.insert(row(id, 5, Map.of(0, new byte[]{1}, 1, new byte[]{2}, 2, new byte[]{3}))).join();
+        db.submit(c -> {
+            try (var s = c.createStatement()) {
+                s.execute("CREATE TABLE touched(slot INTEGER)");
+                for (String when : List.of("DELETE", "UPDATE")) {
+                    s.execute("CREATE TRIGGER t" + when + " AFTER " + when + " ON u_device_inv BEGIN INSERT INTO touched VALUES(OLD.slot); END");
+                }
+                s.execute("CREATE TRIGGER tINSERT AFTER INSERT ON u_device_inv BEGIN INSERT INTO touched VALUES(NEW.slot); END");
+            }
+            return null;
+        }).join();
+        repo.saveBatch(List.of(row(id, 5, Map.of(0, new byte[]{1}, 1, new byte[]{7}, 4, new byte[]{8})))).join();
+        Map<Integer, byte[]> now = repo.loadById(id).join().orElseThrow().inventory();
+        assertEquals(java.util.Set.of(0, 1, 4), now.keySet());
+        assertArrayEquals(new byte[]{7}, now.get(1));
+        assertEquals(List.of(1, 2, 4), db.submit(c -> {
+            List<Integer> out = new java.util.ArrayList<>();
+            try (var s = c.createStatement(); var rs = s.executeQuery("SELECT DISTINCT slot FROM touched ORDER BY 1")) {
+                while (rs.next()) out.add(rs.getInt(1));
+            }
+            return out;
+        }).join());
+    }
+
     @Test void uniquePositionRejectsSecondInsert() {
         repo.insert(row(UUID.randomUUID(), 5, Map.of())).join();
         CompletionException e = assertThrows(CompletionException.class,
