@@ -272,7 +272,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private TrashLog trashLog;
     private final Compacting compacting = new Compacting(this::compactingPairs, Stacks.BUKKIT);
     private StoreContainers stores; // null con una Lib anterior a la 1.1.19
-    private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))));
+    private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))),
+            () -> Bukkit.getOnlinePlayers().stream().map(p -> BlockPos.of(p.getLocation().getBlock())).toList());
     /** Null si no se pudo leer qué cofres ve cada indexador: hasta reiniciar, solo se ven los cargados. */
     private FarChests farChests;
     private FarFetch farFetch;
@@ -529,7 +530,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         trashLog = new TrashLog(audit, this::itemKey);
         scheduler.addSystemTask("trash-log", 1_200, now -> trashLog.minute());
         scheduler.addSystemTask("player-saves", 20, now -> saves.second());
-        scheduler.addSystemTask("drawer-fronts", 10, now -> fronts.tick());
+        scheduler.addSystemTask("drawer-fronts", 1, now -> fronts.tick());
         List<FluidRoutes> liquids = List.of(
                 new FluidRoutes(Carry.FLUID, grids.get(Carry.FLUID), mutual, devices::moved, front::now, valves, crossings),
                 new FluidRoutes(Carry.EXPERIENCE, grids.get(Carry.EXPERIENCE), mutual, devices::moved, front::now, valves, crossings));
