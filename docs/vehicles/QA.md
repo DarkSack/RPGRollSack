@@ -20,8 +20,10 @@ Jars de venta compilados sin modo de desarrollo desde una copia limpia de `d73db
 | Ficha pública | Bien en los tres idiomas, con sus nueve imágenes |
 | GriefPrevention 16.18.7, Paper 26.1.2, con un terreno de otro jugador | PASS: no se coloca dentro, no pica ni rellena un solo bloque del terreno y sigue bien fuera |
 | Cliente 26.3 sobre Paper 26.1.2-74 con ViaVersion 5.12.3 y GriefPrevention | PASS: paquete, colocar, subir, bajar y paneles; el deportivo a 20 b/s, la perforadora con 48 bloques picados y la hidráulica con 16 de tierra; 20 TPS y sin errores |
+| Las 64 máquinas en el cliente 26.3, una por una, en ese mismo servidor | PASS: todas se colocan, se montan y hacen su trabajo (la vagoneta, tirada por la locomotora). Cargan, vuelcan, talan, pavimentan, izan y posan, y las diez plantas sacan su producto; sin errores en el servidor |
 
-Conocido: mientras se empuja contra un terreno ajeno con la herramienta encendida, GriefPrevention repite su aviso en el chat (14 veces en 10 s).
+Conocido: mientras se empuja contra un terreno ajeno con la herramienta encendida, GriefPrevention repite su aviso en el chat (14 veces en 10 s). La caja de clic va en la cabina: en un camión largo, como la
+máquina de bloques, la parte de atrás no responde y hay que acercarse a la cabina para subir.
 
 Sin probar: un pago de verdad, MySQL y el anticheat Grim.
 
