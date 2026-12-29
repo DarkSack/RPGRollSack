@@ -44,7 +44,7 @@ class CookingCommandTest {
         assertNull(screen.current());
         assertEquals(0, screen.reloads);
         assertEquals(Map.of(), Live.count(screen.bag.getStorageContents()));
-        assertEquals(List.of("menu", "recipes", "recipe", "nutrition", "profile"), complete(""));
+        assertEquals(List.of("menu", "recipes", "recipe", "nutrition", "profile", "kitchen"), complete(""));
         assertEquals(List.of(), complete("give", "flo"));
     }
 

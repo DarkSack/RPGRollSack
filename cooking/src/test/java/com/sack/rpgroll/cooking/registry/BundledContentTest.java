@@ -55,7 +55,7 @@ class BundledContentTest {
         assertEquals(StationKind.values().length, count(ItemKind.STATION));
         for (StationKind kind : StationKind.values()) {
             assertTrue(content.item(kind.id()).filter(i -> i.kind() == ItemKind.STATION).isPresent(), kind::id);
-            assertEquals(kind == StationKind.SINK, content.recipesAt(kind).isEmpty(), kind::id);
+            assertEquals(!kind.cooks(), content.recipesAt(kind).isEmpty(), kind::id);
         }
     }
 

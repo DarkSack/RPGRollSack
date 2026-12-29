@@ -1,0 +1,6 @@
+counter:
+  name: {es: "Encimera", en: "Counter", pt_BR: "Bancada"}
+  fallback: SMOOTH_STONE
+  craft:
+    shape: ["SSS", "WWW"]
+    keys: {S: "minecraft:smooth_stone_slab", W: "minecraft:oak_planks"}

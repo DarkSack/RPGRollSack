@@ -53,7 +53,7 @@ public final class BookMenu extends PagedMenu<Recipe> {
 
     @Override
     List<Recipe> entries() {
-        have = s.carried(player);
+        have = s.around(player);
         return s.content().recipes().stream().filter(r -> section.kind == null
                         || s.content().item(r.output()).map(CookItem::kind).filter(section.kind::equals).isPresent())
                 .filter(r -> !ready || craftable(r)).toList();

@@ -103,7 +103,7 @@ final class ContentParser {
     Recipe recipe(String id, ConfigurationSection s, ItemRef output, ItemRef vessel) throws Invalid {
         checkId(id);
         String station = s.getString("station", "");
-        StationKind kind = StationKind.byId(station).filter(k -> k != StationKind.SINK)
+        StationKind kind = StationKind.byId(station).filter(StationKind::cooks)
                 .orElseThrow(() -> new Invalid("station", station));
         if (s.contains("ingredients") && !s.isList("ingredients")) {
             throw new Invalid("ingredients", Recipe.MAX_PARTS);

@@ -27,6 +27,7 @@ public final class RecipeMenu extends CookingMenu {
     static final int USES = 36;
     static final int BACK = 45;
     static final int STEPS = 47;
+    static final int PREPARE = 51;
     private static final int ROW = 9;
 
     private final Deque<ItemRef> trail = new ArrayDeque<>();
@@ -83,6 +84,7 @@ public final class RecipeMenu extends CookingMenu {
                 setItem(UTENSIL, MenuIcons.withLore(s.item(s.utensil(recipe.utensil()), 1), List.of(text("recipe.any_material"))));
             }
             button(STEPS, Material.FILLED_MAP, "recipe.steps", text("recipe.steps_about"));
+            button(PREPARE, Material.CLOCK, "chain.prepare", text("chain.prepare_about"));
         }
         ingredients();
         uses = s.content().using(item).stream().limit(ROW).toList();
@@ -140,6 +142,9 @@ public final class RecipeMenu extends CookingMenu {
         } else if (slot == STEPS && recipe != null) {
             ItemRef item = trail.peek();
             new StepsMenu(player, s, item, () -> new RecipeMenu(player, s, item, back).open()).open();
+        } else if (slot == PREPARE && recipe != null) {
+            ItemRef item = trail.peek();
+            KitchenMenu.prepare(player, s, recipe, () -> new RecipeMenu(player, s, item, back).open());
         } else if (recipe != null && slot >= INGREDIENTS && slot < INGREDIENTS + recipe.parts().size()) {
             go(option(recipe.parts().get(slot - INGREDIENTS)));
         } else if (slot >= USES && slot < USES + uses.size()) {

@@ -35,7 +35,7 @@ public final class StepsMenu extends PagedMenu<StepsMenu.Row> {
 
     @Override
     List<Row> entries() {
-        Map<ItemRef, Integer> have = new HashMap<>(s.carried(player));
+        Map<ItemRef, Integer> have = new HashMap<>(s.around(player));
         have.remove(item); // tener ya uno no quita querer hacer otro
         plan = CookPlan.of(s.content(), item, 1, have);
         Map<String, CookPlan.Step> left = new HashMap<>();

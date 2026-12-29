@@ -62,6 +62,27 @@ preservation:
   # Cuántas veces más dura lo que se deja en el refrigerador.
   fridge: 4
 
+# Restaurantes: una despensa con carta. Se cobra por Vault; sin economía, los platos son gratis.
+restaurants:
+  # Minutos que se guarda un pedido. Si no se entrega antes, se devuelve el dinero.
+  expire-minutes: 30
+  # Pedidos sin entregar que puede tener un cliente en cada restaurante, de 1 a 9.
+  orders-per-customer: 3
+  # Restaurantes por jugador.
+  per-player: 3
+  # Bloques entre la despensa y sus mesas, de 8 a 128. Más lejos no se sirve.
+  table-range: 48
+  max-price: 1000000
+
+# Concursos de cocina: los abre quien administra desde /cocina, con el plato y el plazo.
+contests:
+  # Órdenes de consola para cada puesto. {player} es su nombre, {dish} el id del plato, {place} el puesto y {quality} su calidad, de 0 a 4.
+  # A quien no está conectado se le da al entrar. Vacío, solo queda la gloria.
+  # rewards:
+  #   1: ["eco give {player} 500", "rpgcooking give yield_fertilizer 4 {player}"]
+  #   2: ["eco give {player} 200"]
+  rewards: {}
+
 # Las comidas de Minecraft que Cooking también hace.
 # keep = el pan, el pastel y las galletas se siguen haciendo en la mesa, como siempre.
 # hard = se quitan esas tres recetas. Para tenerlos hay que cocinar la hogaza, el pastel o las galletas de Cooking y, si se quiere,

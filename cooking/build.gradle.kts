@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "0.6.0"
+version = "0.7.0"
 
 base.archivesName.set("RPGRoll-Cooking")
 
@@ -19,3 +19,6 @@ dependencies {
     testImplementation(project(":effects"))
     testImplementation("org.xerial:sqlite-jdbc:3.49.1.0") // en el servidor viene con Paper
 }
+
+// Un mundo simulado por plato: con los 512 MB de fábrica no caben en un solo proceso.
+tasks.test { maxHeapSize = "1g" }

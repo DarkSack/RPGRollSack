@@ -1,0 +1,6 @@
+table:
+  name: {es: "Mesa de restaurante", en: "Restaurant Table", pt_BR: "Mesa de Restaurante"}
+  fallback: OAK_PLANKS
+  craft:
+    shape: ["NNN", " W ", "WWW"]
+    keys: {N: "minecraft:white_carpet", W: "minecraft:oak_planks"}

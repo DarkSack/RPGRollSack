@@ -3,6 +3,7 @@ package com.sack.rpgroll.cooking.station;
 import com.sack.rpgroll.cooking.item.CookingItems;
 import org.bukkit.Chunk;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -11,9 +12,11 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,6 +31,10 @@ public final class StationRepository {
 
     private final StationCodec<ItemStack> codec;
     private final Map<Block, Station> loaded = new HashMap<>();
+    private final Set<Place> chunks = new HashSet<>();
+
+    private record Place(World world, int x, int z) {
+    }
 
     public StationRepository(StationCodec<ItemStack> codec) {
         this.codec = codec;
@@ -41,7 +48,13 @@ public final class StationRepository {
         return List.copyOf(loaded.values());
     }
 
+    /** Si ya se leyeron las estaciones de ese chunk: si no, que no haya ninguna no dice nada. */
+    boolean knows(World world, int blockX, int blockZ) {
+        return chunks.contains(new Place(world, blockX >> 4, blockZ >> 4));
+    }
+
     void put(Station station) {
+        chunks.add(place(station.block()));
         loaded.put(station.block(), station);
         save(station);
     }
@@ -61,6 +74,7 @@ public final class StationRepository {
 
     List<Station> load(Chunk chunk) {
         List<Station> out = new ArrayList<>();
+        chunks.add(new Place(chunk.getWorld(), chunk.getX(), chunk.getZ()));
         PersistentDataContainer pdc = pdc(chunk);
         for (NamespacedKey key : pdc.getKeys()) {
             if (!key.getNamespace().equals(CookingItems.NAMESPACE)) {
@@ -87,7 +101,12 @@ public final class StationRepository {
             save(station);
             loaded.remove(station.block());
         });
+        chunks.remove(new Place(chunk.getWorld(), chunk.getX(), chunk.getZ()));
         return out;
+    }
+
+    private static Place place(Block block) {
+        return new Place(block.getWorld(), block.getX() >> 4, block.getZ() >> 4);
     }
 
     private static PersistentDataContainer pdc(Chunk chunk) {

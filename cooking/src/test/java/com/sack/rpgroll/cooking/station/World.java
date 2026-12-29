@@ -40,7 +40,7 @@ public final class World {
 
     public final Map<NamespacedKey, byte[]> saved = new HashMap<>();
     public final List<ItemStack> dropped = new ArrayList<>();
-    public final Chunk chunk = mock(Chunk.class);
+    public final Chunk chunk = mock(Chunk.class, org.mockito.Mockito.withSettings().stubOnly());
     public final org.bukkit.World world = mock(org.bukkit.World.class);
     public final StationDisplays displays = mock(StationDisplays.class);
     public ContentRegistry content = Catalog.get();
@@ -78,6 +78,9 @@ public final class World {
     public Cooks chefs;
     public StationRepository repository;
     public StationService service;
+    public ChainService chains;
+    /** Los pedidos en cadena que acabaron, y cómo. */
+    public final List<String> ended = new ArrayList<>();
 
     public World() {
         PersistentDataContainer pdc = mock(PersistentDataContainer.class);
@@ -87,6 +90,7 @@ public final class World {
         when(pdc.get(any(), any())).thenAnswer(i -> saved.get(i.<NamespacedKey>getArgument(0)));
         doAnswer(i -> saved.put(i.getArgument(0), i.getArgument(2))).when(pdc).set(any(), any(PersistentDataType.class), any());
         doAnswer(i -> saved.remove(i.<NamespacedKey>getArgument(0))).when(pdc).remove(any());
+        when(world.getUID()).thenReturn(new UUID(8, 8));
         when(world.getGameTime()).thenAnswer(i -> time);
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         when(world.dropItemNaturally(any(), any())).thenAnswer(i -> {
@@ -104,7 +108,7 @@ public final class World {
         int x = (Integer) at.get(0);
         int y = (Integer) at.get(1);
         int z = (Integer) at.get(2);
-        Block block = mock(Block.class);
+        Block block = mock(Block.class, org.mockito.Mockito.withSettings().stubOnly()); // sin apuntar cada llamada: son millones
         Material[] type = {Material.AIR};
         when(block.getType()).thenAnswer(i -> type[0]);
         doAnswer(i -> type[0] = i.getArgument(0)).when(block).setType(any());
@@ -131,6 +135,7 @@ public final class World {
         service = new StationService(() -> new Kitchen(content, new Effort(content), new com.sack.rpgroll.cooking.nutrition.NutrientTable(content, new Effort(content)),
                 new ItemMatcher(Set.of(), ref -> Optional.empty(), item -> false), items, below -> heat,
                 Map.of(Material.COAL, 1600)), repository, displays, (player, block) -> !protectedLand, chefs == null ? cooks : chefs);
+        chains = new ChainService(service, repository, chefs == null ? cooks : chefs, (chain, end) -> ended.add(chain.recipe() + " " + end));
         service.load(chunk);
     }
 
@@ -175,6 +180,9 @@ public final class World {
         for (int i = 0; i < ticks; i += StationService.PERIOD) {
             time += StationService.PERIOD;
             service.tick();
+            if (time % ChainService.PERIOD == 0) {
+                chains.tick();
+            }
         }
     }
 }

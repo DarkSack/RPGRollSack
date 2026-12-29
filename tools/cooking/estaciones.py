@@ -1,4 +1,4 @@
-"""Las 15 estaciones de RPGRoll-Cooking como modelos de bloque, apagadas (<id>) y en marcha (<id>_on).
+"""Las estaciones de RPGRoll-Cooking como modelos de bloque, apagadas (<id>) y en marcha (<id>_on).
 
 El bloque de verdad es una rejilla de cobre y el modelo va encima en un ItemDisplay, así que cada uno tapa el cubo entero; lo que
 sobresale va por arriba. Todas comparten una textura de losetas de 16 px (textures/item/station.png), menos las que se mueven
@@ -420,6 +420,10 @@ def models(on):
                     *([box(2, 16, 2, 14, 16.8, 10, 'gold')] if on else
                       [box(5, 16, 3, 11, 16.6, 9, 'enamel'), box(6, 16.6, 4, 10, 17.1, 8, 'copper'), box(2.6, 16, 3, 3.2, 16.4, 9, 'steel'),
                        box(12.8, 16, 3, 13.4, 16.4, 9, 'steel')])],
+        'pantry': cube('cabinet_side', 'cabinet', 'wood') + [
+            box(0, 16, 1, 16, 27, 16, 'cabinet_side', 'wood', 'jars'), box(0, 27, 0, 16, 28.5, 16, 'dark', 'wood')],
+        'counter': cube('cabinet_side', 'drawers', 'stone'),
+        'table': cube('skirt', 'skirt', 'linen'),
         'sink': cube('cabinet_side', 'cabinet', 'enamel') + vat(1, 1, 15, 11, 16, 18, 'enamel', 'water') + tap()
                 + ([box(7.5, 17, 7.25, 8.5, 19.5, 8.25, 'water')] if on else []),
     }
@@ -553,6 +557,34 @@ material('gold', (240, 194, 92), 0.12)
 material('flame', (255, 206, 84), 0.1)
 
 
+@tile('jars')
+def _(d):
+    shelves(d, 'jars', ((2, 7, 3, 4, (222, 60, 48)), (6, 7, 3, 3, (250, 214, 120)), (10, 7, 4, 4, (112, 176, 84)),
+                        (2, 12, 4, 3, (232, 214, 180)), (7, 12, 2, 4, (186, 84, 140)), (10, 12, 4, 3, COPPER)))
+
+
+@tile('skirt')
+def _(d):
+    """La mesa del restaurante: patas al aire bajo el mantel que cuelga."""
+    d.rectangle([0, 0, 15, 15], fill=(58, 44, 36))
+    for x in (1, 12):
+        d.rectangle([x, 5, x + 2, 15], fill=DARK)
+        d.line([(x, 5), (x, 15)], fill=WOOD)
+    d.rectangle([0, 13, 15, 13], fill=mix(DARK, INK, 0.3))
+    for x in range(16):
+        drop = 6 if x % 4 in (1, 2) else 5
+        d.line([(x, 0), (x, drop)], fill=(252, 244, 230) if x // 4 % 2 else (246, 232, 208))
+        d.point((x, drop), fill=RED)
+    d.line([(0, 0), (15, 0)], fill=(255, 255, 255))
+
+
+@tile('linen')
+def _(d):
+    flat(d, (252, 244, 230), 'linen', 0.03)
+    rim(d, (0, 0, 15, 15), RED, RED)
+    d.rectangle([2, 2, 13, 13], outline=(240, 214, 190))
+
+
 def sheet():
     assert len(TILES) <= GRID * GRID, len(TILES)
     im = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
@@ -624,7 +656,7 @@ def lamina():
     cells = [(sid + suffix, boxes) for sid in off for suffix, boxes in (('', off[sid]), ('_on', on[sid]))]
     images = [(n, render(b, 5)) for n, b in cells]
     w, h = images[0][1].size
-    out = Image.new('RGBA', (10 * (w + 4), 4 * (h + 16)), (139, 160, 139, 255))
+    out = Image.new('RGBA', (10 * (w + 4), math.ceil(len(images) / 10) * (h + 16)), (139, 160, 139, 255))
     d = ImageDraw.Draw(out)
     for k, (n, im) in enumerate(images):
         x, y = k % 10 * (w + 4), k // 10 * (h + 16)

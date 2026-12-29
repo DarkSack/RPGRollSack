@@ -258,6 +258,9 @@ STATIONS = {
     'smoker': ('Ahumador', 'Smoker', 'Defumador', 'SMOKER', ('III', 'WTW', 'BKB'), dict(I=IRON, W='minecraft:dark_oak_planks', T='minecraft:tripwire_hook', B=BRICKS, K='minecraft:campfire')),
     'barrel': ('Barril de conservación', 'Aging Barrel', 'Barril de Cura', 'BARREL', ('CWC', 'WBW', 'S S'), dict(C=C_, W=W, B=BARREL, S=SLAB)),
     'banquet': ('Mesa de banquetes', 'Banquet Table', 'Mesa de Banquetes', 'CARTOGRAPHY_TABLE', ('NGN', 'WWW', 'W W'), dict(N='minecraft:red_carpet', G='minecraft:gold_ingot', W=W)),
+    'pantry': ('Despensa', 'Pantry', 'Despensa', 'BARREL', ('WNW', 'W W', 'WCW'), dict(W=W, N='minecraft:white_carpet', C=BARREL)),
+    'counter': ('Encimera', 'Counter', 'Bancada', 'SMOOTH_STONE', ('SSS', 'WWW'), dict(S='minecraft:smooth_stone_slab', W=W)),
+    'table': ('Mesa de restaurante', 'Restaurant Table', 'Mesa de Restaurante', 'OAK_PLANKS', ('NNN', ' W ', 'WWW'), dict(N='minecraft:white_carpet', W=W)),
     'sink': ('Fregadero', 'Sink', 'Pia', 'CAULDRON', ('CC ', 'QBQ', 'WWW'), dict(C=C_, Q='minecraft:quartz', B='minecraft:bucket', W=W)),
 }
 KNIVES = [  # material, es, en, pt, usos, velocidad, ingrediente, reserva

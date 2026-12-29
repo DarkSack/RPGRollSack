@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.station;
 
 import com.sack.rpgroll.cooking.model.Heat;
+import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.StationKind;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StationCodecTest {
 
@@ -54,6 +56,38 @@ class StationCodecTest {
         assertEquals(state.running(), read.running());
         assertEquals(state.queue(), read.queue());
         assertArrayEquals(codec.write(state, 3), codec.write(read, 3));
+    }
+
+    /** Una despensa con su gente y un pedido a medias. */
+    @Test
+    void remembersThePantryAndItsOrders() {
+        StationState<String> state = new StationState<>(StationKind.PANTRY, new UUID(1, 2));
+        state.access(StationState.Access.PUBLIC);
+        state.trust(new UUID(3, 4), "Leo");
+        Chain<String> chain = new Chain<>(new UUID(5, 6), new UUID(1, 2), "loaf", 2, List.of(
+                new Chain.Step("flour", Hand.NONE, 3, List.of(java.util.Map.of(ItemRef.parse("minecraft:wheat"), 2))),
+                new Chain.Step("loaf", new Hand(9, 1.5, 1), 2, List.of())), List.of(new Chain.Spot(-1, 60, 9)), List.of("bran"), true);
+        state.add(chain);
+        state.output(26, "salt");
+        StationState<String> read = codec.read(codec.write(state, 1)).state();
+        assertEquals(StationState.Access.PUBLIC, read.access());
+        assertEquals(java.util.Map.of(new UUID(3, 4), "Leo"), read.trusted());
+        assertEquals("salt", read.outputs().get(26));
+        assertArrayEquals(codec.write(state, 1), codec.write(read, 1));
+        assertEquals(List.of("bran"), read.chains().getFirst().pool());
+        assertTrue(read.chains().getFirst().closing());
+        assertEquals(java.util.Map.of(ItemRef.parse("minecraft:wheat"), 2), read.chains().getFirst().steps().getFirst().left().getFirst());
+    }
+
+    @Test
+    void batchesRememberWhoseTheyAre() {
+        Ticket ticket = new Ticket(new UUID(5, 6), -3, 64, 12);
+        StationState<String> state = new StationState<>(StationKind.OVEN, new UUID(1, 2));
+        state.running(new Running<>("cake", null, Hand.NONE, List.of("egg"), List.of("sponge"), 800, 1, Heat.LOW, ticket));
+        state.add(new Order<>("cake", new UUID(1, 2), Hand.NONE, List.of(List.of("egg")), ticket));
+        StationState<String> read = codec.read(codec.write(state, 1)).state();
+        assertEquals(ticket, read.running().ticket());
+        assertEquals(ticket, read.queue().getFirst().ticket());
     }
 
     /** Una estación de la 0.5.0, con una tanda en marcha y otra en la cola. */

@@ -6,6 +6,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -80,8 +81,12 @@ public final class ItemMatcher {
 
     /** Lo que hay en la mochila y la barra, sin la armadura ni la otra mano. */
     public Map<ItemRef, Integer> count(PlayerInventory inventory) {
+        return count(Arrays.asList(inventory.getStorageContents()));
+    }
+
+    public Map<ItemRef, Integer> count(Collection<ItemStack> items) {
         Map<ItemRef, Integer> out = new HashMap<>();
-        for (ItemStack item : inventory.getStorageContents()) {
+        for (ItemStack item : items) {
             ref(item).ifPresent(ref -> out.merge(ref, item.getAmount(), Integer::sum));
         }
         return out;

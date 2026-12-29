@@ -15,6 +15,9 @@ public final class StationLogic {
 
     public enum Result { OK, QUEUE_FULL, NO_UTENSIL }
 
+    /** {@code LATER}: la despensa del pedido no está cargada. {@code NOBODY}: ese pedido ya no existe. */
+    public enum Delivery { DONE, LATER, NOBODY }
+
     /** Lo que la estación necesita de fuera: su sitio, las recetas y los ítems. */
     public interface Env<S> {
 
@@ -57,8 +60,18 @@ public final class StationLogic {
 
         boolean similar(S a, S b);
 
-        /** Esa tanda ya está en las salidas. */
+        /** Esa tanda ya está en las salidas, o en el pedido en cadena del que es. */
         void finished(Running<S> running);
+
+        /** Lleva a su pedido en cadena lo que salió de una tanda. */
+        default Delivery deliver(Ticket ticket, List<S> made) {
+            return Delivery.NOBODY;
+        }
+
+        /** Devuelve a su pedido en cadena una tanda que no se va a cocinar aquí. */
+        default Delivery giveBack(Ticket ticket, String recipe, List<S> batch) {
+            return Delivery.NOBODY;
+        }
     }
 
     private StationLogic() {
@@ -135,7 +148,11 @@ public final class StationLogic {
             left -= spent;
             changed |= spent > 0;
             Running<S> running = state.running();
-            if (running.done() < running.total() || !store(state, running.outputs(), env)) {
+            if (running.done() < running.total()) {
+                return changed;
+            }
+            Delivery sent = running.ticket() == null ? Delivery.NOBODY : env.deliver(running.ticket(), running.outputs());
+            if (sent == Delivery.LATER || sent == Delivery.NOBODY && !store(state, running.outputs(), env)) {
                 return changed;
             }
             state.running(null);
@@ -146,7 +163,7 @@ public final class StationLogic {
 
     /** Saca un resultado; null si no hay nada ahí o si la estación cambió desde que se vio. */
     public static <S> S take(StationState<S> state, int slot, long revision) {
-        if (revision != state.revision() || slot < 0 || slot >= StationState.OUTPUTS || state.outputs().get(slot) == null) {
+        if (revision != state.revision() || slot < 0 || slot >= state.outputs().size() || state.outputs().get(slot) == null) {
             return null;
         }
         S item = state.outputs().get(slot);
@@ -189,6 +206,15 @@ public final class StationLogic {
         Order<S> head = state.queue().getFirst();
         if (wanted(state, env).isPresent()) {
             return false;
+        }
+        if (head.ticket() != null) {
+            Delivery sent = env.giveBack(head.ticket(), head.recipe(), head.items());
+            if (sent == Delivery.DONE) {
+                state.order(0, null);
+            }
+            if (sent != Delivery.NOBODY) {
+                return sent == Delivery.DONE;
+            }
         }
         if (head.isRefund() && !fitsAny(state, head.items(), env)) {
             return false;
@@ -241,7 +267,7 @@ public final class StationLogic {
         state.milk(state.milk() - recipe.milk());
         state.order(0, order.rest());
         state.running(new Running<>(recipe.id(), order.by(), order.hand(), order.batches().getFirst(), outputs,
-                Math.max(1, (int) Math.ceil(recipe.ticks() / speed)), 0, recipe.heat()));
+                Math.max(1, (int) Math.ceil(recipe.ticks() / speed)), 0, recipe.heat(), order.ticket()));
         return true;
     }
 
@@ -281,6 +307,14 @@ public final class StationLogic {
     private static <S> boolean fits(StationState<S> state, List<S> items, Env<S> env) {
         List<S> slots = new ArrayList<>(state.outputs());
         return items.stream().allMatch(item -> add(slots, item, env) == null);
+    }
+
+    /** Guarda en las baldas lo que quepa y devuelve el resto, o null. */
+    static <S> S put(StationState<S> state, S item, Env<S> env) {
+        List<S> slots = new ArrayList<>(state.outputs());
+        S rest = add(slots, item, env);
+        write(state, slots);
+        return rest;
     }
 
     /** Guarda todo o nada. */

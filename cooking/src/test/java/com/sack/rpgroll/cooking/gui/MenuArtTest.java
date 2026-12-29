@@ -52,7 +52,8 @@ class MenuArtTest {
         }
         assertDrawn(AmountMenu.ID, 3, Set.of(), Set.of(AmountMenu.ONE, AmountMenu.FOUR, AmountMenu.SIXTEEN, AmountMenu.MAX,
                 AmountMenu.BACK, AmountMenu.QUALITY), Set.of(AmountMenu.DISH));
-        assertDrawn(HubMenu.ID, 3, Set.of(), Set.of(HubMenu.BOOK, HubMenu.READY, HubMenu.CROPS, HubMenu.NUTRITION, HubMenu.PROFILE), Set.of(HubMenu.ADMIN));
+        assertDrawn(HubMenu.ID, 3, Set.of(), Set.of(HubMenu.BOOK, HubMenu.READY, HubMenu.CROPS, HubMenu.NUTRITION, HubMenu.PROFILE,
+                HubMenu.KITCHEN, HubMenu.CONTEST), Set.of(HubMenu.ADMIN));
         assertDrawn(ProfileMenu.ID, 3, range(ProfileMenu.LEVEL, ProfileMenu.BAR + NutritionMenu.PIECES - 1), Set.of(ProfileMenu.MASTERY,
                 ProfileMenu.SPECIALTY, ProfileMenu.CHALLENGES, ProfileMenu.BACK), Set.of(ProfileMenu.RECIPES));
         assertDrawn(MasteryMenu.ID, 6, range(0, PagedMenu.PAGE - 1), Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
@@ -71,7 +72,7 @@ class MenuArtTest {
         Set<Integer> page = range(0, PagedMenu.PAGE - 1);
         assertDrawn(BookMenu.ID, 6, page, Set.of(PagedMenu.BACK, BookMenu.READY),
                 Set.of(PagedMenu.PREVIOUS, BookMenu.SECTION, PagedMenu.NEXT));
-        assertDrawn(RecipeMenu.ID, 6, range(RecipeMenu.INGREDIENTS, RecipeMenu.USES + 8), Set.of(RecipeMenu.BACK, RecipeMenu.STEPS),
+        assertDrawn(RecipeMenu.ID, 6, range(RecipeMenu.INGREDIENTS, RecipeMenu.USES + 8), Set.of(RecipeMenu.BACK, RecipeMenu.STEPS, RecipeMenu.PREPARE),
                 Set.of(RecipeMenu.DISH, RecipeMenu.VESSEL, RecipeMenu.STATION, RecipeMenu.UTENSIL));
         assertDrawn(StepsMenu.ID, 6, page, Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, StepsMenu.NEXT_STEP, PagedMenu.NEXT));
         assertDrawn(AdminMenu.ID, 6, page, Set.of(AdminMenu.PROBLEMS, PagedMenu.BACK),
@@ -83,6 +84,28 @@ class MenuArtTest {
                 Set.of(CropMenu.ITEM, CropMenu.CLIMATE, CropMenu.SOURCE, CropMenu.YIELD, CropMenu.SOIL));
         assertDrawn(PlantMenu.ID, 3, Set.of(), Set.of(PlantMenu.ABOUT),
                 Set.of(PlantMenu.PLANT, PlantMenu.CLIMATE, PlantMenu.WATER, PlantMenu.SOIL, PlantMenu.FOOD));
+        assertDrawn(PantryMenu.ID, 4, range(0, PantryMenu.SHELVES - 1), Set.of(PantryMenu.TRUST, PantryMenu.KITCHEN, PantryMenu.RESTAURANT, PantryMenu.CLOSE),
+                Set.of(PantryMenu.ACCESS));
+        assertDrawn(TrustMenu.ID, 6, page, Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
+        assertDrawn(PickMenu.ID, 6, page, Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
+        Set<Integer> kitchen = range(0, KitchenMenu.STATIONS - 1);
+        kitchen.addAll(range(KitchenMenu.CHAINS, KitchenMenu.CHAINS + 8));
+        assertDrawn(KitchenMenu.ID, 6, kitchen, Set.of(KitchenMenu.BACK, KitchenMenu.PREPARE, KitchenMenu.PANTRY, KitchenMenu.BOOK), Set.of());
+        assertDrawn(ChainMenu.ID, 6, range(0, ChainMenu.ROWS - 1), Set.of(ChainMenu.BACK), Set.of(ChainMenu.LESS, ChainMenu.DISH, ChainMenu.MORE, ChainMenu.GO));
+        Set<Integer> restaurant = range(0, RestaurantMenu.DISHES - 1);
+        restaurant.addAll(range(RestaurantMenu.ORDERS, RestaurantMenu.ORDERS + 8));
+        assertDrawn(RestaurantMenu.ID, 6, restaurant, Set.of(RestaurantMenu.BACK, RestaurantMenu.ADD),
+                Set.of(RestaurantMenu.OPEN, RestaurantMenu.NAME, RestaurantMenu.REMOVE));
+        assertDrawn(CardMenu.ID, 6, restaurant, Set.of(CardMenu.CLOSE), Set.of(CardMenu.ABOUT));
+        assertDrawn(OrderMenu.ID, 3, Set.of(), Set.of(OrderMenu.PAY, OrderMenu.BACK), Set.of(OrderMenu.DISH));
+        Set<Integer> price = new HashSet<>(PriceMenu.STEPS);
+        price.addAll(Set.of(PriceMenu.BACK, PriceMenu.SAVE, PriceMenu.REMOVE));
+        assertDrawn(PriceMenu.ID, 3, Set.of(), price, Set.of(PriceMenu.DISH, PriceMenu.PRICE));
+        assertDrawn(ContestMenu.ID, 4, range(ContestMenu.RANKING, ContestMenu.RANKING + 8), Set.of(ContestMenu.BACK, ContestMenu.ENTER),
+                Set.of(ContestMenu.DISH, ContestMenu.YOURS, ContestMenu.MANAGE));
+        Set<Integer> times = new HashSet<>(ContestNewMenu.TIMES);
+        times.add(ContestNewMenu.BACK);
+        assertDrawn(ContestNewMenu.ID, 3, Set.of(), times, Set.of(ContestNewMenu.DISH));
         assertDrawn(ProblemsMenu.ID, 6, page, Set.of(ProblemsMenu.VALIDATE, PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
     }
 
@@ -91,7 +114,9 @@ class MenuArtTest {
         Set<String> used = new HashSet<>(StationMenu.IDS.values());
         used.addAll(List.of(AmountMenu.ID, HubMenu.ID, BookMenu.ID, RecipeMenu.ID, StepsMenu.ID, AdminMenu.ID, ProblemsMenu.ID,
                 CropsMenu.ID, CropMenu.ID, PlantMenu.ID, NutritionMenu.ID, HistoryMenu.ID, CollectionMenu.ID,
-                ProfileMenu.ID, MasteryMenu.ID, SpecialtyMenu.ID, ChallengesMenu.ID, QualityMenu.ID, MortarMenu.ID, BagMenu.ID));
+                ProfileMenu.ID, MasteryMenu.ID, SpecialtyMenu.ID, ChallengesMenu.ID, QualityMenu.ID, MortarMenu.ID, BagMenu.ID,
+                PantryMenu.ID, TrustMenu.ID, PickMenu.ID, KitchenMenu.ID, ChainMenu.ID, RestaurantMenu.ID, CardMenu.ID, OrderMenu.ID, PriceMenu.ID,
+                ContestMenu.ID, ContestNewMenu.ID));
         assertEquals(used, DRAWN.getKeys(false));
         Map<Integer, String> seen = new HashMap<>();
         for (String id : used) {
@@ -120,7 +145,9 @@ class MenuArtTest {
         try (Stream<Path> files = Files.list(Path.of("src/main/java/com/sack/rpgroll/cooking/gui"))) {
             assertEquals(Set.of("StationMenu", "AmountMenu", "HubMenu", "BookMenu", "RecipeMenu", "StepsMenu", "AdminMenu",
                             "ProblemsMenu", "NutritionMenu", "HistoryMenu", "CollectionMenu", "CropsMenu", "CropMenu", "PlantMenu", "PagedMenu", "CookingMenu",
-                            "ProfileMenu", "MasteryMenu", "SpecialtyMenu", "ChallengesMenu", "QualityMenu", "MortarMenu", "BagMenu"),
+                            "ProfileMenu", "MasteryMenu", "SpecialtyMenu", "ChallengesMenu", "QualityMenu", "MortarMenu", "BagMenu",
+                            "PantryMenu", "TrustMenu", "PickMenu", "KitchenMenu", "ChainMenu", "RestaurantMenu", "CardMenu", "OrderMenu", "PriceMenu",
+                            "ContestMenu", "ContestNewMenu"),
                     files.map(f -> f.getFileName().toString().replace(".java", "")).filter(n -> n.endsWith("Menu"))
                             .collect(Collectors.toSet()));
         }
