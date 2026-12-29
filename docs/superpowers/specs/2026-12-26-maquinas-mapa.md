@@ -51,7 +51,9 @@ de Sack (2026-12-27). De paso salieron **clasificar**, las cintas de entrada y s
 - Trituradora de mandíbula, trituradora de impacto, molino industrial, criba vibratoria, lavadora, separadora magnética, separadora centrífuga, fundidora
   móvil, planta de refinación, clasificadora automática.
 
-## Propuesta — Carreteras y coches · sin fecha
+## Propuesta — Carreteras y coches · diseño escrito
+
+El diseño está en `2026-12-28-carreteras-y-coches-design.md`, pendiente de que Sack lo apruebe.
 
 Idea de Sack (2026-12-27): si se asfalta, hacen falta el asfalto, las carreteras y, por tanto, coches. La pavimentadora ya pone cualquier bloque macizo.
 
