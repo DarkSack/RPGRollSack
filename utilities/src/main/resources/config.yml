@@ -55,6 +55,20 @@ indexer:
   # false = se busca por el nombre en inglés y por el id.
   download-names: true
 
+# Los pedidos de RPGRoll-Utilities-Storage: fabricar desde una terminal. Se aplica con /rpgu reload.
+orders:
+  enabled: true
+  # Unidades de un pedido, como mucho.
+  max-amount: 10000
+  # Lo que fabrica cada procesador por segundo, y lo que gasta en cada receta del juego (RE).
+  crafts-per-second: 10
+  craft-energy: 50
+  # Plugins cuyas recetas de mesa también se pueden pedir, por su namespace: [miplugin]. Las del juego y las de Utilities ya valen.
+  recipe-plugins: []
+  # Lo que puede tardar en calcular un plan, fuera del hilo principal; pasado, dice que es demasiado.
+  plan-ms: 2000
+  plan-steps: 200000
+
 # Los discos de RPGRoll-Utilities-Storage. Se aplica con /rpgu reload.
 disks:
   # Un disco que cayó al vacío o se destruyó se puede volver a dar con /rpgu admin disk durante estos días; después se borra.

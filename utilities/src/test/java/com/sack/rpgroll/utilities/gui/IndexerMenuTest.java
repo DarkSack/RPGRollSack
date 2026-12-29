@@ -50,7 +50,7 @@ class IndexerMenuTest extends MachineMenuFixture {
     private final IndexerMenus menus = new IndexerMenus();
     private final Deposit deposit = mock(Deposit.class);
     private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, deposit, fetch, stacks, ask, menus,
-            new TerminalAccess((p, d) -> allowed, (p, at) -> true, index), new PeopleMenu.Tools((p, title, icon, current, then) -> { }, name -> null));
+            new TerminalAccess((p, d) -> allowed, (p, at) -> true, index), new PeopleMenu.Tools((p, title, icon, current, then) -> { }, name -> null), null);
     private static final IndexerType TERMINAL = new IndexerType(TestBlocks.def("terminal_storage", "{type: terminal, tier: 3}"), () -> BlockLook.of("terminal_storage"));
     private final IndexerType type = new IndexerType(TestBlocks.def("indexer", "{type: indexer, tier: 4}"), () -> BlockLook.of("indexer"));
 
@@ -448,5 +448,31 @@ class IndexerMenuTest extends MachineMenuFixture {
         assertEquals("menu.indexer.pieces count 2", names.get(top[CHESTS]));
         click(m, 0, ClickType.LEFT);
         verify(withdraw).take(eq(player), eq(device), eq(List.of(at(1))), any(), eq(64));
+    }
+
+    /** Solo en una terminal, con un procesador en su red y permiso. */
+    @Test void orderingNeedsATerminalAProcessorAndThePermission() {
+        com.sack.rpgroll.utilities.order.Orders orders = mock(com.sack.rpgroll.utilities.order.Orders.class);
+        OrderGui.Kit kit = new OrderGui.Kit(orders, new com.sack.rpgroll.utilities.order.Asks(() -> com.sack.rpgroll.utilities.order.Ways.NONE, orders, stacks::kind, null, null, null),
+                () -> com.sack.rpgroll.utilities.order.Ways.NONE, () -> items, stacks, menus, tools.rights(), null, null, (p, k) -> k, id -> null, (p, d) -> true, () -> 1, () -> 1);
+        IndexerMenu.Tools with = new IndexerMenu.Tools(tools.sessions(), withdraw, deposit, fetch, stacks, ask, menus, tools.rights(), tools.people(), kit);
+        when(orders.processors(any())).thenReturn(List.of(device));
+        new IndexerMenu(player, device, lang, index, trust, Runnable::run, with).open();
+        assertNull(names.get(top[IndexerMenu.CRAFT]), "un indexador no");
+        put(TERMINAL);
+        IndexerMenu m = new IndexerMenu(player, device, lang, index, trust, Runnable::run, with, true, p -> null);
+        m.open();
+        assertEquals("menu.terminal.craft", names.get(top[IndexerMenu.CRAFT]));
+        assertEquals("menu.terminal.orders", names.get(top[IndexerMenu.ORDERS]));
+        click(m, IndexerMenu.CRAFT, ClickType.LEFT);
+        assertInstanceOf(CraftablesMenu.class, com.sack.rpgroll.gui.listener.GUIListener.getActiveGUI(player));
+        m.open();
+        click(m, IndexerMenu.ORDERS, ClickType.LEFT);
+        assertInstanceOf(OrdersMenu.class, com.sack.rpgroll.gui.listener.GUIListener.getActiveGUI(player));
+        when(orders.processors(any())).thenReturn(List.of());
+        m.open();
+        assertNull(names.get(top[IndexerMenu.CRAFT]));
+        click(m, IndexerMenu.CRAFT, ClickType.LEFT);
+        assertSame(m, com.sack.rpgroll.gui.listener.GUIListener.getActiveGUI(player));
     }
 }

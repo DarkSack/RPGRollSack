@@ -41,14 +41,16 @@ import java.util.function.Function;
 import java.util.function.Consumer;
 
 /** El menú del indexador, el del controlador de cajones y el de la terminal: lo que hay entre todos los suyos, y un clic lo saca; en la terminal, también lo guarda. */
-public final class IndexerMenu extends InventoryGUI implements DeviceGui {
+public final class IndexerMenu extends InventoryGUI implements DeviceGui, IndexerMenus.Live {
     private static final int PAGE = 45;
     private static final int PREV = 45;
+    static final int ORDERS = 46;
     private static final int CHESTS = 47;
     private static final int STORE = 48;
     private static final int SEARCH = 49;
     private static final int ORDER = 50;
     private static final int ACCESS = 51;
+    static final int CRAFT = 52;
     private static final int NEXT = 53;
     /** Ticks entre dos vueltas de lectura, y entre dos dibujos mientras lee la primera. */
     private static final int AGAIN = 20;
@@ -65,9 +67,9 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         void search(Player player, Device device, String current, Consumer<String> then);
     }
 
-    /** Lo que necesita de su plugin. @param fetch null si no se recuerdan los lejanos */
+    /** Lo que necesita de su plugin. @param fetch null si no se recuerdan los lejanos; orders, null si no hay pedidos */
     public record Tools(BiFunction<Player, Device, Session> sessions, Withdraw withdraw, Deposit deposit, FarFetch fetch, Stacks stacks, Ask ask,
-                        IndexerMenus menus, TerminalAccess rights, PeopleMenu.Tools people) {}
+                        IndexerMenus menus, TerminalAccess rights, PeopleMenu.Tools people, OrderGui.Kit orders) {}
 
     private final Device device;
     private final LangManager lang;
@@ -131,12 +133,14 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         tools.menus().opened(this);
     }
 
-    void watching(boolean in) {
+    @Override
+    public void watching(boolean in) {
         if (device.type instanceof IndexerType t) t.watch(device, in);
     }
 
     /** Lee otro poco; falso si ya no está delante del jugador. */
-    boolean tick(long now, long nanos) {
+    @Override
+    public boolean tick(long now, long nanos) {
         if (GUIListener.getActiveGUI(player) != this) {
             return false;
         }
@@ -223,10 +227,25 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         if (!remote && AccessMenu.canChange(player, device)) {
             setItem(ACCESS, AccessMenu.button(lang, device));
         }
+        if (orders()) {
+            setItem(CRAFT, new ItemBuilder(Material.CRAFTING_TABLE).setName(lang.component("menu.terminal.craft"))
+                    .setLore(List.of(lang.component("menu.terminal.craft_hint"))).build());
+            setItem(ORDERS, new ItemBuilder(Material.WRITABLE_BOOK).setName(lang.component("menu.terminal.orders"))
+                    .setLore(List.of(lang.component("menu.terminal.orders_hint"))).build());
+        }
         if (stows && may(Right.PUT)) {
             setItem(STORE, new ItemBuilder(Material.CHEST_MINECART).setName(lang.component("menu.terminal.store"))
                     .setLore(List.of(lang.component("menu.terminal.store_hint"), lang.component("menu.terminal.put_hint"))).build());
         }
+    }
+
+    /** Si desde aquí se puede pedir ahora. */
+    private boolean orders() {
+        return stows && tools.orders() != null && may(Right.ORDER) && !tools.orders().orders().processors(device).isEmpty();
+    }
+
+    private OrderGui.Place place() {
+        return new OrderGui.Place(player, device, lang, session, tools.orders(), gone, this::reopen);
     }
 
     private boolean may(Right r) {
@@ -309,6 +328,14 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
                 if (stows && may(Right.PUT)) {
                     stored(tools.deposit().all(player, device, session.stock()::holding));
                 }
+                return;
+            }
+            case CRAFT -> {
+                if (orders()) new CraftablesMenu(place()).open();
+                return;
+            }
+            case ORDERS -> {
+                if (orders()) new OrdersMenu(place()).open();
                 return;
             }
             case ORDER -> order = order == Order.AMOUNT ? Order.NAME : Order.AMOUNT;

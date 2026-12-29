@@ -30,6 +30,7 @@ class StorageYmlTest {
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel y sus números. */
     private static final Map<String, String> BLOCKS = Map.ofEntries(
+            Map.entry("crafting_processor", "crafting_processor 4 {}"),
             Map.entry("disk_drive", "drive 2 {energy=8, energy-per-disk=2}"),
             Map.entry("terminal_storage", "terminal 3 {range=64}"),
             Map.entry("terminal_wireless", "wireless 3 {}"),

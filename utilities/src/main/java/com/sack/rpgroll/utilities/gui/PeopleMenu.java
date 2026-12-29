@@ -29,7 +29,7 @@ import java.util.function.Function;
 public final class PeopleMenu extends InventoryGUI implements DeviceGui {
     public static final String ID = "people";
     static final int ROWS = 5;
-    /** En cada fila: quién, sus tres permisos y quitarla. */
+    /** En cada fila: quién, sus cuatro permisos y quitarla. */
     static final int HEAD = 1;
     static final int RIGHTS = 3;
     static final int REMOVE = 7;
@@ -110,6 +110,7 @@ public final class PeopleMenu extends InventoryGUI implements DeviceGui {
             case SEE -> Material.ENDER_EYE;
             case PUT -> Material.CHEST;
             case TAKE -> Material.HOPPER;
+            case ORDER -> Material.CRAFTING_TABLE;
         };
     }
 
