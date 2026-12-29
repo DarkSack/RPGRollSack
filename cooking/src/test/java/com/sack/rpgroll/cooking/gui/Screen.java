@@ -1,6 +1,12 @@
 package com.sack.rpgroll.cooking.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.cooking.chef.Chef;
+import com.sack.rpgroll.cooking.chef.ChefCooks;
+import com.sack.rpgroll.cooking.chef.ChefRules;
+import com.sack.rpgroll.cooking.chef.ChefService;
+import com.sack.rpgroll.cooking.chef.ChefStore;
+import com.sack.rpgroll.cooking.chef.Unlocks;
 import com.sack.rpgroll.cooking.crop.Garden;
 import com.sack.rpgroll.cooking.item.Live;
 import com.sack.rpgroll.cooking.model.StationKind;
@@ -52,22 +58,47 @@ public final class Screen {
     public boolean serves = true;
     /** Lo que dirá la próxima recarga. */
     public List<com.sack.rpgroll.cooking.registry.Problem> problems = List.of();
+    /** El del jugador. Empieza sabiéndolo todo, que es de lo que va casi todo lo demás. */
+    public final Chef chef = new Chef();
+    public final org.bukkit.configuration.file.YamlConfiguration progression = new org.bukkit.configuration.file.YamlConfiguration();
+    public final java.util.Set<String> tried = new java.util.HashSet<>();
+    public final ChefService chefs;
+    public final ChefCooks cooks;
+    /** La bolsa, por ítem: aquí no hay bytes que valgan. */
+    public final com.sack.rpgroll.cooking.item.Bags bags = new com.sack.rpgroll.cooking.item.Bags(world::write, world::read);
     public final CookingServices services;
     public final Garden garden;
     public final com.sack.rpgroll.cooking.nutrition.NutritionService nutrition;
+    {
+        progression.set("locks", false);
+    }
+
     private final Map<org.bukkit.NamespacedKey, byte[]> saved = new HashMap<>();
     private final Map<Inventory, Map<Integer, String>> shown = new HashMap<>();
     private long players = 10;
 
     public Screen(ItemStack... carried) {
         world.content = Bundled.get();
+        chefs = new ChefService(new ChefStore() {
+            @Override
+            public java.util.concurrent.CompletableFuture<Chef> load(UUID id) {
+                return java.util.concurrent.CompletableFuture.completedFuture(chef);
+            }
+
+            @Override
+            public java.util.concurrent.CompletableFuture<Void> save(UUID id, Chef saved) {
+                return java.util.concurrent.CompletableFuture.completedFuture(null);
+            }
+        }, () -> new Unlocks(world.content, ChefRules.read(progression)), Runnable::run, mock(ChefService.Listener.class));
+        cooks = new ChefCooks(() -> world.service.kitchen(), chefs, (p, dish) -> tried.contains(dish), new java.util.Random(4));
+        world.chefs = cooks;
         world.restart();
         garden = new Garden(world);
-        services = new CookingServices(world.service, garden.service, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), this::nutrition,
+        services = new CookingServices(world.service, garden.service, cooks, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), this::nutrition,
                 () -> serves, lang, () -> "es", () -> {
             reloads++;
             return problems;
-        });
+        }, bags);
         ItemStack[] slots = Arrays.copyOf(carried, 36);
         bag = Live.inventory(slots);
         player = player(bag);
@@ -80,6 +111,7 @@ public final class Screen {
         nutrition = new com.sack.rpgroll.cooking.nutrition.NutritionService(world.service::kitchen,
                 mock(com.sack.rpgroll.cooking.nutrition.NutritionService.Body.class), null, null, lang, () -> "es");
         nutrition.join(player);
+        chefs.join(player.getUniqueId());
     }
 
     private com.sack.rpgroll.cooking.nutrition.NutritionService nutrition() {

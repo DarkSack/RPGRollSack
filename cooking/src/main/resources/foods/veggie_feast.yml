@@ -14,3 +14,5 @@ veggie_feast:
       - {item: "rpgcooking:garden_salad", amount: 2}
     amount: 1
     duration_ticks: 80
+    specialty: stews
+    unlock: {challenge: stock_pot}

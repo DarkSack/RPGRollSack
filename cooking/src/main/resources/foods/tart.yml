@@ -12,3 +12,5 @@ tart:
     amount: 2
     duration_ticks: 800
     utensil: mold
+    specialty: pastry
+    unlock: {level: 5}

@@ -28,6 +28,8 @@ class SqlChefStoreTest {
         chef.cooked("loaf", 2, 40, 20);
         chef.cooked("salt", 0, 3, 20);
         chef.cooked("loaf", 1, 30, 20);
+        chef.specialty = com.sack.rpgroll.cooking.model.Specialty.FIELD;
+        chef.learned.add("ramen");
         try (Database db = open()) {
             SqlChefStore store = new SqlChefStore(db);
             store.save(ana, chef).join();
@@ -40,6 +42,8 @@ class SqlChefStoreTest {
         try (Database db = open()) {
             Chef back = new SqlChefStore(db).load(ana).join();
             assertEquals(74, back.xp);
+            assertEquals(com.sack.rpgroll.cooking.model.Specialty.FIELD, back.specialty);
+            assertEquals(java.util.Set.of("ramen"), back.learned);
             assertEquals(List.of("loaf", "salt", "loaf", "salt"), back.recent);
             assertEquals(Map.of("loaf", new Chef.Dish(2, 2), "salt", new Chef.Dish(2, 1)), back.dishes);
             assertEquals(5, new SqlChefStore(db).load(leo).join().xp);

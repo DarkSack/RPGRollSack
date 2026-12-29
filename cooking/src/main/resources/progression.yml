@@ -19,3 +19,13 @@ repeat:
 
 # Tandas de una misma cosa que pide cada uno de sus cinco rangos de maestría.
 mastery: [5, 15, 40, 100, 200]
+
+# Unos 40 platos se saben desde el principio. Los demás piden lo que diga «unlock:» en su receta, y también se abren probándolos o
+# leyendo su página (rpgcooking:page_<plato>, para tiendas y cofres). false: todo abierto.
+locks: true
+
+# Especialidad: +25 % de experiencia y +5 puntos de calidad en lo suyo. La primera es gratis; cambiarla se cobra por Vault, y sin
+# economía no cuesta nada.
+specialty:
+  level: 15
+  change-cost: 5000

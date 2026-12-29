@@ -310,7 +310,7 @@ public final class CropService {
         Block block = spot.block();
         Quality quality = CropLogic.quality(spot.plant(), crop, ground.climate(block), ground.wet(block.getRelative(BlockFace.DOWN)), spot.soil(),
                 extra, random);
-        int amount = CropLogic.harvest(spot.plant(), crop, spot.soil(), random);
+        int amount = CropLogic.harvest(spot.plant(), crop, spot.soil(), random) + CropLogic.bonus(extra, random);
         spot.plant().lastTick = now(spot.block());
         int seeds = 0;
         if (!spot.plant().fruit) {

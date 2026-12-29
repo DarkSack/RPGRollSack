@@ -277,4 +277,37 @@ class ContentParserTest {
         assertEquals(List.of("minecraft:hay_block → minecraft:wheat → minecraft:hay_block"), gain.args());
         assertEquals(1, content.recipes().size());
     }
+
+    private static final String LOCKED = """
+            beef_taco:
+              fallback: BREAD
+              recipe:
+                station: prep
+                ingredients: [{item: "rpgcooking:corn_tortilla"}]
+                duration_ticks: 80
+                specialty: grill
+                unlock: %s
+            """;
+
+    @Test
+    void readsSpecialtyUnlockAndItsPage() throws IOException {
+        Fixture.write(folder, "ingredients/_raw.yml", RAW);
+        ContentRegistry content = Fixture.load(folder, "foods/a.yml", LOCKED.formatted("{level: 12}"));
+        Recipe taco = content.recipe("beef_taco").orElseThrow();
+        assertEquals(com.sack.rpgroll.cooking.model.Specialty.GRILL, taco.specialty());
+        assertEquals(12, taco.unlock().level());
+        assertEquals(taco, content.item("page_beef_taco").flatMap(content::taughtBy).orElseThrow());
+        assertEquals(List.of(), content.problems());
+    }
+
+    /** Un cierre que nadie puede abrir se avisa y la receta queda abierta. */
+    @Test
+    void anImpossibleUnlockIsLeftOpen() throws IOException {
+        for (String unlock : List.of("{dish: nothing}", "{challenge: nothing}", "{level: 99}", "{dish: beef_taco}")) {
+            Fixture.write(folder, "ingredients/_raw.yml", RAW);
+            ContentRegistry content = Fixture.load(folder, "foods/a.yml", LOCKED.formatted(unlock));
+            assertEquals(null, content.recipe("beef_taco").orElseThrow().unlock(), unlock);
+            assertEquals(List.of("unlock"), content.problems().stream().map(Problem::key).toList(), unlock);
+        }
+    }
 }

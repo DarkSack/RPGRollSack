@@ -1,7 +1,9 @@
 package com.sack.rpgroll.cooking.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import com.sack.rpgroll.cooking.chef.ChefCooks;
 import com.sack.rpgroll.cooking.crop.CropService;
+import com.sack.rpgroll.cooking.item.Bags;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.StationKind;
 import com.sack.rpgroll.cooking.nutrition.NutritionService;
@@ -23,16 +25,18 @@ import java.util.function.Supplier;
 /**
  * Lo que usan los menús y el comando.
  *
+ * @param cooks    lo que sabe hacer cada uno
  * @param cropIcon el dibujo de una etapa, como ítem
  * @param nutrition está desde el primer tick, cuando ya cargaron los demás módulos
  * @param serves   si los platos se sirven en las mesas
  * @param language el idioma de los nombres
  * @param reload   vuelve a leer la configuración y el contenido, y dice lo que está mal; con un archivo ilegible sigue el
  *                 contenido de antes
+ * @param bags     lo que guardan las bolsas
  */
-public record CookingServices(StationService stations, CropService crops, Function<String, ItemStack> cropIcon, Supplier<NutritionService> nutrition,
+public record CookingServices(StationService stations, CropService crops, ChefCooks cooks, Function<String, ItemStack> cropIcon, Supplier<NutritionService> nutrition,
         BooleanSupplier serves, LangManager lang, Supplier<String> language,
-        Supplier<List<Problem>> reload) {
+        Supplier<List<Problem>> reload, Bags bags) {
 
     public static final String ADMIN = "rpgcooking.admin";
 

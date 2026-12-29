@@ -13,3 +13,5 @@ lasagna:
     amount: 3
     duration_ticks: 800
     utensil: tray
+    specialty: bakery
+    unlock: {level: 12}

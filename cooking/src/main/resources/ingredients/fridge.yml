@@ -8,3 +8,4 @@ cream:
     milk: 3
     amount: 2
     duration_ticks: 1200
+    specialty: pastry

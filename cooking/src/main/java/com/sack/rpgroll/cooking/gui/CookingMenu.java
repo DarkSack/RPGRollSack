@@ -1,8 +1,12 @@
 package com.sack.rpgroll.cooking.gui;
 
+import com.sack.rpgroll.cooking.chef.Chef;
+import com.sack.rpgroll.cooking.chef.ChefRules;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Part;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.model.Recipe;
+import com.sack.rpgroll.cooking.model.Unlock;
 import com.sack.rpgroll.cooking.nutrition.Nutrient;
 import com.sack.rpgroll.cooking.nutrition.Nutrients;
 import com.sack.rpgroll.cooking.nutrition.NutritionRules;
@@ -115,6 +119,41 @@ public abstract class CookingMenu extends InventoryGUI {
         rules.streak().stream().filter(n -> n > profile.streak()).findFirst()
                 .ifPresent(n -> lore.add(text("nutrition.streak_next", "count", n)));
         return MenuIcons.icon(Material.CLOCK, text("nutrition.streak", "count", profile.streak(), "last", Profile.RECENT), lore);
+    }
+
+    /** Lo que le falta para saber hacerla; vacío si ya sabe. */
+    List<Component> locked(Recipe r) {
+        if (s.cooks().knows(player, r)) {
+            return List.of();
+        }
+        List<Component> lore = new ArrayList<>(List.of(text("chef.locked")));
+        Unlock unlock = r.unlock();
+        if (unlock.level() > 0) {
+            lore.add(text("chef.need_level", "level", unlock.level()));
+        }
+        if (unlock.dish() != null) {
+            lore.add(text("chef.need_dish", "dish", s.name(ItemRef.own(unlock.dish()))));
+        }
+        s.content().challenge(unlock.challenge()).ifPresent(c -> lore.add(text("chef.need_challenge", "challenge", c.name(s.language().get()))));
+        lore.add(text("chef.need_page"));
+        return lore;
+    }
+
+    /** Su nivel en el plato, si ya lo ha cocinado. */
+    List<Component> mastery(String dish) {
+        Chef.Dish made = s.cooks().of(player).dish(dish);
+        if (made.cooked() == 0) {
+            return List.of();
+        }
+        ChefRules rules = s.cooks().chefs().rules();
+        int rank = rules.rank(made.cooked());
+        List<Component> lore = new ArrayList<>(List.of(text("chef.rank", "stars", "★".repeat(rank) + "☆".repeat(ChefRules.RANKS - rank)),
+                text("chef.cooked", "count", made.cooked())));
+        if (rules.next(made.cooked()) > 0) {
+            lore.add(text("chef.next_rank", "count", rules.next(made.cooked())));
+        }
+        lore.add(text("chef.best", "quality", Quality.at(made.best())));
+        return lore;
     }
 
     static int seconds(int ticks) {

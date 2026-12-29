@@ -13,3 +13,5 @@ endurance_meal:
       - {item: "rpgcooking:soy_sauce"}
     amount: 2
     duration_ticks: 80
+    specialty: stews
+    unlock: {level: 18}

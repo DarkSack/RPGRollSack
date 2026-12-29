@@ -14,3 +14,5 @@ cake:
     amount: 1
     duration_ticks: 80
     utensil: spatula
+    specialty: pastry
+    unlock: {dish: cookies}

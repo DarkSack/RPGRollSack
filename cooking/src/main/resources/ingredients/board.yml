@@ -10,6 +10,7 @@ bread_slice:
     amount: 4
     duration_ticks: 60
     utensil: knife
+    specialty: bakery
 
 corn_kernels:
   name: {es: "Granos de maíz", en: "Corn Kernels", pt_BR: "Grãos de Milho"}
@@ -33,6 +34,7 @@ chopped_vegetables:
     amount: 3
     duration_ticks: 60
     utensil: knife
+    specialty: stews
 
 chopped_onion:
   name: {es: "Cebolla picada", en: "Chopped Onion", pt_BR: "Cebola Picada"}
@@ -44,6 +46,7 @@ chopped_onion:
     amount: 2
     duration_ticks: 60
     utensil: knife
+    specialty: stews
 
 minced_garlic:
   name: {es: "Ajo picado", en: "Minced Garlic", pt_BR: "Alho Picado"}
@@ -55,6 +58,7 @@ minced_garlic:
     amount: 2
     duration_ticks: 60
     utensil: knife
+    specialty: stews
 
 ground_beef:
   name: {es: "Carne picada", en: "Ground Beef", pt_BR: "Carne Moída"}
@@ -66,6 +70,7 @@ ground_beef:
     amount: 2
     duration_ticks: 60
     utensil: knife
+    specialty: grill
 
 beef_fillet:
   name: {es: "Filete de res", en: "Beef Fillet", pt_BR: "Filé de Carne"}
@@ -77,6 +82,7 @@ beef_fillet:
     amount: 2
     duration_ticks: 60
     utensil: knife
+    specialty: grill
 
 chicken_cut:
   name: {es: "Pollo troceado", en: "Diced Chicken", pt_BR: "Frango em Cubos"}
@@ -88,6 +94,7 @@ chicken_cut:
     amount: 2
     duration_ticks: 60
     utensil: knife
+    specialty: grill
 
 fish_fillet:
   name: {es: "Filete de pescado", en: "Fish Fillet", pt_BR: "Filé de Peixe"}
@@ -99,3 +106,4 @@ fish_fillet:
     amount: 2
     duration_ticks: 60
     utensil: knife
+    specialty: grill

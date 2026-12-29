@@ -13,3 +13,5 @@ burger:
       - {item: "rpgcooking:mayonnaise"}
     amount: 1
     duration_ticks: 80
+    specialty: grill
+    unlock: {dish: grilled_steak}

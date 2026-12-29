@@ -134,7 +134,7 @@ class StationLogicTest {
 
     private static Recipe recipe(String id, StationKind kind, int ticks, int water, int milk, Heat heat, String utensil) {
         return new Recipe(id, kind, List.of(new Part(List.of(ItemRef.own("stuff")), 1)), water, milk, ItemRef.own(id),
-                1, ticks, heat, utensil, null, null, 0);
+                1, ticks, heat, utensil, null, null, 0, null, null);
     }
 
     private static StationState<Thing> station(StationKind kind) {
@@ -465,7 +465,7 @@ class StationLogicTest {
     @Test
     void bigResultsUseSeveralSlots() {
         Recipe crumbs = kitchen.add(new Recipe("crumbs", StationKind.BOARD, soup.parts(), 0, 0, ItemRef.own("crumbs"), 50, 1,
-                Heat.NONE, null, null, null, 0));
+                Heat.NONE, null, null, null, 0, null, null));
         StationState<Thing> state = station(StationKind.BOARD);
         queue(state, crumbs, 3);
         StationLogic.advance(state, 10, kitchen);

@@ -14,3 +14,5 @@ adventurer_feast:
       - {item: "rpgcooking:juice", amount: 2}
     amount: 1
     duration_ticks: 80
+    specialty: stews
+    unlock: {challenge: first_menu}

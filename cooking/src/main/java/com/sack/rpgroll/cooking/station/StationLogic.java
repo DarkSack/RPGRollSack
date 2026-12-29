@@ -228,13 +228,7 @@ public final class StationLogic {
         if (recipe == null || lacks(state, recipe, env).isPresent()) {
             return false;
         }
-        List<S> outputs = new ArrayList<>(env.outputsOf(recipe, order.batches().getFirst(), state.utensil(), order.hand()));
-        for (S item : order.batches().getFirst()) {
-            S vessel = env.vesselOf(item);
-            if (vessel != null) {
-                outputs.add(vessel);
-            }
-        }
+        List<S> outputs = results(recipe, order.batches().getFirst(), state.utensil(), order.hand(), env);
         if (!fits(state, outputs, env)) {
             return false;
         }
@@ -249,6 +243,18 @@ public final class StationLogic {
         state.running(new Running<>(recipe.id(), order.by(), order.hand(), order.batches().getFirst(), outputs,
                 Math.max(1, (int) Math.ceil(recipe.ticks() / speed)), 0, recipe.heat()));
         return true;
+    }
+
+    /** Lo que sale de una tanda, con los recipientes que deja lo que gasta. */
+    static <S> List<S> results(Recipe recipe, List<S> batch, S utensil, Hand hand, Env<S> env) {
+        List<S> out = new ArrayList<>(env.outputsOf(recipe, batch, utensil, hand));
+        for (S item : batch) {
+            S vessel = env.vesselOf(item);
+            if (vessel != null) {
+                out.add(vessel);
+            }
+        }
+        return out;
     }
 
     /** Avanza la tanda en marcha y devuelve los ticks que ha usado. */

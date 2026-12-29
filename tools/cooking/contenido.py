@@ -273,6 +273,13 @@ TOOLS = {
     'mold': ('Molde', 'Mold', 'Forma', 'BUCKET', ('C C', 'CCC'), dict(C=C_)),
     'tray': ('Bandeja', 'Baking Tray', 'Assadeira', 'LIGHT_WEIGHTED_PRESSURE_PLATE', ('I I', 'III'), dict(I=IRON)),
     'skewer': ('Brocheta', 'Skewer', 'Espeto', 'ARROW', ('  N', ' T ', 'T  '), dict(N='minecraft:iron_nugget', T=STICK))}
+GEAR = {
+    'ingredient_bag': ('Bolsa de ingredientes', 'Ingredient Bag', 'Bolsa de Ingredientes', 'BUNDLE', ('SLS', 'L L', 'LLL'),
+                       dict(S='minecraft:string', L='minecraft:leather')),
+    'cooking_apron': ('Delantal', 'Apron', 'Avental', 'LEATHER_CHESTPLATE', ('S S', 'NNN', 'NRN'),
+                      dict(S='minecraft:string', N='minecraft:white_wool', R='minecraft:red_dye')),
+    'cooking_gloves': ('Guantes de cocina', 'Oven Gloves', 'Luvas de Cozinha', 'RABBIT_HIDE', ('N N', 'L L'),
+                       dict(N='minecraft:red_wool', L='minecraft:leather'))}
 VESSELS = {
     'jar': ('Tarro', 'Jar', 'Pote', 'GLASS_BOTTLE', ('L', 'G', 'G'), dict(L=SLAB, G=GLASS), 4),
     'plate': ('Plato', 'Plate', 'Prato', 'BOWL', ('BBB',), dict(B=BRICK), 4),
@@ -316,6 +323,40 @@ PORTIONS = {'expedition_feast': 6, 'festive_feast': 10, 'legendary_feast': 12}  
 DRINKS = {i for i in R if CAT[i] == 'Bebidas'} | {'focus_infusion'}
 BROTHS = {'seafood_broth', 'pozole', 'ramen'}
 EFFECT = {dish: e for e, dishes in EFFECTS.items() for dish in dishes.split()}
+
+
+# De qué especialidad es cada cosa. Los postres y las bebidas van por su categoría.
+SPECIALTY = {k: name for name, ids in {
+    'bakery': '''flour starter bread_dough proofed_dough loaf bread_slice breadcrumbs enriched_dough proofed_enriched bun flour_dough flour_tortilla
+        pasta_dough noodles lasagna_sheet corn_dough corn_tortilla tortilla_chips oat_flakes dumpling_wrapper pizza_base toast pizza lasagna
+        breakfast_sandwich tamales sweet_bread''',
+    'grill': '''ground_beef beef_fillet chicken_cut fish_fillet cured_pork bacon smoke_brine smoked_salmon roasted_tomato roasted_chili beef_patty adobo_chicken
+        fried_fish ground_beef_cooked potato_hash fried_eggs scrambled_eggs grilled_steak roast_chicken ribs skewers burger grilled_fish beef_taco
+        chicken_taco fish_taco quesadilla burrito chilaquiles fried_rice stir_fried_noodles tempura warrior_meal miner_ration meat_feast''',
+    'stews': '''vegetable_stock chicken_stock beef_stock seafood_stock chopped_vegetables chopped_onion minced_garlic nixtamal cooked_rice sushi_rice tomato_paste
+        tomato_sauce red_salsa adobo cooked_beans meat_ragu curry_powder tomato_soup mushroom_soup chicken_soup fish_soup vegetable_soup beef_stew
+        lamb_stew seafood_broth pasta enchiladas pozole refried_beans guacamole mexican_rice sushi ramen dumplings rice_balls curry oatmeal
+        revitalizing_soup endurance_meal garden_salad veggie_feast seafood_feast adventurer_feast''',
+    'pastry': '''pastry_dough batter cream butter refined_sugar caramel vanilla_extract cinnamon_powder cocoa_paste chocolate fruit_jam custard whipped_cream
+        cake_batter sponge pancakes fruit_and_cream arcane_meal''',
+    'drinks': 'dried_coffee roasted_coffee ground_coffee withered_tea roasted_tea arcane_syrup golden_cider focus_infusion',
+}.items() for k in ids.split()}
+for k in R:
+    if CAT[k] in ('Postres', 'Bebidas'):
+        SPECIALTY.setdefault(k, 'pastry' if CAT[k] == 'Postres' else 'drinks')
+assert set(SPECIALTY) <= set(R), set(SPECIALTY) - set(R)
+
+# Los platos cerrados; los demás se saben desde el principio.
+UNLOCK = {k: f'{{level: {level}}}' for level, ids in {
+    5: 'ribs tart smoothie', 8: 'pizza fish_taco chilaquiles ice_cream', 10: 'burrito tamales dumplings', 12: 'lasagna enchiladas curry pudding',
+    15: 'pozole sushi ramen tempura', 18: 'endurance_meal spark_tonic warrior_meal', 20: 'revitalizing_soup focus_infusion moon_infusion',
+    25: 'arcane_meal'}.items() for k in ids.split()}
+UNLOCK.update({k: f'{{dish: {dish}}}' for k, dish in dict(
+    burger='grilled_steak', cake='cookies', seafood_broth='fish_soup', stir_fried_noodles='fried_rice').items()})
+UNLOCK.update({k: f'{{challenge: {c}}}' for k, c in dict(
+    adventurer_feast='first_menu', expedition_feast='varied_table', festive_feast='home_cook', meat_feast='daily_bread', veggie_feast='stock_pot',
+    seafood_feast='good_hand', legendary_feast='fine_dining').items()})
+assert set(UNLOCK) <= set(foods), set(UNLOCK) - set(foods)
 
 
 def q(text):
@@ -364,6 +405,10 @@ def cooked(i):
         out.append(f'    utensil: {r["tool"]}')
     if r['by']:
         out.append(f'    byproduct: {{item: {q("rpgcooking:" + r["by"])}, amount: 1}}')
+    if i in SPECIALTY:
+        out.append(f'    specialty: {SPECIALTY[i]}')
+    if i in UNLOCK:
+        out.append(f'    unlock: {UNLOCK[i]}')
     return out
 
 
@@ -512,6 +557,13 @@ def main():
     files['utensils/vessels.yml'] = vessels[:-1]
     files['utensils/book.yml'] = ['recipe_book:', '  kind: book', *head('Recetario', 'Cookbook', 'Livro de Receitas', 'BOOK'), '  max-stack: 1',
                                   *craft(('BW',), dict(B='minecraft:book', W='minecraft:wheat'))]
+    gear = ['# Lo que lleva encima quien cocina. El delantal se pone en el pecho y da más experiencia; los guantes, en la otra mano, hacen que lo que',
+            '# lleva calor tarde menos; la bolsa guarda nueve pilas de comida. Clic derecho para abrir la bolsa y el mortero.', '',
+            'portable_mortar:', *head('Mortero portátil', 'Portable Mortar', 'Pilão Portátil', 'BOWL'), '  utensil: mortar', '  durability: 200',
+            *craft((' T', 'SB'), dict(T=STICK, S=S_, B='minecraft:bowl')), '']
+    for k, (es, en, pt, fb, shape, keys) in GEAR.items():
+        gear += [f'{k}:', f'  kind: {k.split("_")[-1]}', *head(es, en, pt, fb), '  max-stack: 1', *craft(shape, keys), '']
+    files['utensils/gear.yml'] = gear[:-1]
     files.update(garden())
     if '--force' not in sys.argv:
         files = {name: lines for name, lines in files.items() if not (RES / name).exists()}

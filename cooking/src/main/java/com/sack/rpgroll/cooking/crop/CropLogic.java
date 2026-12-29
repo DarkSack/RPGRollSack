@@ -85,6 +85,11 @@ public final class CropLogic {
         return out.compareTo(Quality.EXCELLENT) > 0 ? Quality.EXCELLENT : out;
     }
 
+    /** Quien se dedica al campo saca una más de cada cuatro veces. */
+    public static int bonus(double extra, RandomGenerator random) {
+        return extra > 0 && random.nextInt(4) == 0 ? 1 : 0;
+    }
+
     /** La deja como queda tras cosecharla y dice cuánto dio; 0 si no estaba madura. */
     public static int harvest(Plant plant, Crop crop, Soil soil, RandomGenerator random) {
         if (!plant.ripe()) {

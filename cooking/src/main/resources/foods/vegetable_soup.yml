@@ -13,3 +13,4 @@ vegetable_soup:
     amount: 2
     duration_ticks: 600
     utensil: ladle
+    specialty: stews

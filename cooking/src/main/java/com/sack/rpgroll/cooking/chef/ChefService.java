@@ -1,5 +1,8 @@
 package com.sack.rpgroll.cooking.chef;
 
+import com.sack.rpgroll.cooking.model.Challenge;
+import com.sack.rpgroll.cooking.model.Specialty;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,6 +30,8 @@ public final class ChefService {
         void leveled(UUID player, int level);
 
         void mastered(UUID player, String dish, int rank);
+
+        void challenged(UUID player, Challenge challenge);
     }
 
     private static final class Entry {
@@ -41,22 +46,26 @@ public final class ChefService {
     }
 
     private final ChefStore store;
-    private final Supplier<ChefRules> rules;
+    private final Supplier<Unlocks> unlocks;
     private final Executor main;
     private final Listener listener;
     private final Map<UUID, Entry> entries = new HashMap<>();
     private boolean warned;
 
     /** @param main vuelve al hilo del servidor */
-    public ChefService(ChefStore store, Supplier<ChefRules> rules, Executor main, Listener listener) {
+    public ChefService(ChefStore store, Supplier<Unlocks> unlocks, Executor main, Listener listener) {
         this.store = store;
-        this.rules = rules;
+        this.unlocks = unlocks;
         this.main = main;
         this.listener = listener;
     }
 
     public ChefRules rules() {
-        return rules.get();
+        return unlocks.get().rules();
+    }
+
+    public Unlocks unlocks() {
+        return unlocks.get();
     }
 
     public void join(UUID player) {
@@ -88,7 +97,9 @@ public final class ChefService {
     public void cooked(UUID player, String id, boolean edible, int steps, int quality, double bonus) {
         Entry entry = entry(player);
         change(player, entry, chef -> {
-            ChefRules now = rules.get();
+            Unlocks known = unlocks.get();
+            ChefRules now = known.rules();
+            List<Challenge> done = known.done(chef);
             int level = now.level(chef.xp);
             int rank = now.rank(chef.dish(id).cooked());
             chef.cooked(id, quality, now.gain(chef, id, edible, steps, bonus), now.last());
@@ -98,8 +109,24 @@ public final class ChefService {
             if (now.rank(chef.dish(id).cooked()) > rank) {
                 listener.mastered(player, id, now.rank(chef.dish(id).cooked()));
             }
+            known.done(chef).stream().filter(c -> !done.contains(c)).forEach(c -> listener.challenged(player, c));
         });
         settle(player, entry);
+    }
+
+    /** @return false si ya la sabía, o si aún no ha llegado su perfil */
+    public boolean learn(UUID player, String recipe) {
+        Entry entry = entries.get(player);
+        if (entry == null || entry.chef == null || !entry.chef.learned.add(recipe)) {
+            return false;
+        }
+        entry.dirty = true;
+        return true;
+    }
+
+    /** Quien llama comprueba el nivel y cobra. */
+    public void specialize(UUID player, Specialty specialty) {
+        change(player, entry(player), chef -> chef.specialty = specialty);
     }
 
     private void change(UUID player, Entry entry, Consumer<Chef> change) {

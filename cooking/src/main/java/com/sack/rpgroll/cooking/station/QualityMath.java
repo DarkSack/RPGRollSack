@@ -19,6 +19,40 @@ public final class QualityMath {
     private static final double NO_TOOL = 0.6;
     private static final double WORST_TOOL = 0.2;
 
+    /**
+     * Lo que pone quien cocina.
+     *
+     * @param level de 0 a 1
+     * @param rank  su maestría en ese plato, de 0 a 1
+     * @param extra puntos de su especialidad
+     */
+    public record Skill(double level, double rank, double extra) {
+
+        public static final Skill NONE = new Skill(0, 0, 0);
+
+        /** Sin la suerte. */
+        public double points() {
+            return level * LEVEL + rank * MASTERY + extra;
+        }
+    }
+
+    /**
+     * De dónde saldrían los puntos de una tanda.
+     *
+     * @param ingredients la media de lo que valen, de 0 a 100
+     * @param tool        de 0 a 1
+     */
+    public record Guess(double ingredients, double tool, Skill skill) {
+
+        public Quality worst() {
+            return quality(ingredients, tool, skill.points() - LUCK);
+        }
+
+        public Quality best() {
+            return quality(ingredients, tool, skill.points() + LUCK);
+        }
+    }
+
     private QualityMath() {
     }
 
@@ -29,11 +63,6 @@ public final class QualityMath {
      */
     public static Quality quality(double ingredients, double tool, double hand) {
         return Quality.of(ingredients * INGREDIENTS / 100 + tool * TOOL + hand);
-    }
-
-    /** Lo que trae quien cocina, sin la suerte. @param level y rank de 0 a 1 */
-    public static double hand(double level, double rank) {
-        return level * LEVEL + rank * MASTERY;
     }
 
     /** De 0 a 1: el peor de su tipo vale 0,2 y el mejor, 1. Sin utensilio, o si solo hay uno de su tipo, 0,6. */

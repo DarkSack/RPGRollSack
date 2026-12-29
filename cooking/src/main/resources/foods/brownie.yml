@@ -11,3 +11,4 @@ brownie:
     amount: 4
     duration_ticks: 800
     utensil: tray
+    specialty: pastry

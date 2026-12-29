@@ -14,3 +14,5 @@ sushi:
     amount: 3
     duration_ticks: 80
     utensil: knife
+    specialty: stews
+    unlock: {level: 15}

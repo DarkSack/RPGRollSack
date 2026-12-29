@@ -12,3 +12,5 @@ warrior_meal:
       - {item: "rpgcooking:ember_paste"}
     amount: 1
     duration_ticks: 80
+    specialty: grill
+    unlock: {level: 18}

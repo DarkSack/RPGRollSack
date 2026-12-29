@@ -40,7 +40,7 @@ class ChefServiceTest {
         }
     };
 
-    private final ChefService service = new ChefService(store, () -> ChefRulesTest.RULES, Runnable::run, new ChefService.Listener() {
+    private final ChefService service = new ChefService(store, () -> new Unlocks(com.sack.rpgroll.cooking.plan.Bundled.get(), ChefRulesTest.RULES), Runnable::run, new ChefService.Listener() {
         @Override
         public void leveled(UUID player, int level) {
             told.add("nivel " + level);
@@ -49,6 +49,11 @@ class ChefServiceTest {
         @Override
         public void mastered(UUID player, String dish, int rank) {
             told.add(dish + " " + rank);
+        }
+
+        @Override
+        public void challenged(UUID player, com.sack.rpgroll.cooking.model.Challenge challenge) {
+            told.add(challenge.id());
         }
     });
 
@@ -171,5 +176,28 @@ class ChefServiceTest {
         cook(2);
         service.close();
         assertEquals(2, disk.get(ANA).dish("loaf").cooked());
+    }
+
+    @Test
+    void aChallengeIsToldOnce() {
+        service.join(ANA);
+        cook(26);
+        assertEquals(1, told.stream().filter("daily_bread"::equals).count());
+        for (String dish : List.of("toast", "cookies", "coffee", "tea", "quesadilla")) {
+            service.cooked(ANA, dish, true, 3, 0, 1);
+        }
+        assertEquals(1, told.stream().filter("first_menu"::equals).count());
+    }
+
+    @Test
+    void whatIsLearnedAndChosenIsKept() {
+        assertEquals(false, service.learn(ANA, "ramen"), "sin perfil no se aprende nada");
+        service.join(ANA);
+        assertTrue(service.learn(ANA, "ramen"));
+        assertEquals(false, service.learn(ANA, "ramen"));
+        service.specialize(ANA, com.sack.rpgroll.cooking.model.Specialty.STEWS);
+        service.quit(ANA);
+        assertEquals(java.util.Set.of("ramen"), disk.get(ANA).learned);
+        assertEquals(com.sack.rpgroll.cooking.model.Specialty.STEWS, disk.get(ANA).specialty);
     }
 }

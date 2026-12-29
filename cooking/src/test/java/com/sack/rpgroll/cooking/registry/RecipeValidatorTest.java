@@ -58,7 +58,7 @@ class RecipeValidatorTest {
     void byproductsAreAvailableAndNeverOrphans() {
         Recipe flour = recipe("flour", 1, "mc:wheat");
         Recipe withBran = new Recipe(flour.id(), flour.station(), flour.parts(), 0, 0, flour.output(), 1, 20,
-                flour.heat(), null, null, own("bran"), 1);
+                flour.heat(), null, null, own("bran"), 1, null, null);
         assertTrue(check(withBran, recipe("cake_dish", 1, "flour")).isEmpty());
         assertTrue(check(withBran, recipe("cake_dish", 1, "flour", "bran")).isEmpty());
     }
@@ -82,7 +82,7 @@ class RecipeValidatorTest {
     void vesselMustExist() {
         Recipe r = recipe("jam_dish", 1, "mc:apple");
         Recipe jam = new Recipe(r.id(), r.station(), r.parts(), 0, 0, r.output(), 1, 20, r.heat(), null,
-                new ItemRef("rpgcooking", "jar"), null, 0);
+                new ItemRef("rpgcooking", "jar"), null, 0, null, null);
         assertEquals(List.of("rpgcooking:jar"), check(jam).getFirst().args());
     }
 }

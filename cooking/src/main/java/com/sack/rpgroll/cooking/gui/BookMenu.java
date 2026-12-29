@@ -61,7 +61,8 @@ public final class BookMenu extends PagedMenu<Recipe> {
 
     /** Aquí no hay estación donde mirar el agua: cuentan los cubos que lleva. */
     private boolean craftable(Recipe r) {
-        return CookPlan.batches(r, have, 1) > 0 && r.water() <= measures("water_bucket") && r.milk() <= measures("milk_bucket");
+        return CookPlan.batches(r, have, 1) > 0 && r.water() <= measures("water_bucket") && r.milk() <= measures("milk_bucket")
+                && s.cooks().knows(player, r);
     }
 
     private int measures(String bucket) {
@@ -72,6 +73,7 @@ public final class BookMenu extends PagedMenu<Recipe> {
     ItemStack icon(Recipe r) {
         List<Component> lore = new ArrayList<>();
         lore.add(text("recipe.station", "station", s.name(r.station())));
+        lore.addAll(locked(r));
         lore.addAll(needs(r, have));
         lore.add(text("station.see_recipe"));
         return MenuIcons.withLore(dish(r), lore);

@@ -10,3 +10,4 @@ rice_balls:
       - {item: "rpgcooking:smoked_salmon"}
     amount: 3
     duration_ticks: 80
+    specialty: stews

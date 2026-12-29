@@ -12,3 +12,5 @@ burrito:
       - {item: "rpgcooking:fresh_cheese"}
     amount: 2
     duration_ticks: 80
+    specialty: grill
+    unlock: {level: 10}

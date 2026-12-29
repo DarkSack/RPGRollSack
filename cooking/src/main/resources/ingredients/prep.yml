@@ -10,6 +10,7 @@ noodles:
     amount: 3
     duration_ticks: 80
     utensil: knife
+    specialty: bakery
 
 lasagna_sheet:
   name: {es: "Lámina de lasaña", en: "Lasagna Sheet", pt_BR: "Folha de Lasanha"}
@@ -21,6 +22,7 @@ lasagna_sheet:
     amount: 3
     duration_ticks: 80
     utensil: roller
+    specialty: bakery
 
 pizza_base:
   name: {es: "Base de pizza", en: "Pizza Base", pt_BR: "Base de Pizza"}
@@ -33,6 +35,7 @@ pizza_base:
     amount: 2
     duration_ticks: 80
     utensil: roller
+    specialty: bakery
 
 dumpling_wrapper:
   name: {es: "Oblea", en: "Dumpling Wrapper", pt_BR: "Massa de Guioza"}
@@ -44,6 +47,7 @@ dumpling_wrapper:
     amount: 6
     duration_ticks: 80
     utensil: roller
+    specialty: bakery
 
 garden_salad:
   name: {es: "Ensalada de la huerta", en: "Garden Salad", pt_BR: "Salada da Horta"}
@@ -59,3 +63,4 @@ garden_salad:
     amount: 2
     duration_ticks: 80
     utensil: knife
+    specialty: stews

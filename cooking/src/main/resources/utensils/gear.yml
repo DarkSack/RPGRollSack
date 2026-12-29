@@ -1,0 +1,38 @@
+# Lo que lleva encima quien cocina. El delantal se pone en el pecho y da más experiencia; los guantes, en la otra mano, hacen que lo que
+# lleva calor tarde menos; la bolsa guarda nueve pilas de comida. Clic derecho para abrir la bolsa y el mortero.
+
+portable_mortar:
+  name: {es: "Mortero portátil", en: "Portable Mortar", pt_BR: "Pilão Portátil"}
+  fallback: BOWL
+  utensil: mortar
+  durability: 200
+  craft:
+    shape: [" T", "SB"]
+    keys: {T: "minecraft:stick", S: "minecraft:stone", B: "minecraft:bowl"}
+
+ingredient_bag:
+  kind: bag
+  name: {es: "Bolsa de ingredientes", en: "Ingredient Bag", pt_BR: "Bolsa de Ingredientes"}
+  fallback: BUNDLE
+  max-stack: 1
+  craft:
+    shape: ["SLS", "L L", "LLL"]
+    keys: {S: "minecraft:string", L: "minecraft:leather"}
+
+cooking_apron:
+  kind: apron
+  name: {es: "Delantal", en: "Apron", pt_BR: "Avental"}
+  fallback: LEATHER_CHESTPLATE
+  max-stack: 1
+  craft:
+    shape: ["S S", "NNN", "NRN"]
+    keys: {S: "minecraft:string", N: "minecraft:white_wool", R: "minecraft:red_dye"}
+
+cooking_gloves:
+  kind: gloves
+  name: {es: "Guantes de cocina", en: "Oven Gloves", pt_BR: "Luvas de Cozinha"}
+  fallback: RABBIT_HIDE
+  max-stack: 1
+  craft:
+    shape: ["N N", "L L"]
+    keys: {N: "minecraft:red_wool", L: "minecraft:leather"}

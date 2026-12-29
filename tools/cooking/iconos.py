@@ -1544,6 +1544,86 @@ eRNeeeeeeeeee
 })
 
 
+# ---------------------------------------------------------------- lo que lleva encima quien cocina (0.6.0)
+ICONS.update({
+    'recipe_page': ("""
+..eeeeeeeeee
+.eeeeeeeeeeEe
+.eeRReeeeeeEE
+.eRRRRZZZZZee
+.eRRRReeeeeee
+.eeRReZZZZeee
+.eeeeeeeeeeee
+.eZZZZZZZZeee
+.eeeeeeeeeeee
+.eZZZZZZeeeee
+.eeeeeeeeRRee
+.eZZZZZeRRRRe
+.eeeeeeeeRRee
+..eeeeeeeeee""", dict(e=(250, 238, 206), Z=(168, 142, 112), R=(212, 60, 50), E=(214, 194, 150))),
+    'portable_mortar': ("""
+..........hhh
+.........hhhh
+........hhhh
+.......hhhh
+.sssshhhssss
+ssZZZhhZZZsss
+sssGGGHGGssss
+.sssssssssss
+.sWssssssssZ
+.sWsssssssZZ
+..ssssssssZ
+...sssssZZ
+..ssssssssss
+..ssssssssss""", dict(s=(176, 176, 184), Z=(120, 120, 132), W=(224, 224, 232))),
+    'ingredient_bag': ("""
+...rr.gg.oo
+..rrrrGggooo
+..rrrgggoooo
+.TTTTTTTTTTT
+..kkkkkkkkk
+.RRRRRRRRRRR
+.kkkkkkkkkkk
+kkkCkkkkkCkkk
+kkkkkkkkkkkkk
+kkkkkHHkkkkkk
+kkkkHGGHkkkkk
+kkkkkGGkkkkkk
+kkkkkkkkkkKkk
+.kkkkkkkkKkk""", dict(k=(196, 148, 92), T=(150, 104, 60), R=(204, 62, 54), C=(232, 194, 140))),
+    'cooking_apron': ("""
+...R......R
+...R......R
+..RwwwwwwwwR
+...wwwwwwww
+...wwwSSwww
+RRRwwSSSSwwRRR
+..wwwwSSwwww
+.wwwwwwwwwwww
+.wRRRRRRRRRRw
+.wwRwwwwwwRww
+.wwRwwwwwwRww
+.wwRRRRRRRRww
+.wwwwwwwwwwww
+..wwwwwwwwww""", dict(w=(248, 242, 230), R=(204, 62, 54), S=(240, 140, 60))),
+    'cooking_gloves': ("""
+....rrrr
+...rrrrrr
+...rSrrrr.rr
+...rSrrrrrrrr
+...rrrrrrrrrr
+...rrWrWrrrrr
+...rrWWWrrrr
+...rrrWrrrr
+...rrrrrrrr
+...rrrrrrr
+...CCCCCCC
+...ccccccc
+...cccccccc
+...CCCCCCC""", dict(r=(214, 58, 48), S=(250, 132, 112), c=(250, 238, 214), C=(236, 210, 168))),
+})
+
+
 # ---------------------------------------------------------------- los platos de la 0.5.0
 def cup(r1, r2, r3, band='RRuRRuRR', top=('....W...W', '.....W...W', '....W...W'), **colors):
     """Taza de barro: lo de dentro (7, 9 y 7 letras), la franja y el vapor."""
@@ -2088,7 +2168,33 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
+def apron():
+    """El delantal puesto: solo la caja del cuerpo de la textura de armadura (64 x 32), con peto, faldón, bolsillo y tiras."""
+    im = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cloth, shade, red, dark = (248, 242, 230, 255), (222, 212, 194, 255), (204, 62, 54, 255), (150, 40, 38, 255)
+    d.rectangle([21, 22, 26, 25], fill=cloth)  # delante: peto con sus tirantes
+    d.line([(21, 20), (21, 21)], fill=red); d.line([(26, 20), (26, 21)], fill=red)
+    d.rectangle([20, 26, 27, 31], fill=cloth)
+    d.line([(20, 26), (27, 26)], fill=red)
+    d.rectangle([22, 28, 25, 30], fill=shade); d.line([(22, 28), (25, 28)], fill=red)
+    d.line([(20, 31), (27, 31)], fill=shade)
+    d.point([(23, 23), (24, 23), (23, 24), (24, 24)], fill=(240, 140, 60, 255))
+    d.point([(21, 16), (21, 17), (21, 18), (21, 19), (26, 16), (26, 17), (26, 18), (26, 19)], fill=red)  # hombros
+    for x0 in (16, 28):  # costados
+        d.rectangle([x0, 26, x0 + 3, 31], fill=cloth); d.line([(x0, 26), (x0 + 3, 26)], fill=red); d.line([(x0, 31), (x0 + 3, 31)], fill=shade)
+    d.line([(33, 20), (38, 25)], fill=red); d.line([(38, 20), (33, 25)], fill=red)  # espalda: tiras cruzadas y lazo
+    d.line([(32, 26), (39, 26)], fill=red)
+    d.rectangle([34, 25, 37, 27], fill=red); d.point([(35, 28), (34, 29), (36, 28), (37, 29)], fill=dark)
+    d.rectangle([32, 27, 32, 31], fill=cloth); d.rectangle([39, 27, 39, 31], fill=cloth)
+    return im
+
+
 def main():
+    worn = OUT / 'textures' / 'entity' / 'equipment' / 'humanoid' / 'apron.png'
+    worn.parent.mkdir(parents=True, exist_ok=True)
+    apron().save(worn)
+    write_json(OUT / 'equipment' / 'apron.json', {'layers': {'humanoid': [{'texture': f'{NS}:apron'}]}})
     for icon_id in ICONS:
         tex = OUT / 'textures' / 'item' / f'{icon_id}.png'
         tex.parent.mkdir(parents=True, exist_ok=True)

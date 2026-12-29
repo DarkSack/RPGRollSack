@@ -12,3 +12,4 @@ grilled_steak:
       - {item: "rpgcooking:salt"}
     amount: 1
     duration_ticks: 300
+    specialty: grill

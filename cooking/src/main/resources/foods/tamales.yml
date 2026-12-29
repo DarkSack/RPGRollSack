@@ -13,3 +13,5 @@ tamales:
     amount: 4
     duration_ticks: 600
     utensil: ladle
+    specialty: bakery
+    unlock: {level: 10}

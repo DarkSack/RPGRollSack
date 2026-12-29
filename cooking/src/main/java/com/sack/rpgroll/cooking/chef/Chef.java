@@ -1,9 +1,13 @@
 package com.sack.rpgroll.cooking.chef;
 
+import com.sack.rpgroll.cooking.model.Specialty;
+
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Lo que ha cocinado un jugador. */
 public final class Chef {
@@ -23,6 +27,10 @@ public final class Chef {
     public final List<String> recent = new ArrayList<>();
     /** Por el id de lo que sale. */
     public final Map<String, Dish> dishes = new HashMap<>();
+    /** Null si aún no eligió. */
+    public Specialty specialty;
+    /** Las recetas que abrió leyendo su página. */
+    public final Set<String> learned = new HashSet<>();
 
     public Dish dish(String id) {
         return dishes.getOrDefault(id, Dish.NONE);
@@ -34,6 +42,8 @@ public final class Chef {
         out.xp = xp;
         out.recent.addAll(recent);
         out.dishes.putAll(dishes);
+        out.specialty = specialty;
+        out.learned.addAll(learned);
         return out;
     }
 

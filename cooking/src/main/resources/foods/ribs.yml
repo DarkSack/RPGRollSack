@@ -11,3 +11,5 @@ ribs:
       - {item: "minecraft:honey_bottle"}
     amount: 2
     duration_ticks: 1200
+    specialty: grill
+    unlock: {level: 5}

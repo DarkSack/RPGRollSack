@@ -6,6 +6,7 @@ import com.sack.rpgroll.cooking.gui.BookMenu;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.Quality;
+import com.sack.rpgroll.cooking.model.Specialty;
 import com.sack.rpgroll.cooking.nutrition.Nutrient;
 import com.sack.rpgroll.cooking.nutrition.NutritionRules;
 import com.sack.rpgroll.cooking.plan.Bundled;
@@ -29,13 +30,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LangKeysTest {
 
-    private static final String KEY = "\"(general|station|amount|hub|book|recipe|steps|admin|problems|command|crop|crops|plant|nutrition|served|fresh|chef|quality)\\.[a-z_.]*[a-z_]\"";
+    private static final String KEY = "\"(general|station|amount|hub|book|recipe|steps|admin|problems|command|crop|crops|plant|nutrition|served|fresh|chef|quality|bag)\\.[a-z_.]*[a-z_]\"";
 
     /** Los motivos que ponen el lector y el validador del contenido. */
     private static final List<String> PROBLEMS = List.of("id", "duplicate", "section", "yaml", "kind", "utensil", "item_numbers",
             "vessel", "station", "liquid", "ingredients", "amount", "ticks", "heat", "byproduct", "output", "tag", "missing", "cycle",
             "orphan",
-            "craft", "material", "gain", "crop", "seed", "climate", "nutrition", "effect", "effect_value", "vanilla_foods", "tag_default");
+            "craft", "material", "gain", "crop", "seed", "climate", "nutrition", "effect", "effect_value", "vanilla_foods", "tag_default",
+            "specialty", "unlock", "challenge");
 
     private static YamlConfiguration lang(String locale) {
         return YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + locale + ".yml"));
@@ -73,7 +75,7 @@ class LangKeysTest {
         used.removeAll(Set.of("crops.look", "served.enabled", "served.eat")); // son de config.yml
         used.remove("nutrition.yml");
         for (Enum<?>[] all : List.of(Heat.values(), Climate.Heat.values(), Climate.Damp.values(), Soil.Level.values(), BookMenu.Section.values(), ItemKind.values(),
-                Nutrient.values(), Quality.values(), NutritionRules.Level.values())) {
+                Nutrient.values(), Quality.values(), Specialty.values(), NutritionRules.Level.values())) {
             for (Enum<?> value : all) {
                 used.add("enum." + value.getDeclaringClass().getSimpleName() + "." + value.name());
             }

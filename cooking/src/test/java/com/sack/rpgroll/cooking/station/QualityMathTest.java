@@ -22,7 +22,8 @@ class QualityMathTest {
     @Test
     void theWeightsAddUpToAHundred() {
         assertEquals(100, QualityMath.INGREDIENTS + QualityMath.LEVEL + QualityMath.TOOL + QualityMath.MASTERY);
-        assertEquals(Quality.LEGENDARY, QualityMath.quality(100, 1, QualityMath.hand(1, 1) - QualityMath.LUCK));
+        assertEquals(Quality.LEGENDARY, new QualityMath.Guess(100, 1, new QualityMath.Skill(1, 1, 0)).worst());
+        assertEquals(5, new QualityMath.Skill(0, 0, 5).points());
     }
 
     @Test

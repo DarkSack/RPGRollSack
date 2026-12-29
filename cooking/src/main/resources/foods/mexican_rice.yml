@@ -14,3 +14,4 @@ mexican_rice:
     amount: 2
     duration_ticks: 240
     utensil: spatula
+    specialty: stews

@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.registry;
 
 import com.sack.rpgroll.cooking.crop.Crop;
 import com.sack.rpgroll.cooking.item.VanillaFoods;
+import com.sack.rpgroll.cooking.model.Challenge;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
@@ -48,6 +49,9 @@ public final class ContentRegistry {
     private static final Map<String, ItemKind> FOLDERS = new LinkedHashMap<>();
     private static final String LOOSE_RECIPES = "recipes";
     private static final String CROPS = "crops";
+    /** Cada receta cerrada tiene su página, con este prefijo. */
+    private static final String PAGE = "page_";
+    private static final Map<String, String> PAGES = Map.of("es", "Receta: ", "en", "Recipe: ", "pt_BR", "Receita: ");
     /** Los que empiezan por «_» no se cargan, salvo estos. */
     private static final Set<String> LOADED = Set.of("_raw.yml", "_seeds.yml");
 
@@ -69,10 +73,12 @@ public final class ContentRegistry {
     private final List<Problem> problems;
     private final NutritionRules nutrition;
     private final Map<String, FoodEffect> effects;
+    private final Map<String, Challenge> challenges;
 
     private ContentRegistry(Map<String, CookItem> items, Map<String, Recipe> recipes, Map<String, Crop> crops, List<Shape> crafts,
             ConfigurationSection heat, ConfigurationSection fuel, NutritionRules nutrition, Map<String, FoodEffect> effects,
-            List<Problem> problems) {
+            Map<String, Challenge> challenges, List<Problem> problems) {
+        this.challenges = Collections.unmodifiableMap(challenges);
         this.nutrition = nutrition;
         this.effects = Collections.unmodifiableMap(effects);
         this.crafts = List.copyOf(crafts);
@@ -183,6 +189,20 @@ public final class ContentRegistry {
         return Optional.ofNullable(id).map(effects::get);
     }
 
+    /** Los de {@code challenges.yml}, en su orden. */
+    public Collection<Challenge> challenges() {
+        return challenges.values();
+    }
+
+    public Optional<Challenge> challenge(String id) {
+        return Optional.ofNullable(id).map(challenges::get);
+    }
+
+    /** El plato que enseña esa página de receta. */
+    public Optional<Recipe> taughtBy(CookItem page) {
+        return page.kind() == ItemKind.PAGE ? recipe(page.id().substring(PAGE.length())) : Optional.empty();
+    }
+
     public List<Problem> problems() {
         return problems;
     }
@@ -199,6 +219,7 @@ public final class ContentRegistry {
         private final List<Shape> crafts = new ArrayList<>();
         private final List<Problem> problems = new ArrayList<>();
         private final Map<String, FoodEffect> effects = new LinkedHashMap<>();
+        private final Map<String, Challenge> challenges = new LinkedHashMap<>();
         private ContentParser parser;
 
         private Loader(Path folder, Predicate<ItemRef> external) {
@@ -240,9 +261,65 @@ public final class ContentRegistry {
             each(LOOSE_RECIPES, (id, s) -> addRecipe(id, s, ContentParser.ref(s.getString("output"), "output")));
             each(CROPS, this::addCrop);
             validate();
+            addChallenges();
+            checkUnlocks();
             warnGains(server);
             NutritionRules nutrition = NutritionParser.rules(file("nutrition.yml"), problems::add);
-            return new ContentRegistry(items, recipes, crops, crafts, heat(), fuel(), nutrition, effects, problems);
+            return new ContentRegistry(items, recipes, crops, crafts, heat(), fuel(), nutrition, effects, challenges, problems);
+        }
+
+        private void addChallenges() {
+            YamlConfiguration yaml = file("challenges.yml");
+            yaml.getKeys(false).forEach(id -> guard(id, () -> {
+                if (!yaml.isConfigurationSection(id)) {
+                    throw new ContentParser.Invalid("section", "challenges.yml");
+                }
+                Challenge challenge = ContentParser.challenge(id, yaml.getConfigurationSection(id));
+                if (challenge.dish() != null && !recipes.containsKey(challenge.dish())) {
+                    throw new ContentParser.Invalid("challenge", challenge.dish());
+                }
+                challenges.put(id, challenge);
+            }));
+        }
+
+        /** Una receta que pide algo imposible queda abierta: mejor de más que perdida para siempre. */
+        private void checkUnlocks() {
+            for (Recipe r : List.copyOf(recipes.values())) {
+                if (r.unlock() == null) {
+                    continue;
+                }
+                String bad = impossible(r);
+                if (bad != null) {
+                    problems.add(Problem.warning(r.id(), "unlock", bad));
+                    recipes.put(r.id(), r.withoutUnlock());
+                } else if (items.get(r.id()) instanceof CookItem dish) {
+                    Map<String, String> names = new HashMap<>();
+                    PAGES.forEach((language, start) -> names.put(language, start + dish.name(language)));
+                    items.putIfAbsent(PAGE + r.id(), CookItem.page(PAGE + r.id(), names));
+                }
+            }
+        }
+
+        /** Lo que pide y no se puede cumplir, o null: algo que no existe, o un plato que al final se pide a sí mismo. */
+        private String impossible(Recipe r) {
+            Set<String> seen = new HashSet<>(Set.of(r.id()));
+            for (Recipe at = r; at != null && at.unlock() != null; ) {
+                Challenge challenge = challenges.get(at.unlock().challenge());
+                if (at.unlock().challenge() != null && challenge == null) {
+                    return at.unlock().challenge();
+                }
+                for (String needed : Arrays.asList(at.unlock().dish(), challenge == null ? null : challenge.dish())) {
+                    if (needed != null && (!recipes.containsKey(needed) || seen.contains(needed))) {
+                        return needed;
+                    }
+                }
+                String next = at.unlock().dish() != null ? at.unlock().dish() : challenge == null ? null : challenge.dish();
+                at = next == null ? null : recipes.get(next);
+                if (next != null) {
+                    seen.add(next);
+                }
+            }
+            return null;
         }
 
         private ConfigurationSection heat() {

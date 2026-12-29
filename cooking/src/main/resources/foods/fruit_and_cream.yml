@@ -11,3 +11,4 @@ fruit_and_cream:
       - {item: "minecraft:honey_bottle"}
     amount: 2
     duration_ticks: 80
+    specialty: pastry

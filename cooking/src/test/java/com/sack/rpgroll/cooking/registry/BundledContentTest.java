@@ -75,8 +75,12 @@ class BundledContentTest {
     @Test
     void itemsHaveTheirOwnIcon() throws Exception {
         Map<Integer, String> seen = new HashMap<>();
+        assertTrue(Files.exists(ASSETS.resolve("items/recipe_page.json"))); // el de todas las páginas
         for (CookItem item : content.items()) {
             String id = item.id();
+            if (item.kind() == ItemKind.PAGE) {
+                continue;
+            }
             assertTrue(Files.exists(ASSETS.resolve("items/" + id + ".json")), id);
             if (item.kind() == ItemKind.STATION) {
                 for (String model : List.of("station/" + id, "station/" + id + "_on")) {

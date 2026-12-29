@@ -23,6 +23,7 @@ vanilla_extract:
     water: 1
     amount: 3
     duration_ticks: 12000
+    specialty: pastry
 
 cured_pork:
   name: {es: "Cerdo curado", en: "Cured Pork", pt_BR: "Porco Curado"}
@@ -34,6 +35,7 @@ cured_pork:
       - {item: "rpgcooking:salt", amount: 2}
     amount: 2
     duration_ticks: 12000
+    specialty: grill
 
 soy_sauce:
   name: {es: "Salsa de soja", en: "Soy Sauce", pt_BR: "Molho de Soja"}

@@ -1,14 +1,19 @@
 package com.sack.rpgroll.cooking.item;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Equippable;
 import com.sack.rpgroll.common.item.SellValue;
 import com.sack.rpgroll.cooking.model.CookItem;
+import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -75,7 +80,7 @@ public final class CookingItems {
         ItemMeta meta = item.getItemMeta();
         meta.getPersistentDataContainer().set(ID, PersistentDataType.STRING, def.id());
         meta.itemName(Component.text(def.name(language)));
-        meta.setItemModel(packServed ? new NamespacedKey(NAMESPACE, def.id())
+        meta.setItemModel(packServed ? new NamespacedKey(NAMESPACE, def.kind() == ItemKind.PAGE ? "recipe_page" : def.id())
                 : NamespacedKey.minecraft(def.fallback().toLowerCase(Locale.ROOT)));
         meta.setMaxStackSize(def.maxStack());
         if (def.durability() > 0 && meta instanceof Damageable damageable) {
@@ -86,6 +91,10 @@ public final class CookingItems {
             Feasts.init(meta, def.portions());
         }
         item.setItemMeta(meta);
+        if (def.kind() == ItemKind.APRON) {
+            item.setData(DataComponentTypes.EQUIPPABLE, Equippable.equippable(EquipmentSlot.CHEST)
+                    .assetId(Key.key(packServed ? NAMESPACE : "minecraft", packServed ? "apron" : "leather")));
+        }
         Edible edible = Edible.of(def, effort);
         if (edible != null) {
             edible.apply(item, edible.remainder() == null ? null : create(edible.remainder(), 1).orElse(null));

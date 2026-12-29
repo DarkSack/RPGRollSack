@@ -10,3 +10,4 @@ juice:
       - {tag: fruit, amount: 3}
     amount: 2
     duration_ticks: 240
+    specialty: drinks

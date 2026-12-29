@@ -12,6 +12,7 @@ nixtamal:
     amount: 4
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 curd:
   name: {es: "Cuajada", en: "Curd", pt_BR: "Coalhada"}
@@ -36,6 +37,7 @@ refined_sugar:
     water: 1
     amount: 3
     duration_ticks: 600
+    specialty: pastry
 
 vegetable_stock:
   name: {es: "Caldo de verduras", en: "Vegetable Stock", pt_BR: "Caldo de Legumes"}
@@ -51,6 +53,7 @@ vegetable_stock:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 chicken_stock:
   name: {es: "Caldo de pollo", en: "Chicken Stock", pt_BR: "Caldo de Galinha"}
@@ -67,6 +70,7 @@ chicken_stock:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 beef_stock:
   name: {es: "Caldo de res", en: "Beef Stock", pt_BR: "Caldo de Carne"}
@@ -83,6 +87,7 @@ beef_stock:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 seafood_stock:
   name: {es: "Caldo de pescado", en: "Fish Stock", pt_BR: "Caldo de Peixe"}
@@ -98,6 +103,7 @@ seafood_stock:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 cooked_rice:
   name: {es: "Arroz cocido", en: "Cooked Rice", pt_BR: "Arroz Cozido"}
@@ -111,6 +117,7 @@ cooked_rice:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 tomato_sauce:
   name: {es: "Salsa de tomate", en: "Tomato Sauce", pt_BR: "Molho de Tomate"}
@@ -127,6 +134,7 @@ tomato_sauce:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 adobo:
   name: {es: "Adobo", en: "Adobo", pt_BR: "Adobo"}
@@ -143,6 +151,7 @@ adobo:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 cooked_beans:
   name: {es: "Frijoles cocidos", en: "Cooked Beans", pt_BR: "Feijão Cozido"}
@@ -157,6 +166,7 @@ cooked_beans:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: stews
 
 fruit_jam:
   name: {es: "Mermelada", en: "Jam", pt_BR: "Geleia"}
@@ -171,6 +181,7 @@ fruit_jam:
     amount: 3
     duration_ticks: 600
     utensil: ladle
+    specialty: pastry
 
 custard:
   name: {es: "Crema pastelera", en: "Custard", pt_BR: "Creme de Confeiteiro"}
@@ -185,6 +196,7 @@ custard:
     amount: 2
     duration_ticks: 600
     utensil: ladle
+    specialty: pastry
 
 arcane_syrup:
   name: {es: "Jarabe arcano", en: "Arcane Syrup", pt_BR: "Xarope Arcano"}
@@ -199,6 +211,7 @@ arcane_syrup:
     amount: 2
     duration_ticks: 600
     utensil: ladle
+    specialty: drinks
 
 meat_ragu:
   name: {es: "Ragú de carne", en: "Meat Ragu", pt_BR: "Ragu de Carne"}
@@ -213,3 +226,4 @@ meat_ragu:
     amount: 2
     duration_ticks: 600
     utensil: ladle
+    specialty: stews

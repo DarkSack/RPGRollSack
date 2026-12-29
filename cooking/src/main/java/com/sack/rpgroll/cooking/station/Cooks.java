@@ -9,6 +9,11 @@ import java.util.UUID;
 /** Los cocineros, vistos desde una estación. */
 public interface Cooks {
 
+    /** Si ya sabe hacerla. */
+    boolean knows(Player player, Recipe recipe);
+
+    QualityMath.Skill skill(Player player, Recipe recipe);
+
     Hand hand(Player player, Recipe recipe);
 
     /**

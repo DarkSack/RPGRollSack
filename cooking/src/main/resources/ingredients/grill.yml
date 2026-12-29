@@ -9,6 +9,7 @@ roasted_tomato:
       - {item: "rpgcooking:tomato", amount: 2}
     amount: 2
     duration_ticks: 300
+    specialty: grill
 
 roasted_chili:
   name: {es: "Chile asado", en: "Roasted Chili", pt_BR: "Pimenta Assada"}
@@ -19,6 +20,7 @@ roasted_chili:
       - {item: "rpgcooking:chili", amount: 2}
     amount: 2
     duration_ticks: 300
+    specialty: grill
 
 beef_patty:
   name: {es: "Carne de hamburguesa", en: "Burger Patty", pt_BR: "Carne de Hambúrguer"}
@@ -32,3 +34,4 @@ beef_patty:
       - {item: "rpgcooking:ground_pepper"}
     amount: 2
     duration_ticks: 300
+    specialty: grill

@@ -14,3 +14,4 @@ legendary_feast:
       - {item: "rpgcooking:golden_cider", amount: 2}
     amount: 1
     duration_ticks: 80
+    unlock: {challenge: fine_dining}

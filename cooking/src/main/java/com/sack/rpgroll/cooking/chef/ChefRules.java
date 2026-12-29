@@ -15,8 +15,12 @@ import java.util.List;
  * @param last    cuántas de las últimas tandas se miran para ver si repite
  * @param floor   lo menos que se gana repitiendo, de 0 a 1
  * @param mastery tandas de un plato que pide cada rango
+ * @param locks   si hay recetas cerradas; si no, todo está abierto
+ * @param specialtyLevel el que hace falta para especializarse
+ * @param specialtyCost  lo que cuesta cambiar de especialidad; la primera es gratis
  */
-public record ChefRules(int first, int more, int prep, int dish, int step, int last, double floor, List<Integer> mastery) {
+public record ChefRules(int first, int more, int prep, int dish, int step, int last, double floor, List<Integer> mastery, boolean locks,
+        int specialtyLevel, double specialtyCost) {
 
     public static final int MAX_LEVEL = 50;
     public static final int RANKS = 5;
@@ -29,7 +33,9 @@ public record ChefRules(int first, int more, int prep, int dish, int step, int l
         boolean good = mastery.size() == RANKS && mastery.getFirst() > 0 && mastery.stream().sorted().distinct().toList().equals(mastery);
         return new ChefRules(at(config, "level.first", 50, 1), at(config, "level.more", 12, 0), at(config, "xp.prep", 2, 0),
                 at(config, "xp.dish", 5, 0), at(config, "xp.step", 1, 0), Math.min(100, at(config, "repeat.last", 20, 1)),
-                Math.clamp(config.getDouble("repeat.floor", 0.25), 0, 1), good ? mastery : MASTERY);
+                Math.clamp(config.getDouble("repeat.floor", 0.25), 0, 1), good ? mastery : MASTERY,
+                config.getBoolean("locks", true), Math.clamp(config.getInt("specialty.level", 15), 1, MAX_LEVEL),
+                Math.max(0, config.getDouble("specialty.change-cost", 5000)));
     }
 
     private static int at(ConfigurationSection config, String key, int normal, int min) {

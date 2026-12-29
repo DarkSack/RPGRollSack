@@ -12,3 +12,4 @@ skewers:
     amount: 2
     duration_ticks: 300
     utensil: skewer
+    specialty: grill

@@ -1,15 +1,20 @@
 package com.sack.rpgroll.cooking.registry;
 
+import com.sack.rpgroll.cooking.chef.ChefRules;
 import com.sack.rpgroll.cooking.crop.Climate;
 import com.sack.rpgroll.cooking.crop.Crop;
+import com.sack.rpgroll.cooking.model.Challenge;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Part;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.model.Shape;
+import com.sack.rpgroll.cooking.model.Specialty;
 import com.sack.rpgroll.cooking.model.StationKind;
+import com.sack.rpgroll.cooking.model.Unlock;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -124,7 +129,31 @@ final class ContentParser {
         ConfigurationSection extra = s.getConfigurationSection("byproduct");
         return new Recipe(id, kind, parts, water, milk, output, amount, ticks, heat, s.getString("utensil"), vessel,
                 extra == null ? null : ref(extra.getString("item"), "byproduct"),
-                extra == null ? 0 : Math.clamp(extra.getInt("amount", 1), 1, 64));
+                extra == null ? 0 : Math.clamp(extra.getInt("amount", 1), 1, 64),
+                s.contains("specialty") ? constant(Specialty.class, s.getString("specialty"), "specialty") : null, unlock(s));
+    }
+
+    private static Unlock unlock(ConfigurationSection s) {
+        ConfigurationSection unlock = s.getConfigurationSection("unlock");
+        if (unlock == null) {
+            return null;
+        }
+        int level = unlock.getInt("level", 0);
+        if (level < 0 || level > ChefRules.MAX_LEVEL || unlock.contains("level") && !unlock.isInt("level")
+                || !Set.of("level", "challenge", "dish").containsAll(unlock.getKeys(false))) {
+            return new Unlock(0, unlock.getValues(false).toString(), null); // un desafío que no existe: se avisa y queda abierta
+        }
+        return new Unlock(level, unlock.getString("challenge"), unlock.getString("dish"));
+    }
+
+    static Challenge challenge(String id, ConfigurationSection s) throws Invalid {
+        checkId(id);
+        Quality quality = s.contains("quality") ? constant(Quality.class, s.getString("quality"), "challenge") : null;
+        int count = s.getInt("count");
+        if (count < 1 || quality != null && s.contains("dish")) {
+            throw new Invalid("challenge", s.getValues(false).keySet());
+        }
+        return new Challenge(id, NutritionParser.texts(s, "name"), s.getString("dish"), quality, count);
     }
 
     Shape craft(String id, ConfigurationSection s) throws Invalid {

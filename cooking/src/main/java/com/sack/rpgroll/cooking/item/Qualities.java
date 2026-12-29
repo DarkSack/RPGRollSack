@@ -37,7 +37,7 @@ public final class Qualities {
     }
 
     /** Si puede salir mejor o peor: lo crudo, las preparaciones y lo que se come. */
-    static boolean graded(CookItem item) {
+    public static boolean graded(CookItem item) {
         return item.kind() == ItemKind.RAW || item.kind() == ItemKind.PREP || item.kind().edible();
     }
 }

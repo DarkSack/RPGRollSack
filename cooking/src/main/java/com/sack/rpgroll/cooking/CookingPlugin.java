@@ -23,6 +23,7 @@ import com.sack.rpgroll.cooking.chef.ChefRules;
 import com.sack.rpgroll.cooking.chef.ChefService;
 import com.sack.rpgroll.cooking.chef.ChefStore;
 import com.sack.rpgroll.cooking.chef.SqlChefStore;
+import com.sack.rpgroll.cooking.chef.Unlocks;
 import com.sack.rpgroll.cooking.command.CookingCommand;
 import com.sack.rpgroll.cooking.crop.Crop;
 import com.sack.rpgroll.cooking.crop.CropDisplays;
@@ -43,6 +44,7 @@ import com.sack.rpgroll.cooking.gui.PlantMenu;
 import com.sack.rpgroll.cooking.gui.RecipeMenu;
 import com.sack.rpgroll.cooking.gui.StationMenu;
 import com.sack.rpgroll.cooking.integration.CookingRecipeSource;
+import com.sack.rpgroll.cooking.item.Bags;
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.CraftRecipes;
 import com.sack.rpgroll.cooking.item.ExternalItems;
@@ -54,6 +56,7 @@ import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.item.Look;
 import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
+import com.sack.rpgroll.cooking.model.Challenge;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Quality;
@@ -157,7 +160,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         ResourceCopier copier = new ResourceCopier(this);
         copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
                 new ResourceFile("nutrition.yml", "nutrition.yml", true), new ResourceFile("effects.yml", "effects.yml", true),
-                new ResourceFile("progression.yml", "progression.yml", true)));
+                new ResourceFile("progression.yml", "progression.yml", true), new ResourceFile("challenges.yml", "challenges.yml", true)));
         copier.copyDirectories(CONTENT);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         packServed = ModuleAssetSync.registerEmbeddedPack(this);
@@ -165,21 +168,25 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             getLogger().info("✔ Ítems, estaciones y menús registrados en SackResourcePack (aplica con /srp publish).");
         }
         load();
-        chefs = new ChefService(openChefs(), () -> progression, this::onMain, chefNews());
+        chefs = new ChefService(openChefs(), () -> new Unlocks(kitchen.get().content(), progression), this::onMain, chefNews());
+        ChefCooks cooks = new ChefCooks(() -> kitchen.get(), chefs, (player, dish) -> {
+            NutritionService.View view = nutrition == null ? null : nutrition.view(player);
+            return view != null && view.profile().tried.contains(dish);
+        }, ThreadLocalRandom.current());
 
-        StationRepository repository = new StationRepository(new StationCodec<>(
-                items -> ItemStack.serializeItemsAsBytes(items.stream().map(i -> i == null ? ItemStack.empty() : i).toList()),
+        Bags bags = new Bags(items -> ItemStack.serializeItemsAsBytes(items.stream().map(i -> i == null ? ItemStack.empty() : i).toList()),
                 bytes -> Arrays.stream(ItemStack.deserializeItemsFromBytes(bytes)).map(i -> i.isEmpty() ? null : i)
-                        .collect(Collectors.toList())));
+                        .collect(Collectors.toList()));
+        StationRepository repository = new StationRepository(new StationCodec<>(bags.write(), bags.read()));
         stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak,
-                new ChefCooks(() -> kitchen.get(), () -> chefs, ThreadLocalRandom.current()));
+                cooks);
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = states() ? new StateSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
-                WorldGround::grow, ThreadLocalRandom.current(), () -> farming, player -> 0);
-        CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), () -> nutrition,
+                WorldGround::grow, ThreadLocalRandom.current(), () -> farming, cooks::harvest);
+        CookingServices services = new CookingServices(stations, crops, cooks, look -> cropLook("crop/icon/", look), () -> nutrition,
                 () -> served.enabled(), lang,
-                () -> language, this::reload);
+                () -> language, this::reload, bags);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
                 id -> kitchen.get().items().fresh(ItemRef.own(id), 1));
@@ -416,6 +423,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             @Override
             public void mastered(UUID player, String dish, int rank) {
                 tell(player, "chef.mastered", "dish", kitchen.get().content().item(dish).map(i -> i.name(language)).orElse(dish), "rank", rank);
+            }
+
+            @Override
+            public void challenged(UUID player, Challenge challenge) {
+                tell(player, "chef.challenged", "challenge", challenge.name(language));
             }
 
             private void tell(UUID id, String key, Object... args) {

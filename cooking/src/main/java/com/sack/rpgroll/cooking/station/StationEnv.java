@@ -66,8 +66,7 @@ record StationEnv(Kitchen kitchen, Block block, Cooks cooks) implements StationL
     @Override
     public List<ItemStack> outputsOf(Recipe r, List<ItemStack> batch, ItemStack utensil, Hand hand) {
         List<ItemStack> out = new ArrayList<>();
-        Quality quality = QualityMath.quality(ingredients(r, batch), QualityMath.tool(kitchen.content(),
-                r.utensil() == null ? null : def(utensil).orElse(null)), hand.points());
+        Quality quality = QualityMath.quality(ingredients(r, batch), tool(r, utensil), hand.points());
         kitchen.items().fresh(r.output(), r.amount()).map(item -> kitchen.items().graded(item, quality)).ifPresent(out::add);
         if (r.byproduct() != null) {
             kitchen.items().fresh(r.byproduct(), r.byproductAmount()).ifPresent(out::add);
@@ -75,8 +74,12 @@ record StationEnv(Kitchen kitchen, Block block, Cooks cooks) implements StationL
         return out;
     }
 
+    double tool(Recipe r, ItemStack utensil) {
+        return QualityMath.tool(kitchen.content(), r.utensil() == null || utensil == null ? null : def(utensil).orElse(null));
+    }
+
     /** Lo que valen de media, por cantidad. El recipiente no cuenta; si solo lleva agua, como lo común. */
-    private double ingredients(Recipe r, List<ItemStack> batch) {
+    double ingredients(Recipe r, List<ItemStack> batch) {
         double worth = 0;
         int amount = 0;
         for (ItemStack item : batch) {

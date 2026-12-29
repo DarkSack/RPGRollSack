@@ -13,6 +13,7 @@ starter:
     water: 1
     amount: 2
     duration_ticks: 4800
+    specialty: bakery
 
 proofed_dough:
   name: {es: "Masa levada", en: "Proofed Dough", pt_BR: "Massa Fermentada"}
@@ -23,6 +24,7 @@ proofed_dough:
       - {item: "rpgcooking:bread_dough", amount: 2}
     amount: 2
     duration_ticks: 4800
+    specialty: bakery
 
 proofed_enriched:
   name: {es: "Masa enriquecida levada", en: "Proofed Enriched Dough", pt_BR: "Massa Enriquecida Fermentada"}
@@ -33,6 +35,7 @@ proofed_enriched:
       - {item: "rpgcooking:enriched_dough", amount: 2}
     amount: 2
     duration_ticks: 4800
+    specialty: bakery
 
 vinegar:
   name: {es: "Vinagre", en: "Vinegar", pt_BR: "Vinagre"}
@@ -82,3 +85,4 @@ golden_cider:
       - {item: "rpgcooking:cinnamon_powder"}
     amount: 2
     duration_ticks: 4800
+    specialty: drinks
