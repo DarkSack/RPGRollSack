@@ -13,7 +13,14 @@ Pruebas nuevas en `coches.js` (las carga `tierras.js`), `cortes-coches.js` y `ca
 | `tambor` | PASS: sin crudo no mezcla; cuatro mezclas dan 128 losas y gastan lo suyo |
 | `rayas`, `rayas_tipos` | PASS: pinta lo que recorre con un tinte cada 8 bloques, no repite sobre lo pintado, al romper un bloque se va exactamente ese, y sin tinte o fuera de la carretera no pinta |
 | `rodillo` | PASS: pinta, cambia, borra, gasta su tinte y se niega sin tinte o en suelo que no es carretera |
-@@RESTO@@
+| Zona ajena, con `zona.jar` | PASS: la raya acaba en el borde (z 16,85 de 17), y el rodillo no pinta dentro ni a caballo del límite, sin gastar tinte. Las demás pruebas de zona ajena, también |
+| `cortes-coches.js`: apagar de golpe con un coche y su acompañante en marcha y una pintalíneas pintando | 6 cortes con SQLite y 4 con MariaDB 11.8: un coche y una pintalíneas, el mismo color, y nunca más tinte del que había |
+| `carga-coches.js` | 20 utilitarios a la vez, 0,90 ms por tick de este plugin (2,3 en el peor 1 %); 20 deportivos, 0,52; 100 aparcados, 0,09 |
+| Las demás máquinas y los trabajadores | PASS. Lo que falló en la tanda larga se repitió aparte y pasa: eran restos del banco o tirones de carga |
+| Cliente 26.3 | Visto: a 20 bloques por segundo va igual de liso que a 14, el asfalto, los cristales, la chapa teñida, el interior y bajar junto a la puerta |
+
+Sin ver en el cliente: el acompañante, la camioneta, la furgoneta, la pintalíneas, el rodillo y sus menús, las marcas en el suelo, los faros más pequeños, la cámara
+más lejos y las luces de noche. Sin probar: `excavador_hondo_ancho` y `excavador_worldguard` con estos cambios, y MySQL (sí MariaDB).
 
 Fallos que salieron y se arreglaron: las ruedas de coche encajaban en cualquier máquina con ruedas, y al subir un escalón, una de las cinco losas de la
 rampa salía a veces entera (una de cada seis pasadas).
