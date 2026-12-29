@@ -28,6 +28,7 @@ bean:
   kind: raw
   name: {es: "Frijol", en: "Bean", pt_BR: "Feijão"}
   fallback: COCOA_BEANS
+  keeps: always
 lemon:
   kind: raw
   name: {es: "Limón", en: "Lemon", pt_BR: "Limão"}
@@ -36,6 +37,7 @@ cinnamon_bark:
   kind: raw
   name: {es: "Canela", en: "Cinnamon", pt_BR: "Canela"}
   fallback: STICK
+  keeps: always
 cilantro:
   kind: raw
   name: {es: "Cilantro", en: "Cilantro", pt_BR: "Coentro"}
@@ -52,6 +54,7 @@ peppercorn:
   kind: raw
   name: {es: "Pimienta en grano", en: "Peppercorn", pt_BR: "Pimenta-do-reino"}
   fallback: MELON_SEEDS
+  keeps: always
 olive:
   kind: raw
   name: {es: "Aceituna", en: "Olive", pt_BR: "Azeitona"}
@@ -60,6 +63,7 @@ rice:
   kind: raw
   name: {es: "Arroz", en: "Rice", pt_BR: "Arroz"}
   fallback: WHEAT
+  keeps: always
 cabbage:
   kind: raw
   name: {es: "Repollo", en: "Cabbage", pt_BR: "Repolho"}
@@ -116,10 +120,12 @@ vanilla_pod:
   kind: raw
   name: {es: "Vaina de vainilla", en: "Vanilla Pod", pt_BR: "Fava de Baunilha"}
   fallback: STICK
+  keeps: always
 cumin:
   kind: raw
   name: {es: "Comino", en: "Cumin", pt_BR: "Cominho"}
   fallback: BEETROOT_SEEDS
+  keeps: always
 ginger:
   kind: raw
   name: {es: "Jengibre", en: "Ginger", pt_BR: "Gengibre"}
@@ -140,6 +146,7 @@ oat:
   kind: raw
   name: {es: "Avena en grano", en: "Oats", pt_BR: "Aveia em Grãos"}
   fallback: WHEAT
+  keeps: always
 avocado:
   kind: raw
   name: {es: "Aguacate", en: "Avocado", pt_BR: "Abacate"}
@@ -148,11 +155,20 @@ soybean:
   kind: raw
   name: {es: "Soja", en: "Soybeans", pt_BR: "Soja"}
   fallback: GREEN_DYE
+  keeps: always
 bran:
   kind: raw
   name: {es: "Salvado", en: "Bran", pt_BR: "Farelo"}
   fallback: WHEAT_SEEDS
+  keeps: always
 corn_husk:
   kind: raw
   name: {es: "Hoja de maíz", en: "Corn Husk", pt_BR: "Palha de Milho"}
   fallback: DRIED_KELP
+  keeps: always
+# Lo que es cualquier comida pasada, si se enciende la conservación en config.yml.
+spoiled_food:
+  kind: raw
+  name: {es: "Comida pasada", en: "Spoiled Food", pt_BR: "Comida Estragada"}
+  fallback: ROTTEN_FLESH
+  keeps: always

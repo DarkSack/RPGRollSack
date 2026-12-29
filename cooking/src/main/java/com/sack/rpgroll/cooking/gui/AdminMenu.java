@@ -59,7 +59,7 @@ public final class AdminMenu extends PagedMenu<CookItem> {
     @Override
     void chosen(CookItem item) {
         if (player.hasPermission(CookingServices.ADMIN)) {
-            s.kitchen().items().create(item.ref(), 1).ifPresent(i -> player.getInventory().addItem(i));
+            s.kitchen().items().fresh(item.ref(), 1).ifPresent(i -> player.getInventory().addItem(i));
         }
     }
 

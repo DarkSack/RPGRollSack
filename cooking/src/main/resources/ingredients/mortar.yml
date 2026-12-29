@@ -3,6 +3,7 @@
 lime_powder:
   name: {es: "Cal", en: "Lime", pt_BR: "Cal"}
   fallback: BONE_MEAL
+  keeps: always
   recipe:
     station: mortar
     ingredients:
@@ -13,6 +14,7 @@ lime_powder:
 breadcrumbs:
   name: {es: "Pan rallado", en: "Breadcrumbs", pt_BR: "Farinha de Rosca"}
   fallback: GLOWSTONE_DUST
+  keeps: always
   recipe:
     station: mortar
     ingredients:
@@ -34,6 +36,7 @@ corn_dough:
 cinnamon_powder:
   name: {es: "Canela molida", en: "Ground Cinnamon", pt_BR: "Canela em Pó"}
   fallback: BROWN_DYE
+  keeps: always
   recipe:
     station: mortar
     ingredients:
@@ -44,6 +47,7 @@ cinnamon_powder:
 ground_pepper:
   name: {es: "Pimienta molida", en: "Ground Pepper", pt_BR: "Pimenta Moída"}
   fallback: GUNPOWDER
+  keeps: always
   recipe:
     station: mortar
     ingredients:
@@ -54,6 +58,7 @@ ground_pepper:
 chili_powder:
   name: {es: "Chile molido", en: "Chili Powder", pt_BR: "Pimenta em Pó"}
   fallback: REDSTONE
+  keeps: always
   recipe:
     station: mortar
     ingredients:
@@ -64,6 +69,7 @@ chili_powder:
 curry_powder:
   name: {es: "Polvo de curry", en: "Curry Powder", pt_BR: "Curry em Pó"}
   fallback: GLOWSTONE_DUST
+  keeps: always
   recipe:
     station: mortar
     ingredients:

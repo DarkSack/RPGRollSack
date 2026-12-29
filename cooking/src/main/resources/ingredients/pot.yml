@@ -28,6 +28,7 @@ curd:
 refined_sugar:
   name: {es: "Azúcar refinada", en: "Refined Sugar", pt_BR: "Açúcar Refinado"}
   fallback: SUGAR
+  keeps: always
   recipe:
     station: pot
     ingredients:

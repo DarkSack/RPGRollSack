@@ -3,6 +3,7 @@
 starter:
   name: {es: "Masa madre", en: "Sourdough Starter", pt_BR: "Fermento Natural"}
   fallback: HONEY_BOTTLE
+  keeps: always
   vessel: "rpgcooking:jar"
   recipe:
     station: fermenter
@@ -48,6 +49,7 @@ vinegar:
 soy_mash:
   name: {es: "Pasta de soja", en: "Soy Mash", pt_BR: "Pasta de Soja"}
   fallback: BROWN_DYE
+  keeps: always
   recipe:
     station: fermenter
     ingredients:
@@ -60,6 +62,7 @@ soy_mash:
 fermented_cocoa:
   name: {es: "Cacao fermentado", en: "Fermented Cocoa", pt_BR: "Cacau Fermentado"}
   fallback: COCOA_BEANS
+  keeps: always
   recipe:
     station: fermenter
     ingredients:
@@ -70,6 +73,7 @@ fermented_cocoa:
 golden_cider:
   name: {es: "Sidra dorada", en: "Golden Cider", pt_BR: "Sidra Dourada"}
   fallback: HONEY_BOTTLE
+  keeps: always
   vessel: "rpgcooking:glass"
   recipe:
     station: fermenter

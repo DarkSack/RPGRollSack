@@ -3,6 +3,7 @@
 loaf:
   name: {es: "Hogaza", en: "Loaf", pt_BR: "Pão Caseiro"}
   fallback: BREAD
+  keeps: always
   recipe:
     station: oven
     ingredients:
@@ -25,6 +26,7 @@ bun:
 roasted_cocoa:
   name: {es: "Cacao tostado", en: "Roasted Cocoa", pt_BR: "Cacau Torrado"}
   fallback: COCOA_BEANS
+  keeps: always
   recipe:
     station: oven
     ingredients:

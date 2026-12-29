@@ -18,10 +18,11 @@ import java.util.Map;
  * @param hydration  la que da, o null para la de su tipo
  * @param nutrition  lo que alimenta escrito en el YAML, o null para calcularlo
  * @param portions   las de un banquete; 0 en lo demás
+ * @param keeps      los días que dura; 0, siempre; null, lo que diga su tipo
  */
 public record CookItem(String id, ItemKind kind, Map<String, String> names, String fallback, ItemRef vessel,
         String utensil, int durability, double speed, int maxStack, Integer hunger, String effect, Integer hydration,
-        Nutrients nutrition, int portions) {
+        Nutrients nutrition, int portions, Integer keeps) {
 
     public CookItem {
         names = Map.copyOf(names);
@@ -29,7 +30,7 @@ public record CookItem(String id, ItemKind kind, Map<String, String> names, Stri
 
     public CookItem withoutEffect() {
         return new CookItem(id, kind, names, fallback, vessel, utensil, durability, speed, maxStack, hunger, null, hydration, nutrition,
-                portions);
+                portions, keeps);
     }
 
     public ItemRef ref() {

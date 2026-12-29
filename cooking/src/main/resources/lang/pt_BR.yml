@@ -54,6 +54,11 @@ served:
   feast: "&7Clique direito sobre uma mesa: servir o banquete"
   portions: "&7Porções: &f{left} de {total}"
 
+fresh:
+  until: "&7Bom até o dia {day}"
+  left: "&7Resta(m) &f{days}&7 dia(s)"
+  spoiled: "&6Está estragado. Serve de adubo."
+
 amount:
   one: "&eUma leva"
   four: "&eQuatro levas"

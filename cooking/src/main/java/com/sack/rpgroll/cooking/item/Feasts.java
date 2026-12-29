@@ -8,6 +8,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -54,10 +55,15 @@ public final class Feasts {
         ItemStack out = item.clone();
         ItemMeta meta = out.getItemMeta();
         PersistentDataContainer data = meta.getPersistentDataContainer();
+        List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
+        if (data.has(LEFT, PersistentDataType.INTEGER)) {
+            lore.removeFirst(); // la cuenta de antes; debajo puede ir la fecha
+        }
+        lore.addFirst(left);
         data.set(LEFT, PersistentDataType.INTEGER, feast.left());
         data.set(GUESTS, PersistentDataType.LONG_ARRAY, feast.guests().stream()
                 .flatMapToLong(id -> java.util.stream.LongStream.of(id.getMostSignificantBits(), id.getLeastSignificantBits())).toArray());
-        meta.lore(List.of(left));
+        meta.lore(lore);
         out.setItemMeta(meta);
         return out;
     }

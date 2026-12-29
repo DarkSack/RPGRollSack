@@ -308,6 +308,10 @@ EFFECTS = {
     'legend': 'legendary_feast',
     'expedition': 'expedition_feast',
 }
+# Lo que dura siempre si se enciende la conservación: granos, especias, raciones y lo que se cambia por comida de Minecraft.
+KEEPS = set('''rice bean soybean oat peppercorn cumin cinnamon_bark vanilla_pod bran corn_husk explorer_ration miner_ration loaf cake cookies
+    lime_powder breadcrumbs cinnamon_powder ground_pepper chili_powder curry_powder refined_sugar roasted_coffee roasted_tea roasted_cocoa chocolate
+    raisin_bran starter soy_mash fermented_cocoa golden_cider'''.split())
 PORTIONS = {'expedition_feast': 6, 'festive_feast': 10, 'legendary_feast': 12}  # los demás, 8
 DRINKS = {i for i in R if CAT[i] == 'Bebidas'} | {'focus_infusion'}
 BROTHS = {'seafood_broth', 'pozole', 'ramen'}
@@ -339,6 +343,8 @@ def cooked(i):
         out.append('  kind: drink')
     if i.endswith('_feast'):
         out += ['  kind: feast', f'  portions: {PORTIONS.get(i, 8)}']
+    if i in KEEPS:
+        out.append('  keeps: always')
     if r['ves']:
         out.append(f'  vessel: {q(VESSEL.get(r["ves"], "rpgcooking:" + r["ves"]))}')
     if i in EFFECT:
@@ -472,14 +478,16 @@ def main():
             files[f'ingredients/{st}.yml'] = [f'# Preparaciones de: {STATIONS[st][0].lower()}. Las claves, en recipes/_reference_full.yml', '', *block[:-1]]
     raw = ['# Lo que se cosecha o sobra de otra receta: no tiene receta propia.', '']
     for k in [*(c for c in CROPS if c in C1), *(c for c in CROPS if c not in C1), *BYN]:
-        raw += [f'{k}:', '  kind: raw', *head(SPANISH.get(k) or CROPS.get(k) or BYN[k], *NAMES[k])]
+        raw += [f'{k}:', '  kind: raw', *head(SPANISH.get(k) or CROPS.get(k) or BYN[k], *NAMES[k]), *(['  keeps: always'] if k in KEEPS else [])]
+    raw += ['# Lo que es cualquier comida pasada, si se enciende la conservación en config.yml.', 'spoiled_food:', '  kind: raw',
+            *head('Comida pasada', 'Spoiled Food', 'Comida Estragada', 'ROTTEN_FLESH'), '  keeps: always']
     files['ingredients/_raw.yml'] = raw
     known = set(CROPS) | need
     files['ingredients/_tags.yml'] = [
         '# Listas para «tag:» en las recetas: vale cualquiera. Puedes añadir ítems de Minecraft o de otros módulos (tipo:id).', '',
         *(line for t, (n, members) in TAG.items() if t != '#stock' for line in (
             f'# {n}', f'{t[1:]}:', *(f'  - {q(ref(a))}' for a in members if a.startswith('mc:') or a in known))),
-        '# Lo que sirve para compost', 'compostable:', '  - "rpgcooking:bran"', '  - "rpgcooking:corn_husk"',
+        '# Lo que sirve para compost', 'compostable:', '  - "rpgcooking:bran"', '  - "rpgcooking:corn_husk"', '  - "rpgcooking:spoiled_food"',
         *(f'  - "minecraft:{i}"' for i in 'wheat_seeds rotten_flesh poisonous_potato short_grass kelp'.split())]
     for k, (es, en, pt, fb, shape, keys) in STATIONS.items():
         files[f'stations/{k}.yml'] = [f'{k}:', *head(es, en, pt, fb), *craft(shape, keys)]

@@ -124,7 +124,7 @@ public final class CookingCommand implements CommandExecutor, TabCompleter {
             return;
         }
         for (int left = amount; left > 0; left -= item.maxStack()) {
-            ItemStack stack = s.kitchen().items().create(item.ref(), Math.min(left, item.maxStack())).orElseThrow();
+            ItemStack stack = s.kitchen().items().fresh(item.ref(), Math.min(left, item.maxStack())).orElseThrow();
             target.getInventory().addItem(stack).values()
                     .forEach(rest -> target.getWorld().dropItemNaturally(target.getLocation(), rest));
         }

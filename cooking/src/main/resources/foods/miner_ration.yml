@@ -1,6 +1,7 @@
 miner_ration:
   name: {es: "Ración de minero", en: "Miner's Ration", pt_BR: "Ração de Minerador"}
   fallback: BREAD
+  keeps: always
   effect: miner
   recipe:
     station: prep

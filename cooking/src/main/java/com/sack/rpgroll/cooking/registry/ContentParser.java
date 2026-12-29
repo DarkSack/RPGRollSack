@@ -77,7 +77,22 @@ final class ContentParser {
                 s.contains("vessel") ? ref(s.getString("vessel"), "vessel") : null, utensil, durability, speed, maxStack,
                 s.contains("hunger") ? s.getInt("hunger") : null, s.getString("effect"),
                 s.contains("hydration") ? s.getInt("hydration") : null,
-                s.contains("nutrition") ? NutritionParser.nutrients(s.getConfigurationSection("nutrition")) : null, portions);
+                s.contains("nutrition") ? NutritionParser.nutrients(s.getConfigurationSection("nutrition")) : null, portions, keeps(s));
+    }
+
+    /** {@code always} es 0. */
+    private static Integer keeps(ConfigurationSection s) throws Invalid {
+        String text = s.getString("keeps");
+        if (text == null) {
+            return null;
+        }
+        if (text.equals("always")) {
+            return 0;
+        }
+        if (!text.matches("[1-9]\\d{0,3}")) {
+            throw new Invalid("item_numbers");
+        }
+        return Integer.valueOf(text);
     }
 
     Recipe recipe(String id, ConfigurationSection s, ItemRef output, ItemRef vessel) throws Invalid {

@@ -97,7 +97,7 @@ class CropContentTest {
         ContentRegistry content = Bundled.get();
         assertEquals(37, content.crops().size());
         Set<String> grown = content.crops().stream().map(c -> c.item().id()).collect(Collectors.toSet());
-        Set<String> leftovers = Set.of("bran", "corn_husk");
+        Set<String> leftovers = Set.of("bran", "corn_husk", "spoiled_food");
         assertEquals(content.items().stream().filter(i -> i.kind() == ItemKind.RAW).map(CookItem::id)
                 .filter(id -> !leftovers.contains(id)).collect(Collectors.toSet()), grown);
         for (Crop crop : content.crops()) {

@@ -54,6 +54,11 @@ served:
   feast: "&7Right-click a table to serve the feast"
   portions: "&7Portions: &f{left} of {total}"
 
+fresh:
+  until: "&7Good until day {day}"
+  left: "&f{days}&7 day(s) left"
+  spoiled: "&6It has gone bad. Use it as compost."
+
 amount:
   one: "&eOne batch"
   four: "&eFour batches"

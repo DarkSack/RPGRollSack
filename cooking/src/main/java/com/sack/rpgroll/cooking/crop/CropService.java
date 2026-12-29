@@ -305,7 +305,7 @@ public final class CropService {
             seeds = 1 + (random.nextDouble() < SPARE_SEED ? 1 : 0) - (replant && crop.regrow() == Crop.REPLANT ? 1 : 0);
         }
         List<ItemStack> out = new ArrayList<>();
-        kitchen().items().create(crop.item(), amount).ifPresent(out::add);
+        kitchen().items().fresh(crop.item(), amount).ifPresent(out::add);
         if (seeds > 0) {
             kitchen().items().create(crop.seed(), seeds).ifPresent(out::add);
         }

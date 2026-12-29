@@ -1973,6 +1973,8 @@ def platter(*food, **colors):
 ICONS.update({
     'tray_large': ('\n'.join(['....mmmmmmmm....', '..mmMMMMMMMMmm..', '.mMMttttttttTTm.', 'mmMttttttttttTmm', 'm.mtttYtttttttm.m'[:16], 'mmMttYttttttttmm', '.mTttttttttttTm.',
                               '..mmTTTTTTTTmm..', '....mmmmmmmm....']), {'m': (214, 156, 56), 'M': (255, 232, 150), 'T': (176, 116, 40), 't': (240, 196, 92), 'Y': (255, 246, 196)}),
+    'spoiled_food': ('\n'.join(['....G.....G.....', '...G...G...G....', '....G...G...G...', '................', '.....eegge......', '...eeegHgeee....', '..eeXeeggeeeee..', '..eggeeeeeXeee..',
+                                '.eegHgeeeeeegge.', '.eeggeeXeeegHgee', '.eeeeeeeeeeeggee', '..kkkkkkkkkkkkk.', '...kkkkkkkkkkk..']), {'e': (134, 112, 74), 'g': (120, 150, 74), 'H': (176, 200, 110), 'G': (120, 150, 74), 'X': (74, 58, 44)}),
     'golden_cider': glass('YnnnnY nnYnnn nYnnnn nnnnYn nnYnnn nnnnnn nYnnnn', ('.........E', '.WWWW...EE', '.WFWWWWEE'), n=(240, 170, 44), Y=(255, 226, 120)),
     'garden_salad': bowl('gHrrgHggg', 'gHgrFgHgnngg', 'ggHggnNngg', 'gHggrrg', ('....gg..gg', '..ggHgrrgHg', '.gHggrFrggHg', '.hhgHgrrgghhh'), n=(196, 226, 150), N=(240, 250, 214)),
     'meat_feast': platter('....bbbbb.......', '...bMCbbbbb..ff.', '..bMCbbbbbbbffF.', '..bCbbbbbbbBbf..', '.bbbbbbbbbBBb...', '.bbbbbbbbbBblll.', 'gbbBbbbBBBblSlll',

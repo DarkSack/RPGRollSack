@@ -54,6 +54,11 @@ served:
   feast: "&7Clic derecho sobre una mesa: servir el banquete"
   portions: "&7Porciones: &f{left} de {total}"
 
+fresh:
+  until: "&7Bueno hasta el día {day}"
+  left: "&7Le quedan &f{days}&7 día(s)"
+  spoiled: "&6Está pasado. Sirve de compost."
+
 amount:
   one: "&eUna tanda"
   four: "&eCuatro tandas"

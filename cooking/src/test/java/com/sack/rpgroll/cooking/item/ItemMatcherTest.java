@@ -24,7 +24,7 @@ class ItemMatcherTest {
 
     private final ItemStack troutSample = mock(ItemStack.class);
     private final ItemMatcher matcher = new ItemMatcher(Set.of(TROUT, ItemRef.parse("pez:gone")),
-            ref -> ref.equals(TROUT) ? Optional.of(troutSample) : Optional.empty());
+            ref -> ref.equals(TROUT) ? Optional.of(troutSample) : Optional.empty(), item -> false);
 
     @Test
     void plainVanilla() {
@@ -52,7 +52,7 @@ class ItemMatcherTest {
     @Test
     void anyDifferenceFromAFreshOneCounts() {
         ItemStack fresh = mock(ItemStack.class);
-        ItemMatcher vanilla = new ItemMatcher(Set.of(), ref -> Optional.of(fresh));
+        ItemMatcher vanilla = new ItemMatcher(Set.of(), ref -> Optional.of(fresh), item -> false);
         ItemStack lore = Stacks.plain(Material.EGG, 1);
         Stacks.withMeta(lore);
         assertFalse(vanilla.matches(lore, EGG));
@@ -97,9 +97,19 @@ class ItemMatcherTest {
         ItemStack whole = Stacks.own("festive_feast", 1);
         org.bukkit.persistence.PersistentDataContainer data = (org.bukkit.persistence.PersistentDataContainer) whole.getPersistentDataContainer();
         when(data.get(new org.bukkit.NamespacedKey("rpgroll_cooking", "portions"), org.bukkit.persistence.PersistentDataType.INTEGER)).thenReturn(10);
-        ItemMatcher matcher = new ItemMatcher(java.util.List.of(), ref -> java.util.Optional.empty());
+        ItemMatcher matcher = new ItemMatcher(java.util.List.of(), ref -> java.util.Optional.empty(), item -> false);
         assertTrue(matcher.matches(whole, ItemRef.own("festive_feast")));
         when(data.get(new org.bukkit.NamespacedKey("rpgroll_cooking", "portions_left"), org.bukkit.persistence.PersistentDataType.INTEGER)).thenReturn(9);
         assertFalse(matcher.matches(whole, ItemRef.own("festive_feast")));
+    }
+
+    /** Lo pasado solo vale de compost, pero lo que ya se encargó sigue siendo lo que era. */
+    @Test
+    void spoiledFood() {
+        ItemStack tomato = Stacks.own("tomato", 1);
+        ItemMatcher matcher = new ItemMatcher(java.util.List.of(), ref -> Optional.empty(), item -> true);
+        assertEquals(Optional.of(ItemRef.own("spoiled_food")), matcher.ref(tomato));
+        assertEquals(Optional.of(ItemRef.own("tomato")), matcher.paid(tomato));
+        assertTrue(com.sack.rpgroll.cooking.plan.Bundled.get().recipe("compost").orElseThrow().parts().getFirst().options().contains(ItemMatcher.SPOILED));
     }
 }

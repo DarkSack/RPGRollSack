@@ -36,6 +36,7 @@ fish:
 compostable:
   - "rpgcooking:bran"
   - "rpgcooking:corn_husk"
+  - "rpgcooking:spoiled_food"
   - "minecraft:wheat_seeds"
   - "minecraft:rotten_flesh"
   - "minecraft:poisonous_potato"

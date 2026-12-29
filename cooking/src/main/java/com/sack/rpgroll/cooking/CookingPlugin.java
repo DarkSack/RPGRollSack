@@ -41,6 +41,8 @@ import com.sack.rpgroll.cooking.item.CraftRecipes;
 import com.sack.rpgroll.cooking.item.ExternalItems;
 import com.sack.rpgroll.cooking.item.Feast;
 import com.sack.rpgroll.cooking.item.Feasts;
+import com.sack.rpgroll.cooking.item.Freshness;
+import com.sack.rpgroll.cooking.item.FreshnessListener;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.item.Look;
 import com.sack.rpgroll.cooking.item.VanillaFoods;
@@ -97,6 +99,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
@@ -123,6 +126,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private CropService.Settings farming;
     private NutritionService nutrition;
     private ServedRules served;
+    private Freshness.Rules preservation;
     private final Map<String, Boolean> servedModels = new HashMap<>();
     private boolean started;
 
@@ -158,7 +162,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 () -> language, this::reload);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
-                id -> kitchen.get().items().create(ItemRef.own(id), 1));
+                id -> kitchen.get().items().fresh(ItemRef.own(id), 1));
         RecipeSource.register(this, new CookingRecipeSource(services));
         CookingCommand command = new CookingCommand(services, getServer()::getPlayerExact,
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
@@ -167,6 +171,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         Predicate<Block> opens = block -> block.getType().isInteractable()
                 && !(block.getBlockData() instanceof Campfire); // la olla se pone encima sin agacharse
         getServer().getPluginManager().registerEvents(new VanillaGuard(), this);
+        getServer().getPluginManager().registerEvents(new FreshnessListener(item -> kitchen.get().items().left(item), lang), this);
         getServer().getPluginManager().registerEvents(new SeedChests(kitchen, ThreadLocalRandom.current()), this);
         getServer().getPluginManager().registerEvents(new BookListener(services, opens), this);
         getServer().getPluginManager().registerEvents(this, this);
@@ -239,6 +244,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         farming = new CropService.Settings((int) (Math.clamp(config.getDouble("crops.offline-hours", 2), 0, 240) * 72_000),
                 states() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
         served = ServedRules.read(config);
+        preservation = Freshness.Rules.read(config);
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
         hardFoods = VanillaFoods.hard(config.getString("vanilla-foods", "keep"));
         List<GainCheck.Edge> edges = new ArrayList<>(ServerRecipes.edges());
@@ -254,12 +260,38 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private Kitchen build(ContentRegistry content) {
         Effort effort = new Effort(content);
         CookingItems items = new CookingItems(content, effort, language, packServed, ExternalItems::create);
+        Freshness fresh = new Freshness(content, preservation, () -> (int) (getServer().getWorlds().getFirst().getFullTime() / 24_000), lang);
         Set<ItemRef> foreign = content.recipes().stream().flatMap(r -> CookPlan.costs(r).stream())
                 .flatMap(p -> p.options().stream()).filter(ref -> !ref.isOwn() && !ref.type().equals(ItemRef.VANILLA))
                 .collect(Collectors.toSet());
-        return new Kitchen(content, effort, new NutrientTable(content, effort), new ItemMatcher(foreign, ExternalItems::create), items::create,
+        return new Kitchen(content, effort, new NutrientTable(content, effort), new ItemMatcher(foreign, ExternalItems::create, fresh::spoiled),
+                items(items, fresh),
                 HeatSource.load(content.heat())::at,
                 HeatSource.fuel(content.fuel(), this::tag));
+    }
+
+    private static Kitchen.Items items(CookingItems items, Freshness fresh) {
+        return new Kitchen.Items() {
+            @Override
+            public Optional<ItemStack> create(ItemRef ref, int amount) {
+                return items.create(ref, amount);
+            }
+
+            @Override
+            public Optional<ItemStack> fresh(ItemRef ref, int amount) {
+                return items.create(ref, amount).map(fresh::stamp);
+            }
+
+            @Override
+            public ItemStack chilled(ItemStack item) {
+                return fresh.chilled(item);
+            }
+
+            @Override
+            public OptionalInt left(ItemStack item) {
+                return fresh.left(item);
+            }
+        };
     }
 
     private Collection<Material> tag(String name) {

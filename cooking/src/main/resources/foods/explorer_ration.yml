@@ -1,6 +1,7 @@
 explorer_ration:
   name: {es: "Ración de explorador", en: "Explorer's Ration", pt_BR: "Ração de Explorador"}
   fallback: BREAD
+  keeps: always
   effect: explorer
   recipe:
     station: prep

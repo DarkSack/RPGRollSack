@@ -150,6 +150,7 @@ dressing:
 chocolate:
   name: {es: "Chocolate", en: "Chocolate", pt_BR: "Chocolate"}
   fallback: BRICK
+  keeps: always
   recipe:
     station: mixer
     ingredients:
@@ -188,6 +189,7 @@ cake_batter:
 raisin_bran:
   name: {es: "Mezcla de semillas", en: "Seed Mix", pt_BR: "Mistura de Sementes"}
   fallback: MELON_SEEDS
+  keeps: always
   recipe:
     station: mixer
     ingredients:

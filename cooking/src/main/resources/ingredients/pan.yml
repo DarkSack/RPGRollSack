@@ -49,6 +49,7 @@ caramel:
 roasted_coffee:
   name: {es: "Café tostado", en: "Roasted Coffee", pt_BR: "Café Torrado"}
   fallback: COCOA_BEANS
+  keeps: always
   recipe:
     station: pan
     ingredients:
@@ -60,6 +61,7 @@ roasted_coffee:
 roasted_tea:
   name: {es: "Té tostado", en: "Roasted Tea", pt_BR: "Chá Torrado"}
   fallback: DRIED_KELP
+  keeps: always
   recipe:
     station: pan
     ingredients:
