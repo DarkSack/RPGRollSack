@@ -44,13 +44,13 @@ sola clase puente.
 
 ## Tareas
 
-- [ ] **A1. Maceta y enrejado.** `StationKind.{PLANTER,TRELLIS,GREENHOUSE}` con `Group.GARDEN`; `Ground.planter/trellis`; `Crop.climbs`;
+- [x] **A1. Maceta y enrejado.** `StationKind.{PLANTER,TRELLIS,GREENHOUSE}` con `Group.GARDEN`; `Ground.planter/trellis`; `Crop.climbs`;
   `CropLogic`; `StationListener` deja pasar el clic. Pruebas: `CropServiceTest`, `CropLogicTest`, `ConnectedKitchenTest`.
-- [ ] **B1. Invernadero.** `crop/Greenhouse` (recorrido puro) y `crop/Greenhouses` (caché); `Plant.sheltered` en el códec. Pruebas:
+- [x] **B1. Invernadero.** `crop/Greenhouse` (recorrido puro) y `crop/Greenhouses` (caché); `Plant.sheltered` en el códec. Pruebas:
   `GreenhouseTest`, `CropCodecTest`, `CropServiceTest`.
-- [ ] **C1. Cruces.** `crop/Cross`, `ContentParser`, `crops/_crosses.yml`. Pruebas: `CropServiceTest`, contenido.
-- [ ] **C2. Estaciones del año.** `crop/Season`, `integration/SeasonsBridge`.
-- [ ] **D1. Eventos.** Los dos, con prueba de que salen una vez.
-- [ ] **E1. Menús y textos.** `GreenhouseMenu`; ficha de planta y de cultivo; libro.
-- [ ] **E2. Arte.** Tres bloques, sus iconos y el fondo del invernadero.
-- [ ] **F1. Cierre.** Bancos 26.1.2 y 26.3, cliente, `QA-0.8.0.md`, suite completa y subida.
+- [x] **C1. Cruces.** `crop/Cross`, `ContentParser`, `crops/_crosses.yml`. Pruebas: `CropServiceTest`, contenido.
+- [x] **C2. Estaciones del año.** `crop/Season`, `integration/SeasonsBridge`.
+- [x] **D1. Eventos.** Los dos, con prueba de que salen una vez.
+- [x] **E1. Menús y textos.** `GreenhouseMenu`; ficha de planta y de cultivo; libro.
+- [x] **E2. Arte.** Tres bloques, sus iconos y el fondo del invernadero.
+- [x] **F1. Cierre.** Bancos 26.1.2 y 26.3, cliente, `QA-0.8.0.md`, suite completa y subida.
