@@ -270,6 +270,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private NetChests netChests;
     private DrawerWall wall;
     private TrashLog trashLog;
+    private PlayerSaves saves;
     private final Compacting compacting = new Compacting(this::compactingPairs, Stacks.BUKKIT);
     private StoreContainers stores; // null con una Lib anterior a la 1.1.19
     private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))),
@@ -459,7 +460,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                     }
                 });
         flusher = new Flusher(index, devices, flushItems);
-        PlayerSaves saves = new PlayerSaves(devices::flushMoves, audit, this::itemKey);
+        saves = new PlayerSaves(devices::flushMoves, audit, this::itemKey);
         devices.afterImmediateSave(() -> {
             flushItems.get();
             saves.players();
@@ -1396,7 +1397,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (ghost != null) ghost.clear();
         });
         step("frentes de los cajones", fronts::stop);
-        step("papeleras", () -> {
+        step("lo movido a mano y las papeleras", () -> {
+            if (saves != null) saves.record();
             if (trashLog != null) trashLog.minute();
         });
         step("cofres lejanos", () -> {

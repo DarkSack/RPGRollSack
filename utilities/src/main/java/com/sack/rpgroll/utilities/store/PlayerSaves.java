@@ -48,9 +48,15 @@ public final class PlayerSaves {
     }
 
     public void second() {
-        if (unsaved.isEmpty()) return;
-        flush.run();
-        players();
+        if (!unsaved.isEmpty()) {
+            flush.run();
+            players();
+        }
+        record();
+    }
+
+    /** Apunta lo movido desde la última vez; al apagar, lo del último segundo. */
+    public void record() {
         moved.forEach((k, n) -> audit.record(k.who(), k.action(), k.device().toString(), n + " " + k.item()));
         moved.clear();
     }

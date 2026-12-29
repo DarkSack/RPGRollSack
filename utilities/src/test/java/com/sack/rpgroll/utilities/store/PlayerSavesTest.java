@@ -43,6 +43,15 @@ class PlayerSavesTest extends StoreFixture {
         verifyNoMoreInteractions(audit);
     }
 
+    /** El volcado periódico puede guardarle antes de que acabe su segundo. */
+    @Test void whatMovedIsAuditedEvenIfSomethingElseSavedThePlayer() {
+        saves.moved(player, d, of("STONE", 1), 10);
+        saves.players();
+        saves.second();
+        verify(audit).record("Sack", "store.put", d.id.toString(), "10 STONE");
+        assertTrue(order.isEmpty(), "no había nada que mandar a la base");
+    }
+
     @Test void whoLeftIsNotSavedAgain() {
         saves.touch(player);
         when(player.isConnected()).thenReturn(false);
