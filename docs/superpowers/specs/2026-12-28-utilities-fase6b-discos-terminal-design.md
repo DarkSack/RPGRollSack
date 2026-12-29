@@ -1,6 +1,6 @@
 # RPGRoll Utilities, fase 6B: discos y terminal — diseño (2026-12-28)
 
-Pendiente de aprobar por Sack. Concreta la sección 7 de `2026-12-28-utilities-fase6-almacenamiento-design.md`. Lo que aquí no se dice sigue como allí
+Aprobado por Sack el 2026-12-28. Concreta la sección 7 de `2026-12-28-utilities-fase6-almacenamiento-design.md`. Lo que aquí no se dice sigue como allí
 y como quedó la 6A. Hay **un cambio sobre lo aprobado**: el acceso por persona (sección 6).
 
 ## 1. Intención
@@ -77,10 +77,10 @@ apilarían entre sí.
 
 **Un disco y su número**
 - Recién hecho no tiene número y sirve en recetas. Lo recibe al guardar lo primero, y lo pierde si se saca vacío.
-- El número lleva una vuelta: cada vez que el disco sale de una unidad la base la sube, y el ítem lleva la nueva. Solo entra el ítem con la vuelta de
+- Con el número va una llave al azar: cada vez que el disco sale de una unidad la base la cambia, y el ítem lleva la nueva. Solo entra el ítem con la llave de
   la base y que no esté ya puesto en otra unidad. De dos copias vale la primera que se mete; la otra queda muerta, lo dice y se apunta en la auditoría.
 - Fuera de la unidad enseña lo que llevaba: bytes, tipos y los cinco objetos con más cantidad.
-- La vuelta y quién lo tiene puesto se guardan en la misma transacción que la unidad, y después se guarda al jugador. Si el servidor cae entre medias,
+- La llave y quién lo tiene puesto se guardan en la misma transacción que la unidad, y después se guarda al jugador. Si el servidor cae entre medias,
   el disco puede faltarle a los dos: se rescata. Nunca vale dos veces.
 
 **Protección.** En el suelo no se quema, no explota, no desaparece con el tiempo y no lo rompe un cactus. Al vacío sí cae. Si se destruye así, o por
@@ -88,8 +88,8 @@ otra vía que veamos, el contenido se marca y se borra a los 30 días (`disks.ke
 estar en un cofre olvidado.
 
 **Rescate.** `/rpgu admin disk list <jugador>` enseña los discos que ese jugador fue el último en tener, si están puestos, fuera o perdidos, y qué llevan.
-`/rpgu admin disk restore <número>` da un disco nuevo con ese contenido y mata el anterior. Con uno puesto en una unidad se niega. Los dos piden
-confirmación y quedan en la auditoría.
+`/rpgu admin disk restore <número>` da un disco nuevo con ese contenido y mata el anterior. Con uno puesto en una unidad se niega. `restore` pide
+confirmación y queda en la auditoría.
 
 ## 6. La terminal
 
@@ -117,7 +117,7 @@ en la caja de texto.
 
 - El transmisor se une a la red por tubería y no gasta energía. Da 64 bloques alrededor (`range`), medidos en línea recta.
 - La inalámbrica se liga con un clic en una terminal que puedas abrir. Clic al aire abre ese menú, con los mismos permisos que delante de ella.
-- Vale si estás en el mismo mundo, a su alcance o al de cualquier transmisor cargado de la misma red. Se mira al abrir y cada segundo: al
+- Vale si estás en el mismo mundo y a 64 bloques de la terminal o de cualquier transmisor cargado de la misma red. Se mira al abrir y cada segundo: al
   salirte se cierra y lo dice.
 - Dice por qué no abre: lejos, terminal rota, sin permiso o red sin cargar.
 
@@ -134,19 +134,19 @@ en la caja de texto.
 - Disco, unidad y lo que se mueve entre piezas nuestras van en una transacción.
 - Con cofres del juego, la cuenta de la 5A. Con un jugador, el riesgo de siempre: lo del último segundo.
 - Hasta que la base responde, una unidad recién cargada no recibe ni da, y la terminal dice que está leyendo.
-- Si se restaura una copia vieja de la base, los discos con una vuelta mayor no entran: se avisa, y se devuelven con `restore`.
+- Si se restaura una copia vieja de la base, los que cambiaron de llave después no entran: se avisa, y se devuelven con `restore`.
 - Con Storage apagado o sin licencia no se borra nada.
 
 ## 10. Cambios en la base
 
-- Tipos de `blocks/`: `disk_drive`, `terminal`, `range` y `monitor`. Los bytes de cada disco, en un archivo de Storage que se puede cambiar.
-- Una migración que solo añade: `u_disk` (número, tipo, vuelta, unidad donde está, último jugador, perdido el) y `u_disk_item` (disco, objeto, cantidad).
+- Tipos de `blocks/`: `drive`, `terminal`, `range` y `monitor`, y dos que no se colocan, `disk` y `wireless`. Los bytes de cada disco van en su archivo.
+- Una migración que solo añade: `u_disk` (número, tipo, llave, unidad donde está, último jugador, perdido el) y `u_disk_item` (disco, objeto, cantidad).
 - La unidad cumple `StoreType`, así que tuberías, indexador y lejanos la tratan como un cajón. Solo se vuelve a leer si cambió.
 - La sesión del indexador, compartida con la terminal; el menú abierto a distancia mira el alcance y no los bloques al jugador.
 - El guardado por contenedores, con vuelta atrás si algo falla a medias.
 - `DrawerFronts` sirve también para el monitor.
-- La señal del monitor es lo único sin precedente: los bloques de Utilities son barreras y no dan redstone. **Se prueba lo primero.** Si no sale
-  limpio, el monitor da señal solo a los cables de señales y se te dice antes de seguir.
+- La señal del monitor sale como en el detector de la 4D-2: una diana como portador, que guarda la potencia que se le ponga. Comprobado en el código al
+  planificar; el diseño decía que no tenía precedente.
 
 Cuentan en el límite de almacenes: unidad, terminal, transmisor y monitor.
 
@@ -157,7 +157,7 @@ transmisor y monitor. Fondos dibujados de unidad, terminal, personas y monitor.
 
 ## 12. Pruebas
 
-- **Unitarias:** bytes y tipos en el límite justo; objetos iguales y casi iguales; qué no entra; copias y vueltas; vaciar un disco a medias; el orden al
+- **Unitarias:** bytes y tipos en el límite justo; objetos iguales y casi iguales; qué no entra; copias y llaves; vaciar un disco a medias; el orden al
   guardar; cada permiso con cada tipo de contenedor; alcance; la señal del monitor justo en su cantidad.
 - **Banco con bots:** 500 objetos raros (encantados, con nombre, libros, mapas) que entran y salen idénticos; 100 000 unidades contadas; veinte
   `docker kill` metiendo y sacando discos y objetos; copias en creativo; lava, explosión, cactus y vacío; rescate; dos jugadores en la misma terminal;
@@ -183,10 +183,10 @@ transmisor y monitor. Fondos dibujados de unidad, terminal, personas y monitor.
 
 ## 14. Orden
 
-1. Prueba de la señal del monitor.
-2. Discos: tablas, número y vuelta, unidad, energía y protección. Cortes en el banco.
+1. Discos: tablas, número y llave.
+2. Unidad, energía y protección. Cortes en el banco.
 3. La unidad en la red: tuberías, indexador, lejanos, filtro y vaciar.
-4. Terminal: guardar y personas.
+4. Terminal: guardar, y después personas.
 5. Inalámbrica y transmisor.
 6. Monitor.
 7. Rescate, arte, menús, recetas, banco completo, cliente y documentos.
