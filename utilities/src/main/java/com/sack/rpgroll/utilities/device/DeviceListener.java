@@ -13,6 +13,7 @@ import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.disk.DriveClicks;
 import com.sack.rpgroll.utilities.disk.DriveType;
 import com.sack.rpgroll.utilities.gui.DriveMenu;
+import com.sack.rpgroll.utilities.index.TerminalAccess;
 import com.sack.rpgroll.utilities.store.ChestType;
 import com.sack.rpgroll.utilities.store.ChestUpgrade;
 import com.sack.rpgroll.utilities.store.ControllerType;
@@ -60,6 +61,7 @@ public final class DeviceListener implements Listener {
     private BiPredicate<Player, Block> canBreak = Protection::canBreak;
     private DrawerClicks drawers; // null: sin cajones
     private DriveClicks drives;
+    private TerminalAccess rights;
     private ChestUpgrade upgrades; // null: no se cambian
 
     public DeviceListener(DeviceService service, ChunkIndex index, UtilitiesItems items, UtilitiesRegistry registry,
@@ -82,6 +84,11 @@ public final class DeviceListener implements Listener {
 
     public void upgrades(ChestUpgrade upgrades) {
         this.upgrades = upgrades;
+    }
+
+    /** Quién abre una terminal, que lleva su propia lista. */
+    public void terminals(TerminalAccess rights) {
+        this.rights = rights;
     }
 
     public void drives(DriveClicks clicks) {
@@ -206,7 +213,7 @@ public final class DeviceListener implements Listener {
         if (e.getHand() != EquipmentSlot.HAND) {
             return; // el menú ya es cosa de la mano principal; un hacha en la otra le quitaría la cera al portador
         }
-        if (!allowed(p, d.get(), true, "rpgutilities.machine.use")) {
+        if (!(rights != null && TerminalAccess.terminal(d.get()) ? rights.may(p, d.get(), TerminalAccess.Right.SEE) : allowed(p, d.get(), true, "rpgutilities.machine.use"))) {
             lang.send(p, "device.access-denied");
             return;
         }

@@ -21,10 +21,9 @@ import static org.mockito.Mockito.mock;
 /** Lo que ve alguien con el menú abierto. */
 class SessionTest extends IndexerFixture {
     final Set<BlockPos> closed = new HashSet<>();
-    final Player player = mock(Player.class);
     int asked;
     long nanos;
-    final Session session = new Session(player, indexer, new Stock(STACKS, STACKS::kind, STACKS::kind), nets, chests, (p, at) -> {
+    final Session session = new Session(false, indexer, new Stock(STACKS, STACKS::kind, STACKS::kind), nets, chests, at -> {
         asked++;
         nanos += 300;
         return !closed.contains(at);

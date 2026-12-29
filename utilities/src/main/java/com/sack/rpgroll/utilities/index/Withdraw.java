@@ -14,7 +14,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiPredicate;
 import java.util.function.Function;
 
 /** Pasa objetos de los cofres al inventario de quien los pide. Solo hilo principal. */
@@ -27,7 +26,7 @@ public final class Withdraw {
 
     private final NetChests nets;
     private final ChestStore chests;
-    private final BiPredicate<Player, BlockPos> mayUse;
+    private final TerminalAccess rights;
     private final Stacks stacks;
     private final Function<ItemStack, String> name;
     private final AuditLog audit;
@@ -37,11 +36,11 @@ public final class Withdraw {
      * @param name  cómo se apunta un objeto en la auditoría
      * @param saves guarda a quien saca algo
      */
-    public Withdraw(NetChests nets, ChestStore chests, BiPredicate<Player, BlockPos> mayUse, Stacks stacks, Function<ItemStack, String> name,
+    public Withdraw(NetChests nets, ChestStore chests, TerminalAccess rights, Stacks stacks, Function<ItemStack, String> name,
                     AuditLog audit, PlayerSaves saves) {
         this.nets = nets;
         this.chests = chests;
-        this.mayUse = mayUse;
+        this.rights = rights;
         this.stacks = stacks;
         this.name = name;
         this.audit = audit;
@@ -50,6 +49,7 @@ public final class Withdraw {
 
     /** Saca hasta {@code amount}, lo que quepa, de esos cofres por orden. Todo se mira otra vez: el menú pudo quedarse viejo. */
     public Result take(Player p, Device indexer, List<BlockPos> from, ItemStack what, int amount) {
+        if (!rights.may(p, indexer, TerminalAccess.Right.TAKE)) return new Result(0, Why.NO_PERMISSION);
         int want = Math.min(amount, room(p, what));
         if (want <= 0) return new Result(0, Why.FULL);
         Map<BlockPos, NetChests.Found> joined = new HashMap<>();
@@ -80,7 +80,7 @@ public final class Withdraw {
         ChestStore.Ready ready = chests.ready(chest);
         if (ready == ChestStore.Ready.WAITING) return Why.WAITING;
         if (f == null || ready != ChestStore.Ready.YES || !nets.arrives(indexer, f, what)) return Why.CUT;
-        return chests.halves(chest).stream().allMatch(half -> mayUse.test(p, half)) ? Why.OK : Why.NO_PERMISSION;
+        return chests.halves(chest).stream().allMatch(half -> rights.reaches(p, indexer, half)) ? Why.OK : Why.NO_PERMISSION;
     }
 
     /** Cuánto cabe, sin contar la armadura ni la otra mano. */

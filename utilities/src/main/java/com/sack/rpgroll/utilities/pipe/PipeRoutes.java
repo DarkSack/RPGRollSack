@@ -161,7 +161,7 @@ public final class PipeRoutes {
 
     /** Lo que ya se sabe que no puede ser destino es null. */
     private Target target(Device from, Device d, boolean admits) {
-        if (d == from || d.type instanceof IndexerType || !ItemPusher.ready(d)) return null;
+        if (d == from || Pipes.looks(d) || !ItemPusher.ready(d)) return null;
         if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
         if (d.type instanceof StoreType t) return new Stored(d, t);
         if (d.type instanceof TrashType t) return t.of() == TrashType.Of.ITEM ? new Bin(d, t) : null;

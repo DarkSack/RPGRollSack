@@ -34,9 +34,9 @@ public final class BlockFile {
             "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
             "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve",
             "link", "bridge", "signal", "indexer", "drawer", "drawer_controller", "chest", "trash",
-            "disk", "drive");
+            "disk", "drive", "terminal", "wireless", "range");
     /** Los que son un ítem y no se colocan. */
-    public static final java.util.Set<String> ITEMS = java.util.Set.of("disk");
+    public static final java.util.Set<String> ITEMS = java.util.Set.of("disk", "wireless");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -131,6 +131,8 @@ public final class BlockFile {
                             number(y, "energy", 200L, 0, energy.applyAsLong(tier.intValue()), "energy"));
                 }
                 case "frame", "pipe", "switch", "inserter", "valve", "bridge", "signal", "indexer" -> { }
+                case "wireless" -> { }
+                case "terminal", "range" -> numbers.put("range", number(y, "range", 64L, 8, 512, "range"));
                 case "link" -> {
                     check(LinkType.Role.of(y.get("role")) != null, "role");
                     check("world".equals(y.get("reach")) || "dimensional".equals(y.get("reach")), "reach");

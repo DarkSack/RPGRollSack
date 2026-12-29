@@ -14,6 +14,14 @@ place:
 chest:
   waiting: "&eThat chest is being checked. Try again."
 device:
+  wireless:
+    unbound: "&eNo terminal: click a terminal with it."
+    linked: "&aLinked to this terminal. Click the air to open it."
+    far: "&eYou are far from the terminal and its transmitters."
+    other_world: "&eIts terminal is in another world."
+    unloaded: "&eIts terminal is not loaded: get closer."
+    gone: "&cIts terminal is no longer there. Link it again."
+    denied: "&cYou can no longer use that terminal."
   debug_chest:
     name: "Diagnostic chest"
   debug_buffer:
@@ -69,6 +77,41 @@ face_mode:
   out: "Output"
   "off": "Closed"
 menu:
+  terminal:
+    store: "&eStore everything"
+    store_hint: "&7Your inventory, except the hotbar, armor and off hand."
+    put_hint: "&7Click something of yours: stores the stack. Right click: one."
+    dark: "&cDisk drives without energy: &f{count}"
+    why:
+      full: "&eNot everything fit. You keep: &f{count}"
+      no_permission: "&cYou are not allowed to store there."
+      nothing: "&eThere is nothing to store."
+  people:
+    title: "Terminal people"
+    open: "&ePeople list: &f{count}"
+    open_hint: "&7Click: what each person can do."
+    who: "&f{name}"
+    trusted: "&eYou trust them: they can open your drawers by hand"
+    trusted_more: "&7even if you remove rights here. Undo it with &e/rpgu trust&7."
+    see: "&eView"
+    see_hint: "&7Open the terminal and see what there is."
+    put: "&eStore"
+    put_hint: "&7Put their items into the network."
+    take: "&eTake"
+    take_hint: "&7Take items from the network."
+    allowed: "&aAllowed &7(click: remove)"
+    denied: "&cNot allowed &7(click: allow)"
+    remove: "&cRemove from the list"
+    add: "&eAdd someone"
+    add_hint: "&7Type their name."
+    empty: "&7Nobody yet. Type a name."
+    unknown: "&cNobody called &f{name}&c has joined this server."
+    owner: "&eThat person is the owner: they can already do everything."
+    many: "&cThe list is full: it holds {max} people."
+    ask:
+      title: "&eAdd someone"
+      prompt: "&eType their name."
+      go: "Add"
   drive:
     filter: "&eFilter"
     filter_hint: "&7If you mark anything, only that goes in. What is inside stays."
@@ -77,7 +120,7 @@ menu:
     total: "&eTotal"
     loading: "&eReading the disks…"
     no_energy: "&cNo energy: nothing goes in or out"
-    on: "&aOn"
+    running: "&aOn"
     starting: "&eStarting…"
     cost: "&7Uses &f{cost} RE/t"
     empty: "&7Disk slot"
@@ -662,6 +705,9 @@ energy:
       head: "&6Network {id}: &f{nodes} &7devices, charge &f{stored} / {capacity} RE&7, moved &f{moved} RE&7, throughput &f{throughput} RE/t"
       node: "&7- {type} at &f{pos}&7: &f{stored} RE"
 item:
+  wireless:
+    unbound: "&7Click a terminal to link it."
+    bound: "&7Linked to &f{x} {y} {z} &7({world})"
   disk:
     bytes: "&7{used} of {bytes} bytes"
     lines: "&7{count} of {max} different items"

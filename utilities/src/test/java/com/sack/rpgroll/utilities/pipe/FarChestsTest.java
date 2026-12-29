@@ -176,9 +176,7 @@ class FarChestsTest extends FarFixture {
     }
 
     private Session session(UUID who) {
-        org.bukkit.entity.Player p = org.mockito.Mockito.mock(org.bukkit.entity.Player.class);
-        org.mockito.Mockito.when(p.getUniqueId()).thenReturn(who);
-        return new Session(p, indexer, new Stock(STACKS, STACKS::kind, STACKS::kind), nets, chests, (x, at) -> true, STACKS, () -> 0, memory);
+        return new Session(who.equals(OWNER), indexer, new Stock(STACKS, STACKS::kind, STACKS::kind), nets, chests, at -> true, STACKS, () -> 0, memory);
     }
 
     private void read(Session s) {

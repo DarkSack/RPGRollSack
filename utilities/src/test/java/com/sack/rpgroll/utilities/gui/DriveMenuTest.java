@@ -78,7 +78,7 @@ class DriveMenuTest extends MachineMenuFixture {
     }
 
     @Test void itSaysHowItIs() {
-        assertEquals("menu.drive.on", names.get(top[DriveMenu.STATE]));
+        assertEquals("menu.drive.running", names.get(top[DriveMenu.STATE]));
         assertTrue(lores.get(top[DriveMenu.STATE]).contains("menu.drive.cost cost 12"));
         EnergySpec.setStored(device, 0);
         type.tick(device, 20);

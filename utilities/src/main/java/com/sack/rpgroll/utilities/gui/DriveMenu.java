@@ -125,8 +125,8 @@ public final class DriveMenu extends InventoryGUI implements DeviceGui {
     }
 
     private ItemStack stateItem() {
-        String state = !type.open(device) ? "loading" : device.state() == DeviceState.NO_ENERGY ? "no_energy" : type.works(device) ? "on" : "starting";
-        return new ItemBuilder(state.equals("on") ? Material.REDSTONE_TORCH : Material.REDSTONE).setName(lang.component("menu.drive." + state)).setLore(List.of(
+        String state = !type.open(device) ? "loading" : device.state() == DeviceState.NO_ENERGY ? "no_energy" : type.works(device) ? "running" : "starting";
+        return new ItemBuilder(state.equals("running") ? Material.REDSTONE_TORCH : Material.REDSTONE).setName(lang.component("menu.drive." + state)).setLore(List.of(
                 lang.component("menu.device.energy", "stored", UtilitiesItems.number(EnergySpec.stored(device)), "capacity", UtilitiesItems.number(type.energy().capacity())),
                 lang.component("menu.drive.cost", "cost", UtilitiesItems.number(type.perTick(device))))).build();
     }

@@ -14,6 +14,14 @@ place:
 chest:
   waiting: "&eEsse baú está sendo verificado. Tente de novo."
 device:
+  wireless:
+    unbound: "&eSem terminal: clique com ele em um terminal."
+    linked: "&aLigado a este terminal. Clique no ar para abri-lo."
+    far: "&eVocê está longe do terminal e dos transmissores dele."
+    other_world: "&eO terminal dele está em outro mundo."
+    unloaded: "&eO terminal dele não está carregado: aproxime-se."
+    gone: "&cO terminal dele não está mais ali. Ligue de novo."
+    denied: "&cVocê não pode mais usar esse terminal."
   debug_chest:
     name: "Baú de diagnóstico"
   debug_buffer:
@@ -69,6 +77,41 @@ face_mode:
   out: "Saída"
   "off": "Fechada"
 menu:
+  terminal:
+    store: "&eGuardar tudo"
+    store_hint: "&7O seu inventário, menos a barra, a armadura e a outra mão."
+    put_hint: "&7Clique em algo seu: guarda a pilha. Clique direito: um."
+    dark: "&cUnidades de discos sem energia: &f{count}"
+    why:
+      full: "&eNem tudo coube. Ficam com você: &f{count}"
+      no_permission: "&cVocê não tem permissão para guardar aí."
+      nothing: "&eNão há nada para guardar."
+  people:
+    title: "Pessoas do terminal"
+    open: "&eLista de pessoas: &f{count}"
+    open_hint: "&7Clique: o que cada uma pode fazer."
+    who: "&f{name}"
+    trusted: "&eTem a sua confiança: pode abrir suas gavetas à mão"
+    trusted_more: "&7mesmo que você tire permissões aqui. Tire com &e/rpgu trust&7."
+    see: "&eVer"
+    see_hint: "&7Abrir o terminal e ver o que há."
+    put: "&eGuardar"
+    put_hint: "&7Colocar itens dela na rede."
+    take: "&eRetirar"
+    take_hint: "&7Levar itens da rede."
+    allowed: "&aPermitido &7(clique: tirar)"
+    denied: "&cNão permitido &7(clique: dar)"
+    remove: "&cTirar da lista"
+    add: "&eAdicionar alguém"
+    add_hint: "&7Escreva o nome."
+    empty: "&7Ainda não há ninguém. Escreva um nome."
+    unknown: "&cNinguém chamado &f{name}&c entrou neste servidor."
+    owner: "&eEssa pessoa é a dona: já pode tudo."
+    many: "&cA lista está cheia: cabem {max} pessoas."
+    ask:
+      title: "&eAdicionar alguém"
+      prompt: "&eEscreva o nome."
+      go: "Adicionar"
   drive:
     filter: "&eFiltro"
     filter_hint: "&7Se marcar algo, só isso entra. O que está dentro fica."
@@ -77,7 +120,7 @@ menu:
     total: "&eNo total"
     loading: "&eLendo os discos…"
     no_energy: "&cSem energia: nada entra nem sai"
-    on: "&aLigada"
+    running: "&aLigada"
     starting: "&eLigando…"
     cost: "&7Gasta &f{cost} RE/t"
     empty: "&7Espaço para um disco"
@@ -662,6 +705,9 @@ energy:
       head: "&6Rede {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, passagem &f{throughput} RE/t"
       node: "&7- {type} em &f{pos}&7: &f{stored} RE"
 item:
+  wireless:
+    unbound: "&7Clique em um terminal para ligá-lo."
+    bound: "&7Ligado a &f{x} {y} {z} &7({world})"
   disk:
     bytes: "&7{used} de {bytes} bytes"
     lines: "&7{count} de {max} itens diferentes"

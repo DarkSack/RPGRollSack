@@ -93,6 +93,12 @@ import com.sack.rpgroll.utilities.index.GameNames;
 import com.sack.rpgroll.utilities.index.IndexerListener;
 import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
+import com.sack.rpgroll.utilities.command.Players;
+import com.sack.rpgroll.utilities.index.Deposit;
+import com.sack.rpgroll.utilities.index.TerminalAccess;
+import com.sack.rpgroll.utilities.index.WirelessItem;
+import com.sack.rpgroll.utilities.index.WirelessReach;
+import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.gui.IndexerMenu;
 import com.sack.rpgroll.utilities.gui.IndexerMenus;
@@ -188,7 +194,9 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.gui.RecipeViewerMenu;
+import com.sack.rpgroll.utilities.gui.PeopleMenu;
 import com.sack.rpgroll.utilities.gui.SearchDialog;
+import com.sack.rpgroll.utilities.gui.TextDialog;
 import com.sack.rpgroll.utilities.gui.TableMenu;
 import com.sack.rpgroll.utilities.gui.ValveMenu;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
@@ -282,6 +290,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** El tamaño de cada tipo de disco. */
     private final Map<String, Long> diskBytes = new java.util.HashMap<>();
     private DiskItems diskItems;
+    private final Set<String> wirelessTypes = new java.util.HashSet<>();
+    private WirelessItem wireless;
     private DiskStore disks;
     private final Compacting compacting = new Compacting(this::compactingPairs, Stacks.BUKKIT);
     private StoreContainers stores; // null con una Lib anterior a la 1.1.19
@@ -536,16 +546,20 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         netChests = new NetChests(grids.get(Carry.ITEM), chests, crossings, wall, () -> indexerMax, front::now);
         farChests();
         IndexerMenus indexerMenus = new IndexerMenus();
-        Withdraw withdraw = new Withdraw(netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, this::itemKey, audit, saves);
+        TerminalAccess rights = new TerminalAccess(canUse, BukkitChestWorld::mayUse, index);
+        WirelessReach reach = new WirelessReach(index, netChests, rights, p -> activeChunks == null ? index.at(p).isPresent() : activeChunks.test(p.chunk()));
+        Withdraw withdraw = new Withdraw(netChests, chests, rights, Stacks.BUKKIT, this::itemKey, audit, saves);
         if (farChests != null) {
             farFetch = new FarFetch(ChunkLoads.bukkit(this), withdraw, farChests, netChests, chests, activeChunks,
-                    (p, d) -> IndexerMenu.usable(p, d, index, canUse), System::currentTimeMillis);
+                    (p, d) -> IndexerMenu.usable(p, d, index, (who, x) -> rights.may(who, x, TerminalAccess.Right.SEE))
+                            || p.isConnected() && reach.of(p, d.id, d.pos) == WirelessReach.Why.OK, System::currentTimeMillis);
             scheduler.addSystemTask("indexer-far", 5, now -> farFetch.tick());
         }
-        IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p, d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
-                s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, BukkitChestWorld::mayUse, Stacks.BUKKIT, System::nanoTime, farChests),
-                withdraw, farFetch, Stacks.BUKKIT,
-                (p, d, current, then) -> SearchDialog.show(p, lang, items.create(d.type, 1), current, main, then), indexerMenus);
+        IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p.getUniqueId().equals(d.owner), d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
+                s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, at -> rights.reaches(p, d, at), Stacks.BUKKIT, System::nanoTime, farChests),
+                withdraw, new Deposit(netChests, chests, rights, Stacks.BUKKIT, saves), farFetch, Stacks.BUKKIT,
+                (p, d, current, then) -> SearchDialog.show(p, lang, items.create(d.type, 1), current, main, then), indexerMenus, rights,
+                new PeopleMenu.Tools(TextDialog.ask(lang, main), name -> Optional.ofNullable(Players.find(name)).map(org.bukkit.OfflinePlayer::getUniqueId).orElse(null)));
         scheduler.addSystemTask("indexer", 1, elapsed -> {
             indexerMenus.tick(elapsed, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
@@ -597,7 +611,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "link" -> new LinkType(d, energyConfig, look, crossings::works);
             case "bridge" -> new BridgeType(d, energyConfig, look, crossings::works);
             case "signal" -> new SignalType(d, look);
-            case "indexer" -> new IndexerType(d, look);
+            case "indexer", "terminal" -> new IndexerType(d, look);
+            case "range" -> new RangeType(d, look);
             case "chest" -> new ChestType(d, look, Stacks.BUKKIT, devices::moved);
             case "drive" -> new DriveType(d, energyConfig, look, Stacks.BUKKIT, disks, diskItems, () -> recipeItems, devices::moved);
             case "trash" -> new TrashType(d, look, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, trashLog, devices::moved);
@@ -646,8 +661,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case DrawerType t -> new DrawerMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, (who, x) -> deviceListener.pick(who, x));
             case DriveType t -> new DriveMenu(p, d, lang, index, trust, main, canUse, new DriveMenu.Tools(driveClicks, diskItems,
                     (menu, back) -> new FilterMenu(p, d, lang, index, canUse, () -> recipeItems, Stacks.BUKKIT, back).open(), (who, x) -> deviceListener.pick(who, x)));
-            case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
-            case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
+            case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, indexerTools);
+            case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, indexerTools);
             case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
             case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
             default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
@@ -658,6 +673,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 Bukkit.getPluginManager()::callEvent);
         deviceListener.drawers(new DrawerClicks(Stacks.BUKKIT, front::now, saves));
         deviceListener.drives(driveClicks);
+        deviceListener.terminals(rights);
+        wireless = new WirelessItem(items, lang, index, rights, reach, () -> ItemStack.of(Material.PAPER),
+                id -> blocks.look(id).orElseGet(() -> BlockLook.of("terminal_wireless")).model(), wirelessTypes::contains, b -> b.getType().isInteractable(),
+                (p, to) -> index.byId(to.terminal()).ifPresent(d -> new IndexerMenu(p, d, lang, index, trust, main, indexerTools, true, who -> {
+                    WirelessReach.Why why = reach.of(who, to.terminal(), to.where());
+                    return why == WirelessReach.Why.OK ? null : WirelessItem.key(why);
+                }).open()));
+        getServer().getPluginManager().registerEvents(wireless, this);
         deviceListener.upgrades(new ChestUpgrade(devices, items, registry, saves, audit));
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
@@ -1352,7 +1375,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             for (BlockDef d : blocks.register(owner, folder, JarResources.of(owner),
                     owner.getConfig().getConfigurationSection("blocks"), required)) {
                 try {
-                    if (BlockFile.ITEMS.contains(d.type())) {
+                    if (d.type().equals("wireless")) {
+                        newItem.accept(d.id(), () -> wireless.create(d.id()));
+                        wirelessTypes.add(d.id());
+                    } else if (BlockFile.ITEMS.contains(d.type())) {
                         newItem.accept(d.id(), () -> diskItems.blank(d.id()));
                         diskBytes.put(d.id(), d.numbers().get("bytes"));
                     } else registerDevice(owner, blockTypes.apply(d, () -> blocks.look(d.id()).orElseGet(() -> BlockLook.of(d.id()))));

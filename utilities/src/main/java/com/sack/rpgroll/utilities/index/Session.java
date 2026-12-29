@@ -4,10 +4,10 @@ import com.sack.rpgroll.utilities.chest.ChestStore;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
+import com.sack.rpgroll.utilities.disk.DriveType;
 import com.sack.rpgroll.utilities.index.FarChests.Far;
 import com.sack.rpgroll.utilities.pipe.NetChests;
 import com.sack.rpgroll.utilities.pipe.NetChests.Found;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -18,18 +18,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.function.LongSupplier;
 import java.util.stream.Stream;
 
 /** Lo que ve en un indexador alguien con su menú abierto: los cofres cargados que puede usar, leídos por tandas una y otra vez. */
 public final class Session {
-    private final Player player;
     private final Device indexer;
     private final Stock stock;
     private final NetChests nets;
     private final ChestStore chests;
-    private final BiPredicate<Player, BlockPos> mayUse;
+    private final Predicate<BlockPos> mayUse;
     private final Stacks stacks;
     private final LongSupplier clock;
     /** Null si no los puede ver: de uno sin cargar no se puede preguntar a las protecciones, y solo se le enseñan a su dueño. */
@@ -47,10 +46,13 @@ public final class Session {
     private int read;
     private boolean complete;
 
-    public Session(Player player, Device indexer, Stock stock, NetChests nets, ChestStore chests, BiPredicate<Player, BlockPos> mayUse,
+    /**
+     * @param owner  si mira su dueño: solo él ve los lejanos
+     * @param mayUse si quien mira puede tocar ese contenedor
+     */
+    public Session(boolean owner, Device indexer, Stock stock, NetChests nets, ChestStore chests, Predicate<BlockPos> mayUse,
                    Stacks stacks, LongSupplier clock, FarChests memory) {
-        this.memory = indexer.owner.equals(player.getUniqueId()) ? memory : null;
-        this.player = player;
+        this.memory = owner ? memory : null;
         this.indexer = indexer;
         this.stock = stock;
         this.nets = nets;
@@ -116,7 +118,7 @@ public final class Session {
         read++;
         Found f = known.get(p);
         if (f == null || chests.ready(p) != ChestStore.Ready.YES
-                || !allowed.computeIfAbsent(p, k -> chests.halves(k).stream().allMatch(half -> mayUse.test(player, half)))) {
+                || !allowed.computeIfAbsent(p, k -> chests.halves(k).stream().allMatch(half -> mayUse.test(half)))) {
             stock.forget(p);
             versions.remove(p);
             return null;
@@ -158,6 +160,11 @@ public final class Session {
 
     /** Los que no caben en el máximo de un indexador. */
     public int left() { return nets.left(indexer); }
+
+    /** Cuántas unidades de discos están sin energía o sin leer todavía. */
+    public int dark() {
+        return (int) known.values().stream().map(nets::store).filter(d -> d != null && d.type instanceof DriveType t && !t.works(d)).count();
+    }
 
     /** Si ya se leyeron todos una vez. */
     public boolean complete() { return complete; }

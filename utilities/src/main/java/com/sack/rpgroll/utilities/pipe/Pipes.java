@@ -9,6 +9,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 import com.sack.rpgroll.utilities.store.ControllerType;
+import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.world.Front;
@@ -57,10 +58,13 @@ public final class Pipes {
         return apart(d) ? c == Carry.FLUID || c == Carry.EXPERIENCE : pipe(d) && c == Carry.ITEM;
     }
 
+    /** Lo que se une a las tuberías para saber de la red, y no recibe nada. */
+    static boolean looks(Device d) { return d.type instanceof IndexerType || d.type instanceof RangeType; }
+
     /** Lo que tiene inventario, un depósito para algo de eso o energía. */
     private static boolean uses(Device d, Carry c, Supplier<FluidsConfig> fluids) {
         return switch (c) {
-            case ITEM -> d.type.inventorySize() > 0 || d.type instanceof StoreType || d.type instanceof IndexerType;
+            case ITEM -> d.type.inventorySize() > 0 || d.type instanceof StoreType || looks(d);
             case ENERGY -> d.type.energy() != null;
             case EXPERIENCE -> d.type.usesFluid(d, Experience.FLUID);
             case FLUID -> !d.type.tanks().isEmpty() && fluids.get().fluids().keySet().stream()
