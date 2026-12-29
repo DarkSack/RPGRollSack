@@ -18,8 +18,11 @@ Jars de venta compilados sin modo de desarrollo desde una copia limpia de `d73db
 | Jars de venta con una licencia de prueba, Paper 26.3 | Utilities 1.1.1 arranca; al cambiar a la 1.2.0 guarda una copia, migra a la versión 7 y Vehicles carga 64 vehículos y 166 módulos. La base no tenía dispositivos |
 | Descarga como comprador | Los dos jars, idénticos a los probados; un producto no cubierto, 403; con la licencia anulada, 403 |
 | Ficha pública | Bien en los tres idiomas, con sus nueve imágenes |
+| GriefPrevention 16.18.7, Paper 26.1.2, con un terreno de otro jugador | PASS: no se coloca dentro, no pica ni rellena un solo bloque del terreno y sigue bien fuera |
 
-Sin probar: un pago de verdad y MySQL. No se ha desplegado en ningún servidor de producción.
+Conocido: mientras se empuja contra un terreno ajeno con la herramienta encendida, GriefPrevention repite su aviso en el chat (14 veces en 10 s).
+
+Sin probar: un pago de verdad, MySQL, el anticheat Grim y el cliente 26.3 sobre un servidor 26.1.2 con ViaVersion.
 
 ## 0.1.0, carreteras y coches (2026-12-28)
 
