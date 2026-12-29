@@ -1,0 +1,8 @@
+# Modelos de RPGRoll-Utilities-Storage, generados con utilities-storage/art/almacenes.py (skill minecraft-models).
+id: rpgroll-utilities-storage
+name: rpgroll-utilities-storage
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_utilities
+priority: 28
+description: 'Modelos de RPGRoll-Utilities-Storage'

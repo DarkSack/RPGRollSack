@@ -17,6 +17,8 @@ public interface DeviceType {
     default String itemModel() { return "rpgroll_utilities:" + id(); }
     default int tickInterval() { return 0; }             // 0 = no se tickea
     default int inventorySize() { return 0; }            // múltiplo de 9, máx. 54
+    /** Las capacidades de sus compartimentos, para guardar más de una pila de un mismo objeto; vacío = no tiene. */
+    default java.util.List<Long> bins() { return java.util.List.of(); }
     default void tick(DeviceView device, long elapsedTicks) {}
     default boolean essential() { return true; }         // false = se pausa en DegradeLevel.PAUSE
     default EnergySpec energy() { return null; }          // null = sin energía

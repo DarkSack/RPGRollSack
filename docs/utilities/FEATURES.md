@@ -9,7 +9,8 @@ Columnas Receta, Modelo, Textura, GUI, Implementación y Pruebas: `—` = aún n
 Nivel `—` = infraestructura sin nivel. «energy» / «materials» = usa esos paquetes de la base RPGRoll-Utilities (toda expansión exige la base). Ningún elemento se quita del alcance sin permiso de Sack.
 
 
-Total: 395 elementos. (`sorter`, de Transporte, sale el 2026-12-26: lo hace ya `auto_sorter`; decidido por Sack con el diseño de la fase 5.)
+Total: 384 elementos. (Once de Almacenamiento salen el 2026-12-28, aprobado por Sack con el diseño de la fase 6: `chest_copper`, `chest_obsidian`, `digital_controller`,
+`network_connector`, `importer`, `exporter`, `storage_interface`, `external_storage`, `terminal_pattern`, `terminal_crafting` y `storage_security`. `sorter`, de Transporte, sale el 2026-12-26: lo hace ya `auto_sorter`; decidido por Sack con el diseño de la fase 5.)
 
 
 ## Núcleo
@@ -251,31 +252,26 @@ Plugin: RPGRoll-Utilities-Transport · 20 elementos
 
 ## Almacenamiento
 
-Plugin: RPGRoll-Utilities-Storage · 41 elementos
+Plugin: RPGRoll-Utilities-Storage · 30 elementos
 
 | ID | Nombre | Nivel | Depende de | Estado | Receta | Modelo | Textura | GUI | Impl. | Pruebas | Java | Bedrock | Limitaciones |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `chest_copper` | Cofre de cobre | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `chest_iron` | Cofre de hierro | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `chest_gold` | Cofre de oro | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `chest_diamond` | Cofre de diamante | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `chest_obsidian` | Cofre de obsidiana | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `chest_advanced` | Cofre avanzado | T3 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Inventario paginado |
-| `drawer_single` | Cajón individual | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `drawer_multi` | Cajón múltiple | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `drawer_compacting` | Cajón compactador | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `drawer_controller` | Controlador de cajones | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `barrel_mass` | Barril de almacenamiento masivo | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `chest_iron` | Cofre de hierro | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 90 huecos, dos páginas |
+| `chest_gold` | Cofre de oro | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 135 huecos |
+| `chest_diamond` | Cofre de diamante | T3 | core | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 180 huecos |
+| `chest_advanced` | Cofre avanzado | T4 | core | En pruebas | Mesa T4 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 270 huecos |
+| `drawer_single` | Cajón individual | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 2 048 de un objeto |
+| `drawer_multi` | Cajón múltiple | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Cuatro objetos, 1 024 de cada uno |
+| `drawer_compacting` | Cajón compactador | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Un material en sus formas; 1 024 de la mayor |
+| `drawer_controller` | Controlador de cajones | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Hasta 128 piezas pegadas, a 16 bloques |
+| `barrel_mass` | Barril de almacenamiento masivo | T3 | core | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 65 536 de un objeto |
 | `tank_fluid` | Tanque de fluidos (`tank_basic`, `tank_industrial`, `tank_advanced`) | T1–T3 | core_fluids | En pruebas | Mesas T1–T3 | Sí | Sí | Sí | Fase 4B-2 | Unitarias + banco 4B-2 (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 16 000, 64 000 y 256 000 mB, en `blocks/` de la base. Con líquido se ve encendido, del mismo color sea cual sea |
-| `tank_xp` | Tanque de experiencia | T2 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `trash_item` | Papelera de objetos | T1 | core | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `trash_fluid` | Papelera de fluidos | T1 | core_fluids | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `trash_energy` | Papelera de energía | T1 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `digital_controller` | Controlador digital | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `terminal_storage` | Terminal de almacenamiento | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `terminal_crafting` | Terminal de fabricación | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `terminal_pattern` | Terminal de patrones | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_drive` | Unidad de discos | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `tank_xp` | Tanque de experiencia | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 256 000 mB: 12 800 puntos |
+| `trash_item` | Papelera de objetos | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Por la red solo borra lo marcado |
+| `trash_fluid` | Papelera de fluidos | T1 | core_fluids | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Un líquido, hasta 1 000 mB por tick |
+| `trash_energy` | Papelera de energía | T1 | energy | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Lo que sobra de los generadores, hasta 10 000 RE por tick |
+| `terminal_storage` | Terminal de almacenamiento | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `disk_drive` | Unidad de discos | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `disk_1k` | Disco 1K | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Contenido en base, ítem con UUID |
 | `disk_4k` | Disco 4K | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `disk_16k` | Disco 16K | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
@@ -284,16 +280,10 @@ Plugin: RPGRoll-Utilities-Storage · 41 elementos
 | `disk_1m` | Disco 1M | T5 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `disk_4m` | Disco 4M | T5 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `disk_16m` | Disco 16M | T5 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `importer` | Importador | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `exporter` | Exportador | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `storage_interface` | Interfaz de almacenamiento | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `external_storage` | Almacenamiento externo | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Solo inventarios con permiso de acceso |
-| `network_connector` | Conector de red | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `terminal_wireless` | Terminal inalámbrica | T4 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `range_transmitter` | Transmisor de alcance | T4 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `storage_monitor` | Monitor de almacenamiento | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `storage_security` | Sistema de seguridad | T3 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `crafting_processor` | Procesador de fabricación | T4 | digital_controller | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `terminal_wireless` | Terminal inalámbrica | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `range_transmitter` | Transmisor de alcance | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `storage_monitor` | Monitor de almacenamiento | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `crafting_processor` | Procesador de fabricación | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `autocrafting` | Autocrafteo (patrones, árbol, reservas, colas, cancelación, ciclos, faltantes) | T4 | crafting_processor | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `storage_gui` | GUI de almacenamiento (buscador, filtros, orden, páginas, depósito rápido, retiro, pedidos) | T3 | core_gui | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Búsqueda por chat o yunque |
 

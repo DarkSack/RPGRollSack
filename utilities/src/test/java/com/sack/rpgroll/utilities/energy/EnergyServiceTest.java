@@ -437,4 +437,59 @@ class EnergyServiceTest {
         service.cycle(10);
         assertEquals(1, service.networkAt(c.pos).orElseThrow().nodes());
     }
+
+    private final com.sack.rpgroll.utilities.store.TrashLog burned = new com.sack.rpgroll.utilities.store.TrashLog(audit(), s -> "");
+    private long gone;
+
+    private com.sack.rpgroll.utilities.audit.AuditLog audit() {
+        return org.mockito.Mockito.mock(com.sack.rpgroll.utilities.audit.AuditLog.class, i -> {
+            if (i.getMethod().getName().equals("record")) gone += Long.parseLong(i.<String>getArgument(3).split(" ")[0]);
+            return null;
+        });
+    }
+
+    private Device trash(int x, int y) {
+        var type = new com.sack.rpgroll.utilities.store.TrashType(com.sack.rpgroll.utilities.block.TestBlocks.def("t", "{type: trash, tier: 1, of: energy, rate: 50}"),
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("t"), () -> null, () -> null, null, burned, d -> { });
+        return new Device(UUID.randomUUID(), type, new BlockPos("w", x, y, 0), UUID.randomUUID(), "PRIVATE", DeviceState.OFF, new HashMap<>(), new DeviceInventory(0, null));
+    }
+
+    @Test void theTrashBurnsOnlyWhatFitsInNoBattery() {
+        Device p = device(PRODUCER, 0, 0, 1000);
+        Device c = device(CABLE, 1, 0, 0);
+        Device battery = device(STORAGE, 2, 0, 900);
+        Device user = device(CONSUMER, 1, 1, 950);
+        Device bin = trash(1, -1);
+        activate(p, c, battery, user, bin);
+        for (int i = 0; i < 4; i++) service.cycle(10); // 100 RE cada una: 50 a la que gasta y 100 a la batería
+        assertEquals(List.of(1000L, 1000L), List.of(EnergySpec.stored(user), EnergySpec.stored(battery)));
+        assertEquals(850, EnergySpec.stored(p));
+        burned.minute();
+        assertEquals(0, gone, "apagada");
+        com.sack.rpgroll.utilities.store.TrashType.toggle(bin);
+        service.cycle(10);
+        burned.minute();
+        assertEquals(100, gone);
+        assertEquals(750, EnergySpec.stored(p));
+        assertEquals(1000, EnergySpec.stored(battery), "nada de lo que guardan");
+        assertEquals(0, EnergySpec.stored(bin));
+        assertEquals(100, service.networkAt(c.pos).orElseThrow().movedLastCycle());
+        battery.data.put("energy", "0");
+        service.cycle(10);
+        burned.minute();
+        assertEquals(100, gone, "con sitio en la batería, no");
+        assertEquals(850 + 1000 + 1000, total(p, battery, user) + gone + 1000, "cuadra");
+    }
+
+    @Test void theCableStillLimitsWhatIsBurned() {
+        Device p = device(new EnergySpec(1000, 0, 1000, EnergyRole.PRODUCER, 0), 0, 0, 1000);
+        Device c = device(new EnergySpec(0, 3, 3, EnergyRole.CABLE, 0), 1, 0, 0);
+        Device user = device(CONSUMER, 1, 1, 990);
+        Device bin = trash(1, -1);
+        com.sack.rpgroll.utilities.store.TrashType.toggle(bin);
+        activate(p, c, user, bin);
+        service.cycle(10);
+        burned.minute();
+        assertEquals(List.of(1000L, 20L), List.of(EnergySpec.stored(user), gone));
+    }
 }

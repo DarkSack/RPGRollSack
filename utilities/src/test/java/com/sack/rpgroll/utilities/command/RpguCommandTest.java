@@ -586,6 +586,29 @@ class RpguCommandTest {
         verify(audit).record(eq("Sack"), eq("device.admin.recover.hidden"), eq(id.toString()), anyString());
     }
 
+    /** Un cajón cuyo archivo se borró: sale lo que cabe y el resto sigue guardado. */
+    @Test void recoverOfARemovedDrawerGivesOnlyWhatFits() {
+        byte[] iron = {7};
+        DeviceRow r = new DeviceRow(id, "borrado", new BlockPos("w", 1, 2, 3), owner, "TRUSTED", DeviceState.OFF, "{}", false,
+                Map.of(), Map.of(), Map.of(0, new DeviceRow.BinAmount(iron, 5000)), List.of());
+        when(repo.loadById(id)).thenReturn(CompletableFuture.completedFuture(Optional.of(r)));
+        when(registry.get("borrado")).thenReturn(Optional.empty());
+        ItemStack one = mock(ItemStack.class);
+        when(host.item(iron)).thenReturn(one);
+        when(one.getMaxStackSize()).thenReturn(64);
+        List<Integer> given = new java.util.ArrayList<>();
+        when(one.asQuantity(anyInt())).thenAnswer(i -> { given.add(i.getArgument(0)); return mock(ItemStack.class); });
+        ItemStack some = mock(ItemStack.class);
+        when(some.isSimilar(one)).thenReturn(true);
+        when(some.getAmount()).thenReturn(30);
+        CommandSender s = sender(true);
+        when(((Player) s).getInventory().getStorageContents()).thenReturn(new ItemStack[]{null, some, mock(ItemStack.class)});
+        when(repo.takeBin(id, 0, 98)).thenReturn(CompletableFuture.completedFuture(98)); // un hueco y 34 más
+        cmd.onCommand(s, null, "rpgu", new String[]{"machine", "recover", id.toString()});
+        assertEquals(List.of(64, 34), given);
+        verify(audit).record(eq("Sack"), eq("device.admin.recover.hidden"), eq(id.toString()), contains("98"));
+    }
+
     @Test void recoverWithoutHiddenContentDoesNotTouchSlots() {
         when(repo.loadById(id)).thenReturn(CompletableFuture.completedFuture(Optional.of(row(null, false))));
         when(items.createBound(type, id)).thenReturn(mock(ItemStack.class));

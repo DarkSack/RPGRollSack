@@ -66,6 +66,33 @@ class DeviceRepositoryTest {
         assertEquals(DeviceState.ON, g.state());
     }
 
+    /** Un cofre de 270 huecos se guarda cada segundo mientras alguien lo usa. */
+    @Test void savingTouchesOnlyTheSlotsThatChanged() {
+        UUID id = UUID.randomUUID();
+        repo.insert(row(id, 5, Map.of(0, new byte[]{1}, 1, new byte[]{2}, 2, new byte[]{3}))).join();
+        db.submit(c -> {
+            try (var s = c.createStatement()) {
+                s.execute("CREATE TABLE touched(slot INTEGER)");
+                for (String when : List.of("DELETE", "UPDATE")) {
+                    s.execute("CREATE TRIGGER t" + when + " AFTER " + when + " ON u_device_inv BEGIN INSERT INTO touched VALUES(OLD.slot); END");
+                }
+                s.execute("CREATE TRIGGER tINSERT AFTER INSERT ON u_device_inv BEGIN INSERT INTO touched VALUES(NEW.slot); END");
+            }
+            return null;
+        }).join();
+        repo.saveBatch(List.of(row(id, 5, Map.of(0, new byte[]{1}, 1, new byte[]{7}, 4, new byte[]{8})))).join();
+        Map<Integer, byte[]> now = repo.loadById(id).join().orElseThrow().inventory();
+        assertEquals(java.util.Set.of(0, 1, 4), now.keySet());
+        assertArrayEquals(new byte[]{7}, now.get(1));
+        assertEquals(List.of(1, 2, 4), db.submit(c -> {
+            List<Integer> out = new java.util.ArrayList<>();
+            try (var s = c.createStatement(); var rs = s.executeQuery("SELECT DISTINCT slot FROM touched ORDER BY 1")) {
+                while (rs.next()) out.add(rs.getInt(1));
+            }
+            return out;
+        }).join());
+    }
+
     @Test void uniquePositionRejectsSecondInsert() {
         repo.insert(row(UUID.randomUUID(), 5, Map.of())).join();
         CompletionException e = assertThrows(CompletionException.class,
@@ -234,7 +261,7 @@ class DeviceRepositoryTest {
 
     private static DeviceRow absorbing(UUID id, Map<Integer, byte[]> inv, UUID... entities) {
         return new DeviceRow(id, "furnace", new BlockPos("w", 5, 64, 3), UUID.randomUUID(), "PRIVATE", DeviceState.OFF, "{}", false,
-                inv, null, List.of(entities));
+                inv, null, null, List.of(entities));
     }
 
     @Test void absorbedEntitiesGoWithTheContent() {
@@ -317,5 +344,66 @@ class DeviceRepositoryTest {
         assertEquals(4, all.size());
         assertTrue(all.containsAll(List.of(a, b, item, foreign.id())));
         assertTrue(repo.byOwner(owner, java.util.Set.of(), List.of()).join().isEmpty());
+    }
+
+    // --- Fase 6A: cantidades ---
+
+    private static DeviceRow withBins(DeviceRow r, Map<Integer, DeviceRow.BinAmount> bins) {
+        return new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(), r.broken(),
+                r.inventory(), r.fluids(), bins, List.of());
+    }
+
+    private String bins(UUID id) {
+        StringBuilder out = new StringBuilder();
+        new java.util.TreeMap<>(repo.loadById(id).join().orElseThrow().bins())
+                .forEach((bin, a) -> out.append(bin).append('=').append(a.amount()).append('x').append(new String(a.item())).append(' '));
+        return out.toString().trim();
+    }
+
+    private static DeviceRow.BinAmount of(String item, long n) { return new DeviceRow.BinAmount(item.getBytes(), n); }
+
+    @Test void binsRoundTripWithHugeAndZeroAmounts() {
+        UUID id = UUID.randomUUID();
+        repo.insert(withBins(row(id, 5, Map.of()), Map.of(0, of("iron", 5_000_000_000L), 2, of("gold", 0)))).join();
+        assertEquals("0=5000000000xiron 2=0xgold", bins(id));
+        repo.saveBatch(List.of(row(id, 5, null))).join(); // sin cantidades: no se tocan
+        assertEquals("0=5000000000xiron 2=0xgold", bins(id));
+        repo.saveBatch(List.of(withBins(row(id, 5, null), Map.of(1, of("coal", 3))))).join();
+        assertEquals("1=3xcoal", bins(id));
+        assertEquals(3, repo.loadChunk(new ChunkKey("w", 0, 0)).join().get(0).bins().get(1).amount());
+    }
+
+    @Test void binsTravelWithItemFormAndComeBack() {
+        UUID id = UUID.randomUUID();
+        repo.insert(withBins(row(id, 5, Map.of()), Map.of(0, of("iron", 1)))).join();
+        DeviceRow broken = withBins(row(id, 5, Map.of()), Map.of(0, of("iron", 65_536)));
+        db.transaction(c -> { DeviceRepository.toItemForm(c, broken); return null; }).join();
+        assertEquals("0=65536xiron", bins(id));
+        DeviceRow back = repo.placeBound(id, new BlockPos("w", 9, 64, 9), UUID.randomUUID()).join().row().orElseThrow();
+        assertEquals(65_536, back.bins().get(0).amount());
+    }
+
+    @Test void deletingADeviceDeletesItsBins() {
+        UUID id = UUID.randomUUID();
+        repo.insert(withBins(row(id, 5, Map.of()), Map.of(0, of("iron", 9)))).join();
+        repo.delete(id).join();
+        int n = db.submit(c -> {
+            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM u_device_bin"); var rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }).join();
+        assertEquals(0, n);
+    }
+
+    @Test void takeBinGivesWhatThereIsAndNoMore() {
+        UUID id = UUID.randomUUID();
+        repo.insert(withBins(row(id, 5, Map.of()), Map.of(0, of("iron", 100)))).join();
+        assertEquals(64, repo.takeBin(id, 0, 64).join());
+        assertEquals("0=36xiron", bins(id));
+        assertEquals(0, repo.takeBin(id, 0, -5).join());
+        assertEquals(36, repo.takeBin(id, 0, 64).join());
+        assertEquals("", bins(id));
+        assertEquals(0, repo.takeBin(id, 0, 64).join());
     }
 }

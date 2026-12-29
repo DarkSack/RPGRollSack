@@ -268,4 +268,60 @@ class FluidRoutesTest extends FluidLine {
         @Override public List<TankSpec> tanks() { return List.of(new TankSpec(FluidRole.INPUT, 1_000)); }
         @Override public boolean pipeFluid(com.sack.rpgroll.utilities.api.DeviceView d, String fluid) { return wants.getAsBoolean(); }
     }
+
+
+    @Test void theTrashOnlyGetsWhatNobodyHasRoomFor() {
+        var type = new com.sack.rpgroll.utilities.store.TrashType(com.sack.rpgroll.utilities.block.TestBlocks.def("t", "{type: trash, tier: 1, of: fluid, rate: 25}"), () -> com.sack.rpgroll.utilities.block.BlockLook.of("t"), () -> CONFIG, () -> ITEMS, STACKS,
+                new com.sack.rpgroll.utilities.store.TrashLog(org.mockito.Mockito.mock(com.sack.rpgroll.utilities.audit.AuditLog.class), STACKS::kind), d -> { });
+        Device from = source(pump(), "water", 0);
+        row(FLUIDS, 3, 0);
+        Device bin = put(type, 1, -1);
+        Device tank = put(BIG, 2, -1);
+        push(from);
+        assertEquals(List.of(250L, 0L), List.of(in(tank), in(bin)));
+        load(tank, "water", 16_000);
+        push(from);
+        assertEquals(0, in(bin), "sin elegir");
+        while (!"water".equals(type.fluid(bin))) type.nextFluid(bin, 1);
+        load(tank, "water", 15_900);
+        now += 100;
+        push(from);
+        assertEquals(List.of(16_000L, 150L), List.of(in(tank), in(bin)));
+    }
+
+    /** Lo que ya guarda un tanque no se tira, aunque dé al mismo conducto; ni una papelera pegada recibe de nadie. */
+    @Test void aTankNeverEmptiesIntoTheTrash() {
+        var type = new com.sack.rpgroll.utilities.store.TrashType(com.sack.rpgroll.utilities.block.TestBlocks.def("t", "{type: trash, tier: 1, of: fluid, rate: 25}"), () -> com.sack.rpgroll.utilities.block.BlockLook.of("t"), () -> CONFIG, () -> ITEMS, STACKS,
+                new com.sack.rpgroll.utilities.store.TrashLog(org.mockito.Mockito.mock(com.sack.rpgroll.utilities.audit.AuditLog.class), STACKS::kind), d -> { });
+        Device tank = source(BIG, "water", 0);
+        row(FLUIDS, 2, 0);
+        Device bin = put(type, 1, -1);
+        Device beside = put(type, 0, 1);
+        for (Device d : List.of(bin, beside)) while (!"water".equals(type.fluid(d))) type.nextFluid(d, 1);
+        face(tank, SOUTH, Faces.Mode.OUT);
+        push(tank);
+        assertEquals(List.of(64_000L, 0L, 0L), List.of(in(tank), in(bin), in(beside)));
+        Device well = source(pump(), "water", 5);
+        face(well, SOUTH, Faces.Mode.OUT);
+        Device near = put(type, 0, 6);
+        while (!"water".equals(type.fluid(near))) type.nextFluid(near, 1);
+        push(well);
+        assertEquals(0, in(near));
+    }
+
+    @Test void theExperienceTankJoinsItsConduitAndTheUniversal() {
+        var xpTank = new com.sack.rpgroll.utilities.fluid.TankType(com.sack.rpgroll.utilities.block.TestBlocks.def("tank_xp", "{type: tank, tier: 2, capacity: 64000, fluid: experience}"),
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("tank_xp"), () -> CONFIG, () -> null, d -> { });
+        Device t = put(xpTank, 1, 1);
+        assertTrue(Pipes.part(t, Carry.FLUID, () -> CONFIG).isEmpty());
+        assertTrue(Pipes.part(t, Carry.EXPERIENCE, () -> CONFIG).isPresent());
+        assertEquals(0, t.fluids.fill("water", 100, false));
+        assertEquals(100, t.fluids.fill("experience", 100, false));
+        t.data("fluid", "water");
+        assertEquals("experience", xpTank.fixed(t), "su archivo manda");
+        Device from = source(BIG, "experience", 0);
+        row(UNIVERSAL, 1, 0);
+        push(from);
+        assertEquals(350, in(t));
+    }
 }

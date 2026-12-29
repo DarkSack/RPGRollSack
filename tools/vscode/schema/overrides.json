@@ -83,6 +83,20 @@
     "recipes/*"
    ]
   ],
+  "utilities-storage/blocks": [
+   [
+    "cfg:utilities:BlockFile#parse.y",
+    ""
+   ],
+   [
+    "cfg:utilities:Loader#table.r",
+    "craft"
+   ],
+   [
+    "cfg:utilities:Loader#machineRecipe.r",
+    "recipes/*"
+   ]
+  ],
   "utilities-transport/blocks": [
    [
     "cfg:utilities:BlockFile#parse.y",
@@ -304,6 +318,9 @@
   "utilities-transport/blocks": {
    "label": "bloque de transporte"
   },
+  "utilities-storage/blocks": {
+   "label": "almacén"
+  },
   "worldforge/presets": {
    "label": "preset de mundo"
   },
@@ -358,6 +375,9 @@
    "utilities"
   ],
   "utilities-transport": [
+   "utilities"
+  ],
+  "utilities-storage": [
    "utilities"
   ],
   "traders": [

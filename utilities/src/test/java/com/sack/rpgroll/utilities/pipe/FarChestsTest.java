@@ -242,4 +242,21 @@ class FarChestsTest extends FarFixture {
         assertEquals(List.of(), remembered(indexer));
         assertEquals(Set.of(near), memory.known(indexer));
     }
+
+    /** Fase 6A: recordado al descargarse, como un cofre, y olvidado al romperlo. */
+    @Test void aDrawerIsRememberedUntilItIsBroken() {
+        BlockPos p = at(20, 0, 1);
+        Device d = drawer(p, IRON_INGOT, 2000);
+        look(indexer);
+        assertEquals(Set.of(near, far, p), memory.known(indexer));
+        unload(far);
+        grid.deactivate(d);
+        stores.remove(p);
+        nets.forget();
+        assertTrue(remembered(indexer).contains("20@1005000 2000 IRON_INGOT"));
+        load(far);                                      // vuelve sin él: lo rompieron
+        look(indexer);
+        look(indexer);
+        assertEquals(Set.of(near, far), memory.known(indexer));
+    }
 }

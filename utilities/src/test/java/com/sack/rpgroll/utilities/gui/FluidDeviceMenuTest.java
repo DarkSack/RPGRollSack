@@ -256,4 +256,30 @@ class FluidDeviceMenuTest extends MachineMenuFixture {
         assertEquals("menu.fluid.tank fluid Lava amount 1,500 capacity 4,000", names.get(top[tank]));
         assertEquals(List.of("menu.fluid.hint", "menu.fluid.empty_hint"), lores.get(top[tank]));
     }
+
+    /** Vacío también enseña que se llena con un clic, y no tiene cubos ni líquido que elegir. */
+    @Test void theExperienceTankIsFilledByHand() {
+        put(new TankType(TestBlocks.def("tank_xp", "{type: tank, tier: 2, capacity: 64000, fluid: experience}"), () -> new BlockLook("a:off", "a:on", "tank_xp"),
+                () -> fluids, () -> items, d -> { }));
+        FluidDeviceMenu menu = menu();
+        assertEquals(List.of("menu.fluid.xp_hint"), lores.get(top[TANK]));
+        assertNotEquals("menu.fluid.fixed fluid menu.fluid.any", names.get(top[FIXED]));
+        click(menu, FIXED, ClickType.LEFT, stacks.air());
+        assertNull(device.data(TankType.FIXED));
+        click(menu, BUCKET_IN, ClickType.LEFT, stacks.of("BUCKET", 1));
+        assertTrue(device.inventory.get(0).getAmount() == 0);
+    }
+
+    /** Lo que sale del jugador y lo que entra en el tanque van en el mismo guardado: un corte en medio no lo duplica ni lo pierde. */
+    @Test void experienceIsSavedWithItsPlayer() {
+        var liquids = new com.sack.rpgroll.utilities.fluid.FluidsConfig(java.util.Map.of("experience",
+                new com.sack.rpgroll.utilities.fluid.FluidDef("experience", java.util.Map.of(), 0, null, null)), List.of());
+        put(new TankType(TestBlocks.def("tank_xp", "{type: tank, tier: 2, capacity: 64000, fluid: experience}"), () -> new BlockLook("a:off", "a:on", "tank_xp"),
+                () -> liquids, () -> items, d -> { }));
+        org.mockito.Mockito.when(player.getLevel()).thenReturn(3);
+        org.mockito.Mockito.when(player.calculateTotalExperiencePoints()).thenReturn(27);
+        click(menu(), TANK, ClickType.SHIFT_LEFT, stacks.air());
+        assertEquals(27 * 20, device.fluids.amount(0));
+        assertEquals(List.of(device), learned);
+    }
 }

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.fluid.TankType;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.api.FluidHandler;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -40,9 +42,10 @@ import java.util.function.Supplier;
  * @param fluids   los de fluids.yml; se piden en cada uso, como {@code items} y {@code language}
  * @param language el idioma del servidor, para el nombre de los fluidos
  * @param emptying lo que se tira
+ * @param learned  un jugador metió o sacó su experiencia: su archivo y ese dispositivo se guardan a la vez
  */
 public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Supplier<RecipeItems> items, Stacks stacks,
-                         Supplier<String> language, Emptying emptying) {
+                         Supplier<String> language, Emptying emptying, BiConsumer<Player, Device> learned) {
     private static final String NAMESPACE = "rpgroll_utilities";
 
     /** El depósito de un dispositivo, con lo que hace un clic en él. */
@@ -55,7 +58,8 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
     /** Si lo que se mete y se saca con un clic es la experiencia del jugador, y no cubos. */
     private static boolean experience(Device d, int tank) {
         String held = d.fluids.fluid(tank);
-        return held == null ? d.type instanceof WorkMachine m && m.experience() && d.fluids.role(tank) != FluidRole.OUTPUT
+        return held == null ? d.type instanceof TankType t && Experience.FLUID.equals(t.only())
+                || d.type instanceof WorkMachine m && m.experience() && d.fluids.role(tank) != FluidRole.OUTPUT
                 : held.equals(Experience.FLUID);
     }
 
@@ -144,6 +148,7 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
                 return false;
             }
             device.markDirty();
+            learned.accept(player, device);
             return true;
         }
         if (c == ClickType.SHIFT_RIGHT && stacks.empty(event.getCursor()) && device.fluids.amount(tank) > 0) {

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
@@ -27,8 +28,8 @@ import java.util.function.BiPredicate;
 import java.util.function.LongSupplier;
 
 /**
- * El reparto de un líquido entre los depósitos de una red de conductos, al instante: primero los que lo gastan y después los
- * que lo guardan, por turnos en cada grupo. Solo hilo principal.
+ * El reparto de un líquido entre los depósitos de una red de conductos, al instante: primero los que lo gastan, después los
+ * que lo guardan y al final las papeleras, por turnos en cada grupo. Lo que ya guarda un tanque no va a una papelera. Solo hilo principal.
  */
 public final class FluidRoutes {
     /** Lo más que espera una cara a la que no se le mueve nada, en ticks. */
@@ -141,14 +142,14 @@ public final class FluidRoutes {
             }
         }
         long left = max;
-        Device[] last = turns.computeIfAbsent(start.network().id(), k -> new Device[2]);
-        for (int group = 0; group < 2; group++) {
+        Device[] last = turns.computeIfAbsent(start.network().id(), k -> new Device[3]);
+        for (int group = 0; group < (stored ? 2 : 3); group++) {
             int at = -1;
             for (int i = 0; i < stops.size() && at < 0; i++) if (stops.get(i).hanging().device() == last[group]) at = i;
             for (int k = 1; k <= stops.size() && left > 0; k++) {
                 Stop s = stops.get((at + k) % stops.size());
                 Device to = s.hanging().device();
-                if (stores(to) != (group == 1) || givers.contains(to) || !open(from, s.hanging())) continue;
+                if (group(to) != group || givers.contains(to) || !open(from, s.hanging())) continue;
                 if (to.type instanceof WorkMachine m && !m.pipeFluid(to, fluid)) continue;
                 long most = left;
                 for (Device v : s.leg().valves()) most = Math.min(most, valves.room(v, fluid));
@@ -255,6 +256,9 @@ public final class FluidRoutes {
         }
         return full ? Why.FULL : d.type instanceof TankType t && t.fixed(d) != null ? Why.FIXED : Why.UNUSED;
     }
+
+    /** Quién va antes: los que lo gastan, los que lo guardan y las papeleras. */
+    private static int group(Device d) { return d.type instanceof TrashType ? 2 : stores(d) ? 1 : 0; }
 
     /** Un tanque: recibe y da lo mismo. */
     private static boolean stores(Device d) {

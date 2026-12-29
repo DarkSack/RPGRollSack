@@ -14,7 +14,10 @@ import static com.sack.rpgroll.utilities.pipe.PipeFixture.*;
 class IndexerFixture extends EndFixture {
     final ChunkIndex index = new ChunkIndex();
     int max = 512;
-    final NetChests nets = new NetChests(grid, chests, crossings(world, () -> world.now, index), () -> max, () -> world.now);
+    final com.sack.rpgroll.utilities.store.DrawerWall wall = new com.sack.rpgroll.utilities.store.DrawerWall(index, (a, b) -> a.owner.equals(b.owner), () -> world.now);
+    final com.sack.rpgroll.utilities.store.ControllerType CONTROLLER = new com.sack.rpgroll.utilities.store.ControllerType(
+            com.sack.rpgroll.utilities.block.TestBlocks.def("c", "{type: drawer_controller, tier: 2}"), () -> com.sack.rpgroll.utilities.block.BlockLook.of("c"), wall, STACKS);
+    final NetChests nets = new NetChests(grid, chests, crossings(world, () -> world.now, index), wall, () -> max, () -> world.now);
     /** En {@code x = 0}; las tuberías, desde {@code x = 1}. */
     final Device indexer = put(INDEXER, at(0, 0, 0));
 
@@ -36,6 +39,15 @@ class IndexerFixture extends EndFixture {
     void box(BlockPos p) {
         chest(p);
         nets.forget();
+    }
+
+    /** Un cajón que además está en el índice, para la pared de un controlador. */
+    Device piece(BlockPos p, org.bukkit.Material m, int n) {
+        Device d = drawer(p, m, n);
+        index.put(d);
+        wall.changed();
+        nets.forget();
+        return d;
     }
 
     List<BlockPos> found() { return nets.of(indexer).stream().map(NetChests.Found::chest).toList(); }

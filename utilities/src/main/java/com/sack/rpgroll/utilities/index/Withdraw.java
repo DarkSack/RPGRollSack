@@ -6,15 +6,14 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.pipe.NetChests;
+import com.sack.rpgroll.utilities.store.Pockets;
+import com.sack.rpgroll.utilities.store.PlayerSaves;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 
@@ -32,22 +31,21 @@ public final class Withdraw {
     private final Stacks stacks;
     private final Function<ItemStack, String> name;
     private final AuditLog audit;
-    private final Runnable flush;
-    private final Set<Player> unsaved = new LinkedHashSet<>();
+    private final PlayerSaves saves;
 
     /**
      * @param name  cómo se apunta un objeto en la auditoría
-     * @param flush manda a la base la cuenta de los cofres
+     * @param saves guarda a quien saca algo
      */
     public Withdraw(NetChests nets, ChestStore chests, BiPredicate<Player, BlockPos> mayUse, Stacks stacks, Function<ItemStack, String> name,
-                    AuditLog audit, Runnable flush) {
+                    AuditLog audit, PlayerSaves saves) {
         this.nets = nets;
         this.chests = chests;
         this.mayUse = mayUse;
         this.stacks = stacks;
         this.name = name;
         this.audit = audit;
-        this.flush = flush;
+        this.saves = saves;
     }
 
     /** Saca hasta {@code amount}, lo que quepa, de esos cofres por orden. Todo se mira otra vez: el menú pudo quedarse viejo. */
@@ -72,8 +70,8 @@ public final class Withdraw {
         }
         if (moved == 0) return new Result(0, why);
         chests.endTick(); // un clic llega fuera de la vuelta de las tuberías: el cofre no puede guardarse sin su marca
-        give(p.getInventory(), what, moved);
-        unsaved.add(p);
+        Pockets.give(p, what, moved, stacks);
+        saves.touch(p);
         return new Result(moved, Why.OK);
     }
 
@@ -87,44 +85,11 @@ public final class Withdraw {
 
     /** Cuánto cabe, sin contar la armadura ni la otra mano. */
     public int room(Player p, ItemStack what) {
-        int max = stacks.maxStack(what);
-        int out = 0;
-        for (ItemStack s : p.getInventory().getStorageContents()) {
-            if (stacks.empty(s)) out += max;
-            else if (stacks.similar(s, what)) out += Math.max(0, max - s.getAmount());
-        }
-        return out;
-    }
-
-    private void give(PlayerInventory inv, ItemStack what, int amount) {
-        int max = stacks.maxStack(what);
-        ItemStack[] has = inv.getStorageContents();
-        int left = amount;
-        for (boolean empty : new boolean[]{false, true}) {
-            for (int i = 0; i < has.length && left > 0; i++) {
-                if (stacks.empty(has[i]) != empty || !empty && !stacks.similar(has[i], what)) continue;
-                int there = empty ? 0 : has[i].getAmount();
-                int in = Math.min(left, max - there);
-                if (in <= 0) continue;
-                inv.setItem(i, stacks.withAmount(what, there + in));
-                left -= in;
-            }
-        }
-    }
-
-    /**
-     * Una vez por segundo: guarda a los que sacaron algo, justo después de mandar la cuenta de los cofres. Así una caída solo
-     * puede separar lo de ese segundo.
-     */
-    public void second() {
-        if (unsaved.isEmpty()) return;
-        flush.run();
-        unsaved.stream().filter(Player::isConnected).forEach(Player::saveData); // al que salió lo guardó el servidor
-        unsaved.clear();
+        return Pockets.room(p, what, stacks);
     }
 
     /** Si lo que sacó ya está en su archivo. */
     public boolean saved(Player p) {
-        return !unsaved.contains(p);
+        return saves.saved(p);
     }
 }
