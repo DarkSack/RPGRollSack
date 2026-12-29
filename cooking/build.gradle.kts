@@ -13,4 +13,5 @@ dependencies {
     compileOnly(project(":effects"))
     testImplementation(project(":extras"))
     testImplementation(project(":effects"))
+    testImplementation("org.xerial:sqlite-jdbc:3.49.1.0") // en el servidor viene con Paper
 }

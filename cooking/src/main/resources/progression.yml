@@ -1,0 +1,21 @@
+# Niveles y maestría de los cocineros. /rpgcooking reload lo vuelve a leer.
+
+# Se sube de 1 a 50 cocinando. Pasar del nivel 1 al 2 cuesta «first», y cada nivel siguiente, «more» más que el anterior.
+level:
+  first: 50
+  more: 12
+
+# Lo que da cada tanda, a quien la encargó y cuando acaba: una preparación o algo que se come, más «step» por cada receta que lleva
+# detrás (un plato, el doble).
+xp:
+  prep: 2
+  dish: 5
+  step: 1
+
+# Hacer siempre lo mismo da cada vez menos: se miran las últimas «last» tandas y nunca baja de «floor» (0.25 = la cuarta parte).
+repeat:
+  last: 20
+  floor: 0.25
+
+# Tandas de una misma cosa que pide cada uno de sus cinco rangos de maestría.
+mastery: [5, 15, 40, 100, 200]
