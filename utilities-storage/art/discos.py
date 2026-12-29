@@ -149,8 +149,15 @@ def block(ident, on):
     return it
 
 
+def held(it):
+    """En la mano: son planos y dan la cara, así que al tamaño de siempre tapan la esquina de la pantalla."""
+    for hand in ('firstperson_righthand', 'firstperson_lefthand'):
+        it.display[hand].update(scale=[0.42] * 3, translation=[1.13, 5.0, 1.13])
+    return it
+
+
 def models():
-    return [disk(d) for d in DISKS] + [terminal_wireless()] + [block('range_transmitter', False)] + [block(i, on) for i in STATES for on in (False, True)]
+    return [held(i) for i in [disk(d) for d in DISKS] + [terminal_wireless()]] + [block('range_transmitter', False)] + [block(i, on) for i in STATES for on in (False, True)]
 
 
 if __name__ == '__main__':
