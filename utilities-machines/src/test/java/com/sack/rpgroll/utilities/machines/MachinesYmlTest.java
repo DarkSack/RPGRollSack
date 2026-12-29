@@ -7,7 +7,13 @@ import com.sack.rpgroll.utilities.machine.Upgrades;
 import com.sack.rpgroll.utilities.materials.CompressionRecipes;
 import com.sack.rpgroll.utilities.materials.MaterialItems;
 import com.sack.rpgroll.utilities.materials.MaterialsConfig;
+import com.sack.rpgroll.utilities.order.Plan;
+import com.sack.rpgroll.utilities.order.Planner;
+import com.sack.rpgroll.utilities.order.Way;
+import com.sack.rpgroll.utilities.order.Ways;
 import com.sack.rpgroll.utilities.recipe.FirstTableRecipe;
+import com.sack.rpgroll.utilities.recipe.MachineRecipes;
+import com.sack.rpgroll.utilities.recipe.RecipeRegistry;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Machine;
 import com.sack.rpgroll.utilities.recipe.RecipesConfig.Source;
@@ -29,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -689,5 +696,38 @@ class MachinesYmlTest {
             assertEquals(table.output(), made.output());
             assertEquals(List.of(600, 100_000L), List.of(made.ticks(), made.energy()));
         }
+    }
+
+    // --- Los pedidos de Storage, con las recetas de verdad ---
+
+    private Ways ways(List<Way> vanilla) {
+        RecipesConfig c = load(List.of());
+        assertEquals(List.of(), c.problems());
+        List<UtilRecipe> all = new ArrayList<>(List.of(FirstTableRecipe.recipe()));
+        all.addAll(compression);
+        all.addAll(c.recipes());
+        all.addAll(c.imported());
+        return Ways.of(new RecipeRegistry(all), new MachineRecipes(all), vanilla);
+    }
+
+    /** 100 000 de todo lo del juego que gasta alguna. */
+    private static Planner.Ask ask(Ways ways, String key, long n, Predicate<Way> can) {
+        Map<String, Long> stock = new HashMap<>();
+        for (Way w : ways.all()) for (Way.Need need : w.needs()) for (String k : need.keys()) if (k.equals(k.toUpperCase(java.util.Locale.ROOT))) stock.put(k, 100_000L);
+        return new Planner.Ask(key, n, stock, Map.of(), can, Map.of(), Set.of());
+    }
+
+    private static long diamonds(Plan p) {
+        assertEquals(Plan.Verdict.OK, p.verdict());
+        return p.spends().getOrDefault("DIAMOND", 0L) + 9 * p.spends().getOrDefault("DIAMOND_BLOCK", 0L);
+    }
+
+    /** El criterio de la fase: los mismos 64, con las máquinas, gastan menos de la mitad. */
+    @Test void anOrderPicksTheMachinesThatSpendLess() {
+        Ways ways = ways(List.of());
+        Planner planner = new Planner(ways, 200_000, Long.MAX_VALUE, () -> 0);
+
+        assertEquals(256, diamonds(planner.plan(ask(ways, "processor_advanced", 64, w -> w.kind() != Way.Kind.MACHINE))));
+        assertEquals(96, diamonds(planner.plan(ask(ways, "processor_advanced", 64, w -> true))));
     }
 }
