@@ -1,5 +1,26 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 1.0.0 en la tienda (2026-12-29)
+
+Jars de venta compilados sin modo de desarrollo desde una copia limpia de `d73dbebf` (`DEV_BUILD = false`, identificador `vehicles`):
+
+| Jar | SHA-256 |
+|---|---|
+| RPGRoll-Vehicles-1.0.0 | `9b901b3c3bbd5ac86ed0a445c76075a46bcb20b8fb69bc368c21e6d440009545` |
+| RPGRoll-Utilities-1.2.0 | `0082e89a1a44390a196ff6540e182ae290a914ffb9b348defdcad664b1b42529` |
+| RPGRoll-Lib-1.1.21 | `5e607e2bc715538d40ad85f72b5bab7499ef3b1b6e5e791995c56d18fb9f4547` |
+
+| Prueba | Resultado |
+|---|---|
+| Suites de `vehicles`, `utilities` y `common` | PASS |
+| Bots en Paper 26.1.2 con la Lib 1.1.21, jars de desarrollo | PASS: aplanadora, taladora, camión minero, excavadora hidráulica, trituradora de mandíbula, pavimentadora, rodillo de pintar y cuesta. De los coches y las rayas, 22 comprobaciones bien y ninguna mal, pero la tanda se cortó por tiempo antes de acabar |
+| Jars de venta sin clave, Paper 26.3 | Se desactivan los dos y dicen dónde va la clave |
+| Jars de venta con una licencia de prueba, Paper 26.3 | Utilities 1.1.1 arranca; al cambiar a la 1.2.0 guarda una copia, migra a la versión 7 y Vehicles carga 64 vehículos y 166 módulos. La base no tenía dispositivos |
+| Descarga como comprador | Los dos jars, idénticos a los probados; un producto no cubierto, 403; con la licencia anulada, 403 |
+| Ficha pública | Bien en los tres idiomas, con sus nueve imágenes |
+
+Sin probar: un pago de verdad y MySQL. No se ha desplegado en ningún servidor de producción.
+
 ## 0.1.0, carreteras y coches (2026-12-28)
 
 Pruebas nuevas en `coches.js` (las carga `tierras.js`), `cortes-coches.js` y `carga-coches.js`.

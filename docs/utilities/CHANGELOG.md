@@ -3,7 +3,7 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
-## Sin publicar — RPGRoll-Utilities 1.2.0, RPGRoll-Utilities-Storage 1.0.0 y RPGRoll-Lib 1.1.20
+## Sin publicar — RPGRoll-Utilities-Storage 1.0.0
 
 ### Almacenes (fase 6A)
 
@@ -27,6 +27,10 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Lista de personas en la terminal: mirar, guardar y sacar, cada cosa por separado.
 - Terminal inalámbrica y transmisor de alcance: la red en la mano, a 64 bloques de la terminal o de un transmisor.
 - Monitor: enseña cuánto hay de un objeto en la red y da señal por encima o por debajo de una cantidad.
+
+## 2026-12-29 — RPGRoll-Utilities 1.2.0 y RPGRoll-Lib 1.1.21
+
+En la tienda junto a RPGRoll-Vehicles 1.0.0, que la pide. Trae ya en la base lo que usará RPGRoll-Utilities-Storage, que sigue sin publicar.
 
 ### Cambios en la base
 
