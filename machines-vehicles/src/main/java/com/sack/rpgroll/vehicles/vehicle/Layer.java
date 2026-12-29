@@ -160,6 +160,8 @@ final class Layer {
         boolean device = m == Material.BARRIER;
         if (device ? service.isDevice(b) : b.getType() == m) return false;
         if (!work.swap() && !Groundwork.open(b) && !b.isLiquid() || !device && !b.canPlace(m.createBlockData())) return false;
+        // En un escalón, sobre la fila de abajo va la rampa y no otra losa entera
+        if (work.swap() && work.height() == 1 && Groundwork.open(b) && paved(b.getRelative(BlockFace.DOWN), m)) return false;
         return !m.isCollidable() || !taken(v, b);
     }
 
@@ -227,13 +229,13 @@ final class Layer {
         BlockFace along = Math.abs(Math.sin(rad)) > Math.abs(Math.cos(rad)) ? BlockFace.EAST : BlockFace.SOUTH;
         for (BlockFace f : new BlockFace[] {along, along.getOppositeFace()}) {
             Block low = b.getRelative(f), high = low.getRelative(BlockFace.UP);
-            if (Groundwork.open(low) && paved(low.getRelative(BlockFace.DOWN), b)) half(v, p, low, now);
-            if (paved(high, b) && Groundwork.open(b.getRelative(BlockFace.UP))) half(v, p, b.getRelative(BlockFace.UP), now);
+            if (Groundwork.open(low) && paved(low.getRelative(BlockFace.DOWN), b.getType())) half(v, p, low, now);
+            if (paved(high, b.getType()) && Groundwork.open(b.getRelative(BlockFace.UP))) half(v, p, b.getRelative(BlockFace.UP), now);
         }
     }
 
-    private static boolean paved(Block b, Block like) {
-        return b.getType() == like.getType() && b.getBlockData() instanceof Slab s && s.getType() == Slab.Type.DOUBLE;
+    private static boolean paved(Block b, Material like) {
+        return b.getType() == like && b.getBlockData() instanceof Slab s && s.getType() == Slab.Type.DOUBLE;
     }
 
     /** Si no queda material o no lo dejan, se queda el escalón: no es motivo para parar. */

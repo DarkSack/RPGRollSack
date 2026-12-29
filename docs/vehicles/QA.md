@@ -1,5 +1,26 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, carreteras y coches (2026-12-28)
+
+Pruebas nuevas en `coches.js` (las carga `tierras.js`), `cortes-coches.js` y `carga-coches.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Java | PASS. Nuevas: `MarkMathTest` (una raya corta cada bloque una vez, también en diagonal; romper el medio deja dos), `CarOptionsTest` (pintura, acompañantes, raya, luces y vista comparten un número y ninguno toca a otro), y en `CatalogTest` los asientos, el color y que las ruedas de calle solo entren en coches |
+| `sedan`, `sports_car`, `pickup`, `van` | PASS: 14,3, 20,3, 12,8 y 12,3 bloques por segundo en asfalto; 5,9, 5,0, 8,9 y 5,9 en el campo |
+| `coche` | PASS: un desconocido no sube, con «todos» sí; el acompañante no conduce ni abre el panel, va a 0,23 bloques de su asiento como mucho y baja junto a su puerta; bocina, pintura y no se recoge con alguien dentro |
+| `cuesta` | PASS: losas enteras y la rampa del escalón |
+| `tambor` | PASS: sin crudo no mezcla; cuatro mezclas dan 128 losas y gastan lo suyo |
+| `rayas`, `rayas_tipos` | PASS: pinta lo que recorre con un tinte cada 8 bloques, no repite sobre lo pintado, al romper un bloque se va exactamente ese, y sin tinte o fuera de la carretera no pinta |
+| `rodillo` | PASS: pinta, cambia, borra, gasta su tinte y se niega sin tinte o en suelo que no es carretera |
+@@RESTO@@
+
+Fallos que salieron y se arreglaron: las ruedas de coche encajaban en cualquier máquina con ruedas, y al subir un escalón, una de las cinco losas de la
+rampa salía a veces entera (una de cada seis pasadas).
+
+Trampas del banco: `fill` y `setblock` no avisan a los plugins, así que dejan pintura en el aire hasta que el chunk se recarga y tuberías fantasma donde
+luego un cofre no funciona. Y mineflayer no actualiza la posición de una máquina que otra ha movido: el bot tiene que alejarse y volver.
+
 ## 0.1.0, los excavadores (2026-12-28)
 
 Pruebas nuevas en `excavador.js` (las carga `tierras.js`), `cortes-excavador.js` y `carga-excavador.js`. Se cava en una meseta de 20 de alto: el mundo del
