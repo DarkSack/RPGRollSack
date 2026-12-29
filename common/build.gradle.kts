@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.1.20"
+version = "1.1.21"
 
 // :common se distribuye como un plugin propio, RPGRoll-Lib: todos los módulos
 // lo declaran en depend y usan sus clases en runtime en vez de llevar cada uno
@@ -13,6 +13,7 @@ base.archivesName.set("RPGRoll-Lib")
 dependencies {
     compileOnly("com.google.code.gson:gson:2.11.0")
     testImplementation("com.google.code.gson:gson:2.11.0")
+    testImplementation("org.xerial:sqlite-jdbc:3.49.1.0") // en el servidor viene con Paper
 
     compileOnly(project(":sackresourcepack"))
 
