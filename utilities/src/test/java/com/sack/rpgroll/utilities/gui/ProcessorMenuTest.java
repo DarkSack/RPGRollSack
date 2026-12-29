@@ -50,7 +50,7 @@ class ProcessorMenuTest extends MachineMenuFixture {
     private final AuditLog audit = mock(AuditLog.class);
     private final RecipeItems things = new RecipeItems(id -> Optional.of(stacks.of(id, 1)), s -> Optional.empty(), s -> false, m -> stacks.of(m.name(), 1), stacks);
     private final Orders orders = spy(new Orders(new Orders.Tools(() -> new Orders.Rules(true, 10, 50), () -> new Ways(List.of(STICK)), () -> things, stacks::kind, stacks::kind, null, stacks, null, null,
-            () -> null, null, null, null, null, null, (who, d) -> null, new PlayerSaves(() -> { }, audit, stacks::kind), d -> { }, audit, n -> { }, index::byId, at -> true, () -> 0, () -> true)));
+            () -> null, null, null, null, null, null, (who, d) -> null, new PlayerSaves(() -> { }, audit, stacks::kind), d -> { }, audit, n -> { }, index::byId, at -> true, at -> false, () -> 0, () -> true)));
     private final ProcessorType type = new ProcessorType(TestBlocks.def("crafting_processor", "{type: crafting_processor, tier: 4}"), EnergyConfig.DEFAULTS,
             () -> BlockLook.of("crafting_processor"), stacks, stacks::kind, s -> stacks.kind(s).startsWith("TABLE") ? 3 : 0, (d, n) -> { });
     private final OrderGui.Kit kit = new OrderGui.Kit(orders, null, () -> new Ways(List.of(STICK)), () -> things, stacks, new IndexerMenus(),

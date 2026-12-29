@@ -84,6 +84,8 @@ abstract class OrdersFixture extends IndexerFixture {
     long clock = 1_000_000;
     /** Los chunks sin cargar. */
     final Set<com.sack.rpgroll.utilities.device.ChunkKey> asleep = new HashSet<>();
+    /** Donde hay algo de una expansión que no está. */
+    final Set<com.sack.rpgroll.utilities.device.BlockPos> dormant = new HashSet<>();
     String wrong;
     final com.sack.rpgroll.utilities.recipe.RecipeItems items = new com.sack.rpgroll.utilities.recipe.RecipeItems(
             id -> Optional.of(STACKS.of(id.equals("battery") ? "battery#" + batteries++ : id, 1)), s -> Optional.of(STACKS.kind(s)).filter(k -> k.startsWith("upgrade_")), s -> STACKS.kind(s).startsWith("battery"),
@@ -98,7 +100,7 @@ abstract class OrdersFixture extends IndexerFixture {
     final Orders orders = new Orders(new Orders.Tools(() -> new Orders.Rules(enabled, 10, 50), () -> new Ways(recipes), () -> items, this::key, STACKS::kind, crafting, STACKS, nets, chests,
             () -> null, rights, world, (a, b) -> a.owner.equals(b.owner), index::at, id -> online.contains(id) ? ana : null, (who, d) -> watching ? ana : null,
             new PlayerSaves(() -> { }, audit, STACKS::kind), saved::add, audit, notes::add,
-            index::byId, at -> !asleep.contains(at.chunk()), () -> clock, () -> storage));
+            index::byId, at -> !asleep.contains(at.chunk()), dormant::contains, () -> clock, () -> storage));
     final ProcessorType PROCESSOR = new ProcessorType(TestBlocks.def("crafting_processor", "{type: crafting_processor, tier: 4}"), EnergyConfig.DEFAULTS,
             () -> BlockLook.of("crafting_processor"), STACKS, this::key, s -> STACKS.kind(s).startsWith("table") ? STACKS.kind(s).charAt(5) - '0' : 0, orders::tick);
     final Device terminal = put(TERMINAL, at(1, 0, -1));
@@ -163,7 +165,15 @@ abstract class OrdersFixture extends IndexerFixture {
         return orders.again(ana, terminal, see(), processor, order(), p);
     }
 
-    void run(int times) { for (int i = 0; i < times; i++) PROCESSOR.tick(processor, 10); }
+    void run(int times) {
+        for (int i = 0; i < times; i++) {
+            PROCESSOR.tick(processor, 10);
+            written();
+        }
+    }
+
+    /** Lo que se guardaría ahora es lo que hay: un corte en cualquier vuelta no cambia la cuenta. */
+    void written() { orders.of(processor).ifPresent(o -> assertEquals(o.write(), processor.data("order"))); }
 
     /** Hasta que acabe: mirar dónde guardar puede llevarle varias vueltas si el equipo va lento. */
     void finish() {

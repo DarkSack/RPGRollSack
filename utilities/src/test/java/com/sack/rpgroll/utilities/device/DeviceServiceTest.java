@@ -140,6 +140,19 @@ class DeviceServiceTest {
         return d;
     }
 
+    /** Sin su expansión no aparece, pero sigue ahí. */
+    @Test void oneOfAMissingExpansionIsStillThere() {
+        assertFalse(service.dormant(pos));
+        Device d = placed(DeviceState.OFF);
+        assertFalse(service.dormant(pos), "en juego");
+        index.remove(d.id);
+        assertFalse(service.dormant(pos), "su tipo sí está: aún no apareció");
+        when(registry.get("furnace")).thenReturn(Optional.empty());
+        assertTrue(service.dormant(pos));
+        when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(false);
+        assertFalse(service.dormant(pos), "sin cargar no se sabe");
+    }
+
     private void settle() {
         for (int i = 0; i < 5; i++) {
             db.submit(c -> null).join();

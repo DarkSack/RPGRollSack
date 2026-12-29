@@ -100,6 +100,7 @@ class FloorTest extends OrdersFixture {
             clock += 500;
             world.now += 10;
             PROCESSOR.tick(processor, 10);
+            written();
             for (Device m : machines) if (!asleep.contains(m.pos.chunk()) && index.at(m.pos).orElse(null) == m) m.type.tick(m, 10);
             orders.sweep();
         }
@@ -424,6 +425,37 @@ class FloorTest extends OrdersFixture {
         orders.arrived(far);
         done();
         assertEquals(Map.of("COBBLESTONE", 20L, "GRAVEL", 20L), all());
+    }
+
+    /** Un arranque sin su expansión: sigue ahí aunque no aparezca, y al volver sigue con lo suyo. */
+    @Test void ofAnExpansionThatIsMissingItIsNotLost() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 40));
+        Device m = machine(crusher, 4);
+        ask("GRAVEL", 20, 0, false);
+        turn(2);
+        index.remove(m.id);
+        orders.left(m);
+        dormant.add(m.pos);
+        turn(20);
+        assertEquals(1, order().outs().size());
+        dormant.clear();
+        index.put(m);
+        orders.arrived(m);
+        done();
+        assertEquals(Map.of("COBBLESTONE", 20L, "GRAVEL", 20L), all());
+    }
+
+    @Test void cancelledItDoesNotWaitForOneOfAMissingExpansion() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 40));
+        Device m = machine(crusher, 4);
+        ask("GRAVEL", 20, 0, false);
+        turn(2);
+        index.remove(m.id);
+        orders.left(m);
+        dormant.add(m.pos);
+        orders.cancel(processor, "Ana");
+        turn(20);
+        assertTrue(orders.free(processor));
     }
 
     /** De una en una y con una sola salida, la llena en cada tanda: no está parada. */

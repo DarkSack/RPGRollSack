@@ -592,7 +592,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         Function<ItemStack, String> orderKey = s -> orderKey(recipeItems, s, x -> items.idOf(x).orElse(null));
         orders = new Orders(new Orders.Tools(() -> orderRules, this::ways, () -> recipeItems, orderKey, ItemStack::asOne, crafting, Stacks.BUKKIT, netChests, chests,
                 () -> farFetch, rights, front, mutual, index::at, Bukkit::getPlayer, this::terminalOf, saves, devices::moved, audit, this::orderNote,
-                index::byId, at -> activeChunks == null ? index.at(at).isPresent() : activeChunks.test(at.chunk()), System::currentTimeMillis,
+                index::byId, at -> activeChunks == null ? index.at(at).isPresent() : activeChunks.test(at.chunk()), devices::dormant, System::currentTimeMillis,
                 () -> !processors().isEmpty()));
         OrderGui.Kit orderKit = new OrderGui.Kit(orders, new Asks(this::ways, orders, s -> recipeItems.exactKey(s), () -> orderLimits,
                 task -> getServer().getScheduler().runTaskAsynchronously(this, task), main), this::ways, () -> recipeItems, Stacks.BUKKIT, indexerMenus, rights, textAsk, searchAsk,

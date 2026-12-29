@@ -528,6 +528,14 @@ public final class DeviceService {
         return out;
     }
 
+    /** Si ahí hay un dispositivo de una expansión que no está en este arranque: no aparece, pero su marca sigue. */
+    public boolean dormant(BlockPos p) {
+        World w = worlds.apply(p.world());
+        if (w == null || !w.isChunkLoaded(p.x() >> 4, p.z() >> 4)) return false;
+        ChunkMarkers.Marker m = markers.read(w.getBlockAt(p.x(), p.y(), p.z()).getChunk()).get(p);
+        return m != null && registry.get(m.type()).isEmpty();
+    }
+
     /** Si se le puede hacer algo ahora: en juego y sin una rotura o una colocación en curso. */
     public boolean ready(Device d) {
         return !d.busy && d.state != DeviceState.PENDING && index.byId(d.id).orElse(null) == d;

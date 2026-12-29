@@ -95,7 +95,7 @@ public final class Floor {
                 if (m != null) {
                     mine.put(e.getKey(), m);
                     visit(m);
-                } else if (gone(e.getValue().at())) { // se rompió, o la soltaron: lo que tuviera dentro ya no vuelve
+                } else if (gone(o, e.getValue().at())) { // se rompió, o la soltaron: lo que tuviera dentro ya no vuelve
                     o.back(e.getKey());
                     changed = true;
                 } else {
@@ -135,6 +135,7 @@ public final class Floor {
             }
             boolean full = !type(m).stuff(m, MachineType.OUTPUT).isEmpty();
             if (!collect(p, o, m)) note(Why.SPACE, null);
+            else if (full || h.made() > 0) changed = true; // la cuenta del pedido va en el mismo guardado que lo recogido
             h = Turn.of(m).orElseThrow();
             UtilRecipe r = type(m).recipe(h.recipe()).orElse(null);
             if (h.todo() > 0 && (r == null || !type(m).stocked(m, r)) || h.todo() == 0 && !type(m).stuff(m, MachineType.INPUT).isEmpty()) {
@@ -277,8 +278,11 @@ public final class Floor {
         return m != null && Turn.of(m).filter(h -> h.order().equals(o.id()) && h.processor().equals(p.id)).isPresent() ? m : null;
     }
 
-    /** Si ahí ya no está: su chunk está cargado y no se está rompiendo. */
-    private boolean gone(BlockPos at) { return t.live().test(at) && t.at().apply(at).filter(d -> d.busy || d.state() == DeviceState.PENDING).isEmpty(); }
+    /** Si ahí ya no está: su chunk está cargado, no se está rompiendo y no es que falte su expansión. A uno cancelado eso no lo para. */
+    private boolean gone(Order o, BlockPos at) {
+        return t.live().test(at) && t.at().apply(at).filter(d -> d.busy || d.state() == DeviceState.PENDING).isEmpty()
+                && (o.cancelled() || !t.dormant().test(at));
+    }
 
     private void save(Device m, Held h) {
         Turn.set(m, h);
@@ -332,7 +336,7 @@ public final class Floor {
         boolean changed = false;
         for (Map.Entry<UUID, Out> e : o.outs().entrySet()) {
             Device m = mine(p, o, e.getKey(), e.getValue().at());
-            if (m != null ? let(p, o, m) : gone(e.getValue().at())) {
+            if (m != null ? let(p, o, m) : gone(o, e.getValue().at())) {
                 o.back(e.getKey());
                 changed = true;
             }

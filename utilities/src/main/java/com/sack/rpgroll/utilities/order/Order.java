@@ -100,7 +100,7 @@ public final class Order {
         }
     }
 
-    String write() { return GSON.toJson(new Saved(id, requester, key, amount, state, pocket, cancelled, steps, done, want, at, outs)); }
+    public String write() { return GSON.toJson(new Saved(id, requester, key, amount, state, pocket, cancelled, steps, done, want, at, outs)); }
 
     public UUID id() { return id; }
     public UUID requester() { return requester; }

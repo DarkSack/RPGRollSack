@@ -78,6 +78,7 @@ public final class Orders {
      * @param touched recibe el procesador, y la máquina, después de cada cambio: hay que guardarlo con el otro lado
      * @param byId    los cargados
      * @param live    si los dispositivos de ese chunk ya están
+     * @param dormant si ahí hay uno de una expansión que no está en este arranque
      * @param clock   la hora, en milisegundos
      * @param on      si aún hay procesadores en este servidor: sin Storage, todo se para
      */
@@ -86,7 +87,7 @@ public final class Orders {
                         NetChests nets, ChestStore chests, Supplier<FarFetch> far, TerminalAccess rights, WorldAccess world,
                         BiPredicate<Device, Device> mutual, Function<BlockPos, Optional<Device>> at, Function<UUID, Player> players,
                         BiFunction<UUID, Device, Player> pocket, PlayerSaves saves, Consumer<Device> touched, AuditLog audit, Consumer<Note> notes,
-                        Function<UUID, Optional<Device>> byId, Predicate<BlockPos> live, LongSupplier clock, BooleanSupplier on) {}
+                        Function<UUID, Optional<Device>> byId, Predicate<BlockPos> live, Predicate<BlockPos> dormant, LongSupplier clock, BooleanSupplier on) {}
 
     static final String KEY = "order";
     /** Las pilas que mueve en una vuelta, al reunir y al guardar. */

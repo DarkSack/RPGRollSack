@@ -70,7 +70,7 @@ class FarOrdersTest extends FarFixture implements ChunkLoads {
         orders[0] = new Orders(new Orders.Tools(() -> new Orders.Rules(true, 10, 50), () -> new Ways(List.of(BLOCK)), () -> items, items::exactKey, STACKS::kind,
                 new Crafting.Cached(grid -> Optional.of(new Crafting.Result("minecraft", STACKS.of("IRON_BLOCK", 1), List.of()))), STACKS, nets, chests, () -> fetch,
                 rights, world, (a, b) -> a.owner.equals(b.owner), index::at, id -> online ? ana : null, (who, d) -> null, saves, d -> { }, audit, notes::add,
-                index::byId, at -> !unloaded.contains(at.chunk()), () -> millis, () -> true));
+                index::byId, at -> !unloaded.contains(at.chunk()), at -> false, () -> millis, () -> true));
         processor = put(PROCESSOR, at(2, 0, -1));
         EnergySpec.setStored(processor, 100_000);
         look(indexer);
