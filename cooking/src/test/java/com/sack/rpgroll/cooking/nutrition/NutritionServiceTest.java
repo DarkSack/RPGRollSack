@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.nutrition;
 
 import com.sack.rpgroll.cooking.nutrition.NutritionRules.Level;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -75,6 +76,16 @@ class NutritionServiceTest {
         d.eat("beef_taco");
         d.seconds(45);
         assertEquals(List.of("+fire_resistance1@900"), d.potions);
+    }
+
+    /** Un cuarto más con tres a la mesa. */
+    @Test
+    void companyMakesFeastsLast() {
+        ItemStack feast = Diner.item("meat_feast");
+        d.service.eat(d.player, feast);
+        int alone = d.profile().food.ticksLeft();
+        d.service.eat(d.player, Diner.shared(feast));
+        assertEquals(alone * 5 / 4, d.profile().food.ticksLeft());
     }
 
     @Test

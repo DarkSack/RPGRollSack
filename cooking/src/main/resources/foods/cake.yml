@@ -1,6 +1,7 @@
 cake:
   name: {es: "Pastel", en: "Cake", pt_BR: "Bolo"}
   fallback: CAKE
+  keeps: always
   vessel: "rpgcooking:plate"
   effect: sweet
   recipe:

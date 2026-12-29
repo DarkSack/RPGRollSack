@@ -1095,6 +1095,353 @@ rRrrrrrrrrrrF
 })
 
 
+# ---------------------------------------------------------------- las cosechas de la 0.5.0
+ICONS.update({
+    'rice': ("""
+...........aa
+....a.....aaT
+...aaT...aaT
+..aaT...aaTaa
+..aT.aa.aTaaT
+.aaTaaTaaTaT
+.aTaaTaaTaaT
+..aaTaaTaaT
+..ggaTaaTg
+...ggggTg
+....ggHg
+....RRRR
+....gHgg
+...gg.ggg
+..gg...gg""", dict(a=(240, 220, 142), T=(200, 158, 74), g=(134, 170, 74), H=(178, 206, 110), R=(188, 60, 46))),
+    'cabbage': ("""
+.....gggg
+...ggaaaagg
+..gaaaVaaaag
+.gaaVaVaVaaag
+.gaaaVVVaaaag
+gaaaaaVaaaaaag
+gaVaaaVaaaVaag
+gaaVaaVaaVaaag
+gaaaVaVaVaaaGg
+.gaaaVVVaaaGg
+.ggaaaVaaaGGg
+..gggaVaGGgg
+....ggggg""", dict(g=(96, 162, 88), a=(158, 212, 132), V=(222, 242, 202), G=(112, 176, 98))),
+    'grape': ("""
+......BB
+.ggg..B.ggg
+gHggg.BgHggg
+.ggggBBgggg
+..pppppppp
+.pLpppLpppp
+.pppppppppp
+..pLppLppPp
+..ppppppppp
+...ppLpppP
+...pppppP
+....ppPp
+....pppp
+.....pp""", dict(p=(132, 62, 158), L=(202, 142, 224), P=(94, 40, 116), H=(140, 200, 88))),
+    'lettuce': ("""
+...g..gg..g
+.ggaggaaggagg
+gaaHaaHaaHaaag
+gaHaaHHaaHaaag
+.gaHaaVaaHaag
+gaaHaaVaHaaaag
+gaaaHaVaHaaGag
+.gaaaHVHaaGag
+.ggaaHVHaaGgg
+..ggaaVaaGgg
+...ggaVaGgg
+....gVVVg
+.....vvv""", dict(g=(104, 176, 56), a=(160, 216, 88), H=(204, 238, 136), V=(240, 248, 208), G=(120, 188, 66), v=(226, 238, 190))),
+    'cucumber': ("""
+..........gE
+........gggg
+......gggGgg
+.....ggHgggg
+....ggHgGggg
+...ggHgggGg
+..ggHggGggg
+.ggHggggGg
+.gHgGgggg
+ggHggggg
+gHggGgg
+gggggg
+.gggg""", dict(g=(66, 144, 60), H=(154, 212, 106), G=(40, 104, 42))),
+    'bell_pepper': ("""
+......G
+.....GG
+..rrrGGrrr
+.rrrGGGGrrr
+rrSrrGrrrrrr
+rSSrrRrrrRrr
+rSrrrRrrrRrr
+rSrrrRrrrRrr
+rrrrrRrrrRrr
+.rrrrRrrRrr
+.rrrrRrrRrr
+..rrrRrRrr
+..rrrrrrr
+...rr.rr""", dict(r=(226, 52, 38))),
+    'coffee_cherry': ("""
+.......BB
+...ggg.B
+..gHgggB
+.ggHggBBrrr
+...gggBrrSrr
+..rrr.rrSrrrr
+.rrSrrrrrrrRr
+rrSrrrrrrrRRr
+rrrrrRrrrrRr
+rrrrrRr.rrr
+.rrrRRrrrr
+..rrrrrSrrr
+.....rrrrrr
+......rrrr""", dict(r=(206, 44, 40), H=(136, 196, 96), g=(56, 122, 60))),
+    'tea_leaf': ("""
+......g
+.....ggg
+.....gHg
+.gg.ggHgg
+gHgggHgg.ggg
+gHHggHggggHgg
+ggHHgHggHHHgg
+.gggHHgHHgggg
+..ggGHHHggg
+....gGHgg
+.....gHg
+......B
+......B
+.....BB""", dict(g=(112, 184, 74), H=(186, 230, 124), G=(76, 140, 52))),
+    'pineapple': ("""
+..g..g..g
+..gg.gg.gg
+...ggHggg
+..gggHgggg
+....gggg
+...yyyyyy
+..yYTyyTyy
+.yYyyTTyyyy
+.yTyyTTyyTy
+.yyTTyyTTyy
+.yyTTyyTTDy
+.yTyyTTyyDy
+..yyyTTyDy
+...yyyyyy""", dict(y=(240, 176, 48), Y=(255, 224, 120), T=(188, 118, 34), D=(206, 136, 36), H=(150, 206, 110), g=(74, 146, 78))),
+    'zucchini': ("""
+.........YOY
+........YOOO
+........gYOY
+.......gHggY
+......gHgGgg
+.....gHgggGg
+....gHgGgggg
+...gHgggGgg
+..gHgGgggg
+.ggHgggGg
+.gHgGggg
+.ggggGg
+..gggg""", dict(g=(56, 122, 52), H=(168, 214, 122), G=(112, 172, 80), Y=(255, 206, 70), O=(244, 146, 36))),
+    'spinach': ("""
+.....ggg
+....ggHgg
+....gHgHgg
+...ggHHgggg
+...gggHgggg
+.ggggHHggggg
+gggHgHgggHggg
+gHgHHHggHHgHg
+ggHHgHHHHgHgg
+.ggggHHggggg
+...ggHgggg
+.....HH
+.....RH
+.....RR""", dict(g=(44, 126, 56), H=(140, 202, 106), R=(204, 96, 116))),
+    'eggplant': ("""
+.........GG
+......ggGG
+.....ggggg
+....pgpggpg
+...pppppgpp
+..ppLpppppp
+.ppLLpppppp
+.pLLppppppP
+ppLppppppPp
+ppLppppppPp
+pppppppppP
+.pppppppPp
+..ppppPpp
+...ppppp""", dict(p=(98, 44, 124), L=(184, 124, 208), P=(66, 28, 88), G=(92, 148, 66), g=(110, 166, 78))),
+    'orange': ("""
+.......B.ggg
+......BBgHgg
+...ooooBggg
+..ooooooooo
+.ooYYoooooooo
+.oYYooooooooo
+ooYoooooTooooo
+oooooToooooooo
+oooooooooooDoo
+ooToooooooDDoo
+.ooooooToooDo
+.oooooooooDoo
+..oooooooooo
+....oooooo""", dict(o=(250, 142, 30), Y=(255, 206, 130), T=(226, 112, 16), D=(222, 108, 20), H=(140, 200, 88))),
+    'golden_pippin': ("""
+......B
+......B.gg
+..yyy.BgHgg
+.yyyyyByyyg
+yyWWyyyyyyyy
+yWWyyyyyRyyy
+yWyyyyyRRRyy
+yyyyyyyyRRyy
+yyyyyyyRRRyy
+yyyyyyyyRTyy
+.yyyyyyyTyy
+.yyyyyyTTyy
+..yyyyyyyy
+...yy.yyy""", dict(y=(252, 200, 58), R=(244, 138, 62), T=(218, 150, 34), H=(150, 206, 96))),
+    'vanilla_pod': ("""
+.ww..ww
+.wYwwYw....d
+..wYYw....dd
+.wwYYww..ddd
+.wYwwYw.ddLd
+.ww..ww.dLdd
+.......ddLd
+......ddLdd
+..d..ddLdd
+.dd.ddLdd
+.dLddLdd
+ddLdLdd
+dLddddd
+dddddd
+.dddd""", dict(d=(94, 58, 40), L=(158, 108, 70), w=(250, 244, 214), Y=(240, 200, 80))),
+    'cumin': ("""
+.......cc
+.cc...cDcc
+cDcc..cDc
+.cDc.ccc.cc
+..cc.cDcccDc
+.cc..cDc.cDcc
+cDcccccc..cc
+cDDcccDcc
+.ccccDDc.cc
+..cDcccccDcc
+.ccDc..ccDDc
+.cDcc...cccc
+.ccc""", dict(c=(196, 148, 82), D=(128, 86, 42))),
+    'ginger': ("""
+.........cc
+........cCcc
+..cc...ccCcc
+.cCcc..cCcc
+.cCcccccccc.cc
+..ccCCCccccccCc
+..cCCcccKccccc
+.cCCccccKcccc
+ccCccKccccKc
+cCcccKccccKcc
+ccccccccccccCc
+.ccc.cccc.cccc
+......cc""", dict(c=(222, 178, 114), C=(250, 222, 164), K=(170, 122, 70))),
+    'shiitake': ("""
+.....hhhhh
+...hhMMhhhh
+..hhMMhhhhhh
+.hhMhhhMhhhhh
+hhMhhMhhhhMhhh
+hhhhhhhhhhhhEh
+hEhhMhhhMhhEEh
+.hhhhhhhhhhhh
+...FcFcFcFc
+....cccccc
+.....cccc
+.....cCcc
+.....cccK
+....ccccc""", dict(h=(150, 92, 50), M=(218, 170, 118), E=(112, 64, 34), c=(240, 224, 196), K=(202, 178, 144), F=(214, 190, 156))),
+    'moon_lotus': ("""
+......ww
+.....wWWw
+.a..wWWWWw..a
+aAa.wWWWWw.aAa
+aAAawWWWWwaAAa
+aAAAaWWWWaAAAa
+.aAAAaYYaAAAa
+.aaAAAYYAAAaa
+..aaaAAAAaaa
+...aaaaaaaa
+tttttttttttttt
+.tHHtttttHHtt
+...tttttttt""", dict(a=(118, 146, 230), A=(172, 194, 252), w=(208, 220, 250), Y=(255, 224, 120), t=(48, 104, 126), H=(96, 162, 182))),
+    'ember_root': ("""
+......R...R
+...R..Rg.R
+....RgRgR
+.....ggg
+....eeeee
+..eeeYOeeee
+.eeOYYeeeeee
+.eOYYeeeOeee
+.eeOOeeOYOee
+.eeeeeeOYYee
+..eeOeeeOOe
+...eOYeeee
+....eeOe
+.....eee
+......e""", dict(e=(176, 58, 32), O=(250, 142, 44), Y=(255, 224, 118), g=(120, 52, 52), R=(238, 108, 46))),
+    'oat': ("""
+......t
+.....tTt
+.t...tTt...t
+tTt.t.t.t.tTt
+tTttTttTttTTt
+.t.tTttTt.t
+.tt.t.t.tt
+tTTt.K.tTTt
+.tTtKKKtTt
+..ttKKKtt
+....KKK
+....RRR
+....KKK
+...KK.KK
+..KK...KK""", dict(t=(232, 202, 124), T=(190, 142, 66), K=(214, 178, 98), R=(96, 146, 62))),
+    'avocado': ("""
+.....ddd
+....dcCcd
+...dcCCCcd
+...dcCCCcd
+..dcCCYYccd
+..dcCYYYccd
+.dcCYhhhYccd
+.dcCYhMhhccd
+.dcCYhhhhccd
+.dccYhhhYccd
+.dcccYYYcccd
+..dcccccccd
+...ddcccdd
+.....ddd""", dict(d=(52, 86, 44), c=(168, 202, 90), C=(208, 226, 126), Y=(236, 238, 160), h=(140, 84, 44), M=(206, 150, 94))),
+    'soybean': ("""
+..........gg
+........gggg
+......ggaagg
+.....gaHaag
+....ggaaagg
+...gaagggg.gg
+...gHaag.ggg
+..ggaag.gaagg
+..ggggggHaag
+...ggggaaagg
+....gaaggg
+...gHaag
+...gaag
+...ggg""", dict(g=(120, 160, 64), a=(214, 208, 118), H=(246, 240, 180))),
+})
+
+
 def packet(emblem, band, **colors):
     """Sobre de semillas: la cosecha en 6 filas de 6 (1 a 4, colores planos) y una franja de color."""
     a = emblem.split()
@@ -1118,6 +1465,29 @@ SEEDS = {
     'oregano': ('_33_3_ 3113_3 _11311 __112_ _112__ __2___', (150, 104, 168), {'1': (120, 158, 96), '2': (92, 120, 70), '3': (206, 150, 214)}),
     'peppercorn': ('2_11__ _23111 _1111_ _13111 __111_ ___1__', (60, 60, 70), {'1': (56, 44, 48), '2': GREEN, '3': (150, 130, 132)}),
     'olive': ('___22_ 22_2__ _112__ 13111_ 11111_ _111__', (126, 146, 62), {'1': (128, 142, 50), '2': GREEN, '3': (212, 222, 130)}),
+    'rice': ('___11_ _11_31 31_112 _112__ __2___ __2___', (196, 164, 86), {'1': (228, 200, 110), '2': GREEN, '3': (250, 236, 170)}),
+    'cabbage': ('_1111_ 113311 131131 131131 113311 _1111_', (104, 168, 96), {'1': (116, 184, 100), '3': (206, 236, 180)}),
+    'grape': ('___2__ _1122_ 131131 111111 _1311_ __11__', (122, 58, 146), {'1': (132, 62, 158), '2': GREEN, '3': (204, 146, 226)}),
+    'lettuce': ('1_11_1 131131 113311 _1331_ _1331_ __33__', (138, 200, 74), {'1': (136, 202, 74), '3': (224, 246, 160)}),
+    'cucumber': ('____11 ___131 __131_ _131__ 131___ 11____', (60, 140, 60), {'1': (60, 138, 56), '3': (160, 216, 112)}),
+    'bell_pepper': ('___2__ __22__ 113111 131111 111111 _1__1_', (222, 58, 42), {'1': (222, 52, 38), '2': GREEN, '3': (255, 150, 126)}),
+    'coffee': ('_2222_ 22__22 11__11 31__31 11__11 ______', (118, 74, 46), {'1': (208, 46, 42), '2': (56, 122, 60), '3': (255, 150, 130)}),
+    'tea': ('__1___ _131__ _13_11 __3131 __331_ ___3__', (120, 180, 84), {'1': (110, 182, 74), '3': (64, 128, 48)}),
+    'pineapple': ('2_22_2 _2222_ _1311_ 131131 113111 _1311_', (236, 168, 48), {'1': (242, 180, 52), '2': GREEN, '3': (184, 112, 32)}),
+    'zucchini': ('___4_4 ____4_ __1111 _13311 13311_ 1111__', (58, 124, 56), {'1': (52, 116, 48), '3': (150, 202, 108), '4': (250, 164, 40)}),
+    'spinach': ('__11__ _1311_ 113111 113111 1_3_11 __3___', (40, 112, 54), {'1': (40, 116, 52), '3': (138, 200, 104)}),
+    'eggplant': ('___22_ __22__ _1111_ 131111 131111 _1111_', (108, 54, 134), {'1': (104, 48, 130), '2': GREEN, '3': (190, 132, 212)}),
+    'orange': ('____2_ _1112_ 131111 131111 111111 _1111_', (246, 142, 40), {'1': (250, 144, 34), '2': GREEN, '3': (255, 212, 140)}),
+    'apple_tree': ('___2__ 11_211 131111 131141 111141 _1111_', (232, 184, 60), {'1': (250, 202, 64), '2': GREEN, '3': (255, 246, 190), '4': (240, 128, 60)}),
+    'avocado': ('__11__ _1331_ _1331_ 134431 134431 _1111_', (60, 96, 50), {'1': (56, 92, 48), '3': (206, 224, 124), '4': (146, 88, 46)}),
+    'vanilla': ('33__1_ 343_1_ 33_1_1 __1_1_ _1_1__ 1_1___', (222, 206, 150), {'1': (98, 60, 42), '3': (244, 236, 200), '4': (236, 190, 60)}),
+    'cumin': ('_1__1_ 13_13_ _1_11_ __1__1 _13_13 __1__1', (178, 134, 74), {'1': (150, 104, 54), '3': (222, 180, 116)}),
+    'ginger': ('___11_ 11_13_ 131111 _11311 1311_1 _1____', (216, 170, 104), {'1': (206, 158, 94), '3': (248, 218, 160)}),
+    'shiitake': ('__11__ _1311_ 111131 131111 __44__ __44__', (142, 92, 58), {'1': (150, 92, 50), '3': (220, 172, 120), '4': (232, 214, 184)}),
+    'moon_lotus': ('__33__ 1_33_1 113311 _1441_ __11__ 222222', (92, 112, 196), {'1': (124, 150, 236), '2': (48, 104, 126), '3': (196, 210, 248), '4': (250, 206, 90)}),
+    'ember_root': ('__1_1_ __11__ _1331_ 134431 _1331_ __11__', (188, 66, 36), {'1': (166, 56, 34), '3': (240, 122, 40), '4': (255, 218, 110)}),
+    'oat': ('_1_1__ 131131 _1_13_ 1313__ _122__ __2___', (206, 168, 92), {'1': (214, 176, 92), '2': (150, 130, 62), '3': (248, 228, 160)}),
+    'soybean': ('____11 __1131 _1311_ _1131_ 1311__ 11____', (150, 172, 82), {'1': (128, 160, 64), '3': (232, 222, 136)}),
 }
 ICONS.update({f'{k}_seeds': packet(emblem, band, **colors) for k, (emblem, band, colors) in SEEDS.items()})
 ICONS.update({
@@ -1158,6 +1528,467 @@ eRNeeeeeeeeee
 .kkkkkMMkkkkk
 ..kkkkMMkkkk
 ...kkkkkkkk""", dict(R=(214, 120, 40), M=(236, 140, 44))),
+})
+
+
+# ---------------------------------------------------------------- los platos de la 0.5.0
+def cup(r1, r2, r3, band='RRuRRuRR', top=('....W...W', '.....W...W', '....W...W'), **colors):
+    """Taza de barro: lo de dentro (7, 9 y 7 letras), la franja y el vapor."""
+    return '\n'.join([*top, '..uuuuuuuuu', f'.uu{r1}uu', f'.u{r2}uuu', f'.uu{r3}uu.u', '.uuuuuuuuuuu.u', f'.uu{band}uuuu'[:14], '.uuuuuuuuuuu',
+                      '..uuuuuuuuu', '...uuuuuuu']), {'u': (236, 226, 206), **colors}
+
+
+def taco(*filling, **colors):
+    """Tortilla doblada de maíz con su relleno asomando por arriba."""
+    return '\n'.join([*filling, '..ttttttttlHlSl', '.tttttttttttlFl', '.ttYtttttttttlH', '.tttttttBtttttt', '.ttttttttttttTt', '.ttttBttttBttTt',
+                      '..ttttttttttTt', '...tttttttttt']), colors
+
+
+MEAT, FAT = (178, 74, 62), (250, 214, 196)
+RICE = dict(f=(252, 250, 240), K=(214, 208, 196))
+SHEET = """
+...eeeeeeeeee
+..eYYYeeeeeee
+..eYeeeeeeeBe
+.eeeeeeeeeeBe
+.eeeeeeeeeBee
+.eYeeeeeeeBee
+.eeeeeeeeeBe
+eeeeeeeeeeBe
+eeBBBBBBBBee
+eeeeeeeeeee"""
+
+ICONS.update({
+    # ---------------------------------------------------------- preparaciones
+    'breadcrumbs': dish('......n', '....nMnnn', '...nnnMnnnT', '..nMnTnnnMnn', '.nnnnMnnTnnnnn', n=(226, 168, 92), M=(252, 220, 156), T=(172, 108, 48)),
+    'bun': ("""
+....nnnnnn
+..nnMFnnFnnn
+.nMMnnFnnnFnn
+.nMnFnnnFnnnn
+nnnnnnFnnnnnnn
+nnnnnnnnnnnnTn
+CCCCCCCCCCCCCC
+.cccccccccccc
+nnnnnnnnnnnnnn
+nnnnnnnnnnnTTn
+.nTTTTTTTTTTn
+..nnnnnnnnnn""", dict(n=(220, 142, 62), M=(250, 196, 120), T=(176, 98, 40))),
+    'flour_tortilla': ("""
+.....cccccc
+...ccCCccccccc
+..cCCcccccKcccc
+.ccCccccccccccc
+.cccccKKccccccc
+.ccccccccccccKc
+cKccccccccccKKcc
+ccKKcccccKKKKccc
+.ccKKKKKKKKcccc
+..cccccccccccc
+....cccccccc""", dict(c=(250, 236, 206), C=(255, 252, 236), K=(208, 168, 116))),
+    'lasagna_sheet': ("""
+eeeeeeeeeeeee
+eYYYYYYYYYYYe
+eeeeeeeeeeeBe
+.BBBBBBBBBBBB
+eeeeeeeeeeeee
+eYYYYYYYYYYYe
+eeeeeeeeeeeBe
+.BBBBBBBBBBBB
+eeeeeeeeeeeee
+eYYYYYYYYYYYe
+eeeeeeeeeeeBe""", dict(e=(248, 218, 126), Y=(255, 242, 188), B=(204, 156, 66))),
+    'pastry_dough': (DOUGH, dict(c=(238, 206, 160), C=(255, 234, 200), K=(196, 150, 102), F=(255, 232, 130), W=(255, 244, 180))),
+    'batter': bowl('jjFjjjjjj', 'jFjjjjTjjjjj', 'jjjTTTjjjj', 'jjjjjjj', ('.........ss', '........sWs', '........jjs', '...hhhhhjhhhh'), j=(252, 238, 190), T=(226, 200, 136)),
+    'oat_flakes': bowl('nMnnnMnnn', 'nnnMnnnTnMnn', 'nTnnMnnnnT', 'nnMnnnT', ('....nnnn', '...nMnnnMnn', '..nnnTnnnnnn', '..hnnMnnnTnnh'), n=(232, 206, 154), M=(254, 240, 206), T=(184, 146, 90)),
+    'cheese': ("""
+..........eee
+.......eeeeee
+....eeeeYYeee
+.eeeeYYeeeeee
+RRRRRRRRRRRRRR
+eeeeeeeBBeeeee
+eBBeeeeBBeeeee
+eBBeeeeeeeBeee
+eeeeeBeeeeeeee
+eeeeeeeeeBBeee
+eeeBeeeeeBBeee
+RRRRRRRRRRRRRR""", dict(e=(250, 200, 74), Y=(255, 232, 142), B=(206, 148, 38), R=(196, 72, 44))),
+    'vinegar': bottle('CCCCCC CnMnnC CnnMnC CCCCCC', n=(150, 48, 84), M=(214, 112, 146), C=(252, 240, 214)),
+    'vanilla_extract': bottle('CCCCCC CYFYCC CFYFGC CCCCCC', n=(112, 62, 34), C=(252, 240, 214), Y=(236, 196, 70)),
+    'dried_chili': ("""
+kk
+.kk
+..rrr
+..rRrr.kk
+..rrRr..kk
+...rRrr..rrr
+...rrRrr.rRrr
+....rrRrrrrRr
+.....rrRrrrRrr
+......rrrrrrRrr
+........rr.rrRrr
+............rrrr
+..............rr""", dict(r=(126, 34, 32), R=(82, 20, 24), k=(150, 122, 70))),
+    'chili_powder': dish('......r', '.....rSrr', '....rSrrRr', '..rrrrrrrrrr', '.rrSrrrRrrrRrr', r=(204, 58, 34), S=(248, 134, 88), R=(146, 32, 24)),
+    'curry_powder': dish('......n', '.....nMnn', '....nMnnTn', '..nnnnnTnnnn', '.nnMnnnnnnTnnn', n=(228, 162, 36), M=(255, 214, 104), T=(172, 108, 24)),
+    'ground_beef': ("""
+....aaa.aaa
+..aaMaaaMaaaa
+.aMaaFaaaaFMaa
+.aaaMaaaMaaaaa
+aaFaaaaMaaFaaMa
+aMaaaMaaaaaMaaa
+aaaaFaaaMaaaaFa
+.aMaaaaFaaaMaa
+CCCCCCCCCCCCCCC
+.CCCCCCCCCCCCC""", dict(a=MEAT, M=(222, 116, 100), F=FAT, C=(250, 244, 230))),
+    'cured_pork': ("""
+......KK
+.....KKKK
+......KK
+...aaaKKaaa
+..aaMaaaaaaaa
+.aFFFFFFFFFFaa
+.KKKKKKKKKKKKK
+.aaMaaaaaaaaaa
+.aFFFFFFFFFFFa
+.KKKKKKKKKKKKK
+.aaaaaMaaaaaaa
+..aFFFFFFFFaa
+...aaaaaaaaa""", dict(a=(190, 84, 80), M=(232, 140, 130), F=(252, 224, 208), K=(236, 214, 164))),
+    'bacon': ("""
+..aaa...aaa
+.aFFaa.aFFaa
+.aFaaaaaFaaaa
+..aFFaaaaFFaa
+..aaFFa..aaFFa
+...aaFFa.aaaFFa
+..aaFFa..aaFFa
+.aaFFa..aaFFa
+.aFFaa..aFFaa
+.aFFaaa.aFFaaa
+..aaFFaa.aaFFaa
+...aaFFa..aaFFa
+....aaaa...aaaa""", dict(a=(170, 58, 46), F=(248, 192, 150))),
+    'smoked_salmon': ("""
+.........nnnn
+.....nnnnnMnnn
+..nnnnMnnnMnnnn
+.nnMnnnMnnnMnnn
+nnnnMnnnMnnnMnn
+nMnnnMnnnMnnnn
+nnMnnnMnnnnnn
+.nnMnnnnnn.GG
+..nnnnnn..GHG
+...kkkkkkkkGG
+..kkkkkkkkkkkk""", dict(n=(232, 104, 66), M=(255, 188, 150))),
+    'smoke_brine': jar('nnnnnn nnnWnnnn nWnnnnnn nnnnGnnn nnnGGGnn nWnnGnnn nnnnnnWn FFnFFFnF', 'k', n=(164, 206, 206), W=(236, 250, 250), F=(255, 255, 255)),
+    'cooked_rice': bowl('fffKfffKf', 'fKfffKfffffK', 'fffKffffKf', 'fKfffff', ('...W....W', '.....ffff', '...fffKffff', '..ffKffffKffh'), **RICE),
+    'sushi_rice': bowl('fffKfffKf', 'fKfffKfffffK', 'fffKffffKf', 'fKfffff', ('.........kk', '.....fffkk', '...ffffkkff', '..ffKffkkffhh'), **RICE),
+    'nori': ("""
+...nnnnnnnnnnn
+...nNnnnnNnnnn
+...nnnnNnnnnNn
+..nnnMnnnnnnnn
+..nNnnnnnNnnn
+..nnnnnMnnnnn
+.nnnMnnnnnnNn
+.nnnnnnNnnnnn
+.nNnnnnnnMnn
+nnnnnNnnnnnn
+nnMnnnnnNnnn
+nnnnnnnnnnnn""", dict(n=(38, 74, 56), N=(24, 48, 40), M=(76, 124, 86))),
+    'adobo': jar('rrrrrr rSrrrRrr rrrrrrrr rrRrrYrr rSrrrrrr rrrYrrRr rRrrrrrr rrrrSrrr', r=(166, 44, 28), S=(222, 98, 58), R=(110, 24, 20)),
+    'soy_sauce': bottle('CCCCCC CRRRRC CRFFRC CCCCCC', n=(66, 36, 30), C=(252, 240, 214)),
+    'soy_mash': dish('.....nnnn', '...nnMnnTnn', '..nMnnTnnMnn', '..nnTnnMnnnnn', '.nnMnnnnnTnnMn', n=(176, 120, 66), M=(232, 190, 124), T=(122, 76, 40)),
+    'mayonnaise': jar('ffffff fFFfffff fFffffff fffffffK ffffffKK fffffffK fFffffff ffffKfff', 'k', f=(255, 246, 206), K=(228, 208, 146)),
+    'dressing': bottle('nGnnMn nnnGnn GnMnnG nnGnnn', n=(222, 204, 82), M=(255, 244, 170), G=(84, 140, 50)),
+    'dried_fruit': bowl('oOornrrno', 'rRoSonMnrRoo', 'nMnooOorRn', 'orRnnoo', ('.....oo', '....oOSo.rr', '..nnoSoorRrr', '..hMnnoorrrhh'), o=(236, 142, 42), O=(255, 204, 116), S=(190, 96, 24), n=(110, 54, 74), M=(176, 108, 130), r=(178, 48, 44), R=(110, 24, 30)),
+    'custard': bowl('jjFjjjjjj', 'jFFjjjjTjjjj', 'jjjjjTTTjj', 'jjjjjjj', ('', '......jj', '.....jFjj', '...hhjjjjjhhh'), j=(252, 216, 96), F=(255, 244, 178), T=(220, 168, 52)),
+    'dried_coffee': dish('.....nnn', '...nnMnNnn', '..nMnNnnMnn', '..nnnnMnNnnnn', '.nNnMnnNnnnMnn', n=(122, 58, 44), M=(184, 106, 82), N=(74, 32, 28)),
+    'roasted_coffee': ("""
+....nnn
+...nMnNn..nnn
+..nMnNnn.nMnNn
+..nnNnn.nMnNnn
+...nnn..nnNnn
+.nnn..nnnnnn
+nMnNn.nMnNn.nnn
+nnNnnnMnNnnnMnNn
+.nnn.nnNnnnMnNnn
+......nnn.nnNnn
+...........nnn""", dict(n=(98, 54, 32), M=(168, 108, 68), N=(48, 26, 20))),
+    'ground_coffee': ("""
+...kkkkkkkk
+..kkCkkkkkkk
+...kkkkkkkk
+....RRRRRR
+...kkkkkkkkk
+..kkCkkkkkkKk
+..kCkkNNkkkKk
+..kkkNMnNkkKk
+..kkkNnMNkkKk
+..kkkkNNkkkKk
+..kkkkkkkkKKk
+..kNnNNnNNnNk
+...nnnnnnnnn""", dict(n=(98, 54, 32), M=(168, 108, 68), N=(66, 36, 24))),
+    'withered_tea': ("""
+........gg
+......ggHgg
+.gg...gHggg
+gHgg.ggGgg
+ggHggGGgg..gg
+.ggGGGgg.ggHgg
+..gg.Eg.ggHggg
+.gg..EggGGggg
+gHgg.EGGgg
+ggHggEg
+.ggGGE
+...gE
+....E""", dict(g=(142, 138, 70), H=(196, 188, 108), G=(100, 92, 48))),
+    'roasted_tea': dish('.....g..g', '...ggHggGgg', '..gHgGgggHgg', '..ggGggHgGggg', '.gHggGgggGgHgg', g=(84, 74, 44), H=(140, 122, 70), G=(48, 42, 30)),
+    'arcane_syrup': bottle('nMnnnn nnFnMn nFWFnn nnFnnn', n=(120, 86, 214), M=(180, 150, 250), F=(206, 226, 255)),
+    'ember_paste': dish('......r', '....rYrrr', '...rrrOYrrX', '..rOrrXrrOrr', '.rrYrrOrrrXrrr', r=(214, 74, 26), O=(255, 168, 60), X=(92, 34, 30)),
+    'raisin_bran': bowl('nMnRnnMnn', 'nRnnYnnnRnnM', 'nnMnRnnMnR', 'nRnnMnn', ('', '....nnnn', '...nMRnnYnn', '..hnnnMnnRnnh'), n=(204, 158, 92), M=(242, 210, 152), R=(112, 40, 62)),
+    'beef_patty': ("""
+....aaaaaa
+..aaMMaaaaaaa
+.aMXaaaXaaaXaa
+.aaaXaaaXaaaXa
+aaXaaXaaaXaaaaa
+aaaXaaXaaaXaaTa
+aaaaXaaXaaaXTTa
+.aaaaaaaaaaTTa
+.aTTTTTTTTTTaa
+...aaaaaaaaa""", dict(a=(138, 74, 46), M=(198, 126, 86), X=(68, 34, 28), T=(100, 50, 34))),
+    'pizza_base': ("""
+.....cccccc
+...cccCCccccc
+..ccCKKKKKKccc
+.ccKmmmmmmmKcc
+.cCKmMmmmmmKcc
+ccKmmmmmMmmmKcc
+ccKmmmmmmmmmKcc
+.ccKmmMmmmmKcc
+.cccKKKKKKKccc
+..ccccccccccc
+....ccccccc""", dict(c=(244, 214, 150), C=(255, 240, 200), K=(210, 164, 96), m=(252, 232, 184), M=(236, 204, 120))),
+    'meat_ragu': jar('rrrrrr rarrrarr rrrarrrr raarrGra rrrrarrr rarrrrar rrGarrrr rarrrarr', r=(196, 56, 36), a=(120, 54, 40)),
+    'adobo_chicken': ("""
+......nnnn
+....nnMMnnn
+...nMnnnnnnn.nn
+...nnnRnnnTnnMnn
+.nnn.nnnnnTnnnnn
+nMMnnn.nnnnnRnn
+nMnnnnnnnnnnnnn
+nnnRnnnMMnn.TT
+.nnnnnMnnnnnn
+..TTnnnnRnnTn
+.....nnnnTTn
+......nnnnn""", dict(n=(200, 82, 40), M=(246, 148, 88), T=(142, 48, 28), R=(110, 32, 26))),
+    'fried_fish': ("""
+.........nnnn
+......nnnMnnnn
+....nnMnnnnTnnn
+..nnMnnnTnnnnnn
+.nMnnnnnnnnMnnn
+nMnnTnnMnnnnTn
+nnnnnnnnnTnnn
+nnTnnMnnnnn.yy
+.nnnnnnnnn.yFFy
+..nnTnnn...yFy
+...nnnn.....y""", dict(n=(232, 172, 74), M=(255, 224, 144), T=(182, 114, 38), y=(250, 220, 62), F=(255, 248, 190))),
+    'ground_beef_cooked': bowl('aMaaaTaaa', 'aaTaPaaMaaTa', 'aPaaaTaaMa', 'aaMaaaP', ('....W...W', '.....aaa', '...aaMaTaa', '..haPaaaaMahh'), a=(134, 72, 44), M=(194, 126, 82), T=(88, 44, 32), P=(240, 214, 230)),
+    'dumpling_wrapper': ("""
+.....cccccc
+...ccCCCcccccc
+..cCCccccccccKc
+..cCcccccccccKc
+..ccccccccccKKc
+.ccKKKKKKKKKKcc
+ccCCccccccccccc
+cCcccccccccccKc
+.cccccccccccKKc
+..ccKKKKKKKKcc
+....cccccccc""", dict(c=(246, 232, 200), C=(255, 252, 238), K=(206, 178, 132))),
+    'potato_hash': bowl('tTttYttTt', 'tYttTtttYttG', 'ttTttYttTt', 'tGttTtt', ('...ttt.tt', '..tYtttYttt', '.ttTttGttTtt', '..httYtttTthh'), t=(240, 188, 80), T=(186, 116, 40), Y=(255, 230, 144)),
+    # -------------------------------------------------------------- alimentos
+    'oatmeal': bowl('nMnnNnnnn', 'nnnRnnNNnMnn', 'nMnnnoOnnn', 'nnRnnnM', n=(232, 208, 164), M=(252, 238, 210), N=(150, 88, 48), R=(140, 44, 60), o=(238, 148, 48), O=(255, 204, 120)),
+    'breakfast_sandwich': ("""
+...bbbbbbbbb
+..bccCCccccccb
+..bcccccccccKb
+...bbbbbbbbbbb
+.GGHGGHGGHGGG
+.FFFFOOYFFFFFF
+..FFFOOOFFFF
+.RSRRRSRRRSRR
+.eeeeeeeeeeee
+..bbbbbbbbbbb
+..bcccccccccKb
+..bccccccccKKb
+...bbbbbbbbbb""", dict(O=(252, 176, 40), Y=(255, 230, 130), e=(250, 206, 84), R=(178, 58, 46), S=(250, 190, 150))),
+    'seafood_broth': bowl('nnMnnnGnn', 'nMMMnnnSSnnG', 'nnMnnNnSnn', 'nGnnNNn', ('....W...W', '.....SSS', '....SSnSS', '...hhhSnhhhhh'), n=(238, 178, 108), M=(248, 236, 220), S=(240, 110, 78), G=(60, 120, 70), N=(40, 84, 62)),
+    'ribs': plate('..F..F..F..F', '..F..F..F..F', '.aFaaFaaFaaFa', 'aMMaaMMaaMMaaa', 'aMaaaMaaaMaaaa', 'aaTaaaTaaaTaaa', 'aaaTaaaTaaaTaa', '.aaaaaaaaaaaaT', '..TTaTTaTTaTT', a=(158, 60, 34), M=(224, 122, 68), T=(100, 34, 26), F=(250, 240, 218)),
+    'burger': ("""
+....nnnnnn
+..nnMFnnFnnn
+.nMMnnFnnnFnn
+nnMnFnnnFnnnnn
+nnnnnnnnnnnnTn
+GHGGHHGGHGGHHG
+eeeeeeeeeeeeee
+aaaMaaaaMaaaaa
+aaaaaaXaaaaXaa
+.FFFfFFFFfFFF
+nnnnnnnnnnnnnn
+nnnnnnnnnnnTTn
+.nnTTTTTTTTnn""", dict(n=(220, 142, 62), M=(250, 196, 120), T=(176, 98, 40), e=(252, 196, 62), a=(124, 66, 42), X=(70, 36, 28), f=(255, 246, 220))),
+    'pizza': ("""
+bbbbbbbbbbbbb
+bMMbbbbMMbbbbb
+bbbbbbbbbbbbb
+.eeRReeeeeee
+.eeRReGGeeRe
+..eeeeeGeeRR
+..eeYeeeeee
+...eeRReee
+...eGRRee
+....eeeee
+....eeYe
+.....eee
+.....ee
+......e""", dict(e=(252, 206, 92), Y=(255, 236, 160), R=(206, 48, 38), M=(246, 186, 104))),
+    'pasta': plate('.....rrr', '....rSrGr', '...rrrrGGr', '..eeRrrrRee', '.eYeeRRReeYee', '.eeBeeYeeBeeee', 'eYeeBeeeBeeYee', e=(250, 218, 118), Y=(255, 242, 188), B=(212, 160, 66), r=(214, 58, 38)),
+    'lasagna': plate('..mmFmmmmmFmm', '.mmmmTmmmFmmmm', '.eeeeeeeeeeeee', '.rrRrrrRrrrRrr', '.FFFFFFFFFFFFF', '.eeeeeeeeeeeee', '.rRrrrRrrrRrrr', '.FFFFFFFFFFFFF', '.eeeeeeeeeeeee',
+                     m=(250, 204, 96), T=(196, 122, 48), F=(255, 246, 214), e=(244, 206, 108), r=(200, 56, 36)),
+    'chicken_taco': taco('......H.HS', '....HlSlOlHl', '...SlHlSlHlOS', '..OlOllllSlHl', l=(224, 142, 84), O=(244, 236, 246), S=(214, 58, 40)),
+    'fish_taco': taco('.....llll', '....lMlllT.PF', '..FPllMllTlPlP', '..PlFPllllFlPl', l=(238, 176, 78), M=(255, 230, 150), T=(182, 114, 38), P=(150, 200, 110), S=(255, 248, 220), H=(150, 200, 110)),
+    'burrito': ("""
+.........cccc
+.......cccCccc
+......cKcccccc
+.....ccccKcccGr
+....cCccccccaGr
+...cCcccKccfaar
+..ssscccccfaar
+..sWsscccfaGr
+.ssWWssccaar
+.sssWWsscrr
+sssssWWsss
+.sssssWWs
+..sssssss
+....sss""", dict(c=(248, 230, 196), C=(255, 250, 232), K=(210, 166, 110), a=(130, 70, 44), f=(252, 250, 240))),
+    'tamales': ("""
+........nnn
+......nnMnnn
+.....nMnnnnnn
+....nMnnnnNnn
+...nnnnnnNnn
+..tttKKKKKK
+.ttYtttNnn.nnn
+.tYttttnnnnMnnn
+.tttttnnnnMnnnn
+..ttt..KKKKKKK
+......tttnNnn
+.....tYttnnn
+.....ttttnn
+......ttt""", dict(t=(250, 210, 104), n=(206, 204, 124), M=(240, 236, 180), N=(160, 156, 82), K=(188, 58, 44))),
+    'enchiladas': plate('...F.FF..F', '..rrFrrrrFrr', '.rSrrrFrrrrrr', '.trrrtrrrrtrrr', 'tYtttYtttttYtt', 'ttBttttBttttBt', '.tttttttttttt', r=(178, 44, 30), S=(232, 104, 70), F=(255, 250, 236)),
+    'pozole': bowl('nnFFnnRnn', 'nFWFnMMnnFFn', 'nFFnMMnFWn', 'nGnnnFn', ('.....PPP', '....PRPPP', '...PPPPRP', '...hPPhhhhhhh'), n=(190, 62, 40), F=(252, 240, 206), M=(176, 104, 78), R=(230, 90, 70), P=(186, 222, 130)),
+    'guacamole': bowl('gHggRgggP', 'ggPggHgggRgg', 'gRgggPggHg', 'gggHggg', ('.........tt', '....ggg.tYt', '..ggHggRtYtt', '..hggPggttthh'), g=(134, 178, 66), H=(196, 224, 118), P=(246, 236, 246)),
+    'mexican_rice': bowl('nMnGnnMnn', 'nnMnnOnnGnMn', 'nGnnMnnnOn', 'nnMnnGn', ('....W...W', '.....nnn', '...nnMnGnn', '..hnOnnnMnnhh'), n=(226, 104, 46), M=(252, 168, 100), O=(252, 196, 60)),
+    'sushi': plate('..............kk', '............kkk', '..NNNN...kkkNNN', '.NffffNkkkNffffN'[:15], 'NffnnffNNffnGff', 'NfnMMnfNNfnnnGf', 'NffnnffNNffnnff', '.NffffN..NffffN', '..NNNN....NNNN',
+                   N=(34, 66, 52), n=(244, 112, 72), M=(255, 200, 166), **RICE),
+    'ramen': bowl('eYenFFFnN', 'eeYnFOOFnaaN', 'nYennFFnaTa', 'neYennn', ('.........kk', '........kk', '...NNe.kk.e', '..hNNYekkehhh'), n=(196, 118, 52), e=(250, 222, 132), Y=(255, 244, 196), O=(252, 170, 40), a=(214, 124, 96), T=(250, 206, 180), N=(36, 70, 54)),
+    'fried_rice': bowl('fGffOffef', 'feffGffffOff', 'fOffeffGff', 'ffGfffe', ('.....W...W', '....ffef', '..ffGfffOff', '..hfffeffGfhh'), f=(240, 206, 142), K=(200, 156, 90), O=(240, 124, 40), e=(255, 222, 80)),
+    'dumplings': plate('.....cc', '....cKcc...cc', '...cCcKcc.cKcc', '..cCcccKcccKccc', '..ccccccccCcKcc', '.cc.cccccccccc', 'cKKc.TTcTTccTT', 'cCcKcccTcccc', 'ccccKcc.cccccc', c=(248, 226, 178), C=(255, 250, 226), K=(206, 162, 100), T=(214, 146, 72)),
+    'stir_fried_noodles': bowl('eYeGeeOee', 'eaaeeYeGeeYe', 'eOeeaaeeRe', 'eeYeeGe', ('.........kk', '....eee.kk', '..eYeGekkee', '..heeaekkeehh'), e=(222, 156, 72), Y=(250, 206, 122), a=(236, 178, 128), O=(244, 130, 40)),
+    'tempura': plate('......nn', '..nn.nMnn..GG', '.nMnnnnnTn.gg', '.nnTnnTnnnngTn', '..nnnnnMnnnnnn', '.pnTnnnnnTnMnn', 'nMnnpnnTnnnnn', '.nnnnnnnnpnnn', n=(248, 206, 116), M=(255, 240, 186), T=(208, 146, 56), p=(130, 74, 142)),
+    'rice_balls': ("""
+.....fff
+....ffFff
+...ffFffff
+...fFfffKf
+..ffffffKff.fff
+..ffNNNNffffFff
+.fffNNNNfffFfff
+.ffKNNNNfffffKff
+.fffNNNNffNNNNff
+..fffffffKNNNNKf
+.........fNNNNff
+..........fffff""", dict(N=(34, 66, 52), **RICE)),
+    'curry': bowl('fffKfnnOn', 'fKffffnnntnn', 'fffKfnanOn', 'ffffnnn', ('....W...W', '...fff', '..ffKfff.G', '..hffffnnOnhh'), n=(212, 142, 34), O=(244, 116, 36), t=(250, 220, 130), a=(232, 170, 116), **RICE),
+    'tart': plate('....rr...oo', '...rYrruuoOo', '..rrrruuuuooo', '.jjrrjjuujoojj', 'njFjjjjjjjjjjn', 'nnnnnnnnnnnnnnn', '.nMnTnMnTnMnTn', '..nnnnnnnnnnn', n=(216, 150, 74), M=(250, 204, 132), T=(172, 104, 46), j=(252, 222, 120), o=(246, 150, 40), O=(255, 208, 120), u=(104, 60, 140)),
+    'ice_cream': bowl('fFfppPpdd', 'ffffppppdddd', 'fffpppddMd', 'ffppddd', ('....fff', '..ffFfffpp.n', '..fFffppPpnn', '..ffffpppddhh'), f=(255, 246, 214), p=(250, 166, 186), P=(255, 220, 228), d=(118, 66, 42), M=(172, 108, 70), n=(222, 160, 84)),
+    'pudding': plate('....DDDDDD', '..DDSDDDDDDD', '..DSDDDDDDDD', '.jjDjjDDjjDjj', '.jFjjjjDjjjjj', '.jFjjjjjjjjTj', 'jjjjjjjjjjjTjj', 'DjjjjjjjjjTTjD', D=(164, 74, 26), S=(236, 150, 70), j=(252, 216, 110), F=(255, 246, 190), T=(222, 170, 64)),
+    'coffee': cup('NNMMNNN', 'NNMNNMNNN', 'NNNMMNN', N=(70, 38, 28), M=(176, 116, 70)),
+    'tea': cup('nMnnnnn', 'nMMnnGnnn', 'nnnnGnn', 'GGuGGuGG', n=(206, 122, 44), M=(246, 186, 104), G=(110, 160, 66)),
+    'spark_tonic': bottle('YYYYYY YYXXYY YXXYYY YYYYYY', n=(250, 104, 40), Y=(255, 222, 70)),
+    'moon_infusion': cup('nWnnFnn', 'nnnFMFnWn', 'nnWnFnn', 'nnunnunn', ('....F...F', '.....F', '....F...F'), n=(74, 86, 176), M=(255, 255, 255), F=(178, 206, 255)),
+    'explorer_ration': ("""
+......KK
+.....KKKK
+..KK..KK..KK
+...KKKKKKKK
+.gggggKKggggg
+.gHgggKKgggGg
+ggggggKKggggGg
+gHggKKKKKKggGg
+KKKKKKRRKKKKKK
+KKKKKKRRKKKKKK
+ggggKKKKKKggGg
+gHggggKKggggGg
+.gggggKKgggGg
+..ggggKKgggg""", dict(g=(112, 138, 78), H=(166, 188, 120), G=(74, 98, 54), K=(222, 190, 130))),
+    'miner_ration': ("""
+.....sssss
+....sW...Ws
+....s.....s
+.sssssssssssss
+sWWWWWWWWWWWZZs
+ssssssssssssss
+sOOsssssssOOZs
+sOYsssYYssYOZs
+ssssssYYsssssZs
+sWsssssssssssZs
+sWssssssssssZZs
+sssZZZZZZZZZZs
+.ssssssssssss""", dict(s=(116, 128, 146), W=(178, 190, 206), Z=(78, 86, 104), O=(222, 124, 60))),
+    'warrior_meal': plate('.........FFFF', '...aaaaaFFOYFF', '..aMXaaaFFOOFF', '.aMaaXaaaFFFFt', '.aXaaaXaaattYtt', '.aaXaaaXatYtTtt', '..aaaaaaarttttT', '...TTTTTrrrT', a=(150, 74, 46), M=(214, 132, 90), X=(74, 36, 30), O=(252, 176, 40), t=(242, 192, 84), r=(230, 84, 30)),
+    'revitalizing_soup': bowl('nnTTnnGnn', 'nGnTYTnnnGGn', 'nGGnnnTTnn', 'nnnGnnn', ('.....S.S', '....SSSSS', '.....SSS', '...hhhShhhhhh'), n=(246, 206, 88), T=(244, 150, 34), G=(70, 146, 60), S=(240, 92, 104)),
+    'focus_infusion': cup('nnFFFnn', 'nFFMFFnnn', 'nnFFFnn', 'YYuYYuYY', n=(176, 146, 60), F=(150, 170, 250), M=(255, 236, 150), Y=(236, 178, 50)),
+    'endurance_meal': bowl('fKffsssgH', 'ffFFssZsgHgg', 'fFOFsssggg', 'fFFffKf', ('.......s', '...fffsMss', '..ffKfsssZgg', '..hfffsZssghh'), s=(136, 166, 186), M=(210, 230, 240), Z=(76, 84, 104), g=(162, 196, 82), H=(220, 236, 150), O=(252, 176, 40), **RICE),
+    'arcane_meal': plate('......F', '.....FWF..n', '..F...F..nnn', '....ppppnpp', '..ppuYppppYppp', '.pYpppuWppppupp', 'nnnnnnnnnnnnnnn', '.nMnTnMnTnMnTn', '..nnnnnnnnnnn', n=(216, 150, 74), M=(250, 204, 132), T=(172, 104, 46), p=(118, 82, 206), u=(180, 150, 250), F=(206, 226, 255), Y=(255, 212, 90)),
+})
+
+
+def platter(*food, **colors):
+    """Bandeja dorada de banquete, con lo que lleva encima (16 letras de ancho)."""
+    return '\n'.join([*food, 'mmmmmmmmmmmmmmmm', '.mMMMMMMMMMMMTm.', '...mmTTTTTTmm...']), {'m': (232, 178, 70), 'M': (255, 230, 146), 'T': (176, 116, 40), **colors}
+
+
+ICONS.update({
+    'tray_large': ('\n'.join(['....mmmmmmmm....', '..mmMMMMMMMMmm..', '.mMMttttttttTTm.', 'mmMttttttttttTmm', 'm.mtttYtttttttm.m'[:16], 'mmMttYttttttttmm', '.mTttttttttttTm.',
+                              '..mmTTTTTTTTmm..', '....mmmmmmmm....']), {'m': (214, 156, 56), 'M': (255, 232, 150), 'T': (176, 116, 40), 't': (240, 196, 92), 'Y': (255, 246, 196)}),
+    'spoiled_food': ('\n'.join(['....G.....G.....', '...G...G...G....', '....G...G...G...', '................', '.....eegge......', '...eeegHgeee....', '..eeXeeggeeeee..', '..eggeeeeeXeee..',
+                                '.eegHgeeeeeegge.', '.eeggeeXeeegHgee', '.eeeeeeeeeeeggee', '..kkkkkkkkkkkkk.', '...kkkkkkkkkkk..']), {'e': (134, 112, 74), 'g': (120, 150, 74), 'H': (176, 200, 110), 'G': (120, 150, 74), 'X': (74, 58, 44)}),
+    'golden_cider': glass('YnnnnY nnYnnn nYnnnn nnnnYn nnYnnn nnnnnn nYnnnn', ('.........E', '.WWWW...EE', '.WFWWWWEE'), n=(240, 170, 44), Y=(255, 226, 120)),
+    'garden_salad': bowl('gHrrgHggg', 'gHgrFgHgnngg', 'ggHggnNngg', 'gHggrrg', ('....gg..gg', '..ggHgrrgHg', '.gHggrFrggHg', '.hhgHgrrgghhh'), n=(196, 226, 150), N=(240, 250, 214)),
+    'meat_feast': platter('....bbbbb.......', '...bMCbbbbb..ff.', '..bMCbbbbbbbffF.', '..bCbbbbbbbBbf..', '.bbbbbbbbbBBb...', '.bbbbbbbbbBblll.', 'gbbBbbbBBBblSlll',
+                          'ggbbBBBbbblSlXll', 'gHgbbbbbgglllXlg'),
+    'veggie_feast': platter('......gg........', '....ggHgg.......', '...gHgggHgg.....', '..ggGrrgggHg.ooo', '..gHrSrrgGgooOoo', '.ggGrrrgHgoOoooT', '.gHggGggggoooTT.', 'rrgHgggGgHgooggr', 'rSrgGgHggGggrSrr'),
+    'seafood_feast': platter('..ooo...........', '.oOoooo.....sss.', '.oX.oOoo..ssLsss', 'oo...oOo.sLssssX', '.....ooosLsssVss', '...ooooosssVsss.', 'YYyyoossssVssyyY', 'yYYyssssssyyYYyy', 'fFfgyyssyyygfFff',
+                             s=(126, 156, 182), y=(250, 220, 76), Y=(255, 244, 170)),
+    'festive_feast': platter('...R...R...R....', '..YY..YY..YY....', '...F...F...F....', '..fffffffffff...', '.fpFfffpFffpff..', '.pppppppppppppkk', '.ccCccccCcccckKk', '.rrrrrrrrrrrrKkk', '.ccccCccccccckKk',
+                             p=(244, 142, 170), Y=(255, 214, 80)),
+    'adventurer_feast': platter('.........tttt...', '........tYttttt.', '..W..W.ttYttTtt.', '.W..W..tttttttt.', '.nnGnnn.bbbbbbb.', 'hnnnOnnhbMbMbMbb', 'hhnnnnhhbbbbbbbb', 'hEhhhhhhbBBBBBb.', '.hhhhhh.rrSrrgg.', n=(150, 80, 42)),
+    'legendary_feast': platter('.......YY.......', '......YWWY......', '..YYYYYWWYYYYY..', '...YyWWWWWWyY...', '....YyWWWWyY....', '..p.YyWyyWyYbb..', '.pup.YY..YYbMCb.', 'ppuppp.rrbbCbbbb', 'pupppurrSrbbbbBb',
+                               y=(250, 190, 56), Y=(255, 222, 96), p=(118, 82, 206), u=(190, 160, 252)),
+    'expedition_feast': platter('.....sss........', '....s...s.......', '....sssss.......', '....sYYYs..nnnn.', '....sYWYs.nNnnnn', '..ssssYYs.nnnXnn', '.sLsssssstttttnn', '.ssVssssstTttTnn', '.sssssss.nnnnnnn',
+                                n=(112, 138, 78), N=(168, 194, 120), Y=(255, 214, 90), t=(218, 184, 122)),
 })
 
 LAMINA = ['flour', 'salt', 'starter', 'bread_dough', 'loaf', 'corn_tortilla', 'red_salsa', 'beef_taco', 'tomato', 'tomato_soup',
@@ -1268,7 +2099,7 @@ def lamina(scale=6):
     return sheet
 
 
-def todos(scale=5, columns=13):
+def todos(scale=5, columns=16):
     """Todos los iconos con su id, sobre el color de casilla de los menús."""
     cell, ids = 16 * scale + 10, list(ICONS)
     sheet = Image.new('RGBA', (columns * cell, (len(ids) + columns - 1) // columns * (cell + 12)), (222, 194, 148, 255))

@@ -64,11 +64,11 @@ class PipeStatsTest {
         Device out = f.end("extractor", 0, EndFixture.WEST);
         Device in = f.end("inserter", 4, EndFixture.EAST);
         f.grid.activate(device(new Box(9), 2, 0, 1));
-        assertEquals(new Pipes.View(3, List.of(out, in), List.of(), 0, 1), Pipes.view(f.grid, at(2, 0, 0)));
-        assertEquals(new Pipes.View(3, List.of(out, in), List.of(), 0, 1), Pipes.view(f.grid, at(4, 0, 0)));
+        assertEquals(new Pipes.View(3, List.of(out, in), List.of(), List.of(), 0, 0, 1), Pipes.view(f.grid, at(2, 0, 0)));
+        assertEquals(new Pipes.View(3, List.of(out, in), List.of(), List.of(), 0, 0, 1), Pipes.view(f.grid, at(4, 0, 0)));
         f.grid.activate(device(new com.sack.rpgroll.utilities.store.DrawerType(com.sack.rpgroll.utilities.block.TestBlocks.def("d", "{type: drawer, tier: 1, bins: 1, capacity: 2048}"),
                 () -> com.sack.rpgroll.utilities.block.BlockLook.of("d"), STACKS, null, d -> { }), 2, 0, -1));
-        assertEquals(new Pipes.View(3, List.of(out, in), List.of(), 1, 1), Pipes.view(f.grid, at(2, 0, 0)), "un cajón no es una máquina");
+        assertEquals(new Pipes.View(3, List.of(out, in), List.of(), List.of(), 0, 1, 1), Pipes.view(f.grid, at(2, 0, 0)), "un cajón no es una máquina");
         assertNull(Pipes.view(f.grid, at(9, 9, 9)));
         Device alone = device(new Box(9), 8, 0, 0);
         f.grid.activate(alone);

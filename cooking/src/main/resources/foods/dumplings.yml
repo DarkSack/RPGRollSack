@@ -1,0 +1,16 @@
+dumplings:
+  name: {es: "Dumplings", en: "Dumplings", pt_BR: "Guiozas"}
+  fallback: BAKED_POTATO
+  vessel: "rpgcooking:plate"
+  effect: nimble
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:dumpling_wrapper", amount: 4}
+      - {item: "rpgcooking:ground_beef"}
+      - {item: "rpgcooking:cabbage"}
+      - {item: "rpgcooking:ginger"}
+      - {item: "rpgcooking:soy_sauce"}
+    amount: 4
+    duration_ticks: 600
+    utensil: ladle

@@ -1,0 +1,984 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet"
+   },
+   "when": {
+    "bottom": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet"
+   },
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "none",
+    "west": "none"
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "north": "tall"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall"
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "north": "low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none|low",
+    "north": "low",
+    "south": "none|low",
+    "west": "none|low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small"
+   }
+  },
+  {
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall"
+   },
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "none",
+    "west": "none"
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "east": "tall"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall",
+    "uvlock": true,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "east": "low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small",
+    "uvlock": true,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "none|low",
+    "south": "none|low",
+    "west": "none|low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small",
+    "uvlock": true,
+    "y": 90
+   }
+  },
+  {
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall",
+    "uvlock": true,
+    "y": 90
+   },
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "none",
+    "west": "none"
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "south": "tall"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall",
+    "uvlock": true,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "south": "low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small",
+    "uvlock": true,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none|low",
+    "north": "none|low",
+    "south": "low",
+    "west": "none|low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small",
+    "uvlock": true,
+    "y": 180
+   }
+  },
+  {
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall",
+    "uvlock": true,
+    "y": 180
+   },
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "none",
+    "west": "none"
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall",
+    "uvlock": true,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "bottom": "true",
+    "west": "low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small",
+    "uvlock": true,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none|low",
+    "north": "none|low",
+    "south": "none|low",
+    "west": "low"
+   },
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_small",
+    "uvlock": true,
+    "y": 270
+   }
+  },
+  {
+   "apply": {
+    "model": "minecraft:block/pale_moss_carpet_side_tall",
+    "uvlock": true,
+    "y": 270
+   },
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "none",
+    "west": "none"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/rice_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cabbage_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/grape_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/lettuce_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cucumber_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "low",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/bell_pepper_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/coffee_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/tea_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/pineapple_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/zucchini_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "low",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/spinach_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "low",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/eggplant_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "low",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/vanilla_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "low",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cumin_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "low",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/ginger_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/shiitake_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/moon_lotus_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/ember_root_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/oat_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "none",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/soybean_4"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/rice_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cabbage_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "low",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/grape_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/lettuce_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cucumber_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/bell_pepper_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/coffee_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/tea_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/pineapple_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "low",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/zucchini_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "none",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/spinach_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "low",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/eggplant_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "low",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/vanilla_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "none",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cumin_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "none",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/ginger_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "low",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/shiitake_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "none",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/moon_lotus_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "low",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/ember_root_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "low",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/oat_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "low",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/soybean_3"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "low",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/coffee_4_top"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "none",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/coffee_3_top"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "low",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/coffee_2_top"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "tall",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/rice_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cabbage_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/grape_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/cucumber_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/coffee_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "tall",
+    "south": "none",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/tea_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "none",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/pineapple_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "none",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/zucchini_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "low",
+    "north": "tall",
+    "south": "none",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/spinach_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "low",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/eggplant_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "low",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/vanilla_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "low",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/ginger_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "tall",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/shiitake_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "low",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/moon_lotus_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "none",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/ember_root_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "low",
+    "south": "none",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/oat_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "low",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/soybean_2"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "tall",
+    "north": "none",
+    "south": "none",
+    "west": "low"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/shiitake_1"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "none",
+    "west": "tall"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/moon_lotus_1"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "none",
+    "south": "tall",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/ember_root_1"
+   }
+  },
+  {
+   "when": {
+    "bottom": "false",
+    "east": "none",
+    "north": "tall",
+    "south": "none",
+    "west": "none"
+   },
+   "apply": {
+    "model": "rpgroll_cooking:crop/apple_tree_young"
+   }
+  }
+ ]
+}

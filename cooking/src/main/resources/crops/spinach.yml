@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+spinach:
+  item: "rpgcooking:spinach"
+  seed: "rpgcooking:spinach_seeds"
+  form: plant
+  climate: {heat: [cold, temperate], damp: []}
+  stage_ticks: 3600
+  harvest: {min: 2, max: 3}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [], damp: [], biomes: [taiga], chance: 0.02}

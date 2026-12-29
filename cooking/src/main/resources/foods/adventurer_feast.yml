@@ -1,0 +1,16 @@
+adventurer_feast:
+  name: {es: "Banquete de aventureros", en: "Adventurers' Feast", pt_BR: "Banquete dos Aventureiros"}
+  fallback: RABBIT_STEW
+  kind: feast
+  portions: 8
+  vessel: "rpgcooking:tray_large"
+  effect: fellowship
+  recipe:
+    station: banquet
+    ingredients:
+      - {item: "rpgcooking:beef_stew", amount: 3}
+      - {item: "rpgcooking:loaf"}
+      - {item: "rpgcooking:cheese", amount: 2}
+      - {item: "rpgcooking:juice", amount: 2}
+    amount: 1
+    duration_ticks: 80

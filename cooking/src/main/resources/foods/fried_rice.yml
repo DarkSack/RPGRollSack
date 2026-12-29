@@ -1,0 +1,16 @@
+fried_rice:
+  name: {es: "Arroz frito", en: "Fried Rice", pt_BR: "Arroz Frito"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: nimble
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:cooked_rice", amount: 2}
+      - {item: "minecraft:egg"}
+      - {item: "rpgcooking:chopped_vegetables"}
+      - {item: "rpgcooking:soy_sauce"}
+      - {item: "rpgcooking:oil"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

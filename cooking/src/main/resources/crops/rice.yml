@@ -1,0 +1,11 @@
+# Qué hace cada clave: crops/_reference_full.yml
+rice:
+  item: "rpgcooking:rice"
+  seed: "rpgcooking:rice_seeds"
+  form: plant
+  soil: water
+  light: sun
+  climate: {heat: [], damp: [humid]}
+  stage_ticks: 4800
+  harvest: {min: 2, max: 4}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [], damp: [], biomes: [swamp], chance: 0.02}

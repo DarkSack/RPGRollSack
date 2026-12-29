@@ -7,6 +7,10 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.List;
 
 import static com.sack.rpgroll.cooking.registry.Fixture.own;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -84,6 +88,74 @@ class CropServiceTest {
         assertEquals(Result.OK, g.service.plant(g.player, grass, Garden.crop("lemon"), Garden.seeds("lemon", 1)));
         g.plant("tomato");
         assertEquals(Result.NO_ROOM, g.sow("onion", 4, 4));
+    }
+
+    /** Cada uno en su suelo y en ningún otro. */
+    @ParameterizedTest
+    @CsvSource({"tomato,FARMLAND", "lemon,GRASS_BLOCK", "rice,WATER", "shiitake,OAK_LOG", "ember_root,SOUL_SAND"})
+    void eachBed(String crop, Material bed) {
+        for (Material type : List.of(Material.FARMLAND, Material.GRASS_BLOCK, Material.WATER, Material.OAK_LOG, Material.SOUL_SAND)) {
+            Block soil = g.world.block(type.ordinal() % 16, 63, 9);
+            soil.setType(type);
+            boolean fits = type == bed || crop.equals("lemon") && type == Material.FARMLAND;
+            assertEquals(fits ? Result.OK : Result.NO_SOIL, g.service.plant(g.player, soil, Garden.crop(crop), Garden.seeds(crop, 1)), type::name);
+        }
+    }
+
+    @Test
+    void onlyStillShallowWater() {
+        Block water = g.world.block(4, 63, 4);
+        water.setType(Material.WATER);
+        g.shallow = false;
+        assertEquals(Result.NO_SOIL, g.sow("rice", 4, 4));
+        g.shallow = true;
+        assertEquals(Result.OK, g.sow("rice", 4, 4));
+    }
+
+    /** Agua recogida o tronco picado: suelta lo suyo una vez. */
+    @ParameterizedTest
+    @CsvSource({"rice,WATER", "shiitake,OAK_LOG"})
+    void losesItsBed(String crop, Material bed) {
+        g.lit = !crop.equals("shiitake");
+        for (boolean ripe : new boolean[]{false, true}) {
+            g.world.block(4, 63, 4).setType(bed);
+            Block block = g.plant(crop);
+            if (ripe) {
+                g.run(9 * Garden.crop(crop).stageTicks());
+                assertEquals(Crop.RIPE, g.at(block).stage);
+            }
+            g.world.dropped.clear();
+            g.world.block(4, 63, 4).setType(Material.AIR);
+            g.run(200);
+            g.run(200);
+            assertTrue(g.service.at(block).isEmpty());
+            assertEquals(Material.AIR, block.getType());
+            assertEquals(ripe, g.dropped(crop) >= 2);
+            assertTrue(g.dropped(crop + "_seeds") >= 1 && g.dropped(crop + "_seeds") <= 2);
+        }
+    }
+
+    @Test
+    void growsOnlyWithItsLight() {
+        g.world.block(4, 63, 4).setType(Material.WATER);
+        Block lotus = g.plant("moon_lotus");
+        g.run(9600 + 200);
+        assertEquals(0, g.at(lotus).stage, "de día espera");
+        g.night = true;
+        g.run(5000);
+        g.night = false;
+        g.run(9600);
+        g.night = true;
+        g.run(5000);
+        assertEquals(1, g.at(lotus).stage, "no pierde lo de la noche anterior");
+        g.world.block(6, 63, 6).setType(Material.OAK_LOG);
+        assertEquals(Result.OK, g.sow("shiitake", 6, 6));
+        Block shiitake = g.world.block(6, 64, 6);
+        g.run(6000);
+        assertEquals(0, g.at(shiitake).stage);
+        g.lit = false;
+        g.run(12_200); // fuera de su humedad, a la mitad
+        assertEquals(1, g.at(shiitake).stage);
     }
 
     @Test

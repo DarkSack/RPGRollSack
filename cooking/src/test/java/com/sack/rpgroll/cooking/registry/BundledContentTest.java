@@ -44,10 +44,14 @@ class BundledContentTest {
     @Test
     void everythingLoadsWithoutProblems() {
         assertEquals(List.of(), content.problems());
-        assertEquals(31, count(ItemKind.FOOD, ItemKind.DRINK));
-        assertEquals(52, count(ItemKind.PREP));
+        assertEquals(76, count(ItemKind.FOOD, ItemKind.DRINK, ItemKind.FEAST));
+        content.items().stream().filter(i -> i.kind() == ItemKind.FEAST).forEach(i -> {
+            assertTrue(i.portions() >= 6 && i.portions() <= 12, i.id());
+            assertEquals(1, i.maxStack(), i.id());
+        });
+        assertEquals(98, count(ItemKind.PREP));
         assertEquals(3, count(ItemKind.FERTILIZER));
-        assertEquals(86, content.recipes().size());
+        assertEquals(177, content.recipes().size());
         assertEquals(StationKind.values().length, count(ItemKind.STATION));
         for (StationKind kind : StationKind.values()) {
             assertTrue(content.item(kind.id()).filter(i -> i.kind() == ItemKind.STATION).isPresent(), kind::id);

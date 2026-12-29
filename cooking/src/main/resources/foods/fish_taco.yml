@@ -1,0 +1,14 @@
+fish_taco:
+  name: {es: "Tacos de pescado", en: "Fish Tacos", pt_BR: "Tacos de Peixe"}
+  fallback: BREAD
+  effect: tide
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:corn_tortilla", amount: 2}
+      - {item: "rpgcooking:fried_fish"}
+      - {item: "rpgcooking:cabbage"}
+      - {item: "rpgcooking:mayonnaise"}
+      - {item: "rpgcooking:lemon"}
+    amount: 2
+    duration_ticks: 80

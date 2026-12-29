@@ -1,0 +1,15 @@
+burger:
+  name: {es: "Hamburguesa", en: "Burger", pt_BR: "Hambúrguer"}
+  fallback: BREAD
+  vessel: "rpgcooking:plate"
+  effect: brawny
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:bun"}
+      - {item: "rpgcooking:beef_patty"}
+      - {item: "rpgcooking:cheese"}
+      - {item: "rpgcooking:lettuce"}
+      - {item: "rpgcooking:mayonnaise"}
+    amount: 1
+    duration_ticks: 80

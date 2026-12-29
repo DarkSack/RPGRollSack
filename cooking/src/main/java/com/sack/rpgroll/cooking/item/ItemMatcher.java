@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Qué ingrediente es un ítem. Los de Cooking van por su id; los demás, si son iguales a una muestra recién creada: así no se
@@ -18,12 +19,20 @@ import java.util.function.Function;
  */
 public final class ItemMatcher {
 
+    /** Lo que es cualquier comida pasada: solo vale de compost. */
+    static final ItemRef SPOILED = ItemRef.own("spoiled_food");
+
     private final Map<ItemRef, ItemStack> samples = new LinkedHashMap<>();
     private final Map<ItemRef, Optional<ItemStack>> vanilla = new HashMap<>();
     private final Function<ItemRef, Optional<ItemStack>> create;
+    private final Predicate<ItemStack> spoiled;
 
-    /** @param external los ingredientes de otros módulos que piden las recetas */
-    public ItemMatcher(Collection<ItemRef> external, Function<ItemRef, Optional<ItemStack>> create) {
+    /**
+     * @param external los ingredientes de otros módulos que piden las recetas
+     * @param spoiled  si está pasado: entonces solo es comida pasada
+     */
+    public ItemMatcher(Collection<ItemRef> external, Function<ItemRef, Optional<ItemStack>> create, Predicate<ItemStack> spoiled) {
+        this.spoiled = spoiled;
         this.create = create;
         for (ItemRef ref : external) {
             create.apply(ref).ifPresent(sample -> samples.put(ref, sample));
@@ -40,8 +49,11 @@ public final class ItemMatcher {
             return Optional.empty();
         }
         Optional<String> own = CookingItems.id(item);
+        if (own.isPresent() && spoiled.test(item)) {
+            return Optional.of(SPOILED);
+        }
         if (own.isPresent()) {
-            return own.map(ItemRef::own);
+            return Feasts.of(item).filter(Feast::started).isPresent() ? Optional.empty() : own.map(ItemRef::own);
         }
         for (Map.Entry<ItemRef, ItemStack> sample : samples.entrySet()) {
             if (sample.getValue().isSimilar(item)) {
@@ -51,6 +63,11 @@ public final class ItemMatcher {
         ItemRef ref = new ItemRef(ItemRef.VANILLA, item.getType().name().toLowerCase(Locale.ROOT));
         return !item.hasItemMeta() || vanilla.computeIfAbsent(ref, create).filter(sample -> sample.isSimilar(item)).isPresent()
                 ? Optional.of(ref) : Optional.empty();
+    }
+
+    /** Lo que era al encargarlo, aunque se haya pasado en la cola. */
+    public Optional<ItemRef> paid(ItemStack item) {
+        return CookingItems.id(item).map(ItemRef::own).or(() -> ref(item));
     }
 
     /** Lo que hay en la mochila y la barra, sin la armadura ni la otra mano. */

@@ -243,6 +243,22 @@ class ContentParserTest {
         assertEquals(List.of("a item_numbers"), problems("foods/a.yml", "a: {hunger: -1}\n"));
     }
 
+    @Test
+    void feastPortions() throws IOException {
+        for (int wrong : new int[]{0, 1, 17}) {
+            assertEquals(List.of("a item_numbers"), problems("foods/a.yml", "a: {kind: feast, portions: " + wrong + "}\n"));
+        }
+        assertEquals(List.of(), problems("foods/a.yml", "a: {kind: feast, portions: 16}\n"));
+    }
+
+    @Test
+    void howLongItKeeps() throws IOException {
+        for (String wrong : List.of("0", "-1", "siempre", "2.5", "10000")) {
+            assertEquals(List.of("a item_numbers"), problems("foods/a.yml", "a: {keeps: " + wrong + "}\n"), wrong);
+        }
+        assertEquals(List.of(), problems("foods/a.yml", "a: {keeps: always}\nb: {keeps: 3}\n"));
+    }
+
     /** Un subproducto que, con una receta del servidor, da más de lo que gasta. */
     @Test
     void warnsAboutLoopsThatGiveItemsAway() throws IOException {

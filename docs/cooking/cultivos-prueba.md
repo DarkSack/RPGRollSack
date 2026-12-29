@@ -61,3 +61,10 @@ Paper 26.3 con `disable-tripwire-updates: false`, 50 hilos juntos con `disarmed=
 | Una trampa de hilo con sus ganchos a dos bloques | 49 de 49, y la trampa dispara |
 
 Decisión: la 0.2.0 no pide ningún ajuste de Paper. Un pistón que empuja la propia planta se prueba en el banco de la 0.2.0.
+
+## Segundo bloque: la alfombra de musgo pálido (2026-12-28)
+
+Al hilo le quedaban 6 estados y hacían falta más. `pale_moss_carpet[bottom=false]` con al menos un lado `tall` da otros 65, que el
+juego nunca genera, sin choque. Un cambio de vecino siempre intenta romperla, y `BlockDestroyEvent` se puede cancelar. Arde, así que
+`BlockBurnEvent` la trata como a cualquier planta. Con los dos bloques hay 129 dibujos y se usan 128. Resultados en
+[QA-0.5.0.md](QA-0.5.0.md).

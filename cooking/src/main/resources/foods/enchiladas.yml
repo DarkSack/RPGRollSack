@@ -1,0 +1,16 @@
+enchiladas:
+  name: {es: "Enchiladas", en: "Enchiladas", pt_BR: "Enchiladas"}
+  fallback: PUMPKIN_PIE
+  vessel: "rpgcooking:plate"
+  effect: spicy
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:corn_tortilla", amount: 3}
+      - {item: "rpgcooking:adobo"}
+      - {item: "rpgcooking:adobo_chicken"}
+      - {item: "rpgcooking:fresh_cheese"}
+      - {item: "rpgcooking:cream"}
+    amount: 2
+    duration_ticks: 800
+    utensil: tray

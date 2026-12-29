@@ -1,0 +1,22 @@
+# Preparaciones de: ahumador. Las claves, en recipes/_reference_full.yml
+
+bacon:
+  name: {es: "Tocino ahumado", en: "Smoked Bacon", pt_BR: "Bacon Defumado"}
+  fallback: COOKED_PORKCHOP
+  recipe:
+    station: smoker
+    ingredients:
+      - {item: "rpgcooking:cured_pork", amount: 2}
+    amount: 4
+    duration_ticks: 1200
+
+smoked_salmon:
+  name: {es: "Salmón ahumado", en: "Smoked Salmon", pt_BR: "Salmão Defumado"}
+  fallback: COOKED_SALMON
+  recipe:
+    station: smoker
+    ingredients:
+      - {item: "rpgcooking:smoke_brine"}
+      - {item: "minecraft:salmon", amount: 2}
+    amount: 2
+    duration_ticks: 1200

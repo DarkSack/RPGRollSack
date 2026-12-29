@@ -270,19 +270,19 @@ Plugin: RPGRoll-Utilities-Storage · 30 elementos
 | `trash_item` | Papelera de objetos | T1 | core | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Por la red solo borra lo marcado |
 | `trash_fluid` | Papelera de fluidos | T1 | core_fluids | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Un líquido, hasta 1 000 mB por tick |
 | `trash_energy` | Papelera de energía | T1 | energy | En pruebas | Mesa T1 | Sí | Sí | Sí | Fase 6A | Unitarias + banco 6A (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Lo que sobra de los generadores, hasta 10 000 RE por tick |
-| `terminal_storage` | Terminal de almacenamiento | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_drive` | Unidad de discos | T3 | energy | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_1k` | Disco 1K | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Contenido en base, ítem con UUID |
-| `disk_4k` | Disco 4K | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_16k` | Disco 16K | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_64k` | Disco 64K | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_256k` | Disco 256K | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_1m` | Disco 1M | T5 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_4m` | Disco 4M | T5 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `disk_16m` | Disco 16M | T5 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `terminal_wireless` | Terminal inalámbrica | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `range_transmitter` | Transmisor de alcance | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `storage_monitor` | Monitor de almacenamiento | T3 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `terminal_storage` | Terminal de almacenamiento | T3 | core | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Ve, saca y guarda en toda la red; lista de personas |
+| `disk_drive` | Unidad de discos | T2 | energy | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Ocho discos; 8 RE por tick y 2 por disco |
+| `disk_1k` | Disco 1K | T2 | disk_drive | En pruebas | Mesa T2 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Contenido en la base; el ítem lleva número y llave |
+| `disk_4k` | Disco 4K | T2 | disk_drive | En pruebas | Mesa T2 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `disk_16k` | Disco 16K | T3 | disk_drive | En pruebas | Mesa T3 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `disk_64k` | Disco 64K | T3 | disk_drive | En pruebas | Mesa T3 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `disk_256k` | Disco 256K | T4 | disk_drive | En pruebas | Mesa T4 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `disk_1m` | Disco 1M | T4 | disk_drive | En pruebas | Mesa T4 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `disk_4m` | Disco 4M | T5 | disk_drive | En pruebas | Mesa T5 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `disk_16m` | Disco 16M | T5 | disk_drive | En pruebas | Mesa T5 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | — |
+| `terminal_wireless` | Terminal inalámbrica | T3 | core | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | A 64 bloques de la terminal o de un transmisor |
+| `range_transmitter` | Transmisor de alcance | T3 | core | En pruebas | Mesa T3 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 64 bloques; no gasta energía |
+| `storage_monitor` | Monitor de almacenamiento | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Cantidad en la red y señal de redstone |
 | `crafting_processor` | Procesador de fabricación | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `autocrafting` | Autocrafteo (patrones, árbol, reservas, colas, cancelación, ciclos, faltantes) | T4 | crafting_processor | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
 | `storage_gui` | GUI de almacenamiento (buscador, filtros, orden, páginas, depósito rápido, retiro, pedidos) | T3 | core_gui | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Búsqueda por chat o yunque |

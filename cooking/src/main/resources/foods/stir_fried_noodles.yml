@@ -1,0 +1,16 @@
+stir_fried_noodles:
+  name: {es: "Fideos salteados", en: "Stir-Fried Noodles", pt_BR: "Macarrão Salteado"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: nimble
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:noodles", amount: 2}
+      - {item: "rpgcooking:chicken_cut"}
+      - {item: "rpgcooking:chopped_vegetables"}
+      - {item: "rpgcooking:soy_sauce"}
+      - {item: "rpgcooking:oil"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

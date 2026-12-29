@@ -1,0 +1,11 @@
+# Qué hace cada clave: crops/_reference_full.yml
+shiitake:
+  item: "rpgcooking:shiitake"
+  seed: "rpgcooking:shiitake_seeds"
+  form: plant
+  soil: log
+  light: dark
+  climate: {heat: [], damp: [humid]}
+  stage_ticks: 6000
+  harvest: {min: 2, max: 3, regrow: 2}
+  seed_from: {blocks: [brown_mushroom], heat: [], damp: [], biomes: [dark_forest], chance: 0.1}

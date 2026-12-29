@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.served;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Feast;
 import org.bukkit.GameMode;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
@@ -15,6 +16,7 @@ import org.bukkit.util.BoundingBox;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
@@ -30,9 +32,12 @@ public final class ServedService {
     public enum Result { OK, DENIED, NO_ROOM, FULL, NOT_FOOD }
 
     /** Los recipientes propios que también se sirven vacíos. */
-    private static final Set<String> VESSELS = Set.of("plate", "cup", "glass");
+    private static final Set<String> VESSELS = Set.of("plate", "cup", "glass", "tray_large");
     /** Con el botón apretado, el cliente repite el clic: ni se come lo que se acaba de servir ni se recoge lo que se acaba de comer. */
     private static final int PAUSE = 10;
+    /** Comer juntos: cuántos, y a qué distancia del banquete. */
+    private static final int COMPANY = 3;
+    private static final double NEAR = 8;
     /** Dónde se mide una mesa: el centro del plato y su borde. */
     private static final double[] EDGES = {0.15, 0.35, 0.65, 0.85};
 
@@ -42,6 +47,7 @@ public final class ServedService {
     private final Protect canPlace;
     private final BiPredicate<Player, Block> canBreak;
     private final BiPredicate<Player, ItemStack> consumes;
+    private final Portions portions;
     private final LangManager lang;
     private final IntSupplier clock;
     private final Map<Player, Touch> touched = new WeakHashMap<>();
@@ -55,19 +61,30 @@ public final class ServedService {
         boolean allows(Player player, Block block, ItemStack item);
     }
 
+    /** El estado de un banquete en su ítem. */
+    public interface Portions {
+        Optional<Feast> of(ItemStack item);
+
+        ItemStack with(ItemStack item, Feast feast);
+
+        /** El mismo, comido en compañía. */
+        ItemStack shared(ItemStack item);
+    }
+
     /**
      * @param meals    lo que da un ítem al comerlo, o null
      * @param consumes avisa a los demás de que lo come, como de la mano; false si alguno lo cancela
      * @param clock    el tick del servidor: la hora de cada mundo es distinta
      */
     public ServedService(ServedDisplays displays, Supplier<ServedRules> rules, Function<ItemStack, Meal> meals, Protect canPlace,
-            BiPredicate<Player, Block> canBreak, BiPredicate<Player, ItemStack> consumes, LangManager lang, IntSupplier clock) {
+            BiPredicate<Player, Block> canBreak, BiPredicate<Player, ItemStack> consumes, Portions portions, LangManager lang, IntSupplier clock) {
         this.displays = displays;
         this.rules = rules;
         this.meals = meals;
         this.canPlace = canPlace;
         this.canBreak = canBreak;
         this.consumes = consumes;
+        this.portions = portions;
         this.lang = lang;
         this.clock = clock;
     }
@@ -120,7 +137,16 @@ public final class ServedService {
         return Result.OK;
     }
 
-    /** Se lo come, o recoge el recipiente si ya está vacío. */
+    /** Si es un banquete: se sirve de pie, porque de la mano no se come. */
+    boolean feast(ItemStack item) {
+        return rules.get().enabled() && portions.of(item).isPresent();
+    }
+
+    void hint(Player player) {
+        player.sendActionBar(lang.component("served.feast"));
+    }
+
+    /** Se lo come, o recoge el recipiente si ya está vacío. De un banquete, su porción. */
     public boolean eat(Player player, Interaction dish) {
         ItemStack item = displays.item(dish).orElse(null);
         if (item == null || player.getGameMode() == GameMode.SPECTATOR || held(player, dish)) {
@@ -139,12 +165,19 @@ public final class ServedService {
             lang.send(player, "served.not_hungry");
             return false;
         }
-        if (!consumes.test(player, item.clone()) || !dish.isValid()) {
+        Feast feast = portions.of(item).orElse(null);
+        if (feast != null && !creative && feast.guests().contains(player.getUniqueId())) {
+            lang.send(player, "served.already", "left", feast.left());
+            return false;
+        }
+        if (!consumes.test(player, feast != null && company(dish) ? portions.shared(item) : item.clone()) || !dish.isValid()) {
             return false;
         }
         touch(player, dish);
         if (!creative) {
-            if (meal.vessel() == null) {
+            if (feast != null && feast.left() > 1) {
+                displays.change(dish, portions.with(item, feast.serve(player.getUniqueId())));
+            } else if (meal.vessel() == null) {
                 displays.remove(dish);
             } else {
                 displays.change(dish, meal.vessel());
@@ -153,8 +186,13 @@ public final class ServedService {
         int food = Math.min(20, player.getFoodLevel() + meal.hunger());
         player.setFoodLevel(food);
         player.setSaturation(Math.min(food, player.getSaturation() + meal.saturation()));
-        sound(player, meal.always() ? "entity.generic.drink" : "entity.generic.eat");
+        sound(player, meal.always() && feast == null ? "entity.generic.drink" : "entity.generic.eat");
         return true;
+    }
+
+    private static boolean company(Interaction dish) {
+        return dish.getWorld().getPlayers().stream().filter(p -> p.getGameMode() != GameMode.SPECTATOR
+                && p.getLocation().distanceSquared(dish.getLocation()) <= NEAR * NEAR).count() >= COMPANY;
     }
 
     private void touch(Player player, Interaction dish) {

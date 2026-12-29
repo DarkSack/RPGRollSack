@@ -35,6 +35,7 @@ MENUS = {
     'station_oven': ('campo_horno', *STATION),
     'station_time': ('campo_tiempo', *STATION),
     'station_press': ('campo_prensa', *STATION),
+    'station_banquet': ('campo_banquete', *STATION),
     'amount': ('campo', 3, [], {10: 'x1', 11: 'x4', 12: 'x16', 13: 'maximo', 15: 'volver'}, [4]),
     'hub': ('campo', 3, [], {9: 'libro', 11: 'puedo', 13: 'cultivos', 15: 'nutricion'}, [17]),
     'book': ('campo', 6, list(range(45)), {49: 'volver', 52: 'puedo'}, [45, 47, 53]),
@@ -253,6 +254,36 @@ def kitchen(m, mj):
                 R(d, x, 112, x + 7, 122, (226, 200, 60), INK)
                 R(d, x + 2, 107, x + 5, 111, (190, 214, 190), INK)
                 L(d, x + 2, 114, x + 2, 119, (250, 240, 170))
+
+    class Banquete(Campo):
+        """Mesa de banquetes: mantel de gala con guirnalda y, entre los botones, campanas de plata, copas y un candelabro."""
+        name = 'campo_banquete'
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            gold, wine = (240, 194, 92), (150, 34, 50)
+            R(d, 2, 71, W - 3, 88, wine, INK)
+            for x in range(3, W - 3, 4):
+                L(d, x, 72, x, 87, mix(wine, INK, 0.25))
+            R(d, 3, 72, W - 4, 73, gold)
+            for x in range(4, W - 18, 20):
+                d.arc([x, 66, x + 20, 84], 10, 170, fill=gold, width=2)
+                d.ellipse([x - 2, 74, x + 2, 78], fill=(252, 226, 140), outline=INK)
+            for x in (28, 54):  # campanas
+                d.pieslice([x, 108, x + 20, 132], 180, 360, fill=(206, 210, 216), outline=INK)
+                R(d, x - 1, 120, x + 21, 122, gold, INK)
+                R(d, x + 9, 105, x + 11, 108, gold, INK)
+                L(d, x + 5, 116, x + 8, 111, WHITE)
+            for x in (102, 138):  # copas
+                d.polygon([(x, 107), (x + 9, 107), (x + 7, 114), (x + 2, 114)], fill=(196, 54, 74), outline=INK)
+                L(d, x + 4, 114, x + 4, 120, INK)
+                R(d, x + 1, 120, x + 8, 122, (206, 210, 216), INK)
+            R(d, 124, 112, 127, 120, gold, INK)
+            R(d, 116, 111, 135, 113, gold, INK)
+            R(d, 120, 120, 131, 122, gold, INK)
+            for x in (116, 124, 132):
+                R(d, x, 106, x + 3, 111, cream, INK)
+                R(d, x + 1, 103, x + 2, 105, FIRE)
 
     class Receta(Campo):
         """Una receta: los ingredientes, abajo, suben por una flecha hasta el plato."""
@@ -568,7 +599,7 @@ def kitchen(m, mj):
         d.line(check, fill=ink, width=4)
         d.line(check, fill=(120, 240, 130), width=2)
 
-    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
+    for family in (Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Banquete(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
         mj.FAMILIES[family.name] = family
     mj.ICONS.update(recoger=take, libro=book, puedo=ready, x1=number('x1'), x4=number('x4'), x16=number('x16'), maximo=heap,
                     pasos=stairs, nutricion=plate, historial=notebook, coleccion=cloche, cultivos=sprout, ficha=page, problemas=warning, validar=validate)

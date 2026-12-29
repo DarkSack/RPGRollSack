@@ -1,0 +1,16 @@
+legendary_feast:
+  name: {es: "Banquete legendario", en: "Legendary Feast", pt_BR: "Banquete Lendário"}
+  fallback: ENCHANTED_GOLDEN_APPLE
+  kind: feast
+  portions: 12
+  vessel: "rpgcooking:tray_large"
+  effect: legend
+  recipe:
+    station: banquet
+    ingredients:
+      - {item: "rpgcooking:festive_feast"}
+      - {item: "rpgcooking:lasagna", amount: 2}
+      - {item: "rpgcooking:arcane_meal"}
+      - {item: "rpgcooking:golden_cider", amount: 2}
+    amount: 1
+    duration_ticks: 80

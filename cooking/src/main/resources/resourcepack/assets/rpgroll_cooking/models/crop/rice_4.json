@@ -1,0 +1,6 @@
+{
+ "parent": "rpgroll_cooking:crop/paddy",
+ "textures": {
+  "cross": "rpgroll_cooking:block/crop/rice_4"
+ }
+}

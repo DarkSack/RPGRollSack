@@ -1,0 +1,16 @@
+tempura:
+  name: {es: "Tempura", en: "Tempura", pt_BR: "Tempurá"}
+  fallback: COOKED_COD
+  vessel: "rpgcooking:plate"
+  effect: nimble
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:batter", amount: 2}
+      - {item: "rpgcooking:eggplant"}
+      - {item: "rpgcooking:zucchini"}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:soy_sauce"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

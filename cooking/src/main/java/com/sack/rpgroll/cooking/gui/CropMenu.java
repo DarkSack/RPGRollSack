@@ -60,11 +60,26 @@ public final class CropMenu extends CookingMenu {
         setItem(YIELD, MenuIcons.icon(Material.CHEST, text("crop.yield", "min", crop.min(), "max", crop.max()), List.of(
                 text("crop.yield_more"), tree ? text("crop.fruit", "minutes", minutes(crop.fruitTicks()))
                         : text(crop.regrow() == Crop.REPLANT ? "crop.replants" : "crop.regrows"))));
-        List<Component> soil = new ArrayList<>(List.of(text(tree ? "crop.on_dirt" : "crop.on_farmland")));
+        List<Component> soil = new ArrayList<>(List.of(text(switch (crop.bed()) {
+            case FARMLAND -> "crop.on_farmland";
+            case DIRT -> "crop.on_dirt";
+            case WATER -> "crop.on_water";
+            case LOG -> "crop.on_log";
+            case SOUL -> "crop.on_soul";
+        })));
+        if (crop.light() == Crop.Light.DARK || crop.light() == Crop.Light.NIGHT) {
+            soil.add(text(crop.light() == Crop.Light.DARK ? "crop.in_the_dark" : "crop.at_night"));
+        }
         if (crop.form() == Crop.Form.TALL) {
             soil.add(text("crop.tall"));
         }
-        setItem(SOIL, MenuIcons.icon(tree ? Material.GRASS_BLOCK : Material.FARMLAND, text("crop.soil"), soil));
+        setItem(SOIL, MenuIcons.icon(switch (crop.bed()) {
+            case FARMLAND -> Material.FARMLAND;
+            case DIRT -> Material.GRASS_BLOCK;
+            case WATER -> Material.WATER_BUCKET;
+            case LOG -> Material.OAK_LOG;
+            case SOUL -> Material.SOUL_SAND;
+        }, text("crop.soil"), soil));
         uses = s.content().using(crop.item()).stream().limit(MAX_USES).toList();
         for (int i = 0; i < uses.size(); i++) {
             setItem(USES + i, MenuIcons.withLore(dish(uses.get(i)), List.of(text("station.see_recipe"))));
@@ -110,6 +125,10 @@ public final class CropMenu extends CookingMenu {
                 lore.add(text("crop.source_biomes", "list", list(from.biomes().stream().sorted().toList(),
                         b -> Component.translatable("biome.minecraft." + b))));
             }
+        }
+        if (!from.chests().isEmpty() && from.chestChance() > 0) {
+            lore.add(text("crop.source_chests", "list", list(from.chests().stream().sorted().map(c -> text("chest." + c)).distinct().toList(),
+                    c -> c)));
         }
         lore.add(text("crop.source_more"));
         return lore;

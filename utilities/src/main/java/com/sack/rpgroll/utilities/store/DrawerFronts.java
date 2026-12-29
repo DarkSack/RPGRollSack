@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/** El objeto y la cifra del frente de los cajones con alguien cerca. Lo cambiado se dibuja junto, dos veces por segundo. Solo hilo principal. */
+/** El objeto y la cifra del frente de los cajones y los monitores con alguien cerca. Lo cambiado se dibuja junto, dos veces por segundo. Solo hilo principal. */
 public final class DrawerFronts {
     public interface Canvas {
         /** Lo pone, o lo pone al día. */

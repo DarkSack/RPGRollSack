@@ -1,0 +1,15 @@
+moon_infusion:
+  name: {es: "Infusión lunar", en: "Moon Infusion", pt_BR: "Infusão Lunar"}
+  fallback: MUSHROOM_STEW
+  kind: drink
+  vessel: "rpgcooking:cup"
+  effect: moonlit
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:arcane_syrup"}
+      - {item: "rpgcooking:roasted_tea"}
+    water: 2
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

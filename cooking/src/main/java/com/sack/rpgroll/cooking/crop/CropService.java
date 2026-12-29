@@ -41,6 +41,8 @@ public final class CropService {
     private static final double SPARE_SEED = 0.25;
     private static final double BONE_MEAL = 0.25;
     public static final int MIN_LIGHT = 9;
+    private static final Set<Material> SOUL = EnumSet.of(Material.SOUL_SAND, Material.SOUL_SOIL);
+    private static final List<String> LOGS = List.of("_LOG", "_WOOD", "_STEM", "_HYPHAE");
     private static final ItemRef COMPOST = ItemRef.own("compost");
     private static final ItemRef GROWTH = ItemRef.own("growth_fertilizer");
     private static final ItemRef YIELD = ItemRef.own("yield_fertilizer");
@@ -68,7 +70,11 @@ public final class CropService {
 
         boolean wet(Block soil);
 
-        boolean lit(Block block);
+        /** Si ese bloque tiene la luz que pide el cultivo. */
+        boolean lit(Block block, Crop.Light light);
+
+        /** Si es agua quieta, con aire encima y un bloque firme debajo. */
+        boolean shallow(Block water);
 
         /** El nombre del bioma, como {@code birch_forest}. */
         String biome(Block block);
@@ -203,13 +209,31 @@ public final class CropService {
         return AIR.contains(block.getType()) || WEEDS.contains(block.getType());
     }
 
-    static boolean isSoil(Crop crop, Material type) {
-        return crop.form() == Crop.Form.TREE ? DIRT.contains(type) : type == Material.FARMLAND;
+    private boolean isBed(Crop crop, Block soil) {
+        Material type = soil.getType();
+        return switch (crop.bed()) {
+            case FARMLAND -> type == Material.FARMLAND;
+            case DIRT -> DIRT.contains(type);
+            case WATER -> type == Material.WATER && ground.shallow(soil);
+            case LOG -> LOGS.stream().anyMatch(type.name()::endsWith);
+            case SOUL -> SOUL.contains(type);
+        };
+    }
+
+    /** Si no le falta su suelo; a la fruta, su hoja. */
+    private boolean held(Spot spot) {
+        return spot.plant().fruit ? spot.block().getRelative(BlockFace.UP).getType() == spot.crop().tree().leaves()
+                : isBed(spot.crop(), spot.block().getRelative(BlockFace.DOWN));
+    }
+
+    /** Si el juego va a romper ese bloque solo porque cambió un vecino, y a la planta no le falta nada. */
+    boolean spared(Block block) {
+        return skin.fragile(block) && at(block).filter(spot -> spot.crop() == null || held(spot)).isPresent();
     }
 
     public double speed(Spot spot) {
         Block block = spot.block();
-        return !ground.lit(block) ? 0 : CropLogic.speed(spot.crop(), ground.climate(block),
+        return !ground.lit(block, spot.crop().light()) ? 0 : CropLogic.speed(spot.crop(), ground.climate(block),
                 ground.wet(block.getRelative(BlockFace.DOWN)), spot.soil(), spot.plant());
     }
 
@@ -222,7 +246,7 @@ public final class CropService {
     /** @param soil la tierra; la planta va encima. Quien llama gasta la semilla. */
     public Result plant(Player player, Block soil, Crop crop, ItemStack seed) {
         Block block = soil.getRelative(BlockFace.UP);
-        if (!isSoil(crop, soil.getType())) {
+        if (!isBed(crop, soil)) {
             return Result.NO_SOIL;
         }
         if (!free(block) || at(block).isPresent()) {
@@ -281,7 +305,7 @@ public final class CropService {
             seeds = 1 + (random.nextDouble() < SPARE_SEED ? 1 : 0) - (replant && crop.regrow() == Crop.REPLANT ? 1 : 0);
         }
         List<ItemStack> out = new ArrayList<>();
-        kitchen().items().create(crop.item(), amount).ifPresent(out::add);
+        kitchen().items().fresh(crop.item(), amount).ifPresent(out::add);
         if (seeds > 0) {
             kitchen().items().create(crop.seed(), seeds).ifPresent(out::add);
         }
@@ -574,9 +598,7 @@ public final class CropService {
         }
         Block top = block.getRelative(BlockFace.UP);
         boolean two = tall(crop, spot.plant());
-        boolean held = spot.plant().fruit ? top.getType() == crop.tree().leaves()
-                : isSoil(crop, block.getRelative(BlockFace.DOWN).getType());
-        if (!held || two && !skin.carries(top) && !free(top)) {
+        if (!held(spot) || two && !skin.carries(top) && !free(top)) {
             remove(spot, true);
             return false;
         }

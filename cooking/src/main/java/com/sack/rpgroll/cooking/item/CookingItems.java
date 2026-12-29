@@ -69,6 +69,9 @@ public final class CookingItems {
         if (def.durability() > 0 && meta instanceof Damageable damageable) {
             damageable.setMaxDamage(def.durability());
         }
+        if (def.portions() > 0) {
+            Feasts.init(meta, def.portions());
+        }
         item.setItemMeta(meta);
         Edible edible = Edible.of(def, effort);
         if (edible != null) {

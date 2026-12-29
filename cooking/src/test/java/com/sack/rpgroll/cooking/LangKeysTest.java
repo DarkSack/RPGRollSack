@@ -7,6 +7,7 @@ import com.sack.rpgroll.cooking.model.Heat;
 import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.nutrition.Nutrient;
 import com.sack.rpgroll.cooking.nutrition.NutritionRules;
+import com.sack.rpgroll.cooking.plan.Bundled;
 import com.sack.rpgroll.cooking.station.StationLogic;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LangKeysTest {
 
-    private static final String KEY = "\"(general|station|amount|hub|book|recipe|steps|admin|problems|command|crop|crops|plant|nutrition|served)\\.[a-z_.]*[a-z_]\"";
+    private static final String KEY = "\"(general|station|amount|hub|book|recipe|steps|admin|problems|command|crop|crops|plant|nutrition|served|fresh)\\.[a-z_.]*[a-z_]\"";
 
     /** Los motivos que ponen el lector y el validador del contenido. */
     private static final List<String> PROBLEMS = List.of("id", "duplicate", "section", "yaml", "kind", "utensil", "item_numbers",
@@ -80,6 +81,7 @@ class LangKeysTest {
             used.remove("station.wait");
             used.add("station.wait." + wait.name().toLowerCase(Locale.ROOT));
         }
+        Bundled.get().crops().forEach(crop -> crop.source().chests().forEach(chest -> used.add("chest." + chest)));
         PROBLEMS.forEach(k -> used.add("problem." + k));
         assertEquals(keys(lang("es")), used);
     }

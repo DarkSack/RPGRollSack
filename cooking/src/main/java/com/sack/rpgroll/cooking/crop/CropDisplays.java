@@ -47,7 +47,7 @@ public final class CropDisplays implements CropSkin {
 
     @Override
     public boolean carries(Block block) {
-        return WireSkin.carrier(block);
+        return StateSkin.carrier(block);
     }
 
     @Override

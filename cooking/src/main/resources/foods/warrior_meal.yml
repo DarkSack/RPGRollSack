@@ -1,0 +1,14 @@
+warrior_meal:
+  name: {es: "Comida del guerrero", en: "Warrior's Meal", pt_BR: "Refeição do Guerreiro"}
+  fallback: COOKED_BEEF
+  vessel: "rpgcooking:plate"
+  effect: warrior
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:grilled_steak"}
+      - {item: "rpgcooking:fried_eggs"}
+      - {item: "rpgcooking:potato_hash"}
+      - {item: "rpgcooking:ember_paste"}
+    amount: 1
+    duration_ticks: 80

@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Function;
 
 /**
@@ -26,5 +27,20 @@ public record Kitchen(ContentRegistry content, Effort effort, NutrientTable nutr
     /** Crea ítems, propios o no. {@code minecraft:potion} es una botella de agua. */
     public interface Items {
         Optional<ItemStack> create(ItemRef ref, int amount);
+
+        /** Recién hecho o cosechado: con fecha, si la conservación está encendida. */
+        default Optional<ItemStack> fresh(ItemRef ref, int amount) {
+            return create(ref, amount);
+        }
+
+        /** Al sacarlo del refrigerador. */
+        default ItemStack chilled(ItemStack item) {
+            return item;
+        }
+
+        /** Los días que le quedan, 0 o menos si está pasado; vacío si no caduca. */
+        default OptionalInt left(ItemStack item) {
+            return OptionalInt.empty();
+        }
     }
 }

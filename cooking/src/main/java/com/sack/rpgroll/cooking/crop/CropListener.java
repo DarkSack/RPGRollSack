@@ -69,14 +69,21 @@ public final class CropListener implements Listener {
         }
         Block clicked = e.getClickedBlock();
         // Las plantas bajas se pulsan mal: vale la cara de arriba de su tierra.
+        Block soil = e.getBlockFace() == BlockFace.UP ? surface(clicked) : clicked;
         Optional<CropService.Spot> spot = service.at(clicked)
-                .or(() -> e.getBlockFace() == BlockFace.UP ? service.at(clicked.getRelative(BlockFace.UP)) : Optional.empty());
+                .or(() -> e.getBlockFace() == BlockFace.UP ? service.at(soil.getRelative(BlockFace.UP)) : Optional.empty());
         if (spot.isPresent()) {
             use(e, spot.get());
             return;
         }
         CookingItems.id(e.getItem()).map(ItemRef::own).flatMap(service.kitchen().content()::cropOf)
-                .ifPresent(crop -> sow(e, clicked, crop));
+                .ifPresent(crop -> sow(e, crop.bed() == Crop.Bed.WATER ? soil : clicked, crop));
+    }
+
+    /** El clic atraviesa el agua: quien pulsa el fondo quiere lo que hay encima. */
+    private static Block surface(Block clicked) {
+        Block above = clicked.getRelative(BlockFace.UP);
+        return above.getType() == Material.WATER ? above : clicked;
     }
 
     private void use(PlayerInteractEvent e, CropService.Spot spot) {
@@ -119,7 +126,13 @@ public final class CropListener implements Listener {
                     e.getItem().setAmount(e.getItem().getAmount() - 1);
                 }
             }
-            case NO_SOIL -> lang.send(player, crop.form() == Crop.Form.TREE ? "crop.no_dirt" : "crop.no_soil");
+            case NO_SOIL -> lang.send(player, switch (crop.bed()) {
+                case FARMLAND -> "crop.no_soil";
+                case DIRT -> "crop.no_dirt";
+                case WATER -> "crop.no_water";
+                case LOG -> "crop.no_log";
+                case SOUL -> "crop.no_soul";
+            });
             case NO_ROOM -> lang.send(player, "crop.no_room");
             case FULL -> lang.send(player, "crop.full");
             case DENIED -> lang.send(player, "crop.denied");
@@ -238,7 +251,9 @@ public final class CropListener implements Listener {
     /** Cualquier otra forma en que el juego lo rompa por su cuenta. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDestroy(BlockDestroyEvent e) {
-        if (service.at(e.getBlock()).isPresent()) {
+        if (service.spared(e.getBlock())) {
+            e.setCancelled(true);
+        } else if (service.at(e.getBlock()).isPresent()) {
             e.setWillDrop(false);
             service.pop(e.getBlock(), true);
         } else if (service.leftover(e.getBlock())) {

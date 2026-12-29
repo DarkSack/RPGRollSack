@@ -64,7 +64,11 @@ final class ContentParser {
         }
         int durability = s.getInt("durability", utensil == null ? 0 : 200);
         double speed = s.getDouble("speed", 1);
-        int maxStack = s.getInt("max-stack", utensil == null ? 64 : 1);
+        int maxStack = s.getInt("max-stack", utensil == null && kind != ItemKind.FEAST ? 64 : 1);
+        int portions = kind == ItemKind.FEAST ? s.getInt("portions", 8) : 0;
+        if (kind == ItemKind.FEAST && (portions < 2 || portions > 16)) {
+            throw new Invalid("item_numbers");
+        }
         if (durability < 0 || !(speed > 0) || maxStack < 1 || maxStack > 99 || s.getInt("hunger") < 0
                 || s.getInt("hydration") < 0 || s.getInt("hydration") > 100) {
             throw new Invalid("item_numbers");
@@ -73,7 +77,22 @@ final class ContentParser {
                 s.contains("vessel") ? ref(s.getString("vessel"), "vessel") : null, utensil, durability, speed, maxStack,
                 s.contains("hunger") ? s.getInt("hunger") : null, s.getString("effect"),
                 s.contains("hydration") ? s.getInt("hydration") : null,
-                s.contains("nutrition") ? NutritionParser.nutrients(s.getConfigurationSection("nutrition")) : null);
+                s.contains("nutrition") ? NutritionParser.nutrients(s.getConfigurationSection("nutrition")) : null, portions, keeps(s));
+    }
+
+    /** {@code always} es 0. */
+    private static Integer keeps(ConfigurationSection s) throws Invalid {
+        String text = s.getString("keeps");
+        if (text == null) {
+            return null;
+        }
+        if (text.equals("always")) {
+            return 0;
+        }
+        if (!text.matches("[1-9]\\d{0,3}")) {
+            throw new Invalid("item_numbers");
+        }
+        return Integer.valueOf(text);
     }
 
     Recipe recipe(String id, ConfigurationSection s, ItemRef output, ItemRef vessel) throws Invalid {
@@ -134,22 +153,24 @@ final class ContentParser {
         ConfigurationSection climate = section(s, "climate");
         ConfigurationSection from = section(s, "seed_from");
         boolean tree = form == Crop.Form.TREE;
+        Crop.Bed bed = constant(Crop.Bed.class, s.getString("soil", tree ? "dirt" : "farmland"), "crop");
+        if (tree && bed != Crop.Bed.DIRT) {
+            throw new Invalid("crop", "soil");
+        }
         int stage = number(s, "stage_ticks", 1, MAX_TICKS);
         int fruit = tree ? number(s, "fruit_ticks", 1, MAX_TICKS) : 0;
         int min = number(harvest, "min", 1, 64);
         int max = number(harvest, "max", min, 64);
         int regrow = harvest.contains("regrow") ? number(harvest, "regrow", 0, Crop.RIPE - 1) : Crop.REPLANT;
-        double chance = from.getDouble("chance");
-        if (!(chance >= 0 && chance <= 1)) {
-            throw new Invalid("crop", "chance");
-        }
         Set<Climate.Heat> heat = constants(Climate.Heat.class, climate, "heat");
         ConfigurationSection shape = tree ? section(s, "tree") : null;
-        return new Crop(id, ref(s.getString("item"), "crop"), ref(s.getString("seed"), "seed"), form,
+        return new Crop(id, ref(s.getString("item"), "crop"), ref(s.getString("seed"), "seed"), form, bed,
+                constant(Crop.Light.class, s.getString("light", "sun"), "crop"),
                 heat.isEmpty() ? Set.of(Climate.Heat.values()) : heat, constants(Climate.Damp.class, climate, "damp"), stage, fruit,
                 min, max, regrow,
                 new Crop.SeedSource(blocks(from.getStringList("blocks")), constants(Climate.Heat.class, from, "heat"),
-                        constants(Climate.Damp.class, from, "damp"), Set.copyOf(from.getStringList("biomes")), chance),
+                        constants(Climate.Damp.class, from, "damp"), Set.copyOf(from.getStringList("biomes")), chance(from, "chance"),
+                        Set.copyOf(from.getStringList("chests")), chance(from, "chest_chance")),
                 tree ? new Crop.TreeShape(block(shape, "log", "_LOG", "_WOOD", "_STEM", "_HYPHAE"), block(shape, "leaves", "_LEAVES")) : null);
     }
 
@@ -159,6 +180,14 @@ final class ContentParser {
             throw new Invalid("crop", key);
         }
         return found;
+    }
+
+    private static double chance(ConfigurationSection s, String key) throws Invalid {
+        double chance = s.getDouble(key);
+        if (!(chance >= 0 && chance <= 1)) {
+            throw new Invalid("crop", key);
+        }
+        return chance;
     }
 
     private static int number(ConfigurationSection s, String key, int min, int max) throws Invalid {

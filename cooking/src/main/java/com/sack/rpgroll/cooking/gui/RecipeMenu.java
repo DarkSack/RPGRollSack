@@ -1,5 +1,6 @@
 package com.sack.rpgroll.cooking.gui;
 
+import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Part;
 import com.sack.rpgroll.cooking.model.Recipe;
@@ -52,9 +53,13 @@ public final class RecipeMenu extends CookingMenu {
         if (edible) {
             about.add(text("recipe.hunger", "amount", s.kitchen().effort().hunger(item)));
         }
+        int portions = s.content().item(item).map(CookItem::portions).orElse(0);
+        if (portions > 0) {
+            about.add(text("recipe.portions", "amount", portions));
+        }
         about.addAll(gives(item));
         if (edible && s.serves().getAsBoolean()) {
-            about.add(text("recipe.serve"));
+            about.add(text(portions > 0 ? "recipe.serve_feast" : "recipe.serve"));
         }
         if (recipe == null) {
             about.add(text("recipe.raw"));

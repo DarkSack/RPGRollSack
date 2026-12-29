@@ -31,6 +31,19 @@ served:
   # Platos por chunk, de 1 a 256.
   per-chunk: 48
 
+# Banquetes: se sirven de pie, con clic derecho encima de un bloque, y cada jugador toma una porción.
+
+# Conservación. Encendida, lo que se cosecha o se cocina guarda el día en que se hizo, y lo de días distintos no se apila. Lo pasado
+# no se come ni se cocina, pero sirve de compost. Las conservas, lo seco, lo curado, los granos y las especias duran siempre, y también
+# lo que ya existía antes de encenderla. En un ítem, «keeps: always» o «keeps: 3» manda sobre esto.
+preservation:
+  enabled: false
+  # Días de juego que dura lo crudo y lo cocinado. Con el ciclo del día parado, nada se pasa.
+  raw: 5
+  dish: 10
+  # Cuántas veces más dura lo que se deja en el refrigerador.
+  fridge: 4
+
 # Las comidas de Minecraft que Cooking también hace.
 # keep = el pan, el pastel y las galletas se siguen haciendo en la mesa, como siempre.
 # hard = se quitan esas tres recetas. Para tenerlos hay que cocinar la hogaza, el pastel o las galletas de Cooking y, si se quiere,

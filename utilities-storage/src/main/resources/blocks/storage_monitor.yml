@@ -1,0 +1,38 @@
+# Monitor de almacén (storage_monitor) de RPGRoll-Utilities-Storage. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Unido a una red por una tubería, enseña en su frente un objeto y cuánto hay de él en la red, y da señal de redstone si hay esa
+#   cantidad o más, o menos. Clic en el frente con un objeto elige cuál, sin gastarlo; lo demás se elige en su menú.
+#   Cuenta lo que podría sacar su dueño, también lo último visto de lo que está sin cargar. Se pone al día cada 5 segundos.
+#   No gasta energía. Cuenta en limits.storage-* de config.yml de RPGRoll-Utilities.
+#
+# Campos
+#   type        monitor (cuenta un objeto de su red)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo sin señal y con ella (item_model, "pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: monitor
+enabled: true
+tier: 2
+name:
+  es: "Monitor de almacén"
+  en: "Storage Monitor"
+  pt_BR: "Monitor de armazém"
+craft: {tier: 2, ingredients: {casing_industrial: 1, circuit_advanced: 1, COMPARATOR: 1, GLASS_PANE: 2}}

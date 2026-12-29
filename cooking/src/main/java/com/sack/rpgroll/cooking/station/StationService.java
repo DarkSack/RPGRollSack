@@ -135,6 +135,9 @@ public final class StationService {
         }
         StationState<ItemStack> state = station.state();
         List<ItemStack> drops = new ArrayList<>(state.outputs());
+        if (state.kind() == StationKind.FRIDGE) {
+            drops.replaceAll(item -> item == null ? null : kitchen().items().chilled(item));
+        }
         drops.add(state.utensil());
         if (state.running() != null) {
             drops.addAll(state.running().done() < state.running().total() ? state.running().spent() : state.running().outputs());
@@ -366,9 +369,9 @@ public final class StationService {
             return false;
         }
         int amount = item.getAmount();
-        ItemStack rest = give(player, item);
+        ItemStack rest = give(player, station.state().kind() == StationKind.FRIDGE ? kitchen().items().chilled(item) : item);
         if (rest != null) {
-            station.state().output(slot, rest);
+            station.state().output(slot, copy(item, rest.getAmount()));
         }
         touched(station);
         return rest == null || rest.getAmount() < amount;

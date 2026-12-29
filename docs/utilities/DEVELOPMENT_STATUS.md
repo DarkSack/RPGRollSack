@@ -1,8 +1,25 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-28.
+Última actualización: 2026-12-29.
 
-## Fase actual: 6A · Almacenes — probada en el banco y vista en el cliente
+## Fase actual: 6B · Discos y terminal — probada en el banco y vista en el cliente
+
+Plan `docs/superpowers/plans/2026-12-28-utilities-fase6b-discos-terminal.md` (spec `2026-12-28-utilities-fase6b-discos-terminal-design.md`, aprobada por Sack).
+Sin publicar ni desplegar: Storage sale a la venta con la 6C. Detalle en `QA.md`, «Fase 6B».
+
+| Criterio | Estado |
+|---|---|
+| Cientos de objetos distintos en un bloque, sin perder un dato | Hecho: banco `raros` y `cien` |
+| Un disco copiado no duplica, y uno perdido se rescata | Hecho: banco `copias`, `restaura`, `suelo` y `rescate` |
+| Guardar el inventario con un clic, cada cosa en su sitio | Hecho: banco `terminal` y `dos` |
+| La lista de personas no abre nada ajeno | Hecho: banco `personas` y `gp` |
+| La red en la mano, dentro del alcance | Hecho: banco `inalambrica` |
+| El monitor cuenta también lo que no está cargado | Hecho: banco `monitor` y `lejos` |
+| Actualizar no cambia nada | Hecho: desde los mundos de la 5D y la 6A |
+| Tiempos de las unidades y los monitores | Hecho: dentro de los topes |
+| Modelos y menús dibujados | Hecho: vistos en 26.3, salvo una fila llena de la lista de personas |
+
+## Fase 6A · Almacenes — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-28-utilities-fase6a-almacenes.md` (spec `2026-12-28-utilities-fase6-almacenamiento-design.md`, aprobada por Sack).
 Sin publicar ni desplegar: Storage sale a la venta con la 6B y la 6C. Detalle en `QA.md`, «Fase 6A».

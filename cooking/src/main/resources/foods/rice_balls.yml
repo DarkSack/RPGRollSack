@@ -1,0 +1,12 @@
+rice_balls:
+  name: {es: "Bolas de arroz", en: "Rice Balls", pt_BR: "Bolinhos de Arroz"}
+  fallback: BAKED_POTATO
+  effect: nimble
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:sushi_rice", amount: 2}
+      - {item: "rpgcooking:nori"}
+      - {item: "rpgcooking:smoked_salmon"}
+    amount: 3
+    duration_ticks: 80

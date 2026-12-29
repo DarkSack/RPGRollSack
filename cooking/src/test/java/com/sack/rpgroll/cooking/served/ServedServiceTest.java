@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.served;
 
 import com.sack.rpgroll.cooking.item.Live;
+import com.sack.rpgroll.cooking.item.Feast;
 import com.sack.rpgroll.cooking.served.ServedService.Result;
 import org.bukkit.GameMode;
 import org.bukkit.block.Block;
@@ -9,13 +10,17 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
+import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.NamespacedKey;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.Set;
 
 import static com.sack.rpgroll.cooking.registry.Fixture.own;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -335,5 +340,83 @@ class ServedServiceTest {
         t.world.time = 3;
         t.tick += 40;
         assertTrue(t.service.eat(player, t.serve("cookies")));
+    }
+
+    private Interaction feast(int left, UUID... guests) {
+        t.service.serve(t.player(10), t.table, Table.feast("meat_feast", new Feast(8, left, Set.of(guests))));
+        return t.dishes().getFirst();
+    }
+
+    private Feast now() {
+        return Table.of(t.displays.item(t.dishes().getFirst()).orElseThrow()).orElseThrow();
+    }
+
+    @Test
+    void onePortionEach() {
+        Interaction dish = feast(8);
+        Player guest = t.player(20);
+        assertTrue(t.service.eat(guest, dish), "también sin hambre");
+        assertEquals(new Feast(8, 7, Set.of(guest.getUniqueId())), now());
+        t.tick += 20;
+        assertFalse(t.service.eat(guest, dish));
+        verify(t.lang).send(guest, "served.already", "left", 7);
+        assertTrue(t.service.eat(t.player(5), dish));
+        assertEquals(6, now().left());
+        assertEquals(2, t.eaten.size());
+    }
+
+    @Test
+    void lastPortionLeavesTheTray() {
+        Interaction dish = feast(1);
+        assertTrue(t.service.eat(t.player(5), dish));
+        assertEquals("tray_large", t.served());
+        t.service.eat(t.player(5, new ItemStack[1]), dish);
+        assertEquals(1, t.eaten.size(), "el segundo recoge la bandeja, no come");
+    }
+
+    /** Recogerlo y volver a servirlo no da otra porción. */
+    @Test
+    void movingItKeepsTheGuests() {
+        Interaction dish = feast(8);
+        Player guest = t.player(5, new ItemStack[2]);
+        t.service.eat(guest, dish);
+        assertTrue(t.service.take(guest, dish));
+        ArgumentCaptor<ItemStack> taken = ArgumentCaptor.forClass(ItemStack.class);
+        verify(guest.getInventory()).addItem(taken.capture());
+        t.tick += 20;
+        assertEquals(Result.OK, t.service.serve(guest, t.table, taken.getValue()));
+        t.tick += 20;
+        assertFalse(t.service.eat(guest, t.dishes().getFirst()));
+        assertEquals(7, now().left());
+    }
+
+    @Test
+    void cancelledOrCreativeSpendsNothing() {
+        Interaction dish = feast(8);
+        t.cancelMeal = true;
+        assertFalse(t.service.eat(t.player(5), dish));
+        t.cancelMeal = false;
+        Player creative = t.player(5);
+        when(creative.getGameMode()).thenReturn(GameMode.CREATIVE);
+        assertTrue(t.service.eat(creative, dish));
+        assertEquals(new Feast(8, 8, Set.of()), now());
+    }
+
+    @Test
+    void threeTogether() {
+        Interaction dish = feast(8);
+        Player near = t.player(5);
+        Player far = t.player(5);
+        Player third = t.player(5);
+        Location at = dish.getLocation();
+        when(near.getLocation()).thenReturn(at.clone().add(7, 0, 0));
+        when(third.getLocation()).thenReturn(at.clone().add(0, 0, 8));
+        when(far.getLocation()).thenReturn(at.clone().add(9, 0, 0));
+        when(t.world.world.getPlayers()).thenReturn(List.of(near, far, third));
+        t.service.eat(near, dish);
+        assertEquals(0, t.shared, "dos cerca no bastan");
+        when(far.getLocation()).thenReturn(at.clone().add(3, 0, 0));
+        t.service.eat(far, dish);
+        assertEquals(1, t.shared);
     }
 }

@@ -64,14 +64,14 @@ class CookingCommandTest {
     void givesItems() {
         run("give", "flour", "12", "Ana");
         assertEquals(Map.of(own("flour"), 12), Live.count(screen.bag.getStorageContents()));
-        assertEquals(List.of("flour", "flour_dough"), complete("give", "flour"));
+        assertEquals(List.of("flour", "flour_dough", "flour_tortilla"), complete("give", "flour"));
         assertEquals(List.of("Ana"), complete("give", "flour", "1", "a"));
     }
 
     @Test
     void badIdSuggests() {
         run("give", "flor");
-        verify(screen.lang).send(any(), eq("command.unknown_item"), eq("id"), eq("flor"), eq("ideas"), eq("flour, flour_dough"));
+        verify(screen.lang).send(any(), eq("command.unknown_item"), eq("id"), eq("flor"), eq("ideas"), eq("flour, flour_dough, flour_tortilla"));
         run("give", "flour", "muchos");
         verify(screen.lang).send(any(), eq("command.bad_amount"), any(), any());
         run("give", "flour", "1", "Nadie");

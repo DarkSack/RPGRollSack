@@ -1,5 +1,16 @@
 # Preparaciones de: sartén. Las claves, en recipes/_reference_full.yml
 
+flour_tortilla:
+  name: {es: "Tortilla de harina", en: "Flour Tortilla", pt_BR: "Tortilha de Trigo"}
+  fallback: COOKIE
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:flour_dough", amount: 2}
+    amount: 4
+    duration_ticks: 240
+    utensil: spatula
+
 corn_tortilla:
   name: {es: "Tortilla de maíz", en: "Corn Tortilla", pt_BR: "Tortilha de Milho"}
   fallback: COOKIE
@@ -31,6 +42,82 @@ caramel:
     ingredients:
       - {item: "rpgcooking:refined_sugar", amount: 2}
       - {item: "rpgcooking:butter"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula
+
+roasted_coffee:
+  name: {es: "Café tostado", en: "Roasted Coffee", pt_BR: "Café Torrado"}
+  fallback: COCOA_BEANS
+  keeps: always
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:dried_coffee", amount: 3}
+    amount: 3
+    duration_ticks: 240
+    utensil: spatula
+
+roasted_tea:
+  name: {es: "Té tostado", en: "Roasted Tea", pt_BR: "Chá Torrado"}
+  fallback: DRIED_KELP
+  keeps: always
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:withered_tea", amount: 3}
+    amount: 3
+    duration_ticks: 240
+    utensil: spatula
+
+adobo_chicken:
+  name: {es: "Pollo adobado", en: "Adobo Chicken", pt_BR: "Frango no Adobo"}
+  fallback: COOKED_CHICKEN
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:chicken_cut", amount: 2}
+      - {item: "rpgcooking:adobo"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula
+
+fried_fish:
+  name: {es: "Pescado rebozado", en: "Battered Fish", pt_BR: "Peixe Empanado"}
+  fallback: COOKED_COD
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:fish_fillet", amount: 2}
+      - {item: "rpgcooking:batter"}
+      - {item: "rpgcooking:oil"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula
+
+ground_beef_cooked:
+  name: {es: "Carne guisada", en: "Seasoned Beef", pt_BR: "Carne Refogada"}
+  fallback: COOKED_BEEF
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:ground_beef", amount: 2}
+      - {item: "rpgcooking:chili_powder"}
+      - {item: "rpgcooking:chopped_onion"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula
+
+potato_hash:
+  name: {es: "Papas doradas", en: "Golden Potatoes", pt_BR: "Batatas Douradas"}
+  fallback: BAKED_POTATO
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "minecraft:potato", amount: 2}
+      - {item: "rpgcooking:oil"}
+      - {item: "rpgcooking:chopped_onion"}
+      - {item: "rpgcooking:salt"}
     amount: 2
     duration_ticks: 240
     utensil: spatula

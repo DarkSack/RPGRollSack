@@ -19,3 +19,16 @@ roasted_chili:
       - {item: "rpgcooking:chili", amount: 2}
     amount: 2
     duration_ticks: 300
+
+beef_patty:
+  name: {es: "Carne de hamburguesa", en: "Burger Patty", pt_BR: "Carne de Hambúrguer"}
+  fallback: COOKED_BEEF
+  recipe:
+    station: grill
+    ingredients:
+      - {item: "rpgcooking:ground_beef", amount: 2}
+      - {item: "rpgcooking:breadcrumbs"}
+      - {item: "rpgcooking:salt"}
+      - {item: "rpgcooking:ground_pepper"}
+    amount: 2
+    duration_ticks: 300

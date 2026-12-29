@@ -1,0 +1,13 @@
+ribs:
+  name: {es: "Costillas", en: "Ribs", pt_BR: "Costelas"}
+  fallback: COOKED_PORKCHOP
+  vessel: "rpgcooking:plate"
+  effect: brawny
+  recipe:
+    station: smoker
+    ingredients:
+      - {item: "minecraft:porkchop", amount: 2}
+      - {item: "rpgcooking:adobo"}
+      - {item: "minecraft:honey_bottle"}
+    amount: 2
+    duration_ticks: 1200

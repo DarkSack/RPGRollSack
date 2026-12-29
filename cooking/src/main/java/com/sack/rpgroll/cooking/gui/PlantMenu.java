@@ -53,8 +53,8 @@ public final class PlantMenu extends CookingMenu {
         setItem(CLIMATE, MenuIcons.icon(Material.SUNFLOWER, text("plant.climate", "heat", here.heat(), "damp", here.damp()),
                 List.of(factor(CropLogic.climate(crop, here)))));
 
-        if (crop.form() == Crop.Form.TREE) {
-            setItem(WATER, MenuIcons.icon(Material.WATER_BUCKET, text("plant.wet"), List.of(text("plant.tree_water"))));
+        if (!crop.bed().dries()) {
+            setItem(WATER, MenuIcons.icon(Material.WATER_BUCKET, text("plant.no_water"), List.of(text("plant.no_water_about"))));
         } else {
             boolean wet = s.crops().ground().wet(spot.block().getRelative(BlockFace.DOWN));
             Component water = factor(CropLogic.water(crop, wet));
@@ -84,7 +84,11 @@ public final class PlantMenu extends CookingMenu {
         if (s.crops().cramped(spot)) {
             lore.add(text("plant.waiting"));
         } else if (speed == 0) {
-            lore.add(text("plant.dark"));
+            lore.add(text(switch (spot.crop().light()) {
+                case DARK -> "plant.bright";
+                case NIGHT -> "plant.day";
+                case SUN, ANY -> "plant.dark";
+            }));
         } else {
             boolean sapling = spot.crop().form() == Crop.Form.TREE && !plant.fruit;
             double left = (Crop.RIPE - plant.stage) * (double) CropLogic.ticks(spot.crop(), plant) - plant.progress;

@@ -7,7 +7,7 @@
 toast_from_rolls:                    # id: minúsculas, números y guion bajo
   output: "minecraft:bread"          # tipo:id, como en /dar
   amount: 2                          # lo que sale de una tanda, de 1 a 64
-  # evaporator, mill, mortar, board, mixer, prep, press, pan, pot, oven, grill, fermenter, rack o fridge
+  # evaporator, mill, mortar, board, mixer, prep, press, pan, pot, oven, grill, smoker, fermenter, rack, barrel, fridge o banquet
   station: pan
   ingredients:                       # hasta 6
     - {item: "minecraft:wheat", amount: 3}

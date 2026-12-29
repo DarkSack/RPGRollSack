@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /** Lo que rodea a una estación del mundo: su bloque de abajo, el cielo, las recetas y los ítems de verdad. */
 record StationEnv(Kitchen kitchen, Block block) implements StationLogic.Env<ItemStack> {
@@ -45,9 +46,13 @@ record StationEnv(Kitchen kitchen, Block block) implements StationLogic.Env<Item
 
     @Override
     public boolean pays(Recipe recipe, List<ItemStack> batch) {
+        return pays(recipe, batch, kitchen.matcher()::ref) || pays(recipe, batch, kitchen.matcher()::paid);
+    }
+
+    private static boolean pays(Recipe recipe, List<ItemStack> batch, Function<ItemStack, Optional<ItemRef>> as) {
         Map<ItemRef, Integer> given = new HashMap<>();
         for (ItemStack item : batch) {
-            Optional<ItemRef> ref = kitchen.matcher().ref(item);
+            Optional<ItemRef> ref = as.apply(item);
             if (ref.isEmpty()) {
                 return false;
             }
@@ -59,9 +64,9 @@ record StationEnv(Kitchen kitchen, Block block) implements StationLogic.Env<Item
     @Override
     public List<ItemStack> outputsOf(Recipe r) {
         List<ItemStack> out = new ArrayList<>();
-        kitchen.items().create(r.output(), r.amount()).ifPresent(out::add);
+        kitchen.items().fresh(r.output(), r.amount()).ifPresent(out::add);
         if (r.byproduct() != null) {
-            kitchen.items().create(r.byproduct(), r.byproductAmount()).ifPresent(out::add);
+            kitchen.items().fresh(r.byproduct(), r.byproductAmount()).ifPresent(out::add);
         }
         return out;
     }

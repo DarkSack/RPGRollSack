@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+soybean:
+  item: "rpgcooking:soybean"
+  seed: "rpgcooking:soybean_seeds"
+  form: plant
+  climate: {heat: [temperate], damp: []}
+  stage_ticks: 4200
+  harvest: {min: 2, max: 4}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [temperate], damp: [], biomes: [], chance: 0.01}

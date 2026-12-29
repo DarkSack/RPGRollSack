@@ -1,0 +1,16 @@
+sushi:
+  name: {es: "Sushi", en: "Sushi", pt_BR: "Sushi"}
+  fallback: COOKED_SALMON
+  vessel: "rpgcooking:plate"
+  effect: tide
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:sushi_rice", amount: 2}
+      - {item: "rpgcooking:nori"}
+      - {item: "rpgcooking:smoked_salmon"}
+      - {item: "rpgcooking:cucumber"}
+      - {item: "rpgcooking:soy_sauce"}
+    amount: 3
+    duration_ticks: 80
+    utensil: knife

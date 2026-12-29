@@ -1,0 +1,14 @@
+miner_ration:
+  name: {es: "Ración de minero", en: "Miner's Ration", pt_BR: "Ração de Minerador"}
+  fallback: BREAD
+  keeps: always
+  effect: miner
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:flour_tortilla", amount: 2}
+      - {item: "rpgcooking:refried_beans"}
+      - {item: "rpgcooking:bacon"}
+      - {item: "rpgcooking:potato_hash"}
+    amount: 3
+    duration_ticks: 80

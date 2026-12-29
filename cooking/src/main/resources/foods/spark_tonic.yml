@@ -1,0 +1,16 @@
+spark_tonic:
+  name: {es: "Tónico chispa", en: "Spark Tonic", pt_BR: "Tônico Faísca"}
+  fallback: HONEY_BOTTLE
+  kind: drink
+  vessel: "minecraft:glass_bottle"
+  effect: awake
+  recipe:
+    station: mixer
+    ingredients:
+      - {item: "rpgcooking:ground_coffee"}
+      - {item: "rpgcooking:orange"}
+      - {item: "rpgcooking:refined_sugar"}
+      - {item: "minecraft:redstone"}
+    water: 1
+    amount: 2
+    duration_ticks: 120

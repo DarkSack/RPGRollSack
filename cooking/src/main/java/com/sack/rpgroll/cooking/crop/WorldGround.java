@@ -4,8 +4,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.TreeType;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.type.Farmland;
 import org.bukkit.block.data.type.Leaves;
 import org.bukkit.event.world.StructureGrowEvent;
@@ -30,8 +32,26 @@ public final class WorldGround implements CropService.Ground {
 
     /** La del cielo cuenta también de noche, como en los cultivos de Minecraft. */
     @Override
-    public boolean lit(Block block) {
-        return Math.max(block.getLightFromSky(), block.getLightFromBlocks()) >= CropService.MIN_LIGHT;
+    public boolean lit(Block block, Crop.Light light) {
+        boolean sky = block.getLightFromSky() >= CropService.MIN_LIGHT;
+        boolean lit = sky || block.getLightFromBlocks() >= CropService.MIN_LIGHT;
+        return switch (light) {
+            case SUN -> lit;
+            case DARK -> !lit;
+            case NIGHT -> sky && night(block.getWorld().getTime());
+            case ANY -> true;
+        };
+    }
+
+    /** De cuando se puede dormir a cuando amanece. */
+    static boolean night(long time) {
+        return time >= 12_542 && time < 23_460;
+    }
+
+    @Override
+    public boolean shallow(Block water) {
+        return water.getBlockData() instanceof Levelled level && level.getLevel() == 0
+                && water.getRelative(BlockFace.DOWN).isSolid() && !water.getRelative(BlockFace.UP).isLiquid();
     }
 
     @Override

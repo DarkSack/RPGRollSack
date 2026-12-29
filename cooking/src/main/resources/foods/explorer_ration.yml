@@ -1,0 +1,14 @@
+explorer_ration:
+  name: {es: "Ración de explorador", en: "Explorer's Ration", pt_BR: "Ração de Explorador"}
+  fallback: BREAD
+  keeps: always
+  effect: explorer
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:raisin_bran", amount: 2}
+      - {item: "rpgcooking:dried_fruit"}
+      - {item: "rpgcooking:bacon"}
+      - {item: "rpgcooking:cheese"}
+    amount: 3
+    duration_ticks: 80

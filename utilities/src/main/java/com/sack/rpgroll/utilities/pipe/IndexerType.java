@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Indexador (tipo {@code indexer} de blocks/): enseña los cofres de su red. Sin inventario; encendido mientras alguien lo mira. */
+/** Indexador (tipo {@code indexer} de blocks/) o terminal ({@code terminal}, que además guarda): enseña los cofres de su red. Sin inventario; encendido mientras alguien lo mira. */
 public final class IndexerType implements DeviceType {
     private final BlockDef def;
     private final Supplier<BlockLook> look;
@@ -22,6 +22,12 @@ public final class IndexerType implements DeviceType {
         this.def = def;
         this.look = look;
     }
+
+    /** Si es una terminal. */
+    public boolean stows() { return def.type().equals("terminal"); }
+
+    /** A cuántos bloques de ella vale una inalámbrica. */
+    public long range() { return def.numbers().get("range"); }
 
     /** Alguien abrió o cerró su menú. */
     public void watch(DeviceView d, boolean in) {
@@ -41,6 +47,6 @@ public final class IndexerType implements DeviceType {
     @Override public int tier() { return def.tier(); }
     @Override public String itemModel() { return look.get().model(); }
     @Override public String model(DeviceState s) { return s == DeviceState.ON ? look.get().modelOn() : look.get().model(); }
-    @Override public LimitGroup limitGroup() { return LimitGroup.TRANSPORT; }
+    @Override public LimitGroup limitGroup() { return stows() ? LimitGroup.STORAGE : LimitGroup.TRANSPORT; }
     @Override public int tickInterval() { return 20; }
 }

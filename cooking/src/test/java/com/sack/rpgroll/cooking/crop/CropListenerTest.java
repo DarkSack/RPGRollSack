@@ -103,6 +103,46 @@ class CropListenerTest {
         assertEquals(3, seeds.getAmount());
     }
 
+    /** El clic atraviesa el agua y da en el fondo: la planta va encima del agua. */
+    @Test
+    void sowsThroughTheWater() {
+        ItemStack seeds = Garden.seeds("rice", 3);
+        Block bottom = g.world.block(4, 62, 4);
+        bottom.setType(Material.DIRT);
+        click(bottom, BlockFace.UP, seeds);
+        verify(lang).send(g.player, "crop.no_water");
+        Block water = g.world.block(4, 63, 4);
+        water.setType(Material.WATER);
+        g.shallow = false;
+        click(bottom, BlockFace.UP, seeds);
+        verify(lang, org.mockito.Mockito.times(2)).send(g.player, "crop.no_water");
+        g.shallow = true;
+        click(bottom, BlockFace.UP, seeds);
+        assertEquals("rice", g.at(Garden.above(water)).crop);
+        assertEquals(2, seeds.getAmount());
+        assertEquals(Material.WATER, water.getType());
+        click(bottom, BlockFace.UP, null);
+        assertEquals(List.of(Garden.above(water)), opened, "y se mira igual");
+    }
+
+    /** La alfombra no se sostiene sola: el juego la quita en cuanto cambia algo al lado. */
+    @Test
+    void neighboursDoNotBreakIt() {
+        g.fragile = true;
+        Block block = g.plant("cucumber");
+        for (boolean held : new boolean[]{true, false}) {
+            if (!held) {
+                g.soil(4, 4).setType(Material.DIRT);
+            }
+            BlockDestroyEvent e = mock(BlockDestroyEvent.class);
+            when(e.getBlock()).thenReturn(block);
+            listener.onDestroy(e);
+            verify(e, held ? org.mockito.Mockito.times(1) : never()).setCancelled(true);
+            assertEquals(held, g.service.at(block).isPresent());
+            assertEquals(held ? 0 : 1, g.dropped("cucumber_seeds"));
+        }
+    }
+
     /** El brote de un árbol aparta la hierba en la que se pulsa. */
     @Test
     void saplingThroughTheGrass() {

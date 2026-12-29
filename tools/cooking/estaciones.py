@@ -407,6 +407,19 @@ def models(on):
         'fridge': cube('fridge_side', 'fridge' + fire, 'enamel') + [
             box(0, 16, 0, 16, 28, 16, 'fridge_side', 'enamel', 'fridge_side'), box(12, 18, -1, 13, 25, 0, 'steel'),
             box(1, 28, 1, 15, 29, 15, 'red'), *([box(2, 24, -0.5, 5, 26, 0, 'water')] if on else [])],
+        'smoker': cube('brick', 'firebox' + fire, 'brick') + [
+            box(1, 16, 1, 15, 27, 15, 'dark', 'iron', 'smokehouse' + fire), box(0.5, 27, 0.5, 15.5, 28, 15.5, 'iron'),
+            box(9.5, 28, 9.5, 12.5, 32, 12.5, 'iron', 'ember' if on else 'coal')],
+        'barrel': cube('cask', 'cask_end', 'cask_top') + [
+            box(3, 16, 0.5, 13, 18.5, 15.5, 'cask', 'cask_top', 'cask_end'),  # el lomo del barril
+            *([box(7, 18.5, 7, 9, 20.5, 9, 'steel', 'water'), box(7.5, 20.5, 7.5, 8.5, 22, 8.5, 'copper')] if on else [box(6.8, 18.5, 6.8, 9.2, 19.5, 9.2, 'wood')])],
+        'banquet': cube('drape', 'drape', 'cloth') + [
+                    box(7, 16, 11, 9, 17, 13, 'gold'), box(7.5, 17, 11.5, 8.5, 21, 12.5, 'gold'),
+                    box(4, 21, 11.5, 12, 22, 12.5, 'gold'), *[box(x, 22, 11.4, x + 1.2, 25, 12.6, 'enamel') for x in (3.9, 7.4, 10.9)],
+                    *([box(x + 0.35, 25, 11.75, x + 0.85, 26.2, 12.25, 'flame') for x in (3.9, 7.4, 10.9)] if on else []),
+                    *([box(2, 16, 2, 14, 16.8, 10, 'gold')] if on else
+                      [box(5, 16, 3, 11, 16.6, 9, 'enamel'), box(6, 16.6, 4, 10, 17.1, 8, 'copper'), box(2.6, 16, 3, 3.2, 16.4, 9, 'steel'),
+                       box(12.8, 16, 3, 13.4, 16.4, 9, 'steel')])],
         'sink': cube('cabinet_side', 'cabinet', 'enamel') + vat(1, 1, 15, 11, 16, 18, 'enamel', 'water') + tap()
                 + ([box(7.5, 17, 7.25, 8.5, 19.5, 8.25, 'water')] if on else []),
     }
@@ -457,6 +470,87 @@ def model(boxes, sheet_name='station'):
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.375, 0.375, 0.375]},
         'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.4, 0.4, 0.4]},
         'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.4, 0.4, 0.4]}}}
+
+
+def firebox(d, lit, n=0):
+    """La leñera del ahumador: boca baja con leños."""
+    bricks(d, (0, 0, 15, 15))
+    d.rectangle([2, 7, 13, 13], fill=(34, 22, 24), outline=IRON)
+    for x in (4, 7, 10):
+        d.rectangle([x, 11, x + 1, 12], fill=WOOD)
+    if lit:
+        flames(d, 12, flicker(((4, 3), (8, 4), (11, 3)), n))
+    d.line([(1, 5), (14, 5)], fill=STONE)
+
+
+tile('firebox')(lambda d: firebox(d, False))
+animated('firebox_on', 8, 3)(lambda d, n: firebox(d, True, n))
+
+
+def smokehouse(d, lit):
+    """Puerta del armario, de la fila 5 abajo: por la ventana se ven las piezas colgadas."""
+    flat(d, DARK, 'smokehouse', 0.12)
+    for x in (4, 8, 12):
+        d.line([(x, 0), (x, 15)], fill=mix(DARK, INK, 0.4))
+    d.rectangle([2, 6, 13, 13], fill=(150, 84, 44) if lit else (40, 28, 28), outline=IRON)
+    d.line([(3, 7), (12, 7)], fill=STONE)
+    for x, y, color in ((4, 11, (190, 70, 52)), (7, 10, (222, 140, 96)), (10, 11, (176, 60, 46))):
+        d.rectangle([x, 8, x + 1, y], fill=color)
+        d.point((x, 8), fill=mix(color, (255, 255, 255), 0.4))
+
+
+tile('smokehouse')(lambda d: smokehouse(d, False))
+tile('smokehouse_on')(lambda d: smokehouse(d, True))
+
+
+@tile('cask')
+def _(d):
+    """El costado de un barril tumbado: duelas a lo largo y aros de pie."""
+    for y in range(16):
+        d.line([(0, y), (15, y)], fill=mix(WOOD, INK, 0.12 if y % 4 else 0.4))
+    for x in (2, 12):
+        d.rectangle([x, 0, x + 1, 15], fill=COPPER)
+        d.line([(x, 0), (x, 15)], fill=mix(COPPER, (255, 255, 255), 0.3))
+
+
+@tile('cask_top')
+def _(d):
+    for x in range(16):
+        d.line([(x, 0), (x, 15)], fill=mix(WOOD, INK, 0.12 if x % 4 else 0.4))
+    for y in (2, 12):
+        d.rectangle([0, y, 15, y + 1], fill=COPPER)
+        d.line([(0, y), (15, y)], fill=mix(COPPER, (255, 255, 255), 0.3))
+
+
+@tile('cask_end')
+def _(d):
+    flat(d, mix(WOOD, (255, 255, 255), 0.12), 'cask_end', 0.08)
+    for x in range(3, 16, 3):
+        d.line([(x, 0), (x, 15)], fill=mix(WOOD, INK, 0.35))
+    d.rectangle([0, 0, 15, 15], outline=DARK)
+    d.rectangle([1, 1, 14, 14], outline=COPPER)
+    d.rectangle([4, 2, 11, 5], fill=(252, 244, 230), outline=RED)
+    d.line([(6, 4), (9, 4)], fill=RED)
+    d.rectangle([7, 8, 8, 9], fill=COPPER, outline=mix(COPPER, INK, 0.4))  # el grifo
+    d.line([(6, 7), (9, 7)], fill=RED)
+
+
+@tile('drape')
+def _(d):
+    """Mantel largo de gala: pliegues y fleco dorado."""
+    for x in range(16):
+        d.line([(x, 0), (x, 15)], fill=mix(RED, INK, (0.05, 0.2, 0.34, 0.16)[x % 4]))
+    gold = (240, 194, 92)
+    d.rectangle([0, 0, 15, 1], fill=gold)
+    d.line([(0, 12), (15, 12)], fill=gold)
+    for x in range(0, 16, 2):
+        d.line([(x, 13), (x, 14)], fill=gold)
+    d.polygon([(8, 4), (11, 7), (8, 10), (5, 7)], fill=gold)
+    d.point((8, 7), fill=RED)
+
+
+material('gold', (240, 194, 92), 0.12)
+material('flame', (255, 206, 84), 0.1)
 
 
 def sheet():
@@ -530,7 +624,7 @@ def lamina():
     cells = [(sid + suffix, boxes) for sid in off for suffix, boxes in (('', off[sid]), ('_on', on[sid]))]
     images = [(n, render(b, 5)) for n, b in cells]
     w, h = images[0][1].size
-    out = Image.new('RGBA', (10 * (w + 4), 3 * (h + 16)), (139, 160, 139, 255))
+    out = Image.new('RGBA', (10 * (w + 4), 4 * (h + 16)), (139, 160, 139, 255))
     d = ImageDraw.Draw(out)
     for k, (n, im) in enumerate(images):
         x, y = k % 10 * (w + 4), k // 10 * (h + 16)

@@ -56,6 +56,17 @@ minced_garlic:
     duration_ticks: 60
     utensil: knife
 
+ground_beef:
+  name: {es: "Carne picada", en: "Ground Beef", pt_BR: "Carne Moída"}
+  fallback: BEEF
+  recipe:
+    station: board
+    ingredients:
+      - {item: "minecraft:beef"}
+    amount: 2
+    duration_ticks: 60
+    utensil: knife
+
 beef_fillet:
   name: {es: "Filete de res", en: "Beef Fillet", pt_BR: "Filé de Carne"}
   fallback: BEEF

@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.nutrition;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Feasts;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -35,6 +36,8 @@ public final class NutritionService {
     private static final double VANILLA_HEALTH = 20;
     private static final int FOOD = 0;
     private static final int DRINK = 1;
+    /** Lo que se alarga un efecto al comer de un banquete en compañía. */
+    static final double COMPANY = 1.25;
     private static final List<String> SLOTS = List.of("effect_food", "effect_drink");
     private static final NamespacedKey KEY = new NamespacedKey(CookingItems.NAMESPACE, "nutrition");
     private static final Logger LOG = Logger.getLogger("RPGRoll-Cooking");
@@ -239,13 +242,13 @@ public final class NutritionService {
             if (dish == null) {
                 return;
             }
-            dish(player, state, dish);
+            dish(player, state, dish, Feasts.isShared(item) ? COMPANY : 1);
         }
         refresh(player, state);
         save(player, state);
     }
 
-    private void dish(Player player, State state, CookItem dish) {
+    private void dish(Player player, State state, CookItem dish, double longer) {
         Nutrients gives = kitchen.get().nutrients().of(dish.ref());
         int hearts = hearts(state);
         boolean first = state.profile.eat(dish.id(), ownHydration() ? gives : gives.with(Nutrient.HYDRATION, 0));
@@ -254,7 +257,7 @@ public final class NutritionService {
             attempt("sed", () -> needs.drink(player, gives.get(Nutrient.HYDRATION)));
         }
         if (effect != null) {
-            start(player, state, dish.kind() == ItemKind.DRINK ? DRINK : FOOD, effect);
+            start(player, state, dish.kind() == ItemKind.DRINK ? DRINK : FOOD, effect, longer);
         }
         tell(player, state, dish, effect, first);
         if (hearts(state) > hearts) {
@@ -262,9 +265,9 @@ public final class NutritionService {
         }
     }
 
-    private void start(Player player, State state, int slot, FoodEffect effect) {
+    private void start(Player player, State state, int slot, FoodEffect effect, double longer) {
         end(player, state, slot);
-        int time = (int) Math.round(effect.ticks() * state.profile.durationFactor(rules()));
+        int time = (int) Math.round(effect.ticks() * state.profile.durationFactor(rules()) * longer);
         state.active(slot, new Profile.Active(effect.id(), time));
         state.running[slot] = effect;
         effect.potions().forEach((type, level) -> body.potion(player, type, level, time));

@@ -45,9 +45,10 @@ class CookingItemsTest {
 
     @Test
     void hungerAndSaturation() {
-        assertEquals(new Edible(4, 2.4f, false, null), edible("toast"));
+        assertEquals(new Edible(4, 2.4f, false, false, null), edible("toast"));
         assertTrue(edible("coffee").drink());
         assertNull(edible("flour"), "una preparación no se come");
+        assertTrue(Edible.of(com.sack.rpgroll.cooking.plan.Bundled.get().item("meat_feast").orElseThrow(), new Effort(Catalog.get())).feast(), "un banquete solo se come servido");
     }
 
     @Test

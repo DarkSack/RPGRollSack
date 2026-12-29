@@ -1,0 +1,18 @@
+ramen:
+  name: {es: "Ramen", en: "Ramen", pt_BR: "Ramen"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: nimble
+  hydration: 15
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:noodles", amount: 2}
+      - {item: "rpgcooking:beef_stock"}
+      - {item: "rpgcooking:soy_sauce"}
+      - {item: "minecraft:egg"}
+      - {item: "rpgcooking:shiitake"}
+      - {item: "rpgcooking:nori"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

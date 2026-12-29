@@ -6,6 +6,8 @@ tomato:                              # id: minúsculas, números y guion bajo
   item: "rpgcooking:tomato"          # lo que se cosecha: tipo:id, como en /dar
   seed: "rpgcooking:tomato_seeds"    # con qué se siembra: un ítem de «kind: seed»
   form: plant                        # plant; tall, que ocupa dos bloques; o tree
+  soil: farmland                     # farmland, dirt, water (quieta, de un bloque de hondo), log o soul; un árbol, siempre dirt
+  light: sun                         # sun; dark, a oscuras; night, de noche y bajo el cielo; o any
   climate:                           # fuera de su clima crece a la mitad
     heat: [temperate, warm]          # cold, temperate, warm; vacío = todas
     damp: []                         # dry, normal, humid; vacío = todas
@@ -22,3 +24,5 @@ tomato:                              # id: minúsculas, números y guion bajo
     damp: []
     biomes: []                       # trozos del nombre del bioma, como forest; vacío = todos
     chance: 0.02                     # 0.02 = 2 %
+    # chests: [nether_bridge]        # o en cofres, por el nombre de su botín en Minecraft (chests/nether_bridge)
+    # chest_chance: 0.2

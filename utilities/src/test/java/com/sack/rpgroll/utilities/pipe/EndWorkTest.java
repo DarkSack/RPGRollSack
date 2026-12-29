@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import org.bukkit.Material;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.chest.ChestWorld.Kind;
 import com.sack.rpgroll.utilities.device.BlockPos;
@@ -506,5 +507,18 @@ class EndWorkTest extends EndFixture {
         for (int i = 0; i < 4; i++) tick(d);
         assertEquals(99, count(to, IRON_BLOCK) * 81 + count(to, IRON_INGOT) * 9 + count(to, IRON_NUGGET));
         assertTrue(c.bins.free(0));
+    }
+
+    /** Fase 6B: vacía una unidad con su filtro, y no le devuelve nada. */
+    @Test void anExtractorEmptiesADrive() {
+        Device drive = drive(from, "disk_1k", "disk_1k");
+        for (Material m : List.of(DIRT, IRON_INGOT, STONE)) disks.type.insert(drive, of(m, 40), false);
+        Device d = line();
+        mark(d, 0, "DIRT");
+        Filter.toggle(d);
+        for (int i = 0; i < 6; i++) tick(d);
+        assertEquals(List.of(40, 40, 0), List.of(count(to, IRON_INGOT), count(to, STONE), count(to, DIRT)));
+        assertEquals(Map.of("DIRT", 40L), disks.all(drive));
+        assertTrue(disks.touched.contains(drive));
     }
 }

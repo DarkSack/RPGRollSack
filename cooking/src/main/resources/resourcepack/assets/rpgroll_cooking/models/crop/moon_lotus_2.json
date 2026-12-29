@@ -1,0 +1,43 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "#pad",
+  "pad": "rpgroll_cooking:block/crop/moon_lotus_pad",
+  "cross": "rpgroll_cooking:block/crop/moon_lotus_2"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    -1.6,
+    3
+   ],
+   "to": [
+    13,
+    -1.6,
+    13
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pad"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pad"
+    }
+   }
+  }
+ ]
+}

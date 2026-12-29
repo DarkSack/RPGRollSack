@@ -4,6 +4,9 @@
 fruit:
   - "minecraft:apple"
   - "rpgcooking:strawberry"
+  - "rpgcooking:grape"
+  - "rpgcooking:orange"
+  - "rpgcooking:pineapple"
 # Cualquier baya
 berry:
   - "rpgcooking:strawberry"
@@ -12,12 +15,19 @@ berry:
 # Cualquier vegetal
 vegetable:
   - "rpgcooking:tomato"
+  - "rpgcooking:zucchini"
+  - "rpgcooking:eggplant"
+  - "rpgcooking:bell_pepper"
+  - "rpgcooking:spinach"
+  - "rpgcooking:cabbage"
+  - "rpgcooking:cucumber"
   - "minecraft:carrot"
   - "minecraft:beetroot"
   - "minecraft:pumpkin"
 # Cualquier hongo
 mushroom:
   - "minecraft:brown_mushroom"
+  - "rpgcooking:shiitake"
 # Cualquier pescado
 fish:
   - "minecraft:cod"
@@ -26,6 +36,7 @@ fish:
 compostable:
   - "rpgcooking:bran"
   - "rpgcooking:corn_husk"
+  - "rpgcooking:spoiled_food"
   - "minecraft:wheat_seeds"
   - "minecraft:rotten_flesh"
   - "minecraft:poisonous_potato"

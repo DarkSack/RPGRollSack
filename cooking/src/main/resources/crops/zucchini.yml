@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+zucchini:
+  item: "rpgcooking:zucchini"
+  seed: "rpgcooking:zucchini_seeds"
+  form: plant
+  climate: {heat: [temperate], damp: []}
+  stage_ticks: 4800
+  harvest: {min: 2, max: 3, regrow: 3}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [temperate], damp: [], biomes: [], chance: 0.01}

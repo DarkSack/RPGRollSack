@@ -52,6 +52,14 @@ public final class CoreMigrations implements ModuleMigrations {
                 // v6 (fase 6A): lo que pasa de una pila, un objeto y su cantidad por compartimento
                 List.of("CREATE TABLE IF NOT EXISTS u_device_bin(device_id " + t + " NOT NULL, bin INTEGER NOT NULL,"
                         + " item " + d.blob() + " NOT NULL, amount BIGINT NOT NULL, PRIMARY KEY(device_id, bin),"
-                        + " FOREIGN KEY(device_id) REFERENCES u_device(id) ON DELETE CASCADE)"));
+                        + " FOREIGN KEY(device_id) REFERENCES u_device(id) ON DELETE CASCADE)"),
+                // v7 (fase 6B): los discos, con la llave que los distingue de sus copias, y lo que guardan
+                List.of("CREATE TABLE IF NOT EXISTS u_disk(id " + t + " PRIMARY KEY, type " + t + " NOT NULL, lock_key " + t
+                                + " NOT NULL, drive " + t + ", holder " + t + ", lost_at BIGINT)",
+                        "CREATE INDEX u_disk_drive ON u_disk(drive)",
+                        "CREATE INDEX u_disk_holder ON u_disk(holder)",
+                        "CREATE TABLE IF NOT EXISTS u_disk_item(disk " + t + " NOT NULL, line INTEGER NOT NULL, item " + d.blob()
+                                + " NOT NULL, amount BIGINT NOT NULL, PRIMARY KEY(disk, line),"
+                                + " FOREIGN KEY(disk) REFERENCES u_disk(id) ON DELETE CASCADE)"));
     }
 }

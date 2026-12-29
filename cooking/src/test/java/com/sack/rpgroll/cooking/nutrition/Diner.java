@@ -137,6 +137,12 @@ public final class Diner {
         return Live.stack(own(id), 1);
     }
 
+    static ItemStack shared(ItemStack item) {
+        org.mockito.Mockito.when(item.getPersistentDataContainer().has(new org.bukkit.NamespacedKey("rpgroll_cooking", "shared"),
+                org.bukkit.persistence.PersistentDataType.BOOLEAN)).thenReturn(true);
+        return item;
+    }
+
     public void eat(String... ids) {
         for (String id : ids) {
             service.eat(player, item(id));

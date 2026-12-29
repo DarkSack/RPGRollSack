@@ -1,0 +1,9 @@
+# Qué hace cada clave: crops/_reference_full.yml
+pineapple:
+  item: "rpgcooking:pineapple"
+  seed: "rpgcooking:pineapple_seeds"
+  form: plant
+  climate: {heat: [warm], damp: [humid]}
+  stage_ticks: 7200
+  harvest: {min: 1, max: 2}
+  seed_from: {blocks: [short_grass, tall_grass, fern, large_fern], heat: [], damp: [], biomes: [jungle], chance: 0.02}

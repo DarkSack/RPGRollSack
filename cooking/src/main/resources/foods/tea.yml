@@ -1,0 +1,13 @@
+tea:
+  name: {es: "Té", en: "Tea", pt_BR: "Chá"}
+  fallback: MUSHROOM_STEW
+  kind: drink
+  vessel: "rpgcooking:cup"
+  effect: cozy
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:roasted_tea"}
+    water: 2
+    amount: 2
+    duration_ticks: 600

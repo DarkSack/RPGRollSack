@@ -28,6 +28,7 @@ curd:
 refined_sugar:
   name: {es: "Azúcar refinada", en: "Refined Sugar", pt_BR: "Açúcar Refinado"}
   fallback: SUGAR
+  keeps: always
   recipe:
     station: pot
     ingredients:
@@ -98,6 +99,19 @@ seafood_stock:
     duration_ticks: 600
     utensil: ladle
 
+cooked_rice:
+  name: {es: "Arroz cocido", en: "Cooked Rice", pt_BR: "Arroz Cozido"}
+  fallback: BOWL
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:rice", amount: 3}
+      - {item: "rpgcooking:salt"}
+    water: 1
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
 tomato_sauce:
   name: {es: "Salsa de tomate", en: "Tomato Sauce", pt_BR: "Molho de Tomate"}
   fallback: HONEY_BOTTLE
@@ -110,6 +124,22 @@ tomato_sauce:
       - {item: "rpgcooking:minced_garlic"}
       - {item: "rpgcooking:oil"}
       - {item: "rpgcooking:dried_herbs"}
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+adobo:
+  name: {es: "Adobo", en: "Adobo", pt_BR: "Adobo"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:jar"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:dried_chili", amount: 2}
+      - {item: "rpgcooking:vinegar"}
+      - {item: "rpgcooking:minced_garlic"}
+      - {item: "rpgcooking:cumin"}
+      - {item: "rpgcooking:oregano"}
     amount: 3
     duration_ticks: 600
     utensil: ladle
@@ -139,5 +169,47 @@ fruit_jam:
       - {item: "rpgcooking:refined_sugar"}
       - {item: "rpgcooking:lemon"}
     amount: 3
+    duration_ticks: 600
+    utensil: ladle
+
+custard:
+  name: {es: "Crema pastelera", en: "Custard", pt_BR: "Creme de Confeiteiro"}
+  fallback: MUSHROOM_STEW
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "minecraft:egg"}
+      - {item: "rpgcooking:refined_sugar"}
+      - {item: "rpgcooking:vanilla_extract"}
+    milk: 1
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle
+
+arcane_syrup:
+  name: {es: "Jarabe arcano", en: "Arcane Syrup", pt_BR: "Xarope Arcano"}
+  fallback: DRAGON_BREATH
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:moon_lotus"}
+      - {item: "rpgcooking:refined_sugar"}
+    water: 1
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle
+
+meat_ragu:
+  name: {es: "Ragú de carne", en: "Meat Ragu", pt_BR: "Ragu de Carne"}
+  fallback: HONEY_BOTTLE
+  vessel: "rpgcooking:jar"
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:ground_beef", amount: 2}
+      - {item: "rpgcooking:tomato_sauce"}
+      - {item: "rpgcooking:beef_stock"}
+    amount: 2
     duration_ticks: 600
     utensil: ladle

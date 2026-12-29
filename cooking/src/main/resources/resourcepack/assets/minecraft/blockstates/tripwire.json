@@ -350,8 +350,7 @@
    "model": "rpgroll_cooking:crop/onion_1"
   },
   "attached=true,disarmed=true,east=false,north=false,powered=true,south=true,west=true": {
-   "model": "minecraft:block/tripwire_attached_ne",
-   "y": 180
+   "model": "rpgroll_cooking:crop/apple_tree_ripe"
   },
   "attached=true,disarmed=true,east=false,north=true,powered=false,south=false,west=false": {
    "model": "rpgroll_cooking:crop/corn_2"
@@ -363,8 +362,7 @@
    "model": "rpgroll_cooking:crop/peppercorn_2"
   },
   "attached=true,disarmed=true,east=false,north=true,powered=false,south=true,west=true": {
-   "model": "minecraft:block/tripwire_attached_nse",
-   "y": 180
+   "model": "rpgroll_cooking:crop/orange_ripe"
   },
   "attached=true,disarmed=true,east=false,north=true,powered=true,south=false,west=false": {
    "model": "rpgroll_cooking:crop/bean_2"
@@ -376,8 +374,7 @@
    "model": "rpgroll_cooking:crop/garlic_1"
   },
   "attached=true,disarmed=true,east=false,north=true,powered=true,south=true,west=true": {
-   "model": "minecraft:block/tripwire_attached_nse",
-   "y": 180
+   "model": "rpgroll_cooking:crop/avocado_ripe"
   },
   "attached=true,disarmed=true,east=true,north=false,powered=false,south=false,west=false": {
    "model": "rpgroll_cooking:crop/onion_2"
@@ -401,8 +398,7 @@
    "model": "rpgroll_cooking:crop/corn_1"
   },
   "attached=true,disarmed=true,east=true,north=false,powered=true,south=true,west=true": {
-   "model": "minecraft:block/tripwire_attached_nse",
-   "y": 90
+   "model": "rpgroll_cooking:crop/apple_tree_fruit"
   },
   "attached=true,disarmed=true,east=true,north=true,powered=false,south=false,west=false": {
    "model": "rpgroll_cooking:crop/garlic_2"
@@ -414,7 +410,7 @@
    "model": "rpgroll_cooking:crop/tomato_1"
   },
   "attached=true,disarmed=true,east=true,north=true,powered=false,south=true,west=true": {
-   "model": "minecraft:block/tripwire_attached_nsew"
+   "model": "rpgroll_cooking:crop/orange_fruit"
   },
   "attached=true,disarmed=true,east=true,north=true,powered=true,south=false,west=false": {
    "model": "rpgroll_cooking:crop/cilantro_2"
@@ -426,7 +422,7 @@
    "model": "rpgroll_cooking:crop/chili_1"
   },
   "attached=true,disarmed=true,east=true,north=true,powered=true,south=true,west=true": {
-   "model": "minecraft:block/tripwire_attached_nsew"
+   "model": "rpgroll_cooking:crop/avocado_fruit"
   }
  }
 }

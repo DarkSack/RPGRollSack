@@ -63,6 +63,12 @@ public final class Filter {
 
     private Filter() {}
 
+    /** Las marcas y su modo como se guardan, para saber si cambiaron; null si no hay ninguna. */
+    public static String raw(DeviceView d) {
+        String marks = d.data(MARKS);
+        return marks == null ? null : marks + '\n' + d.data(MODE);
+    }
+
     /** Las marcas enteras; null = hueco. */
     public static List<Mark> marks(DeviceView d, int size) {
         List<Mark> out = new ArrayList<>();

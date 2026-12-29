@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.store;
 
+import com.sack.rpgroll.utilities.disk.DriveType;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.world.Front;
 import net.kyori.adventure.text.Component;
@@ -9,7 +10,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
@@ -24,9 +24,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 /**
- * Un ItemDisplay y un TextDisplay por compartimento, delante del frente: están en el bloque de aire y toman su luz. No se guardan
+ * Un ItemDisplay y un TextDisplay por compartimento (los discos de una unidad van sin cifra), delante del frente: están en el bloque de aire y toman su luz. No se guardan
  * con el mundo; al cargar el cajón se ponen otra vez.
  */
 public final class BukkitFronts implements DrawerFronts.Canvas {
@@ -49,6 +50,8 @@ public final class BukkitFronts implements DrawerFronts.Canvas {
     }
 
     private static List<Place> places(int bins) {
+        if (bins == DriveType.DISKS) return IntStream.range(0, bins) // sus huecos: utilities-storage/art/discos.py
+                .mapToObj(i -> new Place((i % 4 - 1.5) * 0.2, i < 4 ? 0.206 : -0.169, 0.33f)).toList();
         if (bins == 3) return List.of(new Place(0, 0.26, 0.26f), new Place(-0.22, -0.2, 0.22f), new Place(0.22, -0.2, 0.22f));
         return bins == 1 ? List.of(new Place(0, 0.06, 0.45f))
                 : List.of(new Place(-0.22, 0.26, 0.24f), new Place(0.22, 0.26, 0.24f), new Place(-0.22, -0.2, 0.24f), new Place(0.22, -0.2, 0.24f));
@@ -56,11 +59,13 @@ public final class BukkitFronts implements DrawerFronts.Canvas {
 
     @Override public void draw(Device d) {
         List<Panel> has = panels.computeIfAbsent(d.id, id -> spawn(d));
-        DrawerType type = (DrawerType) d.type;
+        Fronted type = (Fronted) d.type;
         for (int i = 0; i < has.size(); i++) {
-            ItemStack item = type.item(d, i);
+            ItemStack item = type.shown(d, i);
             has.get(i).item().setItemStack(item);
-            has.get(i).text().text(item.isEmpty() ? Component.empty() : Component.text(DrawerFronts.amount(type.amount(d, i), locale.get())));
+            if (has.get(i).text() == null) continue;
+            long n = type.number(d, i);
+            has.get(i).text().text(item.isEmpty() || n < 0 ? Component.empty() : Component.text(DrawerFronts.amount(n, locale.get())));
         }
     }
 
@@ -75,13 +80,18 @@ public final class BukkitFronts implements DrawerFronts.Canvas {
             default -> BlockFace.SOUTH;
         };
         List<Panel> out = new ArrayList<>();
-        for (Place p : places(((DrawerType) d.type).slots(d))) {
+        Fronted type = (Fronted) d.type;
+        for (Place p : places(type.panels(d))) {
             Location at = new Location(w, d.pos.x() + 0.5 + f.getModX() * OUT + right.getModX() * p.right(), d.pos.y() + 0.5 + p.up(),
                     d.pos.z() + 0.5 + f.getModZ() * OUT + right.getModZ() * p.right(), Front.yaw(face), 0);
             ItemDisplay item = w.spawn(at, ItemDisplay.class, e -> {
                 common(e, new Vector3f(p.size(), p.size(), 0.01f));
                 e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GUI);
             });
+            if (type.panels(d) == DriveType.DISKS) {
+                out.add(new Panel(item, null));
+                continue;
+            }
             Location below = at.clone().subtract(0, p.size() * 0.5 + p.size() * 0.55, 0); // el texto crece hacia arriba desde su sitio
             below.setYaw(Front.yaw(face) + 180); // un texto mira al revés que un ítem
             TextDisplay text = w.spawn(below, TextDisplay.class, e -> {
@@ -102,6 +112,9 @@ public final class BukkitFronts implements DrawerFronts.Canvas {
 
     @Override public void erase(Device d) {
         List<Panel> has = panels.remove(d.id);
-        if (has != null) for (Panel p : has) List.<Entity>of(p.item(), p.text()).forEach(Entity::remove);
+        if (has != null) for (Panel p : has) {
+            p.item().remove();
+            if (p.text() != null) p.text().remove();
+        }
     }
 }
