@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.block.MachineBreakEvent;
 import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.item.CookingItems;
+import com.sack.rpgroll.cooking.item.Feasts;
 import com.sack.rpgroll.cooking.model.StationKind;
 import org.bukkit.ExplosionResult;
 import org.bukkit.GameMode;
@@ -90,14 +91,20 @@ public final class StationListener implements Listener {
         if (player.isSneaking() && e.isBlockInHand()) {
             return; // como con un cofre: agachado se coloca contra ella
         }
+        if (!station.locked() && station.state().kind().surface() && e.getBlockFace() == BlockFace.UP && CookingItems.id(e.getItem()).isPresent()
+                && (player.isSneaking() || Feasts.of(e.getItem()).isPresent())) {
+            return; // se sirve encima
+        }
         e.setCancelled(true); // también con la otra mano: un hacha le quitaría la cera a la rejilla
         if (e.getHand() != EquipmentSlot.HAND) {
             return;
         }
         if (station.locked()) {
             lang.send(player, "station.locked");
+        } else if (station.state().kind() == StationKind.TABLE && service.reaches(player, station)) {
+            open.accept(player, station); // a la mesa se sienta cualquiera
         } else if (!service.allowed(player, station)) {
-            lang.send(player, "station.denied");
+            lang.send(player, refusal(player, station));
         } else if (service.isLiquid(e.getItem())
                 && service.insert(player, station, player.getInventory().getHeldItemSlot())) {
             return;
@@ -106,6 +113,10 @@ public final class StationListener implements Listener {
         } else {
             open.accept(player, station);
         }
+    }
+
+    private String refusal(Player player, Station station) {
+        return service.opens(player, station) ? "station.denied" : "pantry.private";
     }
 
     private static Block target(PlayerInteractEvent e) {
@@ -144,7 +155,7 @@ public final class StationListener implements Listener {
         if (station.get().locked()) {
             lang.send(e.getPlayer(), "station.locked");
         } else if (!service.allowed(e.getPlayer(), station.get())) {
-            lang.send(e.getPlayer(), "station.denied");
+            lang.send(e.getPlayer(), refusal(e.getPlayer(), station.get()));
         } else {
             service.breakAt(station.get(), e.getPlayer().getGameMode() != GameMode.CREATIVE);
         }

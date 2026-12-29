@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Qué hay que cocinar, y en qué orden, para llegar a un plato con lo que ya se tiene. Un intermedio que usan varias recetas
@@ -23,11 +24,15 @@ import java.util.Set;
  *
  * @param steps   en orden de cocina
  * @param missing lo que falta y no se cocina
+ * @param taken   lo que gastaría de lo que ya se tiene
  */
-public record CookPlan(List<Step> steps, List<Missing> missing) {
+public record CookPlan(List<Step> steps, List<Missing> missing, Map<ItemRef, Integer> taken) {
 
-    /** @param ready si ya se puede hacer al menos una tanda con lo que se tiene */
-    public record Step(Recipe recipe, int batches, boolean ready) {
+    /**
+     * @param ready si ya se puede hacer al menos una tanda con lo que se tiene
+     * @param uses  lo que gasta cada tanda, ya repartido; justo si no falta nada
+     */
+    public record Step(Recipe recipe, int batches, boolean ready, List<Map<ItemRef, Integer>> uses) {
     }
 
     public record Missing(Part part, int amount) {
@@ -44,6 +49,8 @@ public record CookPlan(List<Step> steps, List<Missing> missing) {
 
         List<Recipe> order = new ArrayList<>();
         sort(content, target, new LinkedHashSet<>(), order);
+        Set<ItemRef> only = order.stream().flatMap(r -> costs(r).stream()).map(Part::options).filter(o -> o.size() == 1).map(List::getFirst)
+                .collect(Collectors.toSet());
         List<Step> steps = new ArrayList<>();
         for (Recipe r : order.reversed()) { // del plato hacia lo crudo: al llegar a una receta ya se sabe todo lo que piden
             int batches = Math.max(batchesFor(toMake.get(r.output()), r.amount()),
@@ -51,22 +58,45 @@ public record CookPlan(List<Step> steps, List<Missing> missing) {
             if (batches == 0) {
                 continue;
             }
+            List<Map<ItemRef, Integer>> uses = new ArrayList<>();
+            for (int i = 0; i < batches; i++) {
+                uses.add(new LinkedHashMap<>());
+            }
             for (Part part : costs(r)) {
-                int left = take(stock, part, part.amount() * batches);
+                Map<ItemRef, Integer> from = new LinkedHashMap<>();
+                int left = take(stock, part, part.amount() * batches, from, only);
                 if (left > 0) {
                     Optional<ItemRef> made = part.options().stream().filter(o -> maker(content, o).isPresent()).findFirst();
                     if (made.isPresent()) {
                         toMake.merge(made.get(), left, Integer::sum);
+                        from.merge(made.get(), left, Integer::sum);
                     } else {
                         missing.merge(part.options(), left, Integer::sum);
                     }
                 }
+                deal(from, part.amount(), uses);
             }
-            steps.add(new Step(r, batches, batches(r, have, 1) > 0));
+            steps.add(new Step(r, batches, batches(r, have, 1) > 0, uses));
         }
         Collections.reverse(steps);
+        Map<ItemRef, Integer> taken = new HashMap<>(have);
+        taken.replaceAll((ref, n) -> n - stock.get(ref));
+        taken.values().removeIf(n -> n == 0);
         return new CookPlan(List.copyOf(steps), missing.entrySet().stream()
-                .map(e -> new Missing(new Part(e.getKey(), 1), e.getValue())).toList());
+                .map(e -> new Missing(new Part(e.getKey(), 1), e.getValue())).toList(), taken);
+    }
+
+    /** Reparte lo de un ingrediente entre las tandas, a tantos por cada una. */
+    private static void deal(Map<ItemRef, Integer> from, int each, List<Map<ItemRef, Integer>> uses) {
+        int dealt = 0;
+        for (Map.Entry<ItemRef, Integer> entry : from.entrySet()) {
+            for (int left = entry.getValue(); left > 0; ) {
+                int n = Math.min(left, each - dealt % each);
+                uses.get(dealt / each).merge(entry.getKey(), n, Integer::sum);
+                dealt += n;
+                left -= n;
+            }
+        }
     }
 
     /** El primer paso que ya se puede hacer. */
@@ -88,7 +118,7 @@ public record CookPlan(List<Step> steps, List<Missing> missing) {
         while (out.size() < max) {
             Map<ItemRef, Integer> before = new HashMap<>(stock);
             for (Part part : parts) {
-                if (take(stock, part, part.amount()) > 0) {
+                if (take(stock, part, part.amount(), new HashMap<>(), Set.of()) > 0) {
                     return out;
                 }
             }
@@ -134,15 +164,20 @@ public record CookPlan(List<Step> steps, List<Missing> missing) {
         return true;
     }
 
-    /** Saca de {@code stock}, empezando por la opción de la que más hay; devuelve lo que no se pudo. */
-    private static int take(Map<ItemRef, Integer> stock, Part part, int amount) {
+    /**
+     * Saca de {@code stock}, empezando por la opción de la que más hay, y lo apunta en {@code from}; devuelve lo que no se pudo.
+     *
+     * @param last las que se dejan para el final: otro las pide sin alternativa
+     */
+    private static int take(Map<ItemRef, Integer> stock, Part part, int amount, Map<ItemRef, Integer> from, Set<ItemRef> last) {
         List<ItemRef> options = part.options().stream()
-                .sorted(Comparator.comparingInt((ItemRef o) -> -stock.getOrDefault(o, 0))).toList();
+                .sorted(Comparator.comparing(last::contains).thenComparingInt(o -> -stock.getOrDefault(o, 0))).toList();
         int left = amount;
         for (ItemRef option : options) {
             int n = Math.min(left, stock.getOrDefault(option, 0));
             if (n > 0) {
                 stock.merge(option, -n, Integer::sum);
+                from.merge(option, n, Integer::sum);
                 left -= n;
             }
         }

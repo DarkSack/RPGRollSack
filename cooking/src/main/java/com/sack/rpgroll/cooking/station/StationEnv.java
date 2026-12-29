@@ -9,6 +9,7 @@ import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
@@ -21,7 +22,31 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /** Lo que rodea a una estación del mundo: su bloque de abajo, el cielo, las recetas y los ítems de verdad. */
-record StationEnv(Kitchen kitchen, Block block, Cooks cooks) implements StationLogic.Env<ItemStack> {
+record StationEnv(Kitchen kitchen, Block block, Cooks cooks, Deliveries deliveries) implements StationLogic.Env<ItemStack> {
+
+    /** Los pedidos en cadena, vistos desde una estación de ese mundo. */
+    interface Deliveries {
+        Deliveries NONE = new Deliveries() {
+        };
+
+        default StationLogic.Delivery deliver(World world, Ticket ticket, List<ItemStack> made) {
+            return StationLogic.Delivery.NOBODY;
+        }
+
+        default StationLogic.Delivery giveBack(World world, Ticket ticket, String recipe, List<ItemStack> batch) {
+            return StationLogic.Delivery.NOBODY;
+        }
+    }
+
+    @Override
+    public StationLogic.Delivery deliver(Ticket ticket, List<ItemStack> made) {
+        return deliveries.deliver(block.getWorld(), ticket, made);
+    }
+
+    @Override
+    public StationLogic.Delivery giveBack(Ticket ticket, String recipe, List<ItemStack> batch) {
+        return deliveries.giveBack(block.getWorld(), ticket, recipe, batch);
+    }
 
     /** Lo que deja un ítem de Minecraft al gastarse en una receta. */
     private static final Map<Material, String> VANILLA_VESSELS = Map.of(Material.HONEY_BOTTLE, "glass_bottle",

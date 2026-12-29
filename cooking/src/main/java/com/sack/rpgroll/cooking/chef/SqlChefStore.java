@@ -1,7 +1,6 @@
 package com.sack.rpgroll.cooking.chef;
 
 import com.sack.rpgroll.common.storage.Database;
-import com.sack.rpgroll.common.storage.Schema;
 import com.sack.rpgroll.cooking.model.Specialty;
 
 import java.sql.Connection;
@@ -16,15 +15,6 @@ import java.util.concurrent.CompletableFuture;
 
 /** Los cocineros en SQLite o MySQL. */
 public final class SqlChefStore implements ChefStore {
-
-    /** Un paso por versión. Uno que ya salió no se edita: se añade otro. */
-    public static final List<Schema.Step> SCHEMA = List.of(d -> List.of(
-            "CREATE TABLE IF NOT EXISTS chef(player " + d.shortText() + " PRIMARY KEY, xp BIGINT NOT NULL, specialty "
-                    + d.shortText() + ", recent TEXT NOT NULL)",
-            "CREATE TABLE IF NOT EXISTS chef_dish(player " + d.shortText() + " NOT NULL, dish " + d.shortText() + " NOT NULL,"
-                    + " cooked INTEGER NOT NULL, best INTEGER NOT NULL, PRIMARY KEY(player, dish))",
-            "CREATE TABLE IF NOT EXISTS chef_page(player " + d.shortText() + " NOT NULL, recipe " + d.shortText()
-                    + " NOT NULL, PRIMARY KEY(player, recipe))"));
 
     private final Database db;
 

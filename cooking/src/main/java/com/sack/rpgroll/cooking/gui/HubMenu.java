@@ -16,6 +16,8 @@ public final class HubMenu extends CookingMenu {
     static final int CROPS = 13;
     static final int NUTRITION = 15;
     static final int PROFILE = 22;
+    static final int KITCHEN = 20;
+    static final int CONTEST = 24;
 
     public HubMenu(Player player, CookingServices s) {
         super(player, s, ID, s.lang().component("hub.title"), 3);
@@ -28,6 +30,8 @@ public final class HubMenu extends CookingMenu {
         button(CROPS, Material.WHEAT_SEEDS, "hub.crops", text("hub.crops_about"));
         button(NUTRITION, Material.GOLDEN_CARROT, "hub.nutrition", text("hub.nutrition_about"));
         button(PROFILE, Material.EXPERIENCE_BOTTLE, "hub.profile", text("hub.profile_about"));
+        button(KITCHEN, Material.BARREL, "hub.kitchen", text("hub.kitchen_about"));
+        button(CONTEST, Material.GOLD_INGOT, "hub.contest", text("hub.contest_about"));
         if (player.hasPermission(CookingServices.ADMIN)) {
             setItem(ADMIN, MenuIcons.icon(Material.COMMAND_BLOCK, text("hub.admin"), List.of(text("hub.admin_about"))));
         } else { // el fondo lleva cinco botones: vacío parecería un fallo
@@ -45,6 +49,10 @@ public final class HubMenu extends CookingMenu {
             new NutritionMenu(player, s).open();
         } else if (slot == PROFILE) {
             new ProfileMenu(player, s).open();
+        } else if (slot == KITCHEN) {
+            KitchenMenu.here(player, s);
+        } else if (slot == CONTEST) {
+            new ContestMenu(player, s).open();
         } else if (slot == ADMIN && player.hasPermission(CookingServices.ADMIN)) {
             new AdminMenu(player, s).open();
         } else if (slot == ADMIN) {

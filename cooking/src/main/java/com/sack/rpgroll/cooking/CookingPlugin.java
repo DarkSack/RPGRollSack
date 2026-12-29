@@ -5,18 +5,6 @@ import com.sack.rpgroll.common.block.Protection;
 import com.sack.rpgroll.common.command.BrigadierCommands;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.common.quick.Things;
-import com.sack.rpgroll.cooking.served.Meal;
-import com.sack.rpgroll.cooking.served.ServedDisplays;
-import com.sack.rpgroll.cooking.served.ServedListener;
-import com.sack.rpgroll.cooking.served.ServedRules;
-import com.sack.rpgroll.cooking.served.ServedService;
-import com.sack.rpgroll.license.identity.LicenseIdentity;
-import com.sack.rpgroll.licensing.LibVersion;
-import com.sack.rpgroll.licensing.LicenseGate;
-import com.sack.rpgroll.common.recipe.RecipeSource;
-import com.sack.rpgroll.common.resource.ResourceCopier;
-import com.sack.rpgroll.common.resource.ResourceFile;
-import com.sack.rpgroll.common.storage.Database;
 import com.sack.rpgroll.cooking.chef.Chef;
 import com.sack.rpgroll.cooking.chef.ChefCooks;
 import com.sack.rpgroll.cooking.chef.ChefRules;
@@ -25,6 +13,9 @@ import com.sack.rpgroll.cooking.chef.ChefStore;
 import com.sack.rpgroll.cooking.chef.SqlChefStore;
 import com.sack.rpgroll.cooking.chef.Unlocks;
 import com.sack.rpgroll.cooking.command.CookingCommand;
+import com.sack.rpgroll.cooking.contest.ContestNews;
+import com.sack.rpgroll.cooking.contest.ContestService;
+import com.sack.rpgroll.cooking.contest.SqlContestStore;
 import com.sack.rpgroll.cooking.crop.Crop;
 import com.sack.rpgroll.cooking.crop.CropDisplays;
 import com.sack.rpgroll.cooking.crop.CropListener;
@@ -36,13 +27,20 @@ import com.sack.rpgroll.cooking.crop.StateSkin;
 import com.sack.rpgroll.cooking.crop.WorldGround;
 import com.sack.rpgroll.cooking.gui.AmountMenu;
 import com.sack.rpgroll.cooking.gui.BookListener;
+import com.sack.rpgroll.cooking.gui.CardMenu;
+import com.sack.rpgroll.cooking.gui.ChainMenu;
+import com.sack.rpgroll.cooking.gui.ContestMenu;
 import com.sack.rpgroll.cooking.gui.CookingMenu;
 import com.sack.rpgroll.cooking.gui.CookingMenus;
 import com.sack.rpgroll.cooking.gui.CookingServices;
+import com.sack.rpgroll.cooking.gui.KitchenMenu;
 import com.sack.rpgroll.cooking.gui.NutritionMenu;
+import com.sack.rpgroll.cooking.gui.PickMenu;
 import com.sack.rpgroll.cooking.gui.PlantMenu;
 import com.sack.rpgroll.cooking.gui.RecipeMenu;
+import com.sack.rpgroll.cooking.gui.RestaurantMenu;
 import com.sack.rpgroll.cooking.gui.StationMenu;
+import com.sack.rpgroll.cooking.gui.Stations;
 import com.sack.rpgroll.cooking.integration.CookingRecipeSource;
 import com.sack.rpgroll.cooking.item.Bags;
 import com.sack.rpgroll.cooking.item.CookingItems;
@@ -71,6 +69,18 @@ import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
 import com.sack.rpgroll.cooking.registry.GainCheck;
 import com.sack.rpgroll.cooking.registry.Problem;
+import com.sack.rpgroll.cooking.restaurant.Money;
+import com.sack.rpgroll.cooking.restaurant.RestaurantNews;
+import com.sack.rpgroll.cooking.restaurant.RestaurantRules;
+import com.sack.rpgroll.cooking.restaurant.RestaurantService;
+import com.sack.rpgroll.cooking.restaurant.SqlRestaurantStore;
+import com.sack.rpgroll.cooking.served.Meal;
+import com.sack.rpgroll.cooking.served.ServedDisplays;
+import com.sack.rpgroll.cooking.served.ServedListener;
+import com.sack.rpgroll.cooking.served.ServedRules;
+import com.sack.rpgroll.cooking.served.ServedService;
+import com.sack.rpgroll.cooking.station.Chain;
+import com.sack.rpgroll.cooking.station.ChainService;
 import com.sack.rpgroll.cooking.station.HeatSource;
 import com.sack.rpgroll.cooking.station.Kitchen;
 import com.sack.rpgroll.cooking.station.KitchenHolder;
@@ -79,6 +89,13 @@ import com.sack.rpgroll.cooking.station.StationDisplays;
 import com.sack.rpgroll.cooking.station.StationListener;
 import com.sack.rpgroll.cooking.station.StationRepository;
 import com.sack.rpgroll.cooking.station.StationService;
+import com.sack.rpgroll.license.identity.LicenseIdentity;
+import com.sack.rpgroll.licensing.LibVersion;
+import com.sack.rpgroll.licensing.LicenseGate;
+import com.sack.rpgroll.common.recipe.RecipeSource;
+import com.sack.rpgroll.common.resource.ResourceCopier;
+import com.sack.rpgroll.common.resource.ResourceFile;
+import com.sack.rpgroll.common.storage.Database;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
@@ -143,6 +160,9 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private NutritionService nutrition;
     private ServedRules served;
     private ChefRules progression;
+    private RestaurantService restaurants;
+    private RestaurantRules restaurantRules;
+    private Map<Integer, List<String>> rewards = Map.of();
     private Database database;
     private ChefService chefs;
     private Freshness.Rules preservation;
@@ -180,13 +200,18 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         StationRepository repository = new StationRepository(new StationCodec<>(bags.write(), bags.read()));
         stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak,
                 cooks);
+        ChainService chains = new ChainService(stations, repository, cooks, (chain, end) -> tellChain(chain, end));
+        restaurants = new RestaurantService(new SqlRestaurantStore(database), stations, Money.VAULT, () -> restaurantRules, System::currentTimeMillis,
+                this::onMain, new RestaurantNews(lang, this::dishName));
+        ContestService contests = new ContestService(new SqlContestStore(database), () -> kitchen.get(), () -> rewards, System::currentTimeMillis, this::onMain,
+                new ContestNews(lang, this::dishName));
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = states() ? new StateSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
                 WorldGround::grow, ThreadLocalRandom.current(), () -> farming, cooks::harvest);
         CookingServices services = new CookingServices(stations, crops, cooks, look -> cropLook("crop/icon/", look), () -> nutrition,
                 () -> served.enabled(), lang,
-                () -> language, this::reload, bags);
+                () -> language, this::reload, bags, chains, restaurants, contests);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
                 id -> kitchen.get().items().fresh(ItemRef.own(id), 1));
@@ -209,17 +234,19 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             load().forEach(p -> getLogger().warning("• " + p.where() + ": " + lang.raw("problem." + p.key(), numbered(p))
                     .replaceAll("&[0-9a-f]", "")));
             getServer().getPluginManager().registerEvents(new StationListener(stations, lang,
-                    (player, station) -> new StationMenu(player, services, station).open(),
+                    (player, station) -> Stations.open(player, services, station),
                     canPlace, opens, block -> crops.at(block).isPresent()), this);
             getServer().getPluginManager().registerEvents(new CropListener(crops, lang,
                     (player, block) -> new PlantMenu(player, services, block).open(), opens), this);
-            Predicate<Block> notATable = block -> opens.test(block) || stations.at(block).isPresent() || crops.at(block).isPresent();
+            Predicate<Block> notATable = block -> opens.test(block) || stations.at(block).filter(s -> s.locked() || !s.state().kind().surface()).isPresent()
+                    || crops.at(block).isPresent();
             ServedService dishes = new ServedService(new ServedDisplays(this::servedLook, ItemStack::serializeAsBytes, ItemStack::deserializeBytes),
                     () -> served, Meal::of, canPlace::allows, Protection::canBreak,
                     (player, item) -> new PlayerItemConsumeEvent(player, item, EquipmentSlot.HAND).callEvent(), portions(), lang,
                     Bukkit::getCurrentTick);
             getServer().getPluginManager().registerEvents(new ServedListener(dishes, notATable,
                     task -> getServer().getScheduler().runTask(this, task)), this);
+            stations.onRemoved(station -> getServer().getScheduler().runTask(this, () -> dishes.check(station.block()))); // lo servido encima cae
             nutrition = new NutritionService(kitchen, new PlayerBody(), extras(),
                     getServer().getPluginManager().isPluginEnabled("RPGRoll-Effects") ? (player, id) -> EffectsBridge.apply(player, id) : null,
                     lang, () -> language);
@@ -232,6 +259,9 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             started = true;
             getServer().getScheduler().runTaskTimer(this, nutrition::tick, NutritionService.PERIOD, NutritionService.PERIOD);
             getServer().getScheduler().runTaskTimer(this, stations::tick, StationService.PERIOD, StationService.PERIOD);
+            getServer().getScheduler().runTaskTimer(this, chains::tick, ChainService.PERIOD, ChainService.PERIOD);
+            getServer().getScheduler().runTaskTimer(this, restaurants::tick, RestaurantService.PERIOD, RestaurantService.PERIOD);
+            getServer().getScheduler().runTaskTimer(this, contests::tick, ContestService.PERIOD, ContestService.PERIOD);
             getServer().getScheduler().runTaskTimer(this, crops::tick, 1, 1);
             for (World world : getServer().getWorlds()) {
                 for (Chunk chunk : world.getLoadedChunks()) {
@@ -276,6 +306,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 states() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
         served = ServedRules.read(config);
         preservation = Freshness.Rules.read(config);
+        restaurantRules = RestaurantRules.read(config);
+        rewards = ContestNews.rewards(config);
         prices.clear();
         ConfigurationSection priced = config.getConfigurationSection("prices");
         if (priced != null) {
@@ -353,6 +385,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         nutrition.reload();
         closeMenus(StationMenu.class);
         closeMenus(AmountMenu.class);
+        closeMenus(ChainMenu.class);
+        closeMenus(PickMenu.class);
         return problems;
     }
 
@@ -388,7 +422,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         try {
             ConfigurationSection storage = YamlConfiguration.loadConfiguration(getDataFolder().toPath().resolve("config.yml").toFile())
                     .getConfigurationSection("storage");
-            database = Database.open("RPGRoll-Cooking", getDataFolder().toPath(), storage, getClassLoader(), SqlChefStore.SCHEMA, getLogger());
+            database = Database.open("RPGRoll-Cooking", getDataFolder().toPath(), storage, getClassLoader(), CookingSchema.STEPS, getLogger());
             return new SqlChefStore(database);
         } catch (SQLException e) {
             getLogger().log(Level.SEVERE, "No se pudo abrir la base de datos de los cocineros: revisa «storage» en config.yml.", e);
@@ -422,7 +456,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
 
             @Override
             public void mastered(UUID player, String dish, int rank) {
-                tell(player, "chef.mastered", "dish", kitchen.get().content().item(dish).map(i -> i.name(language)).orElse(dish), "rank", rank);
+                tell(player, "chef.mastered", "dish", dishName(dish), "rank", rank);
             }
 
             @Override
@@ -438,6 +472,18 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 }
             }
         };
+    }
+
+    private String dishName(String id) {
+        return kitchen.get().content().item(id).map(i -> i.name(language)).orElse(id);
+    }
+
+    private void tellChain(Chain<ItemStack> chain, ChainService.End end) {
+        Player player = getServer().getPlayer(chain.by());
+        if (player != null) {
+            lang.send(player, end == ChainService.End.DONE ? "chain.done" : "chain.broken", "dish", kitchen.get().content().recipe(chain.recipe())
+                    .map(r -> dishName(r.output().id())).orElse(chain.recipe()));
+        }
     }
 
     private void teach(Player player) {
@@ -511,12 +557,16 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
 
     private void refreshMenus() {
         for (Player player : getServer().getOnlinePlayers()) {
-            if (GUIListener.getActiveGUI(player) instanceof RecipeMenu menu) {
-                menu.tick();
-            } else if (GUIListener.getActiveGUI(player) instanceof PlantMenu menu) {
-                menu.tick();
-            } else if (GUIListener.getActiveGUI(player) instanceof NutritionMenu menu) {
-                menu.tick();
+            switch (GUIListener.getActiveGUI(player)) {
+                case RecipeMenu menu -> menu.tick();
+                case KitchenMenu menu -> menu.tick();
+                case ChainMenu menu -> menu.tick();
+                case CardMenu menu -> menu.tick();
+                case RestaurantMenu menu -> menu.tick();
+                case ContestMenu menu -> menu.tick();
+                case PlantMenu menu -> menu.tick();
+                case NutritionMenu menu -> menu.tick();
+                case null, default -> { }
             }
         }
     }
@@ -536,6 +586,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         }
         // Los menús primero: sus iconos son ítems de verdad, y sin el plugin nadie cancela los clics.
         step(() -> closeMenus(CookingMenu.class));
+        step(restaurants::close); // antes que las estaciones: puede devolver un plato a su despensa
         step(nutrition::close);
         step(stations::close);
         step(chefs::close);

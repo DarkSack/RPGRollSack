@@ -37,9 +37,9 @@ MENUS = {
     'station_press': ('campo_prensa', *STATION),
     'station_banquet': ('campo_banquete', *STATION),
     'amount': ('campo', 3, [], {10: 'x1', 11: 'x4', 12: 'x16', 13: 'maximo', 15: 'volver', 16: 'calidad'}, [4]),
-    'hub': ('campo', 3, [], {9: 'libro', 11: 'puedo', 13: 'cultivos', 15: 'nutricion', 22: 'cocinero'}, [17]),
+    'hub': ('campo', 3, [], {9: 'libro', 11: 'puedo', 13: 'cultivos', 15: 'nutricion', 20: 'fogones', 22: 'cocinero', 24: 'desafios'}, [17]),
     'book': ('campo', 6, list(range(45)), {49: 'volver', 52: 'puedo'}, [45, 47, 53]),
-    'recipe': ('campo_receta', 6, list(range(27, 45)), {45: 'volver', 47: 'pasos'}, [4, 11, 13, 15]),
+    'recipe': ('campo_receta', 6, list(range(27, 45)), {45: 'volver', 47: 'pasos', 51: 'preparar'}, [4, 11, 13, 15]),
     'steps': ('campo', 6, list(range(45)), {49: 'volver'}, [45, 47, 53]),
     'admin': ('campo', 6, list(range(45)), {47: 'problemas', 49: 'volver'}, [45, 51, 53]),
     'crops': ('campo_huerto', 6, list(range(45)), {49: 'volver'}, [45, 53]),
@@ -56,6 +56,18 @@ MENUS = {
     'quality': ('campo_balanza', 3, [], {22: 'volver'}, [4, 10, 12, 14, 16]),
     'mortar': ('campo_mortero', 6, list(range(45)), {49: 'volver'}, [45, 53]),
     'bag': ('campo_bolsa', 3, list(range(9, 18)), {22: 'cerrar'}, []),
+    'pantry': ('campo_despensa', 4, list(range(27)), {29: 'gente', 31: 'fogones', 33: 'campanilla', 35: 'cerrar'}, [27]),
+    'trust': ('campo_llavero', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'pick': ('campo_azulejo', 6, list(range(45)), {49: 'volver'}, [45, 53]),
+    'kitchen': ('campo_cocina', 6, [*range(27), *range(36, 45)], {45: 'volver', 47: 'preparar', 49: 'tarros', 53: 'libro'}, []),
+    'chain': ('campo_comanda', 6, list(range(36)), {45: 'volver'}, [38, 40, 42, 49]),
+    'restaurant': ('campo_restaurante', 6, [*range(27), *range(36, 45)], {45: 'volver', 47: 'anadir'}, [49, 51, 53]),
+    'card': ('campo_carta', 6, [*range(27), *range(36, 45)], {49: 'cerrar'}, [45]),
+    'order': ('campo_velas', 3, [], {11: 'monedas', 15: 'volver'}, [4]),
+    'price': ('campo_caja', 3, [], {10: 'entre10', 11: 'menos10', 12: 'menos1', 14: 'mas1', 15: 'mas10', 16: 'por10', 18: 'volver', 22: 'guardar',
+                                    26: 'quitar'}, [4, 13]),
+    'contest': ('campo_carpa', 4, list(range(9, 18)), {27: 'volver', 31: 'entregar'}, [4, 22, 35]),
+    'contest_new': ('campo_reloj', 3, [], {10: 'plazo1', 11: 'plazo2', 13: 'plazo3', 15: 'plazo4', 16: 'plazo5', 22: 'volver'}, [4]),
     'problems': ('campo', 6, list(range(45)), {47: 'validar', 49: 'volver'}, [45, 53]),
 }
 
@@ -708,21 +720,25 @@ def kitchen(m, mj):
     GLYPHS = {'x': ('000', '101', '010', '101', '000'), '1': ('010', '110', '010', '010', '111'),
               '4': ('101', '101', '111', '001', '001'), '6': ('111', '100', '111', '101', '111')}
 
+    def write(d, cx, y0, text):
+        """Letras de 3 × 5 en blanco con borde; y0 es la fila de arriba."""
+        x0 = cx - (len(text) * 4 - 1) // 2
+        for outline in (True, False):
+            for n, ch in enumerate(text):
+                for y, row in enumerate(GLYPHS[ch]):
+                    for x, bit in enumerate(row):
+                        if bit == '1':
+                            px, py = x0 + n * 4 + x, y0 + y
+                            if outline:
+                                d.rectangle([px - 1, py - 1, px + 1, py + 1], fill=ink)
+                            else:
+                                d.point((px, py), fill=white)
+
     def number(text):
         """Plato con la cantidad encima."""
         def draw(d, cx, cy):
             d.ellipse([cx - 8, cy + 1, cx + 7, cy + 7], fill=cream, outline=ink)
-            x0 = cx - (len(text) * 4 - 1) // 2
-            for outline in (True, False):
-                for n, ch in enumerate(text):
-                    for y, row in enumerate(GLYPHS[ch]):
-                        for x, bit in enumerate(row):
-                            if bit == '1':
-                                px, py = x0 + n * 4 + x, cy - 5 + y
-                                if outline:
-                                    d.rectangle([px - 1, py - 1, px + 1, py + 1], fill=ink)
-                                else:
-                                    d.point((px, py), fill=white)
+            write(d, cx, cy - 5, text)
         return draw
 
     def heap(d, cx, cy):
@@ -806,11 +822,386 @@ def kitchen(m, mj):
         for y in (cy - 3, cy, cy + 3):
             d.point([(cx - 2, y - 1), (cx + 2, y - 1), (cx - 1, y), (cx + 1, y)], fill=GOLD_LIGHT)
 
-    for family in (Perfil(), Vitrina(), Pizarra(), Concurso(), Balanza(), Mortero(), Bolsa(), Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Banquete(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
+    def conserve(d, cx, y, color, lid=(204, 62, 54)):
+        """Tarro con su tapa; y es la base."""
+        R(d, cx - 4, y - 9, cx + 4, y, mix(color, WHITE, 0.15), INK)
+        R(d, cx - 3, y - 6, cx + 3, y - 1, color)
+        L(d, cx - 2, y - 7, cx - 2, y - 2, mix(color, WHITE, 0.6))
+        R(d, cx - 5, y - 12, cx + 5, y - 9, lid, INK)
+
+    def sack(d, cx, y, color=(214, 186, 136), spill=(246, 236, 210)):
+        d.polygon([(cx - 6, y), (cx - 7, y - 6), (cx - 4, y - 11), (cx + 4, y - 11), (cx + 7, y - 6), (cx + 6, y)], fill=color, outline=INK)
+        d.ellipse([cx - 5, y - 13, cx + 5, y - 9], fill=spill, outline=INK)
+        L(d, cx - 4, y - 5, cx + 4, y - 5, mix(color, INK, 0.25))
+
+    def crate(d, cx, y, fruit):
+        for dx in (-5, 0, 5):
+            d.ellipse([cx + dx - 3, y - 12, cx + dx + 3, y - 6], fill=fruit, outline=INK)
+        R(d, cx - 8, y - 7, cx + 8, y, (196, 148, 92), INK)
+        L(d, cx - 7, y - 4, cx + 7, y - 4, (120, 80, 46))
+
+    def key(d, cx, y0, metal):
+        """Llave colgada de su gancho."""
+        R(d, cx, y0, cx + 1, y0 + 1, INK)
+        d.ellipse([cx - 3, y0 + 1, cx + 4, y0 + 7], fill=metal, outline=INK)
+        d.point((cx, y0 + 4), fill=INK)
+        L(d, cx, y0 + 7, cx, y0 + 14, metal); L(d, cx + 1, y0 + 7, cx + 1, y0 + 14, INK)
+        L(d, cx + 2, y0 + 11, cx + 4, y0 + 11, metal); L(d, cx + 2, y0 + 14, cx + 4, y0 + 14, metal)
+
+    def candle(d, cx, y):
+        R(d, cx - 2, y - 7, cx + 2, y, (250, 246, 230), INK)
+        d.polygon([(cx - 2, y - 9), (cx, y - 14), (cx + 2, y - 9)], fill=FIRE)
+        d.point((cx, y - 10), fill=GLOW)
+
+    def coin(d, cx, cy, r=4):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=GOLD, outline=INK)
+        L(d, cx - r + 2, cy - 1, cx - r + 2, cy + 1, GOLD_LIGHT)
+
+    class Despensa(Campo):
+        """La despensa: pared de cal, ristras colgadas y, entre los botones, tarros, sacos y cajas."""
+        name = 'campo_despensa'
+        base, light, dark = (226, 214, 190), (244, 236, 216), (196, 180, 150)
+        slot_fill, slot_shadow, slot_light = (176, 128, 80), (116, 78, 46), (222, 178, 124)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0 + 3, y1, 6):
+                for x in range(x0 + 4 + y * 5 % 17, x1 - 4, 19):
+                    L(d, x, y, x + 3, y, self.light if (x + y) % 2 else self.dark)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 71, W - 3, 88, (150, 100, 60), INK)
+            R(d, 2, 85, W - 3, 88, (206, 158, 98), INK)
+            conserve(d, 29, 84, (226, 90, 70)); conserve(d, 41, 84, (240, 190, 60), (86, 120, 180))
+            sack(d, 70, 84)
+            crate(d, 106, 84, (214, 60, 48))
+            conserve(d, 137, 84, (112, 176, 84)); conserve(d, 149, 84, (186, 84, 140), (250, 200, 60))
+
+    class Llavero(Campo):
+        """Personas de confianza: una puerta azul y el tablero de las llaves."""
+        name = 'campo_llavero'
+        base, light, dark, edge = (96, 138, 172), (136, 178, 208), (66, 102, 134), (30, 44, 62)
+        slot_fill, slot_shadow, slot_light = (214, 226, 234), (140, 160, 178), (244, 250, 252)
+
+        def decorate(self, d, rows, content):
+            for x0, x1 in ((27, 77), (99, 149)):
+                R(d, x0, 108, x1, 123, (196, 148, 92), INK)
+                L(d, x0 + 1, 109, x1 - 1, 109, (232, 192, 136))
+            for k, x in enumerate((34, 46, 58, 70, 106, 118, 130, 142)):
+                key(d, x, 108, (GOLD, (206, 210, 216), (206, 138, 84))[k % 3])
+
+    class Azulejo(Campo):
+        """Elegir un plato: azulejos amarillos y la vajilla en fila."""
+        name = 'campo_azulejo'
+        base, light, dark = (246, 206, 106), (255, 230, 156), (218, 168, 66)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0, y1 + 1, 12):
+                L(d, x0, y, x1, y, self.dark)
+            for x in range(x0, x1 + 1, 12):
+                L(d, x, y0, x, y1, self.dark)
+            for y in range(y0 + 6, y1 - 3, 24):
+                for x in range(x0 + 6, x1 - 3, 24):
+                    d.polygon([(x, y - 3), (x + 3, y), (x, y + 3), (x - 3, y)], fill=(230, 120, 70))
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 120, W - 3, 124, (150, 100, 60), INK)
+            for k, x in enumerate((34, 52, 70, 106, 124, 142)):
+                if k % 3 == 1:
+                    cloche(d, x, 114)
+                else:
+                    d.ellipse([x - 7, 107, x + 7, 121], fill=cream, outline=INK)
+                    d.ellipse([x - 4, 110, x + 4, 118], outline=(self.red, (86, 120, 180))[k % 2])
+
+    class Cocina(Campo):
+        """La cocina conectada: azulejo blanco y, a media altura, la línea de fogones, horno y encimeras."""
+        name = 'campo_cocina'
+        base, light, dark = (222, 234, 236), (246, 252, 252), (176, 198, 204)
+        slot_fill, slot_shadow, slot_light = (206, 180, 138), (150, 118, 80), (244, 224, 188)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for k, y in enumerate(range(y0, y1 + 1, 6)):
+                L(d, x0, y, x1, y, self.dark)
+                for x in range(x0 + (k % 2) * 6, x1 + 1, 12):
+                    L(d, x, y, x, min(y + 5, y1), self.dark)
+
+        def decorate(self, d, rows, content):
+            self.gingham(d, 107, 124)
+            steel = (206, 210, 216)
+            R(d, 2, 78, W - 3, 88, (150, 104, 60), INK)  # muebles bajos y encimera
+            R(d, 2, 76, W - 3, 79, (244, 236, 216), INK)
+            for x in range(8, W - 8, 18):
+                R(d, x, 81, x + 13, 87, (178, 126, 76), (104, 66, 38))
+                R(d, x + 5, 83, x + 8, 83, steel)
+            R(d, 22, 80, 46, 88, (70, 70, 78), INK)  # fogón con su olla
+            flames(d, 87, (27, 33, 39), (5, 6, 5))
+            R(d, 27, 71, 41, 76, copper, INK); L(d, 26, 70, 42, 70, copper_light)
+            R(d, 94, 80, 122, 88, (176, 88, 62), INK)  # horno
+            d.pieslice([99, 80, 117, 96], 180, 360, fill=(40, 22, 22), outline=INK)
+            flames(d, 87, (105, 111), (5, 4))
+            d.pieslice([62, 70, 78, 82], 180, 360, fill=(222, 146, 70), outline=INK)  # pan, fregadero, tabla
+            R(d, 132, 73, 156, 77, steel, INK); L(d, 144, 72, 144, 70, INK); L(d, 144, 70, 149, 70, INK)
+
+    class Comanda(Campo):
+        """Preparar todo: papel de comanda grapado al riel, con sus marcas y un reloj."""
+        name = 'campo_comanda'
+        base, light, dark = (246, 238, 214), (255, 250, 236), (206, 194, 160)
+        slot_fill, slot_shadow, slot_light = (232, 218, 182), (172, 154, 114), (255, 250, 232)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0 + 5, y1 + 1, 6):
+                for x in range(x0 + 3, x1 - 2, 6):
+                    L(d, x, y, x + 2, y, self.dark)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 89, W - 3, 106, (58, 84, 68), INK)
+            for x in (14, 24, 70, 106, 152, 162):  # comandas en el riel
+                R(d, x - 5, 93, x + 5, 104, cream, INK)
+                for y in (97, 100):
+                    L(d, x - 3, y, x + 3, y, (150, 130, 120))
+            R(d, 2, 90, W - 3, 93, (206, 210, 216), INK)
+            self.gingham(d, 107, 124)
+            for x in (52, 124):  # relojes de cocina
+                d.ellipse([x - 8, 108, x + 8, 123], fill=WHITE, outline=INK)
+                L(d, x, 115, x, 110, INK); L(d, x, 115, x + 4, 117, self.red)
+            for x in (34, 70, 106, 142, 160):
+                d.line([(x - 4, 116), (x - 1, 119), (x + 5, 111)], fill=INK, width=4)
+                d.line([(x - 4, 116), (x - 1, 119), (x + 5, 111)], fill=(120, 220, 120), width=2)
+
+    class Restaurante(Campo):
+        """La gestión: empapelado granate y la fachada con su toldo a rayas."""
+        name = 'campo_restaurante'
+        base, light, dark, edge = (150, 58, 62), (186, 88, 86), (116, 40, 46), (54, 18, 24)
+        slot_fill, slot_shadow, slot_light = (236, 214, 176), (150, 104, 70), (255, 240, 210)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for k, x in enumerate(range(x0 + 4, x1 - 2, 9)):
+                for y in range(y0 + 4 + k % 2 * 5, y1 - 2, 10):
+                    d.polygon([(x, y - 2), (x + 2, y), (x, y + 2), (x - 2, y)], fill=self.light)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 71, W - 3, 88, (236, 214, 176), INK)
+            for x in (12, 54, 106, 148):  # ventanas con cortina
+                R(d, x, 77, x + 15, 86, (146, 208, 236), INK)
+                d.polygon([(x + 1, 78), (x + 6, 78), (x + 1, 85)], fill=WHITE); d.polygon([(x + 14, 78), (x + 9, 78), (x + 14, 85)], fill=WHITE)
+            R(d, 80, 76, 95, 88, (112, 66, 38), INK); R(d, 83, 79, 92, 88, (178, 126, 76)); d.point((90, 84), fill=GOLD)
+            for k, x in enumerate(range(3, W - 10, 10)):
+                d.polygon([(x, 71), (x + 10, 71), (x + 10, 75), (x + 5, 78), (x, 75)], fill=(self.red, self.cloth)[k % 2], outline=INK)
+            self.gingham(d, 107, 124)
+
+    class Carta(Campo):
+        """La carta del cliente: noche azul, farolillos y las mesas puestas."""
+        name = 'campo_carta'
+        base, light, dark, edge = (52, 66, 104), (84, 102, 148), (38, 48, 80), (18, 22, 40)
+        slot_fill, slot_shadow, slot_light = (240, 230, 206), (150, 136, 110), (255, 250, 236)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0 + 3, y1 - 1, 7):
+                for x in range(x0 + 2 + y * 11 % 23, x1 - 1, 23):
+                    d.point((x, y), fill=GOLD_LIGHT)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 71, W - 3, 88, self.dark, INK)
+            for x0 in range(3, W - 20, 28):  # guirnalda
+                d.arc([x0, 62, x0 + 28, 76], 0, 180, fill=(206, 158, 98))
+            for k, x in enumerate(range(17, W - 6, 28)):
+                d.ellipse([x - 3, 75, x + 3, 81], fill=((255, 224, 120), (240, 130, 110), (160, 220, 150))[k % 3], outline=INK)
+            for x in (31, 87, 143):  # mesas con vela
+                d.ellipse([x - 13, 82, x + 13, 90], fill=WHITE, outline=INK)
+                candle(d, x, 85)
+            R(d, 2, 87, W - 3, 88, (112, 66, 38))
+            R(d, 2, 107, W - 3, 124, (112, 66, 38), INK)
+            L(d, 3, 108, W - 4, 108, (178, 126, 76))
+            for x in (38, 66, 110, 138, 158):
+                d.ellipse([x - 7, 109, x + 7, 122], fill=cream, outline=INK)
+                d.ellipse([x - 4, 112, x + 4, 119], outline=GOLD)
+
+    class Velas(Campo):
+        """Confirmar el pedido: mantel blanco, velas y flores."""
+        name = 'campo_velas'
+        base, light, dark = (250, 242, 226), (255, 252, 244), (226, 208, 180)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for y in range(y0 + 4, y1 - 1, 8):
+                for x in range(x0 + 4 + y // 8 % 2 * 4, x1 - 2, 8):
+                    d.point([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)], fill=self.dark)
+
+        def banner(self, d, y0, y1):
+            R(d, 4, y0, W - 5, y1, (52, 66, 104), self.edge)
+            R(d, 5, y1 - 3, W - 6, y1 - 1, (196, 148, 92))
+            for x in (16, 60, 115, 159):
+                candle(d, x, y1 - 4)
+            for x, c in ((38, (236, 120, 130)), (137, (250, 200, 60))):
+                R(d, x - 3, y1 - 8, x + 3, y1 - 4, (146, 208, 236), INK)
+                for dx in (-4, 0, 4):
+                    d.ellipse([x + dx - 2, y1 - 14 + abs(dx) // 2, x + dx + 2, y1 - 10 + abs(dx) // 2], fill=c, outline=INK)
+
+        def decorate(self, d, rows, content):
+            self.gingham(d, 53, 70)
+            for x in (30, 88, 146):
+                L(d, x - 13, 56, x - 13, 68, INK); L(d, x + 13, 56, x + 13, 68, INK)
+                d.ellipse([x - 9, 54, x + 9, 69], fill=cream, outline=INK)
+                d.ellipse([x - 5, 57, x + 5, 66], outline=(204, 62, 54))
+
+    class Caja(Campo):
+        """El precio: la caja registradora, con monedas y tiques."""
+        name = 'campo_caja'
+        base, light, dark = (92, 142, 122), (130, 178, 156), (64, 106, 92)
+
+        def banner(self, d, y0, y1):
+            R(d, 4, y0, W - 5, y1, (70, 70, 78), self.edge)
+            for x in (10, 118):  # pantallas
+                R(d, x, y0 + 3, x + 46, y1 - 3, (40, 62, 48), INK)
+                for k in range(5):
+                    R(d, x + 5 + k * 8, y0 + 6, x + 9 + k * 8, y1 - 6, None, (120, 220, 120))
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 53, W - 3, 70, (150, 104, 60), INK)  # cajón con monedas
+            for x0, x1 in ((27, 77), (99, 149)):
+                R(d, x0, 55, x1, 68, (92, 56, 32), INK)
+            for k, x in enumerate((34, 44, 54, 64, 72, 106, 116, 126, 136, 144)):
+                coin(d, x, 62 - k % 3 * 2)
+
+    class Carpa(Campo):
+        """El concurso: la carpa de feria con focos, cintas y el podio."""
+        name = 'campo_carpa'
+        base, light, dark, edge = (120, 82, 150), (158, 118, 186), (92, 58, 120), (40, 22, 56)
+        slot_fill, slot_shadow, slot_light = (244, 228, 180), (160, 124, 82), (255, 246, 214)
+
+        def fill(self, d, x0, y0, x1, y1):
+            for k, x in enumerate(range(x0, x1 + 1, 11)):
+                R(d, x, y0, min(x + 10, x1), y1, (self.base, self.dark)[k % 2])
+
+        def banner(self, d, y0, y1):
+            R(d, 4, y0, W - 5, y1, (40, 22, 56), self.edge)
+            for x in (22, 48, 127, 153):  # focos
+                d.polygon([(x - 3, y0 + 3), (x + 3, y0 + 3), (x + 9, y1 - 1), (x - 9, y1 - 1)], fill=(150, 128, 120))
+                star(d, x, y0 + 9, 5, GOLD)
+
+        def decorate(self, d, rows, content):
+            for x, h, c in ((56, 8, (206, 210, 216)), (36, 5, (206, 138, 84)), (120, 8, (206, 210, 216)), (140, 5, (206, 138, 84))):
+                R(d, x - 9, 88 - h, x + 9, 88, (252, 244, 230), INK)
+                d.polygon([(x - 4, 74), (x + 4, 74), (x + 2, 80), (x - 2, 80)], fill=c, outline=INK)
+                L(d, x, 80, x, 88 - h, INK)
+            for k, x in enumerate(range(8, W - 12, 12)):
+                if not 74 < x < 96:
+                    d.polygon([(x, 54), (x + 10, 54), (x + 5, 62)], fill=((250, 200, 60), (236, 96, 150), (252, 244, 230), (112, 200, 190))[k % 4], outline=INK)
+
+    class Reloj(Campo):
+        """El plazo: hojas de calendario y relojes de arena."""
+        name = 'campo_reloj'
+        base, light, dark = (196, 168, 214), (222, 200, 234), (160, 130, 182)
+
+        def banner(self, d, y0, y1):
+            R(d, 4, y0, W - 5, y1, (246, 232, 200), self.edge)
+            for x in (14, 34, 54, 121, 141, 161):  # hojas de calendario
+                R(d, x - 6, y0 + 2, x + 6, y1 - 2, WHITE, INK)
+                R(d, x - 5, y0 + 3, x + 5, y0 + 5, self.red)
+                for y in (y0 + 8, y0 + 11):
+                    for dx in (-3, 0, 3):
+                        d.point((x + dx, y), fill=(120, 96, 80))
+
+        def decorate(self, d, rows, content):
+            super().decorate(d, rows, content)
+            for x in (22, 52, 124, 154):  # relojes de arena
+                d.polygon([(x - 5, 56), (x + 5, 56), (x + 1, 62), (x + 5, 68), (x - 5, 68), (x - 1, 62)], fill=(214, 240, 248), outline=INK)
+                d.polygon([(x - 3, 67), (x + 3, 67), (x, 64)], fill=GOLD)
+                L(d, x - 6, 55, x + 6, 55, (112, 66, 38)); L(d, x - 6, 69, x + 6, 69, (112, 66, 38))
+
+    def people(d, cx, cy):
+        for dx, c in ((-4, (86, 120, 180)), (4, red)):
+            d.pieslice([cx + dx - 5, cy, cx + dx + 5, cy + 12], 180, 360, fill=c, outline=ink)
+            d.ellipse([cx + dx - 3, cy - 7, cx + dx + 3, cy], fill=(240, 200, 160), outline=ink)
+
+    def stove(d, cx, cy):
+        """Fogón con una olla encima."""
+        R(d, cx - 8, cy + 2, cx + 7, cy + 7, (70, 70, 78), ink)
+        flames(d, cy + 6, (cx - 4, cx + 3), (5, 5))
+        R(d, cx - 6, cy - 5, cx + 5, cy + 1, copper, ink)
+        L(d, cx - 7, cy - 6, cx + 6, cy - 6, copper_light)
+
+    def bell(d, cx, cy):
+        """Campanilla de mostrador."""
+        d.pieslice([cx - 7, cy - 5, cx + 6, cy + 9], 180, 360, fill=GOLD, outline=ink)
+        R(d, cx - 1, cy - 8, cx, cy - 6, GOLD_LIGHT, ink)
+        R(d, cx - 8, cy + 3, cx + 7, cy + 5, (112, 66, 38), ink)
+        L(d, cx - 4, cy, cx - 2, cy - 2, GOLD_LIGHT)
+
+    def prepare(d, cx, cy):
+        """Reloj con la marca de hecho."""
+        d.ellipse([cx - 8, cy - 7, cx + 5, cy + 6], fill=white, outline=ink)
+        L(d, cx - 2, cy, cx - 2, cy - 4, ink); L(d, cx - 2, cy, cx + 1, cy, ink)
+        check = [(cx - 1, cy + 3), (cx + 2, cy + 6), (cx + 8, cy - 2)]
+        d.line(check, fill=ink, width=4)
+        d.line(check, fill=(120, 240, 130), width=2)
+
+    def jars(d, cx, cy):
+        conserve(d, cx - 4, cy + 6, (226, 90, 70)); conserve(d, cx + 5, cy + 6, (240, 190, 60), (86, 120, 180))
+
+    def add(d, cx, cy):
+        cloche(d, cx - 1, cy)
+        for w_, c in ((4, ink), (2, (120, 240, 130))):
+            d.line([(cx + 5, cy - 7), (cx + 5, cy)], fill=c, width=w_)
+            d.line([(cx + 2, cy - 3), (cx + 9, cy - 3)], fill=c, width=w_)
+
+    def coins(d, cx, cy):
+        for dx, dy in ((-4, 4), (4, 4), (-4, 1), (4, 1), (0, -4)):
+            coin(d, cx + dx, cy + dy)
+
+    def save(d, cx, cy):
+        page_ = [cx - 6, cy - 8, cx + 5, cy + 7]
+        d.rectangle(page_, fill=cream, outline=ink)
+        for y in (cy - 5, cy - 2):
+            L(d, cx - 4, y, cx + 3, y, (150, 130, 120))
+        check = [(cx - 3, cy + 2), (cx, cy + 5), (cx + 7, cy - 3)]
+        d.line(check, fill=ink, width=4)
+        d.line(check, fill=(120, 240, 130), width=2)
+
+    def remove(d, cx, cy):
+        cloche(d, cx, cy)
+        d.line([(cx - 7, cy + 6), (cx + 6, cy - 7)], fill=ink, width=5)
+        d.line([(cx - 7, cy + 6), (cx + 6, cy - 7)], fill=(236, 74, 60), width=2)
+
+    def hand_in(d, cx, cy):
+        """Campana con una flecha hacia abajo: entregar al jurado."""
+        cloche(d, cx, cy + 2)
+        d.polygon([(cx, cy + 3), (cx - 5, cy - 2), (cx - 2, cy - 2), (cx - 2, cy - 8), (cx + 2, cy - 8), (cx + 2, cy - 2), (cx + 5, cy - 2)],
+                  fill=(120, 220, 120), outline=ink)
+
+    GLYPHS.update({'0': ('111', '101', '101', '101', '111'), '+': ('000', '010', '111', '010', '000'), '-': ('000', '000', '111', '000', '000'),
+                   '/': ('001', '001', '010', '100', '100'), '3': ('111', '001', '111', '001', '111'), '7': ('111', '001', '010', '010', '010'),
+                   'h': ('100', '100', '110', '101', '101'), 'd': ('001', '001', '011', '101', '011')})
+
+    def sign(text, color):
+        """Moneda con la cuenta encima."""
+        def draw(d, cx, cy):
+            d.ellipse([cx - 8, cy - 8, cx + 7, cy + 7], fill=color, outline=ink)
+            write(d, cx, cy - 2, text)
+        return draw
+
+    def deadline(text):
+        """Hoja de calendario con el plazo."""
+        def draw(d, cx, cy):
+            R(d, cx - 8, cy - 8, cx + 7, cy + 7, white, ink)
+            R(d, cx - 7, cy - 7, cx + 6, cy - 4, red)
+            write(d, cx, cy, text)
+        return draw
+
+    for family in (Despensa(), Llavero(), Azulejo(), Cocina(), Comanda(), Restaurante(), Carta(), Velas(), Caja(), Carpa(), Reloj(), Perfil(), Vitrina(), Pizarra(), Concurso(), Balanza(), Mortero(), Bolsa(), Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Banquete(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
         mj.FAMILIES[family.name] = family
     mj.ICONS.update(recoger=take, libro=book, puedo=ready, x1=number('x1'), x4=number('x4'), x16=number('x16'), maximo=heap,
                     pasos=stairs, nutricion=plate, historial=notebook, coleccion=cloche, cultivos=sprout, ficha=page, problemas=warning, validar=validate,
-                    cocinero=hat, calidad=quality, maestria=medal, especialidad=badge, desafios=trophy)
+                    cocinero=hat, calidad=quality, maestria=medal, especialidad=badge, desafios=trophy,
+                    gente=people, fogones=stove, campanilla=bell, preparar=prepare, tarros=jars, anadir=add, monedas=coins, guardar=save, quitar=remove,
+                    entregar=hand_in, entre10=sign('/10', (236, 110, 90)), menos10=sign('-10', (236, 110, 90)), menos1=sign('-1', (236, 110, 90)),
+                    mas1=sign('+1', (112, 184, 84)), mas10=sign('+10', (112, 184, 84)), por10=sign('x10', (112, 184, 84)),
+                    plazo1=deadline('1h'), plazo2=deadline('6h'), plazo3=deadline('1d'), plazo4=deadline('3d'), plazo5=deadline('7d'))
 
 
 # Ítems sueltos: nombre → cómo se dibuja. Lo llena kitchen().

@@ -20,7 +20,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -71,7 +70,7 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
         clear();
         StationState<ItemStack> state = station.state();
         revision = state.revision();
-        have = s.carried(player);
+        have = s.stations().stock(player, station);
         List<Recipe> all = s.content().recipesAt(state.kind());
         recipes = Stream.concat(all.stream().filter(this::possible), all.stream().filter(r -> !possible(r))).toList();
         for (int i = 0; i < RECIPES && page * RECIPES + i < recipes.size(); i++) {
@@ -92,12 +91,22 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
                     List.of(text("station.put_milk"))));
         }
         status();
-        if (!state.queue().isEmpty()) {
+        if (lastOwn() >= 0) {
             setItem(CANCEL, MenuIcons.icon(Material.RED_DYE, text("station.cancel"), queue()));
         }
         button(TAKE_ALL, Material.HOPPER, "station.take_all");
         button(CLOSE, Material.BARRIER, "general.close");
         button(BOOK, Material.BOOK, "hub.book");
+    }
+
+    /** El último pedido que no es de una cadena, o -1: esos se cancelan desde su despensa. */
+    private int lastOwn() {
+        List<Order<ItemStack>> queue = station.state().queue();
+        int at = queue.size() - 1;
+        while (at >= 0 && queue.get(at).ticket() != null) {
+            at--;
+        }
+        return at;
     }
 
     private boolean possible(Recipe r) {
@@ -122,7 +131,7 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
         StationState<ItemStack> state = station.state();
         Running<ItemStack> running = state.running();
         List<Component> lore = new ArrayList<>();
-        s.stations().waiting(station).ifPresent(w -> lore.add(text("station.wait." + w.name().toLowerCase(Locale.ROOT))));
+        s.stations().waiting(station).ifPresent(w -> lore.add(waiting(w)));
         String id = running != null ? running.recipe() : state.queue().isEmpty() ? null : state.queue().getFirst().recipe();
         ItemStack shown = id == null ? null : s.content().recipe(id).map(this::dish).orElse(null);
         if (running != null) {
@@ -143,7 +152,7 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
     private List<Component> queue() {
         List<Component> lore = new ArrayList<>();
         for (Order<ItemStack> order : station.state().queue()) {
-            lore.add(s.content().recipe(order.recipe()).map(r -> text("station.order", "batches", order.batches().size(),
+            lore.add(s.content().recipe(order.recipe()).map(r -> text(order.ticket() == null ? "station.order" : "station.chain_order", "batches", order.batches().size(),
                     "item", s.name(r.output()))).orElseGet(() -> text("station.refund")));
         }
         lore.add(text("station.cancel_last"));
@@ -171,7 +180,7 @@ public final class StationMenu extends CookingMenu implements StationService.Vie
                 case PREVIOUS -> turn(page > 0 ? -1 : 0);
                 case NEXT -> turn(hasNext() ? 1 : 0);
                 case UTENSIL -> s.stations().takeUtensil(player, station);
-                case CANCEL -> s.stations().cancel(player, station, station.state().queue().size() - 1);
+                case CANCEL -> s.stations().cancel(player, station, lastOwn());
                 case TAKE_ALL -> s.stations().takeAll(player, station);
                 case CLOSE -> close();
                 case BOOK -> new BookMenu(player, s, BookMenu.Section.ALL, false).open();

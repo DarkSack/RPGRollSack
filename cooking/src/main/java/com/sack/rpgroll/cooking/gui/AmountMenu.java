@@ -3,6 +3,8 @@ package com.sack.rpgroll.cooking.gui;
 import net.kyori.adventure.text.Component;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Recipe;
 import com.sack.rpgroll.cooking.plan.CookPlan;
 import com.sack.rpgroll.cooking.station.Station;
@@ -33,9 +35,10 @@ public final class AmountMenu extends CookingMenu {
 
     @Override
     public void build() {
-        List<Component> lore = new ArrayList<>(needs(recipe, s.carried(player)));
+        Map<ItemRef, Integer> have = s.stations().stock(player, station);
+        List<Component> lore = new ArrayList<>(needs(recipe, have));
         s.stations().guess(player, station, recipe).ifPresent(guess -> lore.add(QualityMenu.expected(this, guess)));
-        int possible = CookPlan.batches(recipe, s.carried(player), StationService.MAX_BATCHES);
+        int possible = CookPlan.batches(recipe, have, StationService.MAX_BATCHES);
         setItem(DISH, MenuIcons.withLore(dish(recipe), lore));
         button(ONE, Material.PAPER, "amount.one");
         button(FOUR, Material.PAPER, "amount.four");

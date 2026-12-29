@@ -56,6 +56,7 @@ public final class Live {
             System.arraycopy(now, 0, slots, 0, slots.length);
             return null;
         }).when(inventory).setStorageContents(any());
+        when(inventory.firstEmpty()).thenAnswer(i -> java.util.Arrays.asList(slots).indexOf(null));
         when(inventory.getItem(anyInt())).thenAnswer(i -> slots[i.<Integer>getArgument(0)]);
         org.mockito.Mockito.doAnswer(i -> slots[i.<Integer>getArgument(0)] = i.getArgument(1)).when(inventory)
                 .setItem(anyInt(), any());

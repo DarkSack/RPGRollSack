@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.station;
 
 import com.sack.rpgroll.cooking.model.Heat;
+import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.StationKind;
 
 import java.io.ByteArrayInputStream;
@@ -10,15 +11,20 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
 /** Una estación en bytes: primero la versión, luego los números y al final todos los ítems juntos. */
 public final class StationCodec<S> {
 
-    /** 1: sin cocinero. 2 (0.6.0): cada tanda y cada pedido llevan el suyo. */
-    static final byte VERSION = 2;
+    /**
+     * 1: sin cocinero. 2 (0.6.0): cada tanda y cada pedido llevan el suyo. 3 (0.7.0): y el pedido en cadena del que son; una
+     * despensa, quién la abre y los que guarda.
+     */
+    static final byte VERSION = 3;
 
     /** @param state null si no se sabe leer */
     public record Saved<S>(StationState<S> state, int facing) {
@@ -60,6 +66,7 @@ public final class StationCodec<S> {
                 out.writeUTF(running.heat().name());
                 items(out, items, running.spent());
                 items(out, items, running.outputs());
+                ticket(out, running.ticket());
             }
             out.writeInt(state.queue().size());
             for (Order<S> order : state.queue()) {
@@ -70,6 +77,10 @@ public final class StationCodec<S> {
                 for (List<S> batch : order.batches()) {
                     items(out, items, batch);
                 }
+                ticket(out, order.ticket());
+            }
+            if (state.kind() == StationKind.PANTRY) {
+                pantry(out, items, state);
             }
             byte[] blob = writeItems.apply(items);
             out.writeInt(blob.length);
@@ -91,7 +102,9 @@ public final class StationCodec<S> {
 
     private Saved<S> decode(byte[] bytes) throws IOException {
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes))) {
-            boolean cooks = in.readByte() >= 2;
+            int version = in.readByte();
+            boolean cooks = version >= 2;
+            boolean chains = version >= 3;
             int facing = in.readByte();
             StationKind kind = StationKind.byId(in.readUTF()).orElse(null);
             if (kind == null) {
@@ -112,6 +125,7 @@ public final class StationCodec<S> {
             Heat heat = Heat.NONE;
             int spent = 0;
             int made = 0;
+            Ticket ticket = null;
             if (in.readBoolean()) {
                 recipe = in.readUTF();
                 cook = cooks && in.readBoolean() ? uuid(in) : null;
@@ -121,8 +135,9 @@ public final class StationCodec<S> {
                 heat = Heat.valueOf(in.readUTF());
                 spent = in.readInt();
                 made = in.readInt();
+                ticket = chains ? ticket(in) : null;
             }
-            record Head(String recipe, UUID by, Hand hand, int[] sizes) {
+            record Head(String recipe, UUID by, Hand hand, int[] sizes, Ticket ticket) {
             }
             List<Head> heads = new ArrayList<>();
             for (int n = in.readInt(); n > 0; n--) {
@@ -137,18 +152,20 @@ public final class StationCodec<S> {
                 for (int i = 0; i < sizes.length; i++) {
                     sizes[i] = in.readInt();
                 }
-                heads.add(new Head(id, by, brings, sizes));
+                heads.add(new Head(id, by, brings, sizes, chains ? ticket(in) : null));
             }
+            List<ChainHead> orders = kind == StationKind.PANTRY ? pantry(in, state) : List.of();
 
             List<S> items = readItems.apply(in.readNBytes(in.readInt()));
-            for (int i = 0; i < StationState.OUTPUTS; i++) {
+            int slots = kind.slots();
+            for (int i = 0; i < slots; i++) {
                 state.output(i, items.get(i));
             }
-            state.utensil(items.get(StationState.OUTPUTS));
-            int at = StationState.OUTPUTS + 1;
+            state.utensil(items.get(slots));
+            int at = slots + 1;
             if (recipe != null) {
                 state.running(new Running<>(recipe, cook, hand, items.subList(at, at + spent),
-                        items.subList(at + spent, at + spent + made), total, done, heat));
+                        items.subList(at + spent, at + spent + made), total, done, heat, ticket));
                 at += spent + made;
             }
             for (Head head : heads) {
@@ -157,10 +174,108 @@ public final class StationCodec<S> {
                     batches.add(items.subList(at, at + size));
                     at += size;
                 }
-                state.add(new Order<>(head.recipe(), head.by(), head.hand(), batches));
+                state.add(new Order<>(head.recipe(), head.by(), head.hand(), batches, head.ticket()));
+            }
+            for (ChainHead head : orders) {
+                state.add(new Chain<>(head.id(), head.by(), head.recipe(), head.batches(), head.steps(), head.spots(),
+                        items.subList(at, at + head.pool()), head.closing()));
+                at += head.pool();
             }
             return new Saved<>(state, facing);
         }
+    }
+
+    private record ChainHead(UUID id, UUID by, String recipe, int batches, boolean closing, List<Chain.Step> steps, List<Chain.Spot> spots,
+            int pool) {
+    }
+
+    private void pantry(DataOutputStream out, List<S> items, StationState<S> state) throws IOException {
+        out.writeByte(state.access().ordinal());
+        out.writeInt(state.trusted().size());
+        for (Map.Entry<UUID, String> friend : state.trusted().entrySet()) {
+            uuid(out, friend.getKey());
+            out.writeUTF(friend.getValue());
+        }
+        out.writeInt(state.chains().size());
+        for (Chain<S> chain : state.chains()) {
+            uuid(out, chain.id());
+            uuid(out, chain.by());
+            out.writeUTF(chain.recipe());
+            out.writeInt(chain.batches());
+            out.writeBoolean(chain.closing());
+            out.writeInt(chain.steps().size());
+            for (Chain.Step step : chain.steps()) {
+                out.writeUTF(step.recipe());
+                hand(out, step.hand());
+                out.writeInt(step.total());
+                out.writeInt(step.left().size());
+                for (Map<ItemRef, Integer> batch : step.left()) {
+                    out.writeByte(batch.size());
+                    for (Map.Entry<ItemRef, Integer> part : batch.entrySet()) {
+                        out.writeUTF(part.getKey().toString());
+                        out.writeInt(part.getValue());
+                    }
+                }
+            }
+            out.writeInt(chain.spots().size());
+            for (Chain.Spot spot : chain.spots()) {
+                out.writeInt(spot.x());
+                out.writeInt(spot.y());
+                out.writeInt(spot.z());
+            }
+            items(out, items, chain.pool());
+        }
+    }
+
+    private List<ChainHead> pantry(DataInputStream in, StationState<S> state) throws IOException {
+        state.access(StationState.Access.values()[in.readByte()]);
+        for (int n = in.readInt(); n > 0; n--) {
+            state.trust(uuid(in), in.readUTF());
+        }
+        List<ChainHead> out = new ArrayList<>();
+        for (int n = in.readInt(); n > 0; n--) {
+            UUID id = uuid(in);
+            UUID by = uuid(in);
+            String recipe = in.readUTF();
+            int batches = in.readInt();
+            boolean closing = in.readBoolean();
+            List<Chain.Step> steps = new ArrayList<>();
+            for (int s = in.readInt(); s > 0; s--) {
+                String of = in.readUTF();
+                Hand hand = hand(in);
+                int total = in.readInt();
+                List<Map<ItemRef, Integer>> left = new ArrayList<>();
+                for (int b = in.readInt(); b > 0; b--) {
+                    Map<ItemRef, Integer> batch = new LinkedHashMap<>();
+                    for (int p = in.readByte(); p > 0; p--) {
+                        ItemRef ref = ItemRef.parse(in.readUTF());
+                        batch.put(ref, in.readInt());
+                    }
+                    left.add(batch);
+                }
+                steps.add(new Chain.Step(of, hand, total, left));
+            }
+            List<Chain.Spot> spots = new ArrayList<>();
+            for (int s = in.readInt(); s > 0; s--) {
+                spots.add(new Chain.Spot(in.readInt(), in.readInt(), in.readInt()));
+            }
+            out.add(new ChainHead(id, by, recipe, batches, closing, steps, spots, in.readInt()));
+        }
+        return out;
+    }
+
+    private static void ticket(DataOutputStream out, Ticket ticket) throws IOException {
+        out.writeBoolean(ticket != null);
+        if (ticket != null) {
+            uuid(out, ticket.chain());
+            out.writeInt(ticket.x());
+            out.writeInt(ticket.y());
+            out.writeInt(ticket.z());
+        }
+    }
+
+    private static Ticket ticket(DataInputStream in) throws IOException {
+        return in.readBoolean() ? new Ticket(uuid(in), in.readInt(), in.readInt(), in.readInt()) : null;
     }
 
     private static <S> void items(DataOutputStream out, List<S> all, List<S> some) throws IOException {

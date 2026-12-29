@@ -1,0 +1,6 @@
+pantry:
+  name: {es: "Despensa", en: "Pantry", pt_BR: "Despensa"}
+  fallback: BARREL
+  craft:
+    shape: ["WNW", "W W", "WCW"]
+    keys: {W: "minecraft:oak_planks", N: "minecraft:white_carpet", C: "minecraft:barrel"}

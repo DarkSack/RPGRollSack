@@ -57,6 +57,29 @@ class CookPlanTest {
         assertEquals("loaf", plan.steps().getLast().recipe().id());
     }
 
+    /** Lo de cada tanda es justo lo que cuesta, y todo junto lo que se saca. */
+    @Test
+    void dealsWhatItTakes() {
+        CookPlan plan = plan("loaf", 2, "mc:wheat", 40, "mc:apple", 2, "jar", 9);
+        assertEquals(List.of(), plan.missing());
+        for (CookPlan.Step step : plan.steps()) {
+            assertEquals(step.batches(), step.uses().size());
+            step.uses().forEach(use -> assertTrue(CookPlan.pays(step.recipe(), use), () -> step.recipe().id() + " " + use));
+        }
+        assertEquals(Map.of(own("mc:wheat"), 6, own("mc:apple"), 1), plan.taken().entrySet().stream().filter(e -> !e.getKey().equals(own("jar")))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+    }
+
+    /** Una alternativa no le quita a otro paso lo único que le vale: comprado lo que faltaba, ya no falta nada. */
+    @Test
+    void whatWasMissingIsEnough() {
+        for (Recipe dish : Bundled.get().recipes()) {
+            Map<ItemRef, Integer> have = new HashMap<>();
+            CookPlan.of(Bundled.get(), dish.output(), 1, have).missing().forEach(m -> have.merge(m.part().options().getFirst(), m.amount(), Integer::sum));
+            assertEquals(List.of(), CookPlan.of(Bundled.get(), dish.output(), 1, have).missing(), dish.id());
+        }
+    }
+
     /** Cada paso va después de los que necesita, en todos los platos. */
     @Test
     void stepsAreInCookingOrder() {

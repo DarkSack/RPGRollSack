@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.gui;
 
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.chef.ChefCooks;
+import com.sack.rpgroll.cooking.contest.ContestService;
 import com.sack.rpgroll.cooking.crop.CropService;
 import com.sack.rpgroll.cooking.item.Bags;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -9,6 +10,8 @@ import com.sack.rpgroll.cooking.model.StationKind;
 import com.sack.rpgroll.cooking.nutrition.NutritionService;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
 import com.sack.rpgroll.cooking.registry.Problem;
+import com.sack.rpgroll.cooking.restaurant.RestaurantService;
+import com.sack.rpgroll.cooking.station.ChainService;
 import com.sack.rpgroll.cooking.station.Kitchen;
 import com.sack.rpgroll.cooking.station.StationService;
 import net.kyori.adventure.text.Component;
@@ -33,10 +36,12 @@ import java.util.function.Supplier;
  * @param reload   vuelve a leer la configuración y el contenido, y dice lo que está mal; con un archivo ilegible sigue el
  *                 contenido de antes
  * @param bags     lo que guardan las bolsas
+ * @param chains   los pedidos de «Preparar todo»
+ * @param restaurants y {@code contests} leen de la base al arrancar: hasta entonces no están disponibles
  */
 public record CookingServices(StationService stations, CropService crops, ChefCooks cooks, Function<String, ItemStack> cropIcon, Supplier<NutritionService> nutrition,
         BooleanSupplier serves, LangManager lang, Supplier<String> language,
-        Supplier<List<Problem>> reload, Bags bags) {
+        Supplier<List<Problem>> reload, Bags bags, ChainService chains, RestaurantService restaurants, ContestService contests) {
 
     public static final String ADMIN = "rpgcooking.admin";
 
@@ -51,6 +56,11 @@ public record CookingServices(StationService stations, CropService crops, ChefCo
     /** Lo que lleva encima, por ingrediente. */
     Map<ItemRef, Integer> carried(Player player) {
         return kitchen().matcher().count(player.getInventory());
+    }
+
+    /** Lo que lleva encima y, si está en una cocina conectada, lo que hay en ella. */
+    Map<ItemRef, Integer> around(Player player) {
+        return stations.near(player).map(at -> stations.stock(player, at)).orElseGet(() -> carried(player));
     }
 
     /** El ítem, o una barrera si ya no se puede crear. */

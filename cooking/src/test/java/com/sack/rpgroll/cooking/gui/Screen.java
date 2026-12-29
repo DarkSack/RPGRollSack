@@ -68,6 +68,10 @@ public final class Screen {
     public final com.sack.rpgroll.cooking.item.Bags bags = new com.sack.rpgroll.cooking.item.Bags(world::write, world::read);
     public final CookingServices services;
     public final Garden garden;
+    public final com.sack.rpgroll.cooking.restaurant.Purse purse = new com.sack.rpgroll.cooking.restaurant.Purse();
+    public final com.sack.rpgroll.cooking.restaurant.RestaurantService restaurants;
+    public final com.sack.rpgroll.cooking.contest.ContestService contests;
+    public long now = 1_000_000;
     public final com.sack.rpgroll.cooking.nutrition.NutritionService nutrition;
     {
         progression.set("locks", false);
@@ -75,6 +79,7 @@ public final class Screen {
 
     private final Map<org.bukkit.NamespacedKey, byte[]> saved = new HashMap<>();
     private final Map<Inventory, Map<Integer, String>> shown = new HashMap<>();
+    private final Map<UUID, Player> online = new HashMap<>();
     private long players = 10;
 
     public Screen(ItemStack... carried) {
@@ -94,11 +99,16 @@ public final class Screen {
         world.chefs = cooks;
         world.restart();
         garden = new Garden(world);
+        restaurants = new com.sack.rpgroll.cooking.restaurant.RestaurantService(new com.sack.rpgroll.cooking.restaurant.Books(), world.service, purse,
+                () -> com.sack.rpgroll.cooking.restaurant.RestaurantRules.read(progression), () -> now, Runnable::run,
+                mock(com.sack.rpgroll.cooking.restaurant.RestaurantService.Listener.class));
+        contests = new com.sack.rpgroll.cooking.contest.ContestService(new com.sack.rpgroll.cooking.contest.Board(), () -> world.service.kitchen(), Map::of,
+                () -> now, Runnable::run, mock(com.sack.rpgroll.cooking.contest.ContestService.Events.class));
         services = new CookingServices(world.service, garden.service, cooks, look -> Live.stack(com.sack.rpgroll.cooking.model.ItemRef.own(look), 1), this::nutrition,
                 () -> serves, lang, () -> "es", () -> {
             reloads++;
             return problems;
-        }, bags);
+        }, bags, world.chains, restaurants, contests);
         ItemStack[] slots = Arrays.copyOf(carried, 36);
         bag = Live.inventory(slots);
         player = player(bag);
@@ -127,7 +137,10 @@ public final class Screen {
 
     public Player player(PlayerInventory inventory) {
         Player p = world.player(inventory);
-        when(p.getUniqueId()).thenReturn(new UUID(5, players++));
+        UUID id = new UUID(5, players++);
+        when(p.getUniqueId()).thenReturn(id);
+        when(p.getName()).thenReturn("J" + id.getLeastSignificantBits());
+        online.put(id, p);
         doAnswer(i -> {
             GUIListener.unregisterGUI(p);
             return null;
@@ -151,6 +164,8 @@ public final class Screen {
                     i.getArgument(2)));
             icons.when(() -> MenuIcons.withLore(any(), any())).thenAnswer(i -> item(i.getArgument(0) + "", null, i.getArgument(1)));
             icons.when(() -> MenuIcons.glow(any())).thenAnswer(i -> item(i.getArgument(0) + " (brilla)", null, List.of()));
+            bukkit.when(() -> Bukkit.getWorld(any(UUID.class))).thenReturn(world.world);
+            bukkit.when(() -> Bukkit.getPlayer(any(UUID.class))).thenAnswer(i -> online.get(i.<UUID>getArgument(0)));
             action.run();
         }
     }

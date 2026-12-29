@@ -17,7 +17,7 @@ class SqlChefStoreTest {
     @TempDir Path dir;
 
     private Database open() throws Exception {
-        return Database.open("Prueba", dir, null, getClass().getClassLoader(), SqlChefStore.SCHEMA, Logger.getAnonymousLogger());
+        return Database.open("Prueba", dir, null, getClass().getClassLoader(), com.sack.rpgroll.cooking.CookingSchema.STEPS, Logger.getAnonymousLogger());
     }
 
     @Test

@@ -12,6 +12,7 @@ import com.sack.rpgroll.cooking.nutrition.Nutrients;
 import com.sack.rpgroll.cooking.nutrition.NutritionRules;
 import com.sack.rpgroll.cooking.nutrition.Profile;
 import com.sack.rpgroll.cooking.plan.CookPlan;
+import com.sack.rpgroll.cooking.station.StationLogic;
 import com.sack.rpgroll.gui.InventoryGUI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -24,6 +25,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -154,6 +156,17 @@ public abstract class CookingMenu extends InventoryGUI {
         }
         lore.add(text("chef.best", "quality", Quality.at(made.best())));
         return lore;
+    }
+
+    Component waiting(StationLogic.Wait lacks) {
+        return text("station.wait." + lacks.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** Un plazo en días, horas o minutos, el que mejor se lea. */
+    Component span(long millis) {
+        long minutes = Math.ceilDiv(Math.max(0, millis), 60_000L);
+        return minutes >= 2880 ? text("general.days", "count", minutes / 1440) : minutes >= 120 ? text("general.hours", "count", minutes / 60)
+                : text("general.minutes", "count", minutes);
     }
 
     static int seconds(int ticks) {
