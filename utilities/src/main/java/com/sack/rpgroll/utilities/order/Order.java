@@ -155,6 +155,16 @@ public final class Order {
 
     void made(int step, long n) { done[step] += n; }
 
+    /** Lo que falta se hace con otro plan, gastando lo que ya lleva. Sin máquinas suyas. */
+    void renew(Plan plan) {
+        steps = plan.steps();
+        done = new long[steps.size()];
+        want.clear();
+        want.putAll(plan.spends());
+        refused.clear();
+        state(want.isEmpty() ? State.WORKING : State.GATHERING);
+    }
+
     /** Llegó eso. */
     void got(String k, long n) { want.computeIfPresent(k, (x, left) -> left <= n ? null : left - n); }
 

@@ -52,9 +52,13 @@ final class OrdersMenu extends OrderGui {
         }
         List<Component> lore = new ArrayList<>(List.of(lang.component("menu.plan.amount", "count", UtilitiesItems.number(o.amount()))));
         lore.addAll(OrderRows.about(lang, kit, o));
+        if (mayAgain(d, o)) lore.add(lang.component("menu.orders.again_hint"));
         if (mayCancel(player, d, o, kit)) lore.add(lang.component("menu.orders.cancel_hint"));
         return thing(o.key(), o.amount(), lore);
     }
+
+    /** Solo quien lo pidió: el resto sale de lo que esa persona puede tocar. */
+    private boolean mayAgain(Device d, Order o) { return o.requester().equals(player.getUniqueId()) && kit.orders().stuck(d); }
 
     /** Quien lo pidió, o quien puede usar el procesador. */
     static boolean mayCancel(Player p, Device d, Order o, Kit kit) {
@@ -71,6 +75,10 @@ final class OrdersMenu extends OrderGui {
         int raw = event.getRawSlot();
         if (raw == BACK) at.back().run();
         else if (raw >= 0 && raw < shown.size() && click == ClickType.RIGHT) cancel(shown.get(raw));
+        else if (raw >= 0 && raw < shown.size()) {
+            Device d = shown.get(raw);
+            kit.orders().of(d).filter(o -> mayAgain(d, o)).ifPresent(o -> new PlanMenu(at.back(this::again), d, o).open());
+        }
     }
 
     private void cancel(Device d) {

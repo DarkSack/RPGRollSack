@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.order.OrderAdmin;
 import com.sack.rpgroll.utilities.store.TrashLog;
 import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.gui.TrashMenu;
@@ -591,7 +592,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         Function<ItemStack, String> orderKey = s -> orderKey(recipeItems, s, x -> items.idOf(x).orElse(null));
         orders = new Orders(new Orders.Tools(() -> orderRules, this::ways, () -> recipeItems, orderKey, ItemStack::asOne, crafting, Stacks.BUKKIT, netChests, chests,
                 () -> farFetch, rights, front, mutual, index::at, Bukkit::getPlayer, this::terminalOf, saves, devices::moved, audit, this::orderNote,
-                index::byId, at -> activeChunks == null ? index.at(at).isPresent() : activeChunks.test(at.chunk()), System::currentTimeMillis));
+                index::byId, at -> activeChunks == null ? index.at(at).isPresent() : activeChunks.test(at.chunk()), System::currentTimeMillis,
+                () -> !processors().isEmpty()));
         OrderGui.Kit orderKit = new OrderGui.Kit(orders, new Asks(this::ways, orders, s -> recipeItems.exactKey(s), () -> orderLimits,
                 task -> getServer().getScheduler().runTaskAsynchronously(this, task), main), this::ways, () -> recipeItems, Stacks.BUKKIT, indexerMenus, rights, textAsk, searchAsk,
                 (p, k) -> gameNames.text(recipeItems.icon(new UtilRecipe.Part(k, 1)), p.locale()) + " " + k, this::stationIcon, canUse, () -> orderMost, () -> orderRules.perSecond(), f -> fluidIcons.name(f));
@@ -736,6 +738,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var admin = new RpguAdminCommands(lang, getDataFolder().toPath(), database, repo, index, devices, audit, items,
                 registry, scheduler, main, adminHost());
         admin.disks(new DiskRescue(lang, disks, diskItems, Stacks.BUKKIT, saves, audit, Players::find, Bukkit::getPlayer, () -> keepLost, System::currentTimeMillis));
+        admin.orders(new OrderAdmin(lang, repo, orders, () -> {
+            java.util.Set<String> all = new java.util.HashSet<>(processors());
+            all.add("crafting_processor"); // los de un Storage apagado siguen en la base
+            return all;
+        }, index::byId, com.sack.rpgroll.utilities.gui.DeviceMenu::nameOf, k -> com.sack.rpgroll.utilities.gui.OrderGui.name(recipeItems, Stacks.BUKKIT, k), main));
         scheduler.addSystemTask("disks-lost", 12_000, now -> disks.forgetLost(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(keepLost)).exceptionally(ex -> {
             getLogger().log(Level.WARNING, "No se pudieron borrar los discos perdidos hace tiempo; se reintenta en diez minutos.", ex);
             return 0;
@@ -1145,6 +1152,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         return p != null && !p.isDead() && GUIListener.getActiveGUI(p) instanceof com.sack.rpgroll.utilities.gui.DeviceGui g
                 && TerminalAccess.terminal(g.device()) && terminalRights.may(p, g.device(), TerminalAccess.Right.TAKE)
                 && orders.processors(g.device()).contains(processor) ? p : null;
+    }
+
+    /** Los tipos que son un procesador; ninguno si Storage no está. */
+    private List<String> processors() {
+        return registry.ids().stream().filter(id -> registry.get(id).filter(ProcessorType.class::isInstance).isPresent()).toList();
     }
 
     private void orderNote(Orders.Note n) {

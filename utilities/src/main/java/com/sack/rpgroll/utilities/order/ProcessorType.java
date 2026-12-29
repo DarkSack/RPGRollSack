@@ -85,6 +85,9 @@ public final class ProcessorType implements DeviceType {
         });
     }
 
+    /** Si tiene un pedido, en marcha o por devolver. */
+    public static boolean hasOrder(DeviceView d) { return d.data(Orders.KEY) != null; }
+
     /** Cuánto lleva de cada clave. */
     public Map<String, Long> held(Device d) {
         Map<String, Long> out = new HashMap<>();

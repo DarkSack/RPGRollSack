@@ -1,5 +1,8 @@
 package com.sack.rpgroll.utilities.gui;
 
+import java.util.function.BiConsumer;
+import com.sack.rpgroll.utilities.order.Order;
+import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.index.TerminalAccess.Right;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
@@ -40,6 +43,9 @@ final class PlanMenu extends OrderGui {
     private record Row(Kind kind, String key, long amount, Way way) {}
 
     private final String key;
+    /** El procesador con un pedido parado al que se le vuelve a pedir lo que falta, o null si es uno nuevo; {@code order}, el suyo. */
+    private final Device stuck;
+    private final Order order;
     private long amount;
     private boolean pocket;
     /** Null mientras se calcula. */
@@ -52,6 +58,29 @@ final class PlanMenu extends OrderGui {
         super(at, ID, at.lang().component("menu.plan.title"), 54);
         this.key = key;
         this.amount = amount;
+        this.stuck = null;
+        this.order = null;
+    }
+
+    /** Lo que le falta a un pedido parado: la cantidad ya no se elige. */
+    PlanMenu(Place at, Device stuck, Order order) {
+        super(at, ID, at.lang().component("menu.plan.again_title"), 54);
+        this.key = order.key();
+        this.amount = at.kit().orders().rest(stuck, order);
+        this.stuck = stuck;
+        this.order = order;
+    }
+
+    /** Si ya no es ese pedido o ya no está parado. */
+    private boolean over() { return stuck != null && (kit.orders().of(stuck).orElse(null) != order || !kit.orders().stuck(stuck)); }
+
+    private void ask(BiConsumer<Plan, Map<String, Long>> then) {
+        if (stuck == null) {
+            kit.asks().plan(player, terminal, session, key, amount, then);
+            return;
+        }
+        amount = kit.orders().rest(stuck, order);
+        kit.asks().again(player, terminal, session, stuck, order, then);
     }
 
     @Override
@@ -64,7 +93,12 @@ final class PlanMenu extends OrderGui {
         plan = null;
         rows = List.of();
         if (showing()) build();
-        kit.asks().plan(player, terminal, session, key, amount, (p, had) -> {
+        if (over()) {
+            lang.send(player, "menu.plan.why.over");
+            at.back().run();
+            return;
+        }
+        ask((p, had) -> {
             if (showing()) show(p, had);
         });
     }
@@ -104,14 +138,15 @@ final class PlanMenu extends OrderGui {
         if (page > 0) setItem(PREV, arrow("menu.table.prev"));
         if ((page + 1) * PAGE < rows.size()) setItem(NEXT, arrow("menu.table.next"));
         setItem(BACK, new ItemBuilder(Material.OAK_DOOR).setName(lang.component("menu.back")).build());
-        setItem(AMOUNT, thing(key, amount, List.of(lang.component("menu.plan.amount", "count", UtilitiesItems.number(amount)), lang.component("menu.plan.amount_hint"))));
-        if (kit.rights().may(player, terminal, Right.TAKE)) setItem(POCKET, button(pocket ? Material.PLAYER_HEAD : Material.CHEST, pocket ? "menu.plan.pocket" : "menu.plan.store"));
+        setItem(AMOUNT, thing(key, amount, stuck != null ? List.of(lang.component("menu.plan.rest", "count", UtilitiesItems.number(amount)))
+                : List.of(lang.component("menu.plan.amount", "count", UtilitiesItems.number(amount)), lang.component("menu.plan.amount_hint"))));
+        if (stuck == null && kit.rights().may(player, terminal, Right.TAKE)) setItem(POCKET, button(pocket ? Material.PLAYER_HEAD : Material.CHEST, pocket ? "menu.plan.pocket" : "menu.plan.store"));
         if (!banned.isEmpty() || !Asks.preferred(terminal).isEmpty()) {
             setItem(FORGET, button(Material.MILK_BUCKET, "menu.plan.forget", "count", banned.size() + Asks.preferred(terminal).size()));
         }
         setItem(START, start());
         if (plan == null) return;
-        if (plan.verdict() == Verdict.MISSING) setItem(LESS, button(Material.HOPPER, "menu.plan.less"));
+        if (stuck == null && plan.verdict() == Verdict.MISSING) setItem(LESS, button(Material.HOPPER, "menu.plan.less"));
         if (!plan.steps().isEmpty()) {
             List<Component> about = new ArrayList<>(List.of(
                     lang.component("menu.plan.time", "time", time(plan.seconds(kit.ways().get(), s -> kit.orders().speed(terminal, s), kit.perSecond().getAsInt()))),
@@ -130,7 +165,7 @@ final class PlanMenu extends OrderGui {
     private ItemStack start() {
         if (plan == null) return button(Material.CLOCK, "menu.plan.calculating");
         return switch (plan.verdict()) {
-            case OK -> button(Material.LIME_DYE, "menu.plan.start");
+            case OK -> button(Material.LIME_DYE, stuck == null ? "menu.plan.start" : "menu.plan.again");
             case MISSING -> button(Material.RED_DYE, "menu.plan.missing");
             case CANNOT -> button(Material.BARRIER, "menu.plan.cannot");
             case TOO_BIG -> button(Material.BARRIER, "menu.plan.too_big");
@@ -180,8 +215,9 @@ final class PlanMenu extends OrderGui {
                 at.back().run();
                 return;
             }
-            case POCKET -> pocket = !pocket && kit.rights().may(player, terminal, Right.TAKE);
+            case POCKET -> pocket = stuck == null && !pocket && kit.rights().may(player, terminal, Right.TAKE);
             case AMOUNT -> {
+                if (stuck != null) return;
                 CraftablesMenu.amount(this, key, n -> {
                     amount = n;
                     plan = null;
@@ -223,7 +259,7 @@ final class PlanMenu extends OrderGui {
     }
 
     private void less() {
-        if (plan == null || plan.verdict() != Verdict.MISSING) return;
+        if (stuck != null || plan == null || plan.verdict() != Verdict.MISSING) return;
         plan = null;
         build();
         kit.asks().most(player, terminal, session, key, amount, (n, had) -> {
@@ -240,14 +276,19 @@ final class PlanMenu extends OrderGui {
         if (seen == null || seen.verdict() != Verdict.OK) return;
         plan = null; // un segundo clic no hace nada
         build();
-        kit.asks().plan(player, terminal, session, key, amount, (now, had) -> {
+        if (over()) {
+            calculate(); // lo dice y vuelve
+            return;
+        }
+        ask((now, had) -> {
             if (!showing() || gone()) return;
             if (!now.spends().equals(seen.spends()) || !now.steps().equals(seen.steps())) {
                 lang.send(player, "menu.plan.why.changed");
                 show(now, had);
                 return;
             }
-            Orders.Did did = kit.orders().start(player, terminal, session, now, pocket);
+            Orders.Did did = stuck == null ? kit.orders().start(player, terminal, session, now, pocket)
+                    : over() ? Orders.Did.NO_PERMISSION : kit.orders().again(player, terminal, session, stuck, now);
             if (did != Orders.Did.OK) {
                 lang.send(player, "menu.plan.why." + did.name().toLowerCase(Locale.ROOT));
                 show(now, had);

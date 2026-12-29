@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.order.TestOrders;
+import com.sack.rpgroll.utilities.order.Order;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.utilities.block.BlockLook;
@@ -297,5 +299,59 @@ class OrderMenusTest extends MachineMenuFixture {
 
     @Test void theTimeIsReadable() {
         assertEquals(List.of("0:09", "1:05", "2:03:09"), List.of(OrderGui.time(9), OrderGui.time(65), OrderGui.time(7_389)));
+    }
+
+    // --- Volver a pedir lo que falta ---
+
+    private Order stuck(java.util.UUID who) {
+        Order o = TestOrders.of(who, new Plan("STICK", 12, Plan.Verdict.OK, List.of(new Plan.Step("minecraft:stick", 3, List.of("PLANKS"))), Map.of(), Map.of(), Map.of(), 0), Order.State.WORKING, Order.Why.LOST);
+        when(orders.processors(any())).thenReturn(List.of(device));
+        when(orders.of(device)).thenReturn(java.util.Optional.of(o));
+        when(orders.stuck(device)).thenReturn(true);
+        when(orders.rest(device, o)).thenReturn(8L);
+        when(orders.again(any(), any(), any(), any(), any())).thenReturn(Did.OK);
+        return o;
+    }
+
+    private OrdersMenu list() {
+        OrdersMenu m = new OrdersMenu(place());
+        m.open();
+        return m;
+    }
+
+    @Test void whatIsMissingIsOrderedAgain() {
+        stuck(player.getUniqueId());
+        OrdersMenu all = list();
+        assertTrue(lore(0).contains("menu.orders.again_hint"), lore(0));
+        left(all, 0);
+        PlanMenu m = (PlanMenu) active();
+        assertEquals("menu.plan.rest count 8", lore(PlanMenu.AMOUNT));
+        assertNull(names.get(top[PlanMenu.POCKET]));
+        assertEquals("menu.plan.again", names.get(top[PlanMenu.START]));
+        left(m, PlanMenu.AMOUNT);
+        assertNull(typed);
+        left(m, PlanMenu.START);
+        verify(orders).again(eq(player), eq(device), eq(session), eq(device), argThat(p -> p.key().equals("STICK") && p.amount() == 8 && p.spends().equals(Map.of("OAK_LOG", 1L))));
+        verify(orders, never()).start(any(), any(), any(), any(), anyBoolean());
+        assertInstanceOf(OrdersMenu.class, active());
+    }
+
+    @Test void itMovedOnMeanwhile() {
+        stuck(player.getUniqueId());
+        left(list(), 0);
+        PlanMenu m = (PlanMenu) active();
+        when(orders.stuck(device)).thenReturn(false);
+        left(m, PlanMenu.START);
+        verify(lang).send(player, "menu.plan.why.over");
+        verify(orders, never()).again(any(), any(), any(), any(), any());
+        assertInstanceOf(OrdersMenu.class, active());
+    }
+
+    @Test void someoneElsesIsNotOrderedAgain() {
+        stuck(java.util.UUID.randomUUID());
+        OrdersMenu all = list();
+        assertFalse(lore(0).contains("again_hint"));
+        left(all, 0);
+        assertSame(all, active());
     }
 }

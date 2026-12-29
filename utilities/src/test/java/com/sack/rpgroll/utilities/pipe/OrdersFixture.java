@@ -12,6 +12,7 @@ import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.index.TerminalAccess;
 import com.sack.rpgroll.utilities.machine.Crafting;
+import com.sack.rpgroll.utilities.order.Asks;
 import com.sack.rpgroll.utilities.order.Order;
 import com.sack.rpgroll.utilities.order.Order.State;
 import com.sack.rpgroll.utilities.order.Order.Why;
@@ -76,6 +77,8 @@ abstract class OrdersFixture extends IndexerFixture {
     final Player ana = player(mine);
     boolean watching;
     boolean enabled = true;
+    /** Si Storage está. */
+    boolean storage = true;
     int batteries;
     /** La hora, en milisegundos. */
     long clock = 1_000_000;
@@ -95,7 +98,7 @@ abstract class OrdersFixture extends IndexerFixture {
     final Orders orders = new Orders(new Orders.Tools(() -> new Orders.Rules(enabled, 10, 50), () -> new Ways(recipes), () -> items, this::key, STACKS::kind, crafting, STACKS, nets, chests,
             () -> null, rights, world, (a, b) -> a.owner.equals(b.owner), index::at, id -> online.contains(id) ? ana : null, (who, d) -> watching ? ana : null,
             new PlayerSaves(() -> { }, audit, STACKS::kind), saved::add, audit, notes::add,
-            index::byId, at -> !asleep.contains(at.chunk()), () -> clock));
+            index::byId, at -> !asleep.contains(at.chunk()), () -> clock, () -> storage));
     final ProcessorType PROCESSOR = new ProcessorType(TestBlocks.def("crafting_processor", "{type: crafting_processor, tier: 4}"), EnergyConfig.DEFAULTS,
             () -> BlockLook.of("crafting_processor"), STACKS, this::key, s -> STACKS.kind(s).startsWith("table") ? STACKS.kind(s).charAt(5) - '0' : 0, orders::tick);
     final Device terminal = put(TERMINAL, at(1, 0, -1));
@@ -145,6 +148,19 @@ abstract class OrdersFixture extends IndexerFixture {
     Did ask(String key, long n, int table, boolean pocket) {
         Session seen = see();
         return orders.start(ana, terminal, seen, plan(seen, key, n, table), pocket);
+    }
+
+    /** El plan de lo que falta, como lo enseña el menú. */
+    Plan missing() {
+        Plan[] out = new Plan[1];
+        new Asks(() -> new Ways(recipes), orders, this::key, () -> new Asks.Limits(100_000, Long.MAX_VALUE), Runnable::run, Runnable::run)
+                .again(ana, terminal, see(), processor, order(), (p, had) -> out[0] = p);
+        return out[0];
+    }
+
+    Did again() {
+        Plan p = missing();
+        return orders.again(ana, terminal, see(), processor, p);
     }
 
     void run(int times) { for (int i = 0; i < times; i++) PROCESSOR.tick(processor, 10); }

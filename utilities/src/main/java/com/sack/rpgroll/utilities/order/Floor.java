@@ -378,6 +378,14 @@ public final class Floor {
 
     /** Suelta las que esperan a un pedido que ya no existe. */
     void sweep() {
+        if (!t.on().getAsBoolean()) { // sin Storage nadie vendrá por lo de dentro: es suyo
+            for (Device m : List.copyOf(reserved)) {
+                if (m.busy) continue;
+                MachineType.drop(m);
+                save(m, null);
+            }
+            return;
+        }
         long now = t.clock().getAsLong();
         for (Device m : List.copyOf(reserved)) {
             Held h = Turn.of(m).orElse(null);

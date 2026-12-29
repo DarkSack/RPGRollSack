@@ -409,11 +409,12 @@ class FloorTest extends OrdersFixture {
     @Test void fillingItsOutputEachTimeIsNotStopping() {
         STACKS.max = k -> k.equals("GRAVEL") ? 1 : 64;
         chest(at(3, 1, 0), of(COBBLESTONE, 8));
-        machine(type(new MachineSpec("crusher", 2, 3, 1, false, crusher.spec().tanks())), 4);
+        Device m = machine(type(new MachineSpec("crusher", 2, 3, 1, false, crusher.spec().tanks())), 4);
         ask("GRAVEL", 6, 0, false);
         turn(2);
         while (!orders.free(processor)) {
             assertNotEquals(Why.SPACE, order().why());
+            for (int i = 0; i < 4; i++) m.type.tick(m, 10); // más deprisa que el procesador: se le llena
             turn(1);
         }
         assertEquals(6, all().get("GRAVEL"));
@@ -642,5 +643,125 @@ class FloorTest extends OrdersFixture {
         assertEquals(0, routes.send(processor, STACKS.of("GRAVEL", 3), false, null));
         Turn.set(m, null);
         assertEquals(3, routes.send(processor, STACKS.of("GRAVEL", 3), false, null));
+    }
+
+    // --- Perder una parte ---
+
+    /** Lo de dentro se va con la máquina rota; solo se vuelve a pedir eso. */
+    @Test void aBrokenMachineLosesItsPartAndOnlyThatIsOrderedAgain() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 32));
+        Device m = machine(crusher, 4);
+        ask("GRAVEL", 16, 0, false);
+        turn(2);
+        int inside = in(m, "COBBLESTONE");
+        assertTrue(inside > 0 && inside < 16);
+        index.remove(m.id);
+        nets.forget();
+        machine(crusher, 5);
+        for (int i = 0; i < 200 && order().why() != Why.LOST; i++) turn(1);
+        assertEquals(Why.LOST, order().why());
+        assertEquals(inside, orders.rest(processor, order()));
+        UUID before = order().id();
+        Plan p = missing();
+        assertEquals(Map.of("COBBLESTONE", (long) inside), p.spends());
+        assertEquals(Did.OK, orders.again(ana, terminal, see(), processor, p));
+        assertEquals(before, order().id());
+        done();
+        assertEquals(inside, in(m, "COBBLESTONE"), "lo suyo sigue en su ítem");
+        assertEquals(16, all().get("GRAVEL"));
+        assertEquals(new Orders.Note(ANA, Event.DONE, "GRAVEL", 16), notes.getLast());
+    }
+
+    /** Lo que ya lleva se gasta antes que lo del almacén. */
+    @Test void whatItHoldsIsUsedFirst() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 16), of(COAL, 8));
+        machine(crusher, 4);
+        machine(furnace, 5);
+        ask("GLASS", 4, 0, false);
+        while (((ProcessorType) processor.type).held(processor, "SAND") + ((ProcessorType) processor.type).held(processor, "GRAVEL") == 0) turn(1);
+        forget("furnace/glass");
+        for (int i = 0; i < 400 && order().why() != Why.RECIPE; i++) turn(1);
+        assertEquals(Why.RECIPE, order().why());
+        assertEquals(Plan.Verdict.CANNOT, missing().verdict());
+        assertNotEquals(Did.OK, again());
+        teach(recipe("furnace/glass2", "furnace", new Part("GLASS", 1), 20, List.of(), Map.of(), new Part("SAND", 1)));
+        assertEquals(Map.of(), missing().spends());
+        assertEquals(Did.OK, again());
+        done();
+        assertEquals(4, all().get("GLASS"));
+    }
+
+    @Test void onlyTheOneWhoAskedAndOnlyWhenItIsStopped() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 16));
+        machine(crusher, 4);
+        ask("GRAVEL", 8, 0, false);
+        turn(2);
+        assertFalse(orders.stuck(processor));
+        assertEquals(Did.NO_PERMISSION, again());
+        forget("crusher/gravel");
+        for (int i = 0; i < 400 && !orders.stuck(processor); i++) turn(1);
+        teach(GRAVEL_);
+        Plan p = missing();
+        org.mockito.Mockito.when(ana.getUniqueId()).thenReturn(new UUID(0, 8));
+        assertEquals(Did.NO_PERMISSION, orders.again(ana, terminal, see(), processor, p));
+        org.mockito.Mockito.when(ana.getUniqueId()).thenReturn(ANA);
+        enabled = false;
+        assertEquals(Did.OFF, orders.again(ana, terminal, see(), processor, p));
+        enabled = true;
+        assertEquals(Did.OK, orders.again(ana, terminal, see(), processor, p));
+        done();
+        assertEquals(8, all().get("GRAVEL"));
+    }
+
+    // --- Apagado ---
+
+    @Test void turnedOffInTheConfigTheOnesUnderWayFinish() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 16));
+        machine(crusher, 4);
+        ask("GRAVEL", 8, 0, false);
+        enabled = false;
+        done();
+        assertEquals(8, all().get("GRAVEL"));
+        assertEquals(Did.OFF, ask("GRAVEL", 8, 0, false));
+    }
+
+    /** Sin Storage las máquinas se quedan lo de dentro y vuelven a lo suyo; el procesador no pierde nada. */
+    @Test void withoutStorageMachinesGoBackToTheirs() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 16));
+        Device m = machine(crusher, 4);
+        ask("GRAVEL", 16, 0, false);
+        turn(2);
+        assertFalse(Turn.open(m));
+        Map<String, Long> had = all();
+        storage = false;
+        String written = processor.data("order");
+        turn(1);
+        assertTrue(Turn.open(m));
+        turn(20);
+        assertEquals(had.values().stream().mapToLong(x -> x).sum(), all().values().stream().mapToLong(x -> x).sum());
+        assertEquals(written, processor.data("order"));
+        assertEquals(Did.OFF, ask("GRAVEL", 1, 0, false));
+        storage = true;
+        for (int i = 0; i < 12; i++) m.inventory.set(i, STACKS.air()); // su dueño se lleva lo que se quedó
+        for (int i = 0; i < 400 && order().why() != Why.LOST; i++) turn(1);
+        assertEquals(Why.LOST, order().why());
+        chest(at(6, 1, 0), of(COBBLESTONE, 16));
+        assertEquals(Did.OK, again());
+        done();
+        assertEquals(16, all().get("GRAVEL"));
+    }
+
+    /** El que se pidió cancelar sin estar cargado. */
+    @Test void cancelledAsSoonAsItLoads() {
+        chest(at(3, 1, 0), of(COBBLESTONE, 16));
+        machine(crusher, 4);
+        ask("GRAVEL", 16, 0, false);
+        turn(2);
+        orders.drop(order().id(), "Sack");
+        orders.drop(UUID.randomUUID(), "Sack");
+        done();
+        assertEquals(Event.CANCELLED, notes.getLast().event());
+        assertEquals(16, all().values().stream().mapToLong(x -> x).sum());
+        org.mockito.Mockito.verify(audit).record(org.mockito.ArgumentMatchers.eq("Sack"), org.mockito.ArgumentMatchers.eq("order.cancel"), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 }

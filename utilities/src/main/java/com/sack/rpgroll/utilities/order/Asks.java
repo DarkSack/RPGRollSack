@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.order;
 
+import java.util.List;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.sack.rpgroll.utilities.api.DeviceView;
@@ -106,8 +107,10 @@ public final class Asks {
 
     /** Las maneras que esa persona puede usar en esa red; vale desde cualquier hilo. */
     public Predicate<Way> can(Player p, Device terminal) {
-        int tier = orders.bestTable(terminal);
-        Set<String> stations = Set.copyOf(orders.stations(terminal));
+        return can(p, orders.bestTable(terminal), Set.copyOf(orders.stations(terminal)));
+    }
+
+    private Predicate<Way> can(Player p, int tier, Set<String> stations) {
         Set<String> denied = new HashSet<>();
         for (Way w : ways.get().all()) if (ours(w) && !UtilRecipe.allowed(p, w.id())) denied.add(w.id());
         return w -> !denied.contains(w.id()) && switch (w.kind()) {
@@ -139,22 +142,28 @@ public final class Asks {
 
     /** Llama a {@code then} en el hilo principal con el plan y lo que había; si esa persona pide otro cálculo antes, no llama. */
     public void plan(Player p, Device terminal, Session seen, String key, long amount, BiConsumer<Plan, Map<String, Long>> then) {
-        ask(p, terminal, seen, key, amount, Planner::plan, then);
+        ask(p, terminal, seen, key, amount, Map.of(), can(p, terminal), Planner::plan, then);
     }
 
     /** El mayor pedido, hasta {@code amount}, al que no le falta nada. */
     public void most(Player p, Device terminal, Session seen, String key, long amount, BiConsumer<Long, Map<String, Long>> then) {
-        ask(p, terminal, seen, key, amount, Planner::most, then);
+        ask(p, terminal, seen, key, amount, Map.of(), can(p, terminal), Planner::most, then);
+    }
+
+    /** El plan de lo que le falta a un pedido parado, contando con lo que ya lleva y solo con lo que puede su procesador. */
+    public void again(Player p, Device terminal, Session seen, Device processor, Order o, BiConsumer<Plan, Map<String, Long>> then) {
+        ask(p, terminal, seen, o.key(), orders.rest(processor, o), orders.spare(processor, o), can(p, orders.table(processor), Set.copyOf(orders.kinds(processor))),
+                (planner, ask) -> ask.amount() == 0 ? new Plan(ask.key(), 0, Plan.Verdict.OK, List.of(), Map.of(), Map.of(), Map.of(), 0) : planner.plan(ask), then);
     }
 
     private interface Work<T> { T of(Planner planner, Ask ask); }
 
-    private <T> void ask(Player p, Device terminal, Session seen, String key, long amount, Work<T> work, BiConsumer<T, Map<String, Long>> then) {
+    private <T> void ask(Player p, Device terminal, Session seen, String key, long amount, Map<String, Long> held, Predicate<Way> can, Work<T> work, BiConsumer<T, Map<String, Long>> then) {
         UUID who = p.getUniqueId();
         Object ticket = new Object();
         last.put(who, ticket);
         Map<String, Long> stock = Map.copyOf(stock(terminal, seen));
-        Ask ask = new Ask(key, amount, stock, Map.of(), can(p, terminal), Map.copyOf(preferred(terminal)), Set.copyOf(banned(terminal)));
+        Ask ask = new Ask(key, amount, stock, Map.copyOf(held), can, Map.copyOf(preferred(terminal)), Set.copyOf(banned(terminal)));
         Limits l = limits.get();
         Planner planner = new Planner(ways.get(), l.maxSteps(), l.maxNanos(), System::nanoTime);
         CompletableFuture.supplyAsync(() -> work.of(planner, ask), async).thenAcceptAsync(out -> {

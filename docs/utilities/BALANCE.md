@@ -302,6 +302,16 @@ Límites de serie: 500 por jugador y 128 por chunk (`limits.storage-*`), aparte 
 | Transmisor de alcance | T3 | 64 bloques más a su alrededor | 1 carcasa industrial + 1 circuito avanzado + 2 bobinas + 2 perlas de ender |
 | Monitor de almacén | T2 | Enseña cuánto hay de algo y da señal | 1 carcasa industrial + 1 circuito avanzado + 1 comparador + 2 paneles de cristal |
 
+**Pedidos (6C).**
+
+| Pieza | Nivel | Qué hace | Receta |
+|---|---|---|---|
+| Procesador de fabricación | T4 | Un pedido a la vez, con hasta 64 máquinas de su red | 2 carcasas avanzadas + 1 núcleo avanzado + 1 procesador cuántico + 4 fabricadores automáticos |
+
+Hace 10 fabricaciones por segundo y gasta 50 RE en cada receta del juego (`orders.crafts-per-second` y `orders.craft-energy`); las de las mesas de Utilities
+gastan lo suyo, y las máquinas trabajan a su paso y con su energía. No da nada que no se pueda hacer a mano: usa las mismas recetas, así que las cuentas de ganancia de
+arriba valen igual. Ninguna receta de Storage ni de Utilities usa el procesador, para que uno con un pedido dentro no se pierda en una mesa.
+
 ## 4. Discos de almacenamiento
 
 | Disco | Bytes | Tipos máx. |

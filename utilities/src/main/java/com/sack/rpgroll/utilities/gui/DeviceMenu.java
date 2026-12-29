@@ -69,7 +69,7 @@ public final class DeviceMenu extends InventoryGUI implements DeviceGui {
         return device;
     }
 
-    static String nameOf(UUID id) {
+    public static String nameOf(UUID id) {
         String n = Bukkit.getOfflinePlayer(id).getName();
         return n == null ? id.toString().substring(0, 8) : n;
     }

@@ -43,6 +43,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.BiFunction;
+import java.util.function.BooleanSupplier;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -78,15 +79,16 @@ public final class Orders {
      * @param byId    los cargados
      * @param live    si los dispositivos de ese chunk ya están
      * @param clock   la hora, en milisegundos
+     * @param on      si aún hay procesadores en este servidor: sin Storage, todo se para
      */
     public record Tools(Supplier<Rules> rules, Supplier<Ways> ways, Supplier<RecipeItems> items, Function<ItemStack, String> keyOf,
                         Function<ItemStack, ?> same, Crafting.Cached crafting, Stacks stacks,
                         NetChests nets, ChestStore chests, Supplier<FarFetch> far, TerminalAccess rights, WorldAccess world,
                         BiPredicate<Device, Device> mutual, Function<BlockPos, Optional<Device>> at, Function<UUID, Player> players,
                         BiFunction<UUID, Device, Player> pocket, PlayerSaves saves, Consumer<Device> touched, AuditLog audit, Consumer<Note> notes,
-                        Function<UUID, Optional<Device>> byId, Predicate<BlockPos> live, LongSupplier clock) {}
+                        Function<UUID, Optional<Device>> byId, Predicate<BlockPos> live, LongSupplier clock, BooleanSupplier on) {}
 
-    private static final String KEY = "order";
+    static final String KEY = "order";
     /** Las pilas que mueve en una vuelta, al reunir y al guardar. */
     private static final int STACKS = 32;
     /** Lo que puede tardar en mirar dónde guardar, en cada vuelta. */
@@ -119,6 +121,8 @@ public final class Orders {
     private final Map<UUID, Gathering> gathering = new HashMap<>();
     /** Lo que hay en la red de uno que está guardando. */
     private final Map<Device, Session> storing = new WeakHashMap<>();
+    /** Los que se cancelarán cuando cargue su procesador, y quién lo pidió. Hasta el próximo reinicio. */
+    private final Map<UUID, String> dropped = new HashMap<>();
 
     public Orders(Tools t) {
         this.t = t;
@@ -154,8 +158,11 @@ public final class Orders {
 
     /** El nivel de la mejor mesa entre los procesadores libres; si no hay ninguno libre, entre todos. */
     public int bestTable(Device terminal) {
-        return able(terminal).stream().mapToInt(d -> type(d).tableTier(d)).max().orElse(0);
+        return able(terminal).stream().mapToInt(this::table).max().orElse(0);
     }
+
+    /** El nivel de su mesa; 0 si no tiene. */
+    int table(Device processor) { return type(processor).tableTier(processor); }
 
     /** Los libres o, si no hay ninguno, todos. */
     private List<Device> able(Device terminal) {
@@ -171,7 +178,8 @@ public final class Orders {
         return out;
     }
 
-    private Set<String> kinds(Device processor) {
+    /** Las clases de máquina que trabajarían para ese procesador. */
+    Set<String> kinds(Device processor) {
         Set<String> out = new HashSet<>();
         for (Device m : floor.machines(processor)) out.add(m.type.id());
         return out;
@@ -203,13 +211,29 @@ public final class Orders {
      * @param pocket si lo quiere en su inventario
      */
     public Did start(Player p, Device terminal, Session seen, Plan plan, boolean pocket) {
-        if (!t.rules().get().enabled()) return Did.OFF;
+        if (!on()) return Did.OFF;
         if (t.at().apply(terminal.pos).orElse(null) != terminal || !t.rights().may(p, terminal, TerminalAccess.Right.ORDER)) return Did.NO_PERMISSION;
         if (plan.verdict() != Plan.Verdict.OK) return Did.TOO_LONG;
         Device to = processors(terminal).stream().filter(d -> free(d) && can(d, plan)).findFirst().orElse(null);
         if (to == null) return Did.NO_PROCESSOR;
         Order o = Order.of(p.getUniqueId(), plan, pocket && t.rights().may(p, terminal, TerminalAccess.Right.TAKE), System.currentTimeMillis());
-        if (plan.steps().size() + plan.spends().size() > ProcessorType.KINDS - SPARE_KINDS || o.write().length() > Order.LONGEST) return Did.TOO_LONG;
+        if (!fits(to, plan, o)) return Did.TOO_LONG;
+        gathering.put(o.id(), new Gathering(to, terminal, sources(p, terminal, seen, plan)));
+        known.put(to, o);
+        save(to, o);
+        t.audit().record(p.getName(), "order.start", to.id.toString(), o.amount() + " " + o.key() + ": " + plan.spends());
+        return Did.OK;
+    }
+
+    private boolean on() { return t.on().getAsBoolean() && t.rules().get().enabled(); }
+
+    /** Si ese pedido, recién hecho, cabe en ese procesador con lo que ya lleva. */
+    private boolean fits(Device d, Plan plan, Order fresh) {
+        return plan.steps().size() + plan.spends().size() <= type(d).free(d) - SPARE_KINDS && fresh.write().length() <= Order.LONGEST;
+    }
+
+    /** De dónde saldrá lo que gasta. */
+    private Map<String, Source> sources(Player p, Device terminal, Session seen, Plan plan) {
         Map<String, Source> from = new HashMap<>();
         seen.ask(); // a las protecciones se les pregunta ahora, con quien pide delante
         for (String k : plan.spends().keySet()) {
@@ -218,12 +242,52 @@ public final class Orders {
                     && t.chests().halves(c).stream().allMatch(half -> t.rights().reaches(p, terminal, half))).toList();
             from.put(k, new Source(what, near, seen.far(what)));
         }
-        gathering.put(o.id(), new Gathering(to, terminal, from));
-        known.put(to, o);
-        save(to, o);
-        t.audit().record(p.getName(), "order.start", to.id.toString(), o.amount() + " " + o.key() + ": " + plan.spends());
+        return from;
+    }
+
+    /** Si a su pedido le falta algo que ya no va a llegar: una parte perdida o una receta que cambió. */
+    public boolean stuck(Device d) {
+        return of(d).filter(o -> o.state() == State.WORKING && (o.why() == Why.LOST || o.why() == Why.RECIPE)).isPresent();
+    }
+
+    /** Lo que ese procesador ya tiene para acabar su pedido, sin lo pedido que ya está hecho. */
+    Map<String, Long> spare(Device d, Order o) {
+        Map<String, Long> out = new HashMap<>(type(d).held(d));
+        out.remove(o.key());
+        return out;
+    }
+
+    /** Lo pedido que aún no está hecho. */
+    public long rest(Device d, Order o) {
+        long made = 0;
+        for (int i = 0; i < ProcessorType.KINDS; i++) if (d.bins.amount(i) > 0 && asked(o, d.bins.item(i))) made += d.bins.amount(i);
+        return Math.max(0, o.amount() - made);
+    }
+
+    /**
+     * Vuelve a pedir lo que le falta a uno parado: el mismo pedido, con ese plan para el resto.
+     *
+     * @param plan de {@link Asks#again}, recién calculado
+     */
+    public Did again(Player p, Device terminal, Session seen, Device d, Plan plan) {
+        if (!on()) return Did.OFF;
+        Order o = of(d).orElse(null);
+        if (o == null || !stuck(d) || !o.requester().equals(p.getUniqueId()) || t.at().apply(terminal.pos).orElse(null) != terminal
+                || !t.rights().may(p, terminal, TerminalAccess.Right.ORDER)) return Did.NO_PERMISSION;
+        if (plan.verdict() != Plan.Verdict.OK) return Did.TOO_LONG;
+        if (!processors(terminal).contains(d) || !can(d, plan)) return Did.NO_PROCESSOR;
+        if (!fits(d, plan, Order.of(o.requester(), plan, o.pocket(), o.at()))) return Did.TOO_LONG;
+        if (floor.recall(d, o)) save(d, o);
+        if (!o.outs().isEmpty()) return Did.NO_PROCESSOR; // una suya acaba de dejar de estar cargada
+        gathering.put(o.id(), new Gathering(d, terminal, sources(p, terminal, seen, plan)));
+        o.renew(plan);
+        save(d, o);
+        t.audit().record(p.getName(), "order.again", d.id.toString(), plan.amount() + " " + o.key() + ": " + plan.spends());
         return Did.OK;
     }
+
+    /** Lo cancela en cuanto cargue su procesador. */
+    public void drop(UUID order, String actor) { dropped.put(order, actor); }
 
     /** Si puede con todo lo que es de mesa y llega a las máquinas que hacen falta. */
     private boolean can(Device d, Plan plan) {
@@ -312,6 +376,9 @@ public final class Orders {
             look(d, DeviceState.OFF);
             return;
         }
+        if (!t.on().getAsBoolean()) return;
+        String by = dropped.remove(o.id());
+        if (by != null) cancel(d, by);
         switch (o.state()) {
             case GATHERING -> gather(d, o);
             case WORKING -> work(d, o, elapsed);
