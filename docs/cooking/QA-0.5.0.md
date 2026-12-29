@@ -57,4 +57,39 @@ Bots en Paper 26.1.2, actualizando el mundo de la parte A.
 | Servir, comer y recoger los 38 platos nuevos | PASS, 38 de 38, cada uno con su recipiente |
 | Ahumador sin combustible | PASS, espera, lo dice y no pierde nada; con un carbón acaba las dos raciones |
 
-**Arreglado:** el tónico chispa deja en la mesa una botella, y se veía su icono tumbado. Ahora tiene su modelo.
+**Arreglado:** el tónico chispa se servía en un vaso y dejaba una botella dibujada como icono tumbado; ahora se ve en su botella, llena y
+vacía. El pudín se dibuja en un plato y dejaba un cuenco: deja un plato. El barril no tapaba la rejilla de cobre que lleva debajo
+cada estación; se vio en el cliente, y una prueba lo exige ya a todas.
+
+## C. Banquetes (2026-12-28)
+
+Bots en Paper 26.1.2.
+
+| Caso | Resultado |
+|---|---|
+| Cocinar los siete en su mesa, y la ensalada, el aderezo y la sidra | PASS, 10 de 10 |
+| Con el banquete en la mano: no se come, y dice dónde va | PASS |
+| Servirlo de pie, con clic derecho encima de un bloque | PASS |
+| Tomar una porción sin hambre; da su efecto | PASS |
+| Segunda vez, el mismo jugador | PASS, no, y dice cuántas quedan |
+| Recogerlo empezado y volver a servirlo | PASS, recuerda quién comió |
+| Nueve jugadores a la vez, tres clics cada uno, a ocho porciones | PASS, comen ocho y queda una bandeja |
+| Más de tres juntos | PASS, el efecto dura 15.000 ticks en vez de 12.000 |
+| El modelo al vaciarse, con seis porciones | PASS, dos enteras, dos a medias, dos de restos y la bandeja |
+| Romper la mesa a mitad | PASS, cae con las 11 que le quedaban |
+| Reiniciar el servidor con uno empezado | PASS, sigue, y recuerda quién comió |
+
+## D. Conservación (2026-12-28)
+
+Bots en Paper 26.1.2, con `preservation.enabled: true` y pasando los días con `/time add`.
+
+| Caso | Resultado |
+|---|---|
+| Lo recién hecho lleva fecha; la sal y lo que ya existía, no | PASS |
+| Lo de días distintos no se apila | PASS |
+| A tiempo se come; pasado, no, y lo dice | PASS |
+| Apagarla con `/rpgcooking reload`: lo pasado se vuelve a comer | PASS |
+| Compost con cuatro pudines pasados | PASS, da el compost y devuelve los cuatro recipientes |
+| Encargar cebolla picada con cebollas pasadas | PASS, no se encarga y no se gastan |
+| Doce días en el refrigerador | PASS, cuentan como tres |
+| El `config.yml` editado del banco no recibe la sección nueva | Es lo previsto: se respeta, y funciona apagada |

@@ -37,11 +37,11 @@
 
 ### Task 1: Fecha y caducidad
 
-- [ ] `FreshnessTest`: vida de cada tipo, días que quedan, reloj hacia atrás, refrigerador, apagada.
-- [ ] `ItemMatcherTest`: lo pasado es `spoiled_food`. `ContentParserTest`: `keeps`. `StationServiceTest`: el refrigerador y lo encargado.
-- [ ] `Freshness`, `Kitchen.Items`, `keeps`, `config.yml`, textos. Commit.
+- [x] `FreshnessTest`: vida de cada tipo, días que quedan, reloj hacia atrás, refrigerador, apagada.
+- [x] `ItemMatcherTest`: lo pasado es `spoiled_food`. `ContentParserTest`: `keeps`. `StationServiceTest`: el refrigerador y lo encargado.
+- [x] `Freshness`, `Kitchen.Items`, `keeps`, `config.yml`, textos. Commit.
 
 ### Task 2: Banco
 
-- [ ] 26.1.2 encendida: cosechar y cocinar con fecha, pasar los días, no comer, no cocinar, compost con recipiente, refrigerador; apagarla
+- [x] 26.1.2 encendida: cosechar y cocinar con fecha, pasar los días, no comer, no cocinar, compost con recipiente, refrigerador; apagarla
   con `/rpgcooking reload`. QA y commit.

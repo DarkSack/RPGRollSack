@@ -39,21 +39,21 @@ porciones, las que quedan y quién comió ya. `Feast` es ese estado, `Feasts` lo
 
 ### Task 1: Modelo y contenido
 
-- [ ] `ContentParserTest`: `kind: feast` con `portions` de 2 a 16; fuera de eso, error; sin `portions`, 8; máximo una por pila.
-- [ ] `EffortTest`: el hambre de una porción sale del valor partido entre las porciones.
-- [ ] `ItemKind.FEAST`, `CookItem.portions`, `StationKind.BANQUET`, recetas, efectos y sección en el libro. Commit.
+- [x] `ContentParserTest`: `kind: feast` con `portions` de 2 a 16; fuera de eso, error; sin `portions`, 8; máximo una por pila.
+- [x] `EffortTest`: el hambre de una porción sale del valor partido entre las porciones.
+- [x] `ItemKind.FEAST`, `CookItem.portions`, `StationKind.BANQUET`, recetas, efectos y sección en el libro. Commit.
 
 ### Task 2: Servir y repartir
 
-- [ ] `FeastTest`: descontar, invitados, etapas y empezado.
-- [ ] `ServedServiceTest`: una por jugador, dos a la última, recoger y volver a servir, cancelada, sin hambre, creativo, bandeja al final,
+- [x] `FeastTest`: descontar, invitados, etapas y empezado.
+- [x] `ServedServiceTest`: una por jugador, dos a la última, recoger y volver a servir, cancelada, sin hambre, creativo, bandeja al final,
   tres cerca alargan.
-- [ ] `ItemMatcherTest`: empezado no es ingrediente. `NutritionServiceTest`: el efecto dura un 25 % más en compañía. Commit.
+- [x] `ItemMatcherTest`: empezado no es ingrediente. `NutritionServiceTest`: el efecto dura un 25 % más en compañía. Commit.
 
 ### Task 3: Arte
 
-- [ ] Mesa de banquetes, su fondo de menú, 10 iconos y 7 banquetes en tres etapas, más la bandeja. Láminas miradas. Commit.
+- [x] Mesa de banquetes, su fondo de menú, 10 iconos y 7 banquetes en tres etapas, más la bandeja. Láminas miradas. Commit.
 
 ### Task 4: Banco
 
-- [ ] 26.1.2: cocinar los siete; ocho bots a un banquete a la vez; recoger y servir; reinicio a medias. QA y commit.
+- [x] 26.1.2: cocinar los siete; ocho bots a un banquete a la vez; recoger y servir; reinicio a medias. QA y commit.
