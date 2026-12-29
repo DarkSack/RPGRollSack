@@ -6,7 +6,7 @@ import org.bukkit.OfflinePlayer;
 import java.util.UUID;
 
 /** Busca a un jugador por nombre o UUID, haya entrado o no desde el arranque. */
-final class Players {
+public final class Players {
     private Players() { }
 
     /**
@@ -15,7 +15,7 @@ final class Players {
      *
      * @return el jugador, o {@code null} si nadie con ese nombre o UUID ha jugado aquí
      */
-    static OfflinePlayer find(String nameOrId) {
+    public static OfflinePlayer find(String nameOrId) {
         UUID id = uuid(nameOrId);
         if (id != null) {
             OfflinePlayer p = Bukkit.getOfflinePlayer(id);

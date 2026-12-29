@@ -30,6 +30,12 @@ public interface Stacks {
         c.resetData(DataComponentTypes.REPAIR_COST); // lo sube el yunque al poner nombre, encantar o reparar
         return c;
     }
+    /** Si lleva otros objetos dentro: una caja o un saco que no están vacíos. */
+    default boolean carries(ItemStack s) {
+        var box = s.getData(DataComponentTypes.CONTAINER);
+        var sack = s.getData(DataComponentTypes.BUNDLE_CONTENTS);
+        return box != null && box.contents().stream().anyMatch(i -> !i.isEmpty()) || sack != null && !sack.contents().isEmpty();
+    }
     ItemStack air(); // «nada»: nunca null
 
     Stacks BUKKIT = new Stacks() {

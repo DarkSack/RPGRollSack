@@ -30,6 +30,19 @@ class StorageYmlTest {
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel y sus números. */
     private static final Map<String, String> BLOCKS = Map.ofEntries(
+            Map.entry("disk_drive", "drive 2 {energy=8, energy-per-disk=2}"),
+            Map.entry("terminal_storage", "terminal 3 {range=64}"),
+            Map.entry("terminal_wireless", "wireless 3 {}"),
+            Map.entry("storage_monitor", "monitor 2 {}"),
+            Map.entry("range_transmitter", "range 3 {range=64}"),
+            Map.entry("disk_1k", "disk 2 {bytes=1024}"),
+            Map.entry("disk_4k", "disk 2 {bytes=4096}"),
+            Map.entry("disk_16k", "disk 3 {bytes=16384}"),
+            Map.entry("disk_64k", "disk 3 {bytes=65536}"),
+            Map.entry("disk_256k", "disk 4 {bytes=262144}"),
+            Map.entry("disk_1m", "disk 4 {bytes=1048576}"),
+            Map.entry("disk_4m", "disk 5 {bytes=4194304}"),
+            Map.entry("disk_16m", "disk 5 {bytes=16777216}"),
             Map.entry("drawer_single", "drawer 1 {bins=1, capacity=2048}"),
             Map.entry("barrel_mass", "drawer 3 {bins=1, capacity=65536}"),
             Map.entry("drawer_multi", "drawer 2 {bins=4, capacity=1024}"),
@@ -80,7 +93,7 @@ class StorageYmlTest {
         MaterialItems materials = new MaterialItems(null, MaterialsConfig.load(yaml(BASE.resolve("materials.yml")), m -> true, id -> false));
         List<Source> sources = new ArrayList<>(List.of(new Source("recipes.yml", yaml(BASE.resolve("recipes.yml")))));
         for (String id : ids()) sources.add(new Source(id, BlockFile.recipeSection(def(id), 1, 1)));
-        RecipesConfig c = RecipesConfig.load(sources, materials::has, k -> true, Set.of(), t -> 1_000_000L, m -> Material.getMaterial(m.name()) != null,
+        RecipesConfig c = RecipesConfig.load(sources, id -> materials.has(id) || id.startsWith("disk_"), k -> true, Set.of(), t -> 1_000_000L, m -> Material.getMaterial(m.name()) != null,
                 m -> Optional.empty(), Map.of(), List.of());
         assertEquals(List.of(), c.problems());
         for (String id : ids()) {
@@ -124,12 +137,22 @@ class StorageYmlTest {
         }
     }
 
-    /** Un cajón lleno en la mesa se gastaría con lo que guarda. */
+    /** Un cajón lleno en la mesa se gastaría con lo que guarda. Un disco no: la mesa solo admite el que no tiene número. */
     @Test void noRecipeSpendsADevice() {
         for (String id : ids()) {
             for (String in : yaml(RES.resolve("blocks/" + id + ".yml")).getConfigurationSection("craft.ingredients").getKeys(false)) {
-                assertFalse(ids().contains(in) || Files.exists(BASE.resolve("blocks/" + in + ".yml")), id + " " + in);
+                assertFalse(ids().contains(in) && !def(in).type().equals("disk") || Files.exists(BASE.resolve("blocks/" + in + ".yml")), id + " " + in);
             }
+        }
+    }
+
+    /** Cada disco sale de tres del anterior y guarda cuatro veces más. */
+    @Test void aBiggerDiskIsAlwaysWorthIt() {
+        String[] sizes = {"1k", "4k", "16k", "64k", "256k", "1m", "4m", "16m"};
+        for (int i = 1; i < sizes.length; i++) {
+            BlockDef d = def("disk_" + sizes[i]);
+            assertEquals(4 * def("disk_" + sizes[i - 1]).numbers().get("bytes"), d.numbers().get("bytes"));
+            assertEquals(3, yaml(RES.resolve("blocks/disk_" + sizes[i] + ".yml")).getInt("craft.ingredients.disk_" + sizes[i - 1]), sizes[i]);
         }
     }
 

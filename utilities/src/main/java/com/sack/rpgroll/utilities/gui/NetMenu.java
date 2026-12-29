@@ -4,6 +4,9 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
 import com.sack.rpgroll.gui.util.ItemBuilder;
+import com.sack.rpgroll.utilities.index.TerminalAccess;
+import com.sack.rpgroll.utilities.store.MonitorType;
+import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.fluid.Experience;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
@@ -53,7 +56,7 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
      * @param liquids las de fluidos y experiencia
      * @param grids   las cuatro, para sus puentes y enlaces
      * @param icons   el ítem de un tipo de dispositivo, por su id
-     * @param seen    cuántos cofres ve un indexador
+     * @param seen    cuántos cofres ve un indexador, una terminal o un monitor
      */
     public record Tools(DeviceGrid grid, EndWork work, PipeStats stats, List<FluidRoutes> liquids, Valves valves,
                         Function<String, ItemStack> icons, FluidIcons fluids, Collection<DeviceGrid> grids, Crossings crossings, Function<Device, Seen> seen) {}
@@ -90,10 +93,17 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
                 return piece(d, List.of(lang.component("menu.pipe_network.chests", "count", seen.loaded()),
                         lang.component("menu.pipe_network.far_chests", "count", seen.far())));
             }));
+            net.ranges().forEach(d -> all.add(() -> piece(d, List.of(lang.component("menu.pipe_network.range", "blocks", ((RangeType) d.type).range())))));
             info.add(lang.component("menu.pipe_network.pipes", "count", net.pipes()));
             info.add(lang.component("menu.pipe_network.ends", "count", net.ends().size()));
             info.add(lang.component("menu.pipe_network.stores", "count", net.stores()));
             info.add(lang.component("menu.pipe_network.machines", "count", net.machines()));
+            int terminals = (int) net.indexers().stream().filter(TerminalAccess::terminal).count();
+            int monitors = (int) net.indexers().stream().filter(d -> d.type instanceof MonitorType).count();
+            some(info, "drives", net.drives());
+            some(info, "terminals", terminals);
+            some(info, "monitors", monitors);
+            some(info, "ranges", net.ranges().size());
         }
         Set<Device> valves = new LinkedHashSet<>();
         for (FluidRoutes r : tools.liquids()) {
@@ -123,6 +133,13 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
             setItem(NEXT, new ItemBuilder(Material.ARROW).setName(lang.component("menu.pipe_network.next")).build());
         }
         setItem(INFO, new ItemBuilder(Material.BOOK).setName(lang.component("menu.pipe_network.info")).setLore(info).build());
+    }
+
+    /** Lo que casi ninguna red tiene, solo si está. */
+    private void some(List<Component> info, String key, int n) {
+        if (n > 0) {
+            info.add(lang.component("menu.pipe_network." + key, "count", n));
+        }
     }
 
     /** Lo que lleva dentro de lo que va por esa red, lo que dio y recibió y por qué. */

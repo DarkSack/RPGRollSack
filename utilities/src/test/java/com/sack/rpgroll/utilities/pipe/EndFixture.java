@@ -47,6 +47,9 @@ class EndFixture {
             new com.sack.rpgroll.utilities.store.Compacting.Pair(of(Material.IRON_INGOT, 1), of(Material.IRON_BLOCK, 1), 9)), STACKS);
     final DrawerType drawer = drawer(1, 2048);
     int halvesAsked;
+    /** Cuántas veces se leyó lo de un cajón o una unidad. */
+    int storesRead;
+    final com.sack.rpgroll.utilities.disk.DiskFixture disks = new com.sack.rpgroll.utilities.disk.DiskFixture(STACKS, d -> { });
     /** Los que se marcaron. */
     final Set<BlockPos> marks = new java.util.HashSet<>();
     final FakeWorld world = new FakeWorld();
@@ -59,6 +62,7 @@ class EndFixture {
         @Override public ItemStack[] read(BlockPos half) {
             Device d = stores.get(half);
             if (d == null) return boxes.get(half).clone();
+            storesRead++;
             StoreType t = (StoreType) d.type;
             ItemStack[] out = new ItemStack[t.slots(d)];
             for (int i = 0; i < out.length; i++) if (t.amount(d, i) > 0) out[i] = STACKS.withAmount(t.item(d, i), (int) t.amount(d, i));
@@ -112,6 +116,14 @@ class EndFixture {
     Device drawer(BlockPos p, Material m, int n) {
         Device d = device(drawer, p, OWNER);
         d.bins.add(0, STACKS.of(m.name(), 1), n, false);
+        stores.put(p, d);
+        grid.activate(d);
+        return d;
+    }
+
+    /** Una unidad con esos discos, encendida. */
+    Device drive(BlockPos p, String... with) {
+        Device d = disks.drive(p, OWNER, with);
         stores.put(p, d);
         grid.activate(d);
         return d;

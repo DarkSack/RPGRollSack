@@ -32,5 +32,8 @@ public interface StoreType extends DeviceType {
     /** De lo que no cupo en ningún sitio de la red, cuánto tira. */
     default int discard(Device d, ItemStack s) { return 0; }
 
+    /** Distinta cada vez que cambia lo que guarda; -1 si no se sabe y hay que leerla siempre. */
+    default long version(Device d) { return -1; }
+
     default Priority priority(Device d) { return StorePriority.of(d); }
 }

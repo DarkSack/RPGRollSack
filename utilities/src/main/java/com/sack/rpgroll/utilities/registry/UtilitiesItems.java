@@ -20,7 +20,7 @@ public final class UtilitiesItems {
     /** El id de todo ítem de Utilities (dispositivos, batería, medidor y materiales). */
     public static final NamespacedKey ID_KEY = new NamespacedKey(NAMESPACE, "id");
 
-    private static final NamespacedKey DEVICE_KEY = new NamespacedKey(NAMESPACE, "device");
+    public static final NamespacedKey DEVICE_KEY = new NamespacedKey(NAMESPACE, "device");
 
     private final LangManager lang;
 

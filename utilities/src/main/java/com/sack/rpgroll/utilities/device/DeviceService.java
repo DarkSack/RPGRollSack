@@ -15,6 +15,7 @@ import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
 import com.sack.rpgroll.utilities.scheduler.TickRegistry;
 import com.sack.rpgroll.utilities.storage.Database;
 import com.sack.rpgroll.utilities.storage.SqlWork;
+import com.sack.rpgroll.utilities.store.MonitorType;
 import com.sack.rpgroll.utilities.world.DetectorType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.Chunk;
@@ -75,6 +76,7 @@ public final class DeviceService {
     private Consumer<Device> activated = d -> { };
     private Consumer<Device> deactivated = d -> { };
     private ChestMoves chests = ChestMoves.NONE;
+    private java.util.function.Consumer<UUID> deleted = id -> { };
     private Runnable afterImmediateSave = () -> { };
     /** Lo que las expansiones guardan con los dispositivos, por su plugin. */
     private final Map<Object, Companion> companions = new java.util.LinkedHashMap<>();
@@ -199,6 +201,11 @@ public final class DeviceService {
         void failed(List<ChestLedger.Row> rows);
     }
 
+    /** Recibe el id de cada dispositivo borrado del todo, cuando la base ya no lo tiene. */
+    public void onDeleted(java.util.function.Consumer<UUID> deleted) {
+        this.deleted = deleted;
+    }
+
     public void chests(ChestMoves moves) {
         this.chests = moves;
     }
@@ -265,7 +272,10 @@ public final class DeviceService {
                 if (!d.busy && index.byId(d.id).orElse(null) == d) {
                     displays.update(d);
                     // Parado del todo ya no se tickea: sin esto, su señal se quedaría dada
-                    if (d.type instanceof DetectorType t && (d.state == DeviceState.PAUSED || d.state == DeviceState.ERROR)) t.silence(d);
+                    if (d.state == DeviceState.PAUSED || d.state == DeviceState.ERROR) {
+                        if (d.type instanceof DetectorType t) t.silence(d);
+                        if (d.type instanceof MonitorType t) t.silence(d);
+                    }
                 }
             });
         }
@@ -711,7 +721,7 @@ public final class DeviceService {
      */
     public CompletableFuture<Void> remove(UUID id, BlockPos pos, UUID owner, DeviceType type) {
         evict(id, pos, owner, type);
-        return repo.delete(id);
+        return repo.delete(id).thenRun(() -> main.execute(() -> deleted.accept(id)));
     }
 
     /** El dispositivo dejó de existir como tal (eliminado o roto): nada suyo queda pendiente de volcar. */

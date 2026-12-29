@@ -39,7 +39,7 @@ class WithdrawTest extends IndexerFixture {
     final AuditLog audit = mock(AuditLog.class);
     final List<String> saved = new ArrayList<>();
     final PlayerSaves saves = new PlayerSaves(() -> saved.add("cofres"), audit, STACKS::kind);
-    final Withdraw withdraw = new Withdraw(nets, chests, (p, at) -> !closed.contains(at), STACKS, STACKS::kind, audit, saves);
+    final Withdraw withdraw = new Withdraw(nets, chests, rights((p, at) -> !closed.contains(at)), STACKS, STACKS::kind, audit, saves);
     final ItemStack[] mine = new ItemStack[36];
     final Player player = player("Sack", mine);
 
@@ -175,6 +175,25 @@ class WithdrawTest extends IndexerFixture {
         when(player.isConnected()).thenReturn(false); // al salir ya lo guardó el servidor
         saves.second();
         assertEquals(List.of("cofres", "Sack", "cofres"), saved);
+    }
+
+    /** Quien está en la lista de una terminal saca solo si la lista lo deja, y con su nombre en la auditoría. */
+    @Test void theListOfATerminalDecides() {
+        com.sack.rpgroll.utilities.index.TerminalAccess access = new com.sack.rpgroll.utilities.index.TerminalAccess((p, d) -> false, (p, at) -> !closed.contains(at), index);
+        Withdraw by = new Withdraw(nets, chests, access, STACKS, STACKS::kind, audit, saves);
+        com.sack.rpgroll.utilities.device.Device terminal = put(TERMINAL, at(1, 0, -1));
+        java.util.UUID me = java.util.UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(me);
+        when(player.hasPermission("rpgutilities.machine.use")).thenReturn(true);
+        com.sack.rpgroll.utilities.device.Device d = piece(near, STONE, 10);
+        closed.add(near);
+        assertEquals(new Result(0, Why.NO_PERMISSION), by.take(player, terminal, List.of(near), of(STONE, 1), 5));
+        com.sack.rpgroll.utilities.index.TerminalAccess.set(terminal, me, java.util.EnumSet.allOf(com.sack.rpgroll.utilities.index.TerminalAccess.Right.class));
+        assertEquals(new Result(5, Why.OK), by.take(player, terminal, List.of(near), of(STONE, 1), 5));
+        verify(audit).record("Sack", "indexer.take", near.toString(), "5 STONE");
+        com.sack.rpgroll.utilities.index.TerminalAccess.set(terminal, me, java.util.EnumSet.of(com.sack.rpgroll.utilities.index.TerminalAccess.Right.SEE));
+        assertEquals(new Result(0, Why.NO_PERMISSION), by.take(player, terminal, List.of(near), of(STONE, 1), 5));
+        assertEquals(5, d.bins.amount(0));
     }
 
     @Test void eachOneIsNotedDown() {

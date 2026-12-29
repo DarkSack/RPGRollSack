@@ -7,6 +7,7 @@ import com.sack.rpgroll.gui.util.ItemBuilder;
 import com.sack.rpgroll.utilities.device.ChunkIndex;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.TrustRepository;
+import com.sack.rpgroll.utilities.index.TerminalAccess;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -27,6 +28,8 @@ public final class AccessMenu extends InventoryGUI implements DeviceGui {
     private static final int CYCLE = 11;
     private static final int TRUSTED = 13;
     private static final int BACK = 22;
+    /** Solo en una terminal. */
+    static final int PEOPLE = 15;
 
     private final Device device;
     private final LangManager lang;
@@ -34,10 +37,16 @@ public final class AccessMenu extends InventoryGUI implements DeviceGui {
     private final TrustRepository trust;
     private final Executor main;
     private final Runnable back;
+    private final PeopleMenu.Tools people;
 
-    public AccessMenu(Player player, Device device, LangManager lang, ChunkIndex index,
+    public AccessMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust, Executor main, Runnable back) {
+        this(player, device, lang, index, trust, main, back, null);
+    }
+
+    /** @param people para el botón de su lista de personas; null si no tiene */
+    AccessMenu(Player player, Device device, LangManager lang, ChunkIndex index,
             TrustRepository trust, Executor main,
-            Runnable back) {
+            Runnable back, PeopleMenu.Tools people) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.access.title")), 27);
         this.device = device;
         this.lang = lang;
@@ -45,6 +54,7 @@ public final class AccessMenu extends InventoryGUI implements DeviceGui {
         this.trust = trust;
         this.main = main;
         this.back = back;
+        this.people = people;
     }
 
     @Override
@@ -91,6 +101,10 @@ public final class AccessMenu extends InventoryGUI implements DeviceGui {
                 .setName(lang.component("menu.access.current", "access", accessName(device.access)))
                 .setLore(lang.component("menu.access.cycle", "next", accessName(next(device.access)))).build());
         render(Set.of(), true);
+        if (people != null) {
+            setItem(PEOPLE, new ItemBuilder(Material.WRITABLE_BOOK).setName(lang.component("menu.people.open", "count", TerminalAccess.people(device).size()))
+                    .setLore(List.of(lang.component("menu.people.open_hint"))).build());
+        }
         setItem(BACK, skin.button(new ItemBuilder(Material.ARROW).setName(lang.component("menu.back")).build()));
         // La lista viene de la base (hilo aparte); vuelve al hilo principal para tocar el inventario.
         trust.trusted(device.owner).thenAccept(set -> main.execute(() -> render(set, false)));
@@ -121,6 +135,10 @@ public final class AccessMenu extends InventoryGUI implements DeviceGui {
         int slot = event.getRawSlot();
         if (slot == BACK) {
             back.run();
+        } else if (slot == PEOPLE && people != null) {
+            if (canChange(player, device)) {
+                new PeopleMenu(player, device, lang, index, trust, people, this::open).open();
+            }
         } else if (slot == CYCLE) {
             if (!canChange(player, device)) {
                 lang.send(player, "menu.access.denied");

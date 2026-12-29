@@ -7,7 +7,9 @@ import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.index.FarChests.Far;
+import com.sack.rpgroll.utilities.index.Deposit;
 import com.sack.rpgroll.utilities.index.FarFetch;
+import com.sack.rpgroll.utilities.index.TerminalAccess;
 import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.index.Withdraw;
@@ -15,6 +17,7 @@ import com.sack.rpgroll.utilities.index.Withdraw.Result;
 import com.sack.rpgroll.utilities.index.Withdraw.Why;
 import com.sack.rpgroll.utilities.pipe.IndexerType;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +36,7 @@ import static org.mockito.Mockito.*;
 class IndexerMenuTest extends MachineMenuFixture {
     private static final int PREV = 45;
     private static final int CHESTS = 47;
+    private static final int STORE = 48;
     private static final int SEARCH = 49;
     private static final int ORDER = 50;
     private static final int ACCESS = 51;
@@ -44,7 +48,10 @@ class IndexerMenuTest extends MachineMenuFixture {
     private final FarFetch fetch = mock(FarFetch.class);
     private final IndexerMenu.Ask ask = mock(IndexerMenu.Ask.class);
     private final IndexerMenus menus = new IndexerMenus();
-    private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, fetch, stacks, ask, menus);
+    private final Deposit deposit = mock(Deposit.class);
+    private final IndexerMenu.Tools tools = new IndexerMenu.Tools((p, d) -> session, withdraw, deposit, fetch, stacks, ask, menus,
+            new TerminalAccess((p, d) -> allowed, (p, at) -> true, index), new PeopleMenu.Tools((p, title, icon, current, then) -> { }, name -> null));
+    private static final IndexerType TERMINAL = new IndexerType(TestBlocks.def("terminal_storage", "{type: terminal, tier: 3}"), () -> BlockLook.of("terminal_storage"));
     private final IndexerType type = new IndexerType(TestBlocks.def("indexer", "{type: indexer, tier: 4}"), () -> BlockLook.of("indexer"));
 
     private static BlockPos at(int x) { return new BlockPos("w", x, 70, 9); }
@@ -60,7 +67,7 @@ class IndexerMenuTest extends MachineMenuFixture {
     }
 
     private IndexerMenu show() {
-        IndexerMenu m = new IndexerMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed, tools);
+        IndexerMenu m = new IndexerMenu(player, device, lang, index, trust, Runnable::run, tools);
         m.open();
         return m;
     }
@@ -199,6 +206,92 @@ class IndexerMenuTest extends MachineMenuFixture {
             for (FarFetch.Why w : FarFetch.Why.values()) if (w != FarFetch.Why.OK) assertTrue(y.isString("menu.indexer.why." + w.name().toLowerCase()), l + " " + w);
             for (Why w : Why.values()) if (w != Why.OK) assertTrue(y.isString("menu.indexer.why." + w.name().toLowerCase()), l + " " + w);
         }
+    }
+
+    private InventoryClickEvent mine(IndexerMenu m, int slot, ClickType type) {
+        InventoryClickEvent e = mock(InventoryClickEvent.class);
+        when(e.getClick()).thenReturn(type);
+        when(e.getSlot()).thenReturn(slot);
+        m.handlePlayerInventoryClick(e);
+        return e;
+    }
+
+    @Test void aTerminalStoresWhatIsClicked() {
+        put(TERMINAL);
+        IndexerMenu m = show();
+        when(deposit.put(any(), any(), anyInt(), anyInt(), any())).thenReturn(new Deposit.Result(64, 0, Deposit.Why.OK, List.of(at(2))));
+        verify(mine(m, 12, ClickType.LEFT)).setCancelled(true);
+        verify(deposit).put(eq(player), eq(device), eq(12), eq(Integer.MAX_VALUE), any());
+        verify(session).reread(List.of(at(2)));
+        mine(m, 12, ClickType.RIGHT);
+        verify(deposit).put(eq(player), eq(device), eq(12), eq(1), any());
+        for (ClickType t : List.of(ClickType.SHIFT_LEFT, ClickType.SHIFT_RIGHT, ClickType.DOUBLE_CLICK, ClickType.DROP, ClickType.NUMBER_KEY)) mine(m, 12, t);
+        verifyNoMoreInteractions(deposit);
+        verify(lang, never()).send(any(), any());
+        when(deposit.all(any(), any(), any())).thenReturn(new Deposit.Result(10, 7, Deposit.Why.FULL, List.of()));
+        assertEquals("menu.terminal.store", names.get(top[STORE]));
+        click(m, STORE, ClickType.LEFT);
+        verify(lang).send(player, "menu.terminal.why.full", "count", 7);
+        allowed = false;
+        mine(m, 12, ClickType.LEFT);
+        verify(deposit, times(2)).put(any(), any(), anyInt(), anyInt(), any());
+        verify(lang).send(player, "menu.device.gone");
+    }
+
+    @Test void anIndexerHasNoneOfThat() {
+        IndexerMenu m = show();
+        assertNull(names.get(top[STORE]));
+        click(m, STORE, ClickType.LEFT);
+        mine(m, 12, ClickType.LEFT);
+        verifyNoInteractions(deposit);
+    }
+
+    /** Lo que la lista no le deja no se ofrece, y se mira en cada clic. */
+    @Test void theListHidesWhatTheyCannotDo() {
+        put(TERMINAL);
+        java.util.UUID owner = java.util.UUID.randomUUID();
+        device = new com.sack.rpgroll.utilities.device.Device(device.id, TERMINAL, device.pos, owner, "PUBLIC", com.sack.rpgroll.utilities.api.DeviceState.OFF, new java.util.HashMap<>(),
+                new com.sack.rpgroll.utilities.device.DeviceInventory(0, stacks));
+        index.remove(device.id);
+        index.put(device);
+        when(player.hasPermission("rpgutilities.machine.use")).thenReturn(true);
+        stock.put(at(1), List.of(stacks.of("STONE", 640)), false);
+        TerminalAccess.set(device, player.getUniqueId(), java.util.EnumSet.of(TerminalAccess.Right.SEE));
+        IndexerMenu m = show();
+        assertNull(names.get(top[STORE]));
+        assertFalse(lores.get(top[0]).contains("menu.indexer.take_hint"));
+        click(m, STORE, ClickType.LEFT);
+        verifyNoInteractions(deposit);
+        TerminalAccess.set(device, player.getUniqueId(), java.util.EnumSet.noneOf(TerminalAccess.Right.class));
+        menus.tick(10, 1_000);
+        verify(lang).send(player, "menu.device.gone");
+    }
+
+    @Test void howManyDrivesAreDark() {
+        when(session.dark()).thenReturn(2);
+        show();
+        assertTrue(lores.get(top[CHESTS]).contains("menu.terminal.dark count 2"));
+    }
+
+    /** Con la inalámbrica: ni acceso ni distancia al bloque; al salir del alcance se cierra. */
+    @Test void fromAfar() {
+        put(TERMINAL);
+        location = new org.bukkit.Location(null, 900, 2, 3);
+        String[] why = {null};
+        IndexerMenu m = new IndexerMenu(player, device, lang, index, trust, Runnable::run, tools, true, p -> why[0]);
+        m.open();
+        assertNull(names.get(top[ACCESS]));
+        click(m, ACCESS, ClickType.LEFT);
+        assertSame(m, GUIListener.getActiveGUI(player));
+        menus.tick(10, 1_000);
+        verify(player, never()).closeInventory();
+        why[0] = "device.wireless.far";
+        mine(m, 12, ClickType.LEFT);
+        verifyNoInteractions(deposit);
+        verify(lang).send(player, "device.wireless.far");
+        m.open();
+        menus.tick(10, 1_000);
+        verify(lang, times(2)).send(player, "device.wireless.far");
     }
 
     @Test void pagesOfFortyFive() {

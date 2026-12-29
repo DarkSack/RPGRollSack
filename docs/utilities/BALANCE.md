@@ -292,6 +292,16 @@ lleno se perdería en la mesa; el cambio de un cofre por otro mejor se hace en e
 
 Límites de serie: 500 por jugador y 128 por chunk (`limits.storage-*`), aparte de los de las máquinas.
 
+**Discos, terminal y monitor (6B).** Solo la unidad gasta energía: 8 RE por tick y 2 más por cada disco.
+
+| Pieza | Nivel | Qué hace | Receta |
+|---|---|---|---|
+| Unidad de discos | T2 | Ocho discos | 2 cofres + 1 carcasa industrial + 2 circuitos avanzados + 2 componentes de celda |
+| Terminal de almacén | T3 | Guarda y saca de toda la red; a 64 bloques, la inalámbrica | 1 carcasa avanzada + 2 circuitos avanzados + 2 componentes de celda + 4 paneles de cristal + 2 cofres |
+| Terminal inalámbrica | T3 | La misma, en la mano | 2 circuitos avanzados + 1 procesador + 1 componente de celda + 2 perlas de ender + 1 panel de cristal |
+| Transmisor de alcance | T3 | 64 bloques más a su alrededor | 1 carcasa industrial + 1 circuito avanzado + 2 bobinas + 2 perlas de ender |
+| Monitor de almacén | T2 | Enseña cuánto hay de algo y da señal | 1 carcasa industrial + 1 circuito avanzado + 1 comparador + 2 paneles de cristal |
+
 ## 4. Discos de almacenamiento
 
 | Disco | Bytes | Tipos máx. |
@@ -305,7 +315,21 @@ Límites de serie: 500 por jugador y 128 por chunk (`limits.storage-*`), aparte 
 | 4M | 4 194 304 | 63 |
 | 16M | 16 777 216 | 63 |
 
-Un ítem ocupa 1 byte por cada 8 unidades. Cada tipo cuesta 8 bytes de cabecera. Es configurable.
+Ocho objetos ocupan 1 byte, y cada objeto distinto, 8 más. Uno de 1K lleno de una sola cosa guarda 8 128. `bytes` se cambia en `blocks/disk_*.yml`; si se
+baja, no se pierde nada: solo deja de entrar.
+
+| Disco | Nivel de la mesa | Receta |
+|---|---|---|
+| 1K | T2 | 2 circuitos básicos + 1 componente de celda + 2 placas de metal + 4 redstone |
+| 4K | T2 | 3 discos de 1K + 1 circuito avanzado + 1 componente de celda |
+| 16K | T3 | 3 discos de 4K + 1 procesador + 1 cristal energético |
+| 64K | T3 | 3 discos de 16K + 1 procesador avanzado + 1 cristal energético |
+| 256K | T4 | 3 discos de 64K + 1 circuito cuántico + 4 silicios |
+| 1M | T4 | 3 discos de 256K + 1 núcleo avanzado + 2 materiales densos |
+| 4M | T4 | 3 discos de 1M + 1 procesador cuántico + 1 componente dimensional |
+| 16M | T4 | 3 discos de 4M + 2 procesadores cuánticos + 2 cristales estabilizados |
+
+Tres dan uno que guarda como cuatro. Solo vale de ingrediente uno que no guarda nada.
 
 ## 5. Transmutación (RV)
 
