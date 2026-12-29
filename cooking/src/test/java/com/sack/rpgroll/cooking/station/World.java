@@ -40,7 +40,7 @@ public final class World {
 
     public final Map<NamespacedKey, byte[]> saved = new HashMap<>();
     public final List<ItemStack> dropped = new ArrayList<>();
-    public final Chunk chunk = mock(Chunk.class);
+    public final Chunk chunk = mock(Chunk.class, org.mockito.Mockito.withSettings().stubOnly());
     public final org.bukkit.World world = mock(org.bukkit.World.class);
     public final StationDisplays displays = mock(StationDisplays.class);
     public ContentRegistry content = Catalog.get();
@@ -108,7 +108,7 @@ public final class World {
         int x = (Integer) at.get(0);
         int y = (Integer) at.get(1);
         int z = (Integer) at.get(2);
-        Block block = mock(Block.class);
+        Block block = mock(Block.class, org.mockito.Mockito.withSettings().stubOnly()); // sin apuntar cada llamada: son millones
         Material[] type = {Material.AIR};
         when(block.getType()).thenAnswer(i -> type[0]);
         doAnswer(i -> type[0] = i.getArgument(0)).when(block).setType(any());
