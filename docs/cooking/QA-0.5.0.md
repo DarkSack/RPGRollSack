@@ -44,8 +44,7 @@ Otros bancos de pruebas estaban en marcha en la misma máquina durante la medida
 
 ### Sin comprobar
 
-- Cliente de Java 26.3: las etapas de los 23 cultivos nuevos, un arrozal, y si parpadean al poner un bloque al lado.
-- Los bots no entran en 26.3 (mineflayer llega a 26.1), así que ese banco solo se probó arrancando.
+- Los bots no entran en 26.3 (mineflayer llega a 26.1): allí se comprobó arrancando y con el cliente, sección E.
 
 ## B. Platos, ahumador y barril (2026-12-28)
 
@@ -93,3 +92,15 @@ Bots en Paper 26.1.2, con `preservation.enabled: true` y pasando los días con `
 | Encargar cebolla picada con cebollas pasadas | PASS, no se encarga y no se gastan |
 | Doce días en el refrigerador | PASS, cuentan como tres |
 | El `config.yml` editado del banco no recibe la sección nueva | Es lo previsto: se respeta, y funciona apagada |
+
+## E. Cliente de Java 26.3 (2026-12-28 y 29)
+
+| Caso | Resultado |
+|---|---|
+| Los 31 cultivos de suelo en sus cinco etapas | PASS |
+| Arroz y loto sobre el agua, shiitake en el tronco, raíz de brasa en arena de almas | PASS |
+| Romper a mano un bloque pegado a una planta | PASS: igual en la captura del momento y segundo y medio después |
+| Los 38 platos nuevos servidos | PASS |
+| Los siete banquetes, enteros, a medias y en restos | PASS |
+| Las 18 estaciones, apagadas y en marcha | PASS tras corregir el barril |
+| El menú de la mesa de banquetes | PASS |

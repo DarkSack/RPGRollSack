@@ -85,13 +85,13 @@ tools/cooking/  cultivos.py, contenido.py, iconos.py
 - `CropLook.states() -> Map<String, String>` con el bloque completo (`tripwire[…]`); `CropLook.ours(BlockData)`.
 - `CropSkin.fragile(Block) -> boolean`: el juego lo rompe si cambia un vecino. `CropService.spared(Block) -> boolean`: es frágil, y a su planta no le falta su suelo ni su hoja.
 
-- [ ] **Step 1: tests**
+- [x] **Step 1: tests**
   - `CropLookTest.realCarpetIsNotOurs`: `bottom=true` con cualquier lado, y `bottom=false` con lados `low` o `none`, no son nuestros; con un `tall`, sí.
   - `.sharedLooks`: `cucumber_1` tiene el estado de `bean_1` y conserva su nombre.
   - `.vanillaCarpetIsUntouched`: en `blockstates/pale_moss_carpet.json`, para cada estado normal, los modelos que se aplican son los del juego; para cada uno nuestro, solo el suyo.
   - `CropListenerTest.neighboursDoNotBreakIt` (Review Focus 1): `BlockDestroyEvent` sobre una frágil con su suelo se cancela, no suelta nada y la planta sigue; sin su suelo, cae.
-- [ ] **Step 2:** `./gradlew :cooking:test --offline` → FAIL. **Step 3:** implementar. **Step 4:** → PASS.
-- [ ] **Step 5:** commit `feat(cooking): los cultivos también se dibujan sobre la alfombra de musgo pálido`.
+- [x] **Step 2:** `./gradlew :cooking:test --offline` → FAIL. **Step 3:** implementar. **Step 4:** → PASS.
+- [x] **Step 5:** commit `feat(cooking): los cultivos también se dibujan sobre la alfombra de musgo pálido`.
 
 ### Task 2: Suelo y luz
 
@@ -103,15 +103,15 @@ tools/cooking/  cultivos.py, contenido.py, iconos.py
 - `CropService.Ground.lit(Block, Crop.Light) -> boolean` y `shallow(Block) -> boolean`; `WATER` = agua quieta, con un bloque firme debajo y sin más agua encima; `SOUL` = arena o tierra de almas.
 - Fuera de `FARMLAND`, la sequedad no cuenta (`CropLogic.water` = 1).
 
-- [ ] **Step 1: tests**
+- [x] **Step 1: tests**
   - `CropServiceTest.eachBed`: cada cultivo se siembra en su suelo y en ningún otro.
   - `.losesItsBed` (Review Focus 3): agua recogida con cubo y tronco picado: suelta la semilla, o la cosecha si estaba madura, una vez.
   - `.onlyStillShallowWater` (Review Focus 4). `.growsInTheDark`, `.growsAtNight`: a la luz, o de día, velocidad 0 y sin perder lo crecido.
   - `CropListenerTest.sowsThroughTheWater`: clic en el fondo, cara de arriba: planta sobre el agua; con agua de dos de hondo, `crop.no_water`.
   - `CropContentTest`: `soil: lava`, `light: moon` y un árbol con `soil: water` se omiten con su aviso.
   - `CropMenusTest`: la ficha dice su suelo y su luz; la planta parada de día dice que espera la noche.
-- [ ] **Step 2:** → FAIL. **Step 3:** implementar. **Step 4:** → PASS.
-- [ ] **Step 5:** commit `feat(cooking): cultivos de agua, de tronco, de arena de almas y de noche`.
+- [x] **Step 2:** → FAIL. **Step 3:** implementar. **Step 4:** → PASS.
+- [x] **Step 5:** commit `feat(cooking): cultivos de agua, de tronco, de arena de almas y de noche`.
 
 ### Task 3: Los 23 cultivos
 
@@ -120,14 +120,14 @@ tools/cooking/  cultivos.py, contenido.py, iconos.py
 **Interfaces — Produces:** `Crop.SeedSource` gana `Set<String> chests` (nombres de tabla sin `chests/`, como `nether_bridge`) y `double chestChance`; `SeedChests(Supplier<Kitchen>, RandomGenerator)` escucha `LootGenerateEvent`.
 Ids de cultivo: los del catálogo, salvo `coffee`, `tea`, `vanilla` y `apple_tree`, que dan `coffee_cherry`, `tea_leaf`, `vanilla_pod` y `golden_pippin`.
 
-- [ ] **Step 1: tests**
+- [x] **Step 1: tests**
   - `CropContentTest.bundled`: 37 cultivos y 37 semillas; cada uno con una fuente: hierba, hojas o cofre.
   - `.climates`: clima, humedad y forma de cada uno como en el catálogo.
   - `CropLookTest.everyStageHasArt` y `.statesDoNotMove`: los 58 de la 0.2.0, intactos; las etapas 3 y 4 de cada cultivo, propias.
   - `SeedChestsTest`: con su tabla y suerte, una semilla; con otra tabla, ninguna; con `isPlugin()` o cancelado, ninguna (Review Focus 5).
   - `BundledContentTest.itemsHaveTheirOwnIcon`: 46 iconos nuevos, sin repetir.
-- [ ] **Step 2:** → FAIL. **Step 3:** dibujar y escribir. **Step 4:** → PASS; mirar la lámina entera y **enviársela a Sack**, sin esperar.
-- [ ] **Step 5:** commit `feat(cooking): los 37 cultivos del catálogo`.
+- [x] **Step 2:** → FAIL. **Step 3:** dibujar y escribir. **Step 4:** → PASS; mirar la lámina entera y **enviársela a Sack**, sin esperar.
+- [x] **Step 5:** commit `feat(cooking): los 37 cultivos del catálogo`.
 
 ### Task 4: Banco y cliente
 
@@ -136,5 +136,5 @@ Ids de cultivo: los del catálogo, salvo `coffee`, `tea`, `vanilla` y `apple_tre
 - [x] **Step 1:** jar de desarrollo en 26.1.2 y 26.3 sobre los mundos de la 0.4.0. Esperado: sin errores; lo plantado sigue y se ve igual.
 - [x] **Step 2:** bots: sembrar, abonar y cosechar los 23; poner y quitar bloques alrededor; pistón, agua, fuego y explosión; `docker kill` y reinicio.
 - [x] **Step 3:** 5000 plantas de alfombra. Límite: 1 ms de media por tick.
-- [ ] **Step 4:** cliente 26.3, si está libre: las 5 etapas de los 23, un arrozal, y poner un bloque al lado sin que parpadee más de un instante.
+- [x] **Step 4:** cliente 26.3, si está libre: las 5 etapas de los 23, un arrozal, y poner un bloque al lado sin que parpadee más de un instante.
 - [x] **Step 5:** commit `docs(cooking): QA de los cultivos de la 0.5.0`.

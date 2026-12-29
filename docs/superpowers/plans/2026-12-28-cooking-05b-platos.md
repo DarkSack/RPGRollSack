@@ -68,4 +68,4 @@ y el barril, el menú de las que van solas.
 ### Task 5: Banco y cliente
 
 - [x] 26.1.2: actualizar desde la 0.4.0; cocinar los 38 con bots; servir, comer y recoger cada uno; ahumador sin combustible.
-- [ ] 26.3: láminas en el cliente, si está libre. QA y commit.
+- [x] 26.3: láminas en el cliente, si está libre. QA y commit.
