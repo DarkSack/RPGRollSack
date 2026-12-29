@@ -83,7 +83,7 @@ Diseño: `docs/superpowers/specs/2026-12-28-utilities-fase6-almacenamiento-desig
 |---|---|
 | 6A | Almacenes: cofres, cajones, barril, controlador, tanque de experiencia y papeleras. Plan: `docs/superpowers/plans/2026-12-28-utilities-fase6a-almacenes.md` |
 | 6B | Discos: unidad, ocho discos, terminal, terminal inalámbrica, transmisor de alcance y monitor. Plan: `docs/superpowers/plans/2026-12-28-utilities-fase6b-discos-terminal.md` |
-| 6C | Pedidos: la red fabrica sola, también con las máquinas |
+| 6C | Pedidos: la red fabrica sola, también con las máquinas. Diseño: `docs/superpowers/specs/2026-12-29-utilities-fase6c-pedidos-design.md` |
 
 ## Publicación por tandas (Sack, 2026-11-25)
 
