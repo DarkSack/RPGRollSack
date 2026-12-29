@@ -1,5 +1,24 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 1.0.1 en la tienda (2026-12-29)
+
+| Jar | SHA-256 |
+|---|---|
+| RPGRoll-Vehicles-1.0.1 | `SHA_PENDIENTE` |
+
+| Prueba | Resultado |
+|---|---|
+| Suite de `vehicles` | PASS. Nueva: `VehicleBodyTest` (las cajas cubren el largo de todas las máquinas y no sobresalen) |
+| `clic.js`: clic de lado en la punta de delante, el medio y la de detrás, con la máquina quieta y tras conducirla y girarla | PASS: las 34 de cuerpo largo, 204 clics |
+| `cajas.js` | PASS: las mismas cajas al descargar y volver a cargar el chunk, un solo cuerpo tras un `/kill`, y al recogerla desde atrás no queda ninguna |
+| Plantas, volquete, carretilla, grúa móvil, grúa torre, remolque, colocadora de bloques y coches | PASS |
+| `carga-coches.js` | 20 utilitarios, 0,83 ms por tick; 20 deportivos, 0,76; 100 aparcados, 0,31 |
+| Cliente 26.3 en Paper 26.3 | PASS: se sube desde la rueda de atrás al transportador de carga, la colocadora de bloques, el camión minero, la cisterna y el utilitario |
+
+El doble tras un `/kill` ya estaba en la 1.0.0: salió porque la prueba de los coches limpia pantallas sueltas con ese comando.
+
+Sin probar: el jar de venta con una licencia (solo cambia la marca de desarrollo) y el anticheat Grim.
+
 ## 1.0.0 en la tienda (2026-12-29)
 
 Jars de venta compilados sin modo de desarrollo desde una copia limpia de `d73dbebf` (`DEV_BUILD = false`, identificador `vehicles`):
@@ -22,8 +41,7 @@ Jars de venta compilados sin modo de desarrollo desde una copia limpia de `d73db
 | Cliente 26.3 sobre Paper 26.1.2-74 con ViaVersion 5.12.3 y GriefPrevention | PASS: paquete, colocar, subir, bajar y paneles; el deportivo a 20 b/s, la perforadora con 48 bloques picados y la hidráulica con 16 de tierra; 20 TPS y sin errores |
 | Las 64 máquinas en el cliente 26.3, una por una, en ese mismo servidor | PASS: todas se colocan, se montan y hacen su trabajo (la vagoneta, tirada por la locomotora). Cargan, vuelcan, talan, pavimentan, izan y posan, y las diez plantas sacan su producto; sin errores en el servidor |
 
-Conocido: mientras se empuja contra un terreno ajeno con la herramienta encendida, GriefPrevention repite su aviso en el chat (14 veces en 10 s). La caja de clic va en la cabina: en un camión largo, como la
-máquina de bloques, la parte de atrás no responde y hay que acercarse a la cabina para subir.
+Conocido: mientras se empuja contra un terreno ajeno con la herramienta encendida, GriefPrevention repite su aviso en el chat (14 veces en 10 s).
 
 Sin probar: un pago de verdad, MySQL y el anticheat Grim.
 

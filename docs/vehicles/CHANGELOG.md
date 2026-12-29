@@ -1,5 +1,14 @@
 # RPGRoll-Vehicles — Historial de cambios
 
+## 1.0.1 — 2026-12-29
+
+- Las máquinas largas responden al clic en todo su largo, no solo en la cabina: subir, abrir el panel, abrir la bodega y recoger valen también
+  desde la parte de atrás. Son 34 de las 64, coches incluidos.
+- Un `/kill` sobre entidades sueltas, o un plugin de limpieza que se lleve parte de una máquina, dejaba un doble que no respondía y no se podía
+  recoger. Ahora el resto se quita y la máquina vuelve entera, en su sitio y con su carga.
+
+Se cambia el jar y se reinicia; no migra nada.
+
 ## 1.0.0 — 2026-12-29
 
 Primera versión en la tienda. Necesita RPGRoll-Utilities 1.2.0 y RPGRoll-Lib 1.1.20 o posterior. RPGRoll-Machines no cambia.

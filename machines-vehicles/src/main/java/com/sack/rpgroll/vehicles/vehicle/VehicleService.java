@@ -340,6 +340,7 @@ public final class VehicleService {
         int phase = age + (v.id.hashCode() & 0xff);
         if (v.body != null && !v.body.valid()) {
             autopilot.leave(v);
+            v.body.remove(); // un /kill puede llevarse solo la raíz: el resto quedaría como un doble que no responde
             v.body = null;
             release(v);
         }

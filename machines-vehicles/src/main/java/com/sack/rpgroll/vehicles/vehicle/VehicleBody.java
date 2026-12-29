@@ -48,6 +48,9 @@ public final class VehicleBody {
     private final Entity root;
     /** Las cajas de clic, de encima y de debajo del asiento. */
     private final Interaction above, below;
+    /** Las del resto del largo, que la cabina no tapa: sueltas, de pie en el suelo. */
+    private final List<Interaction> ends = new ArrayList<>();
+    private final List<Double> endsAt;
     private final List<Piece> pieces = new ArrayList<>();
     /** Los asientos de los acompañantes; solo existe el que va ocupado. */
     private final Entity[] seats;
@@ -80,10 +83,14 @@ public final class VehicleBody {
         });
         // Van montadas a la altura del asiento: una caja hacia arriba y otra, de alto negativo, hasta el suelo.
         // Con el asiento muy alto la de abajo va suelta, de pie en el suelo
-        above = box(w, v.def.height() + .15 - v.def.seat());
+        float cab = v.def.legs() > 0 ? 1.8f : (float) v.def.width() + .75f; // bajo un pórtico se tiene que poder trabajar
+        above = box(w, cab, v.def.height() + .15 - v.def.seat());
         root.addPassenger(above);
-        below = box(w, high() ? v.def.seat() : -v.def.seat());
+        below = box(w, cab, high() ? v.def.seat() : -v.def.seat());
         if (!high()) root.addPassenger(below);
+        endsAt = v.def.legs() > 0 ? List.of() : ends(v.def.length(), v.def.width(), v.def.seatZ(), cab);
+        endsAt.forEach(z -> ends.add(box(w, (float) v.def.width(), v.def.height())));
+        trail();
         dress();
     }
 
@@ -137,15 +144,32 @@ public final class VehicleBody {
     }
 
     /** Donde se hace clic para montar, abrir o recoger. */
-    private Interaction box(World w, double height) {
+    private Interaction box(World w, float width, double height) {
         Location foot = root.getLocation();
         foot.setY(v.y);
         return w.spawn(foot, Interaction.class, i -> {
             tag(i);
-            i.setInteractionWidth(v.def.legs() > 0 ? 1.8f : (float) v.def.width() + .75f); // bajo un pórtico se tiene que poder trabajar
+            i.setInteractionWidth(width);
             i.setInteractionHeight((float) height);
             i.setResponsive(true);
         });
+    }
+
+    /** El centro, a lo largo, de cada caja que hace falta para que no queden sin clic más de 0,4 en la punta. {@code cab}: el ancho de la del asiento. */
+    static List<Double> ends(double length, double width, double seat, double cab) {
+        List<Double> out = new ArrayList<>();
+        for (int side : new int[]{-1, 1}) {
+            for (double edge = side * seat + cab / 2; length / 2 - edge > .4; edge += width) out.add(side * Math.min(edge, length / 2 - width) + side * width / 2);
+        }
+        return out;
+    }
+
+    /** Lleva esas cajas con el vehículo; también al girar sin moverse del sitio. */
+    private void trail() {
+        for (int i = 0; i < ends.size(); i++) {
+            Location to = at(root.getWorld(), 0, -v.raised, endsAt.get(i));
+            if (to.distanceSquared(ends.get(i).getLocation()) > 1e-6) ends.get(i).teleport(to);
+        }
     }
 
     private void tag(Entity e) {
@@ -164,7 +188,7 @@ public final class VehicleBody {
     }
 
     /** Si es una de las entidades de este vehículo en las que se puede hacer clic. */
-    boolean owns(Entity e) { return e.equals(root) || e.equals(below) || root.equals(e.getVehicle()) || java.util.Arrays.asList(seats).contains(e); }
+    boolean owns(Entity e) { return e.equals(root) || e.equals(below) || ends.contains(e) || root.equals(e.getVehicle()) || java.util.Arrays.asList(seats).contains(e); }
 
     boolean valid() { return root.isValid(); }
 
@@ -184,7 +208,10 @@ public final class VehicleBody {
             s.eject();
             s.remove();
         }
+        above.remove(); // con la raíz ya muerta, lo que llevaba se quedó suelto
+        pieces.forEach(p -> p.entity().remove());
         below.remove();
+        ends.forEach(Entity::remove);
         root.remove();
     }
 
@@ -539,6 +566,7 @@ public final class VehicleBody {
             ground();
             carry();
         }
+        trail();
         for (Piece p : pieces) {
             Display d = p.entity();
             if (Math.abs(d.getYaw() - v.yaw) > .05 || Math.abs(d.getPitch() - pitch) > .05) d.setRotation(v.yaw, pitch);
