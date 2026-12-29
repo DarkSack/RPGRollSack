@@ -42,7 +42,7 @@ A diferencia del hilo, un cambio al lado no la deforma: el juego la **rompe** si
    Las etapas 3 y 4 son siempre propias. El shiitake, el loto y la brasa no brotan como hierba: su etapa 0 es su etapa 1.
 3. **El arroz y el loto van en el aire, sobre un bloque de agua quieta de uno de hondo.** El agua no se toca: hace de tierra. Se siembran pulsando el fondo.
 4. **`soil` y `light` en el YAML**, con lo de siempre si faltan. Así un cultivo de un servidor también puede ir en agua o a oscuras.
-5. **El loto y la brasa salen en cofres** (`seed_from.chests`): no hay hierba que los dé. La reineta dorada, en hojas de roble, al 0,3 %.
+5. **El loto y la brasa salen en cofres** (`seed_from.chests`): no hay hierba que los dé. La reineta dorada, en hojas de roble, al 0,3 %. Donde ya salían varias semillas (llanura, sabana, jungla), las nuevas van al 1 %: con todas al 2 %, una de cada cinco hierbas daría semilla.
 6. **La canela, el café y el té son como el resto.** Sin mecánica nueva para descortezar o podar.
 7. **Un servidor sin paquete o con Nexo, ItemsAdder u Oraxen** sigue usando `displays`, también para los nuevos.
 
@@ -81,13 +81,13 @@ tools/cooking/  cultivos.py, contenido.py, iconos.py
 **Files:** Modify: `CropLook`, `CropListener`, `CropService`, `CookingPlugin`; rename `WireSkin` → `StateSkin`. Test: `CropLookTest`, `CropListenerTest`.
 
 **Interfaces — Produces:**
-- `crop_states.json`: valor sin `[` = propiedades del hilo; `pale_moss_carpet[…]` = ese bloque; `=otro_dibujo` = comparte el suyo.
-- `CropLook.states() -> Map<String, String>` con el bloque completo (`tripwire[…]`), sin los compartidos; `CropLook.known(String)` resuelve los compartidos; `CropLook.ours(BlockData)`.
-- `CropSkin.fragile(Block) -> boolean`: el juego lo rompe si cambia un vecino. `CropService.holds(Block) -> boolean`: hay planta ahí y su suelo o su hoja siguen.
+- `crop_states.json`: valor sin `[` = propiedades del hilo; `pale_moss_carpet[…]` = ese bloque. Un dibujo compartido repite el estado del otro, y su `items/crop/<id>.json` apunta a su modelo: así conserva su nombre.
+- `CropLook.states() -> Map<String, String>` con el bloque completo (`tripwire[…]`); `CropLook.ours(BlockData)`.
+- `CropSkin.fragile(Block) -> boolean`: el juego lo rompe si cambia un vecino. `CropService.spared(Block) -> boolean`: es frágil, y a su planta no le falta su suelo ni su hoja.
 
 - [ ] **Step 1: tests**
   - `CropLookTest.realCarpetIsNotOurs`: `bottom=true` con cualquier lado, y `bottom=false` con lados `low` o `none`, no son nuestros; con un `tall`, sí.
-  - `.sharedLooks`: `known("cucumber_1")` es `bean_1`; ninguno apunta a otro compartido.
+  - `.sharedLooks`: `cucumber_1` tiene el estado de `bean_1` y conserva su nombre.
   - `.vanillaCarpetIsUntouched`: en `blockstates/pale_moss_carpet.json`, para cada estado normal, los modelos que se aplican son los del juego; para cada uno nuestro, solo el suyo.
   - `CropListenerTest.neighboursDoNotBreakIt` (Review Focus 1): `BlockDestroyEvent` sobre una frágil con su suelo se cancela, no suelta nada y la planta sigue; sin su suelo, cae.
 - [ ] **Step 2:** `./gradlew :cooking:test --offline` → FAIL. **Step 3:** implementar. **Step 4:** → PASS.
@@ -100,7 +100,7 @@ tools/cooking/  cultivos.py, contenido.py, iconos.py
 **Interfaces — Produces:**
 - `Crop.Bed { FARMLAND, DIRT, WATER, LOG, SOUL }`, clave `soil`; si falta, `dirt` en un árbol y `farmland` en los demás. Un árbol solo admite `dirt`.
 - `Crop.Light { SUN, DARK, NIGHT, ANY }`, clave `light`; si falta, `sun`. `SUN`: luz 9 o más. `DARK`: 7 o menos. `NIGHT`: de noche y a cielo abierto.
-- `CropService.Ground.lit(Block, Crop.Light) -> boolean` y `bed(Block) -> Set<Crop.Bed>`; `WATER` = agua quieta con un bloque firme debajo; `SOUL` = arena o tierra de almas.
+- `CropService.Ground.lit(Block, Crop.Light) -> boolean` y `shallow(Block) -> boolean`; `WATER` = agua quieta, con un bloque firme debajo y sin más agua encima; `SOUL` = arena o tierra de almas.
 - Fuera de `FARMLAND`, la sequedad no cuenta (`CropLogic.water` = 1).
 
 - [ ] **Step 1: tests**
