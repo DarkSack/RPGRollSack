@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.crop;
 
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.station.Kitchen;
 import com.sack.rpgroll.cooking.station.StationListener;
 import org.bukkit.Chunk;
@@ -25,6 +26,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
+import java.util.function.ToDoubleFunction;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.random.RandomGenerator;
@@ -46,6 +48,7 @@ public final class CropService {
     private static final ItemRef COMPOST = ItemRef.own("compost");
     private static final ItemRef GROWTH = ItemRef.own("growth_fertilizer");
     private static final ItemRef YIELD = ItemRef.own("yield_fertilizer");
+    private static final ItemRef FINE = ItemRef.own("quality_fertilizer");
 
     private static final Set<Material> AIR = EnumSet.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR);
     /** Lo que una planta aparta al ponerse. */
@@ -111,6 +114,7 @@ public final class CropService {
     private final Grower grower;
     private final RandomGenerator random;
     private final Supplier<Settings> settings;
+    private final ToDoubleFunction<Player> farmer;
     private final Deque<Turn> turns = new ArrayDeque<>();
     private final Set<Chunk> queued = new HashSet<>();
     private final Set<Block> touched = new HashSet<>();
@@ -118,9 +122,10 @@ public final class CropService {
     private final Set<Block> failed = new HashSet<>();
     private long clock;
 
+    /** @param farmer los puntos de calidad que pone quien cosecha a mano */
     public CropService(Supplier<Kitchen> kitchen, CropRepository repository, CropSkin skin, Ground ground,
             BiPredicate<Player, Block> canBreak, StationListener.PlaceCheck canPlace, Grower grower, RandomGenerator random,
-            Supplier<Settings> settings) {
+            Supplier<Settings> settings, ToDoubleFunction<Player> farmer) {
         this.kitchen = kitchen;
         this.repository = repository;
         this.skin = skin;
@@ -130,6 +135,7 @@ public final class CropService {
         this.grower = grower;
         this.random = random;
         this.settings = settings;
+        this.farmer = farmer;
     }
 
     public Kitchen kitchen() {
@@ -284,7 +290,7 @@ public final class CropService {
         if (spot == null || !allowed(player, spot.block())) {
             return false;
         }
-        List<ItemStack> items = reap(spot, true);
+        List<ItemStack> items = reap(spot, true, farmer.applyAsDouble(player));
         dress(spot.block(), spot.plant(), spot.crop());
         repository.save(spot.block().getChunk());
         for (ItemStack item : items) {
@@ -294,9 +300,16 @@ public final class CropService {
         return true;
     }
 
-    /** Lo que da una madura. Le baja la fertilidad a su tierra y deja la planta como queda. */
-    private List<ItemStack> reap(Spot spot, boolean replant) {
+    /**
+     * Lo que da una madura. Le baja la fertilidad a su tierra y deja la planta como queda.
+     *
+     * @param extra los puntos de calidad que pone quien cosecha
+     */
+    private List<ItemStack> reap(Spot spot, boolean replant, double extra) {
         Crop crop = spot.crop();
+        Block block = spot.block();
+        Quality quality = CropLogic.quality(spot.plant(), crop, ground.climate(block), ground.wet(block.getRelative(BlockFace.DOWN)), spot.soil(),
+                extra, random);
         int amount = CropLogic.harvest(spot.plant(), crop, spot.soil(), random);
         spot.plant().lastTick = now(spot.block());
         int seeds = 0;
@@ -305,7 +318,7 @@ public final class CropService {
             seeds = 1 + (random.nextDouble() < SPARE_SEED ? 1 : 0) - (replant && crop.regrow() == Crop.REPLANT ? 1 : 0);
         }
         List<ItemStack> out = new ArrayList<>();
-        kitchen().items().fresh(crop.item(), amount).ifPresent(out::add);
+        kitchen().items().fresh(crop.item(), amount).map(item -> kitchen().items().graded(item, quality)).ifPresent(out::add);
         if (seeds > 0) {
             kitchen().items().create(crop.seed(), seeds).ifPresent(out::add);
         }
@@ -340,6 +353,11 @@ public final class CropService {
                 return false;
             }
             plant.rich = true;
+        } else if (food.equals(FINE)) {
+            if (plant.fine || sapling) {
+                return false;
+            }
+            plant.fine = true;
         } else {
             int max = maxStage(spot);
             if (plant.stage >= max) {
@@ -363,7 +381,7 @@ public final class CropService {
         }
         Optional<ItemRef> own = CookingItems.id(item).map(ItemRef::own);
         if (own.isPresent()) {
-            return own.filter(r -> r.equals(COMPOST) || r.equals(GROWTH) || r.equals(YIELD)).orElse(null);
+            return own.filter(r -> r.equals(COMPOST) || r.equals(GROWTH) || r.equals(YIELD) || r.equals(FINE)).orElse(null);
         }
         return item.getType() == Material.BONE_MEAL ? new ItemRef(ItemRef.VANILLA, "bone_meal") : null;
     }
@@ -394,7 +412,7 @@ public final class CropService {
         // Antes de cosechar, que le cambia la etapa. De un cultivo que ya no está en los YAML no se sabe si era alto.
         boolean two = tall(spot.crop(), spot.plant()) || spot.crop() == null && skin.carries(top) && at(top).isEmpty();
         if (drops && spot.ready()) {
-            items = reap(spot, false);
+            items = reap(spot, false, 0);
         } else if (drops && spot.crop() != null && !spot.plant().fruit) {
             kitchen().items().create(spot.crop().seed(), 1).ifPresent(items::add);
         }

@@ -227,6 +227,8 @@ plant:
   not_boosted: "&7✘ Growth"
   rich: "&a✔ Yield"
   not_rich: "&7✘ Yield"
+  fine: "&a✔ Quality"
+  not_fine: "&7✘ Quality"
   food_about: "&7Right click the plant with the fertilizer in hand"
   about: "&eSee its page"
 

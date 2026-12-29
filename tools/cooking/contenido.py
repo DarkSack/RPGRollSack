@@ -457,7 +457,9 @@ def garden():
             ('growth_fertilizer', 'Abono de crecimiento', 'Growth Fertilizer', 'Adubo de Crescimento', 'LIME_DYE', 'mortar',
              '- {item: "rpgcooking:compost"}', '- {item: "minecraft:bone_meal", amount: 2}'),
             ('yield_fertilizer', 'Abono de rendimiento', 'Yield Fertilizer', 'Adubo de Rendimento', 'ORANGE_DYE', 'mortar',
-             '- {item: "rpgcooking:compost"}', '- {item: "minecraft:dried_kelp", amount: 2}')]
+             '- {item: "rpgcooking:compost"}', '- {item: "minecraft:dried_kelp", amount: 2}'),
+            ('quality_fertilizer', 'Abono de calidad', 'Quality Fertilizer', 'Adubo de Qualidade', 'YELLOW_DYE', 'mortar',
+             '- {item: "rpgcooking:compost"}', '- {item: "minecraft:glowstone_dust", amount: 2}')]
     out = ['# Compost y abonos: se usan con un clic sobre un cultivo.', '']
     for k, es, en, pt, fb, st, *parts in rows:
         out += [f'{k}:', '  kind: fertilizer', *head(es, en, pt, fb), '  recipe:', f'    station: {st}', '    ingredients:',

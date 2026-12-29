@@ -50,8 +50,8 @@ class BundledContentTest {
             assertEquals(1, i.maxStack(), i.id());
         });
         assertEquals(98, count(ItemKind.PREP));
-        assertEquals(3, count(ItemKind.FERTILIZER));
-        assertEquals(177, content.recipes().size());
+        assertEquals(4, count(ItemKind.FERTILIZER));
+        assertEquals(178, content.recipes().size());
         assertEquals(StationKind.values().length, count(ItemKind.STATION));
         for (StationKind kind : StationKind.values()) {
             assertTrue(content.item(kind.id()).filter(i -> i.kind() == ItemKind.STATION).isPresent(), kind::id);

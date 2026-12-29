@@ -248,6 +248,10 @@ class CropServiceTest {
         ItemStack growth = Live.stack(own("growth_fertilizer"), 2);
         assertTrue(g.service.feed(g.player, block, growth));
         assertFalse(g.service.feed(g.player, block, growth));
+        ItemStack fine = Live.stack(own("quality_fertilizer"), 2);
+        assertTrue(g.service.feed(g.player, block, fine));
+        assertFalse(g.service.feed(g.player, block, fine));
+        assertEquals(1, fine.getAmount());
         ItemStack bone = Live.stack(own("mc:bone_meal"), 64);
         for (int i = 0; i < 4; i++) {
             assertTrue(g.service.feed(g.player, block, bone));

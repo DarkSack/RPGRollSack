@@ -227,6 +227,8 @@ plant:
   not_boosted: "&7✘ Crecimiento"
   rich: "&a✔ Rendimiento"
   not_rich: "&7✘ Rendimiento"
+  fine: "&a✔ Calidad"
+  not_fine: "&7✘ Calidad"
   food_about: "&7Clic derecho en la planta con el abono en la mano"
   about: "&eVer su ficha"
 

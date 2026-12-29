@@ -143,6 +143,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private Database database;
     private ChefService chefs;
     private Freshness.Rules preservation;
+    private final Map<String, Double> prices = new HashMap<>();
     private final Map<String, Boolean> servedModels = new HashMap<>();
     private boolean started;
 
@@ -175,7 +176,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = states() ? new StateSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
-                WorldGround::grow, ThreadLocalRandom.current(), () -> farming);
+                WorldGround::grow, ThreadLocalRandom.current(), () -> farming, player -> 0);
         CookingServices services = new CookingServices(stations, crops, look -> cropLook("crop/icon/", look), () -> nutrition,
                 () -> served.enabled(), lang,
                 () -> language, this::reload);
@@ -268,6 +269,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 states() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
         served = ServedRules.read(config);
         preservation = Freshness.Rules.read(config);
+        prices.clear();
+        ConfigurationSection priced = config.getConfigurationSection("prices");
+        if (priced != null) {
+            priced.getKeys(false).forEach(id -> prices.put(id, priced.getDouble(id)));
+        }
         progression = ChefRules.read(YamlConfiguration.loadConfiguration(folder.resolve("progression.yml").toFile()));
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
         hardFoods = VanillaFoods.hard(config.getString("vanilla-foods", "keep"));
@@ -284,7 +290,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private Kitchen build(ContentRegistry content) {
         Effort effort = new Effort(content);
         CookingItems items = new CookingItems(content, effort, language, packServed, ExternalItems::create,
-                quality -> lang.component("quality.line", "quality", quality, "stars", "★".repeat(quality.ordinal())));
+                quality -> lang.component("quality.line", "quality", quality, "stars", "★".repeat(quality.ordinal())), prices);
         Freshness fresh = new Freshness(content, preservation, () -> (int) (getServer().getWorlds().getFirst().getFullTime() / 24_000), lang);
         Set<ItemRef> foreign = content.recipes().stream().flatMap(r -> CookPlan.costs(r).stream())
                 .flatMap(p -> p.options().stream()).filter(ref -> !ref.isOwn() && !ref.type().equals(ItemRef.VANILLA))

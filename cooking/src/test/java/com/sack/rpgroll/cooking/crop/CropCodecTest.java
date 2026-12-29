@@ -18,6 +18,7 @@ class CropCodecTest {
             plant.progress = i * 7.25;
             plant.boosted = i % 2 == 0;
             plant.rich = i % 5 == 0;
+            plant.fine = i % 6 == 0;
             plant.fruit = i % 7 == 0;
             Cell cell = new Cell(i & 15, i % 2 == 0 ? -60 : 310, i >> 4);
             field.plants.put(cell, plant);

@@ -1528,6 +1528,19 @@ eRNeeeeeeeeee
 .kkkkkMMkkkkk
 ..kkkkMMkkkk
 ...kkkkkkkk""", dict(R=(214, 120, 40), M=(236, 140, 44))),
+    'quality_fertilizer': ("""
+....kkkkkk
+.....RRRR
+...kkkkkkkk
+..kkkkkkkkkk
+.kkkkkMMkkkkk
+.kkkkkMMkkkkk
+.kMMMMMMMMMMk
+.kkkMMMMMMkkk
+.kkkMMMMMMkkk
+.kkMMMkkMMMkk
+..kMMkkkkMMk
+...kkkkkkkk""", dict(R=(216, 170, 40), M=(246, 200, 60))),
 })
 
 

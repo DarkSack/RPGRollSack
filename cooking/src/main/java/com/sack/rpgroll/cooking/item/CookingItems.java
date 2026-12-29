@@ -1,5 +1,6 @@
 package com.sack.rpgroll.cooking.item;
 
+import com.sack.rpgroll.common.item.SellValue;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Quality;
@@ -16,6 +17,7 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -35,20 +37,24 @@ public final class CookingItems {
     private final boolean packServed;
     private final Function<ItemRef, Optional<ItemStack>> external;
     private final Function<Quality, Component> qualityLine;
+    private final Map<String, Double> prices;
 
     /**
      * @param packServed si el paquete de recursos se sirve; si no, cada ítem lleva el aspecto de su material vanilla
      * @param external   crea un ítem que no es de Cooking, para los recipientes
      * @param qualityLine cómo se lee una calidad en la descripción
+     * @param prices     lo que paga por uno común quien compra de todo, por id
      */
     public CookingItems(ContentRegistry content, Effort effort, String language, boolean packServed,
-            Function<ItemRef, Optional<ItemStack>> external, Function<Quality, Component> qualityLine) {
+            Function<ItemRef, Optional<ItemStack>> external, Function<Quality, Component> qualityLine,
+            Map<String, Double> prices) {
         this.content = content;
         this.effort = effort;
         this.language = language;
         this.packServed = packServed;
         this.external = external;
         this.qualityLine = qualityLine;
+        this.prices = Map.copyOf(prices);
     }
 
     public Optional<ItemStack> create(ItemRef ref, int amount) {
@@ -75,6 +81,7 @@ public final class CookingItems {
         if (def.durability() > 0 && meta instanceof Damageable damageable) {
             damageable.setMaxDamage(def.durability());
         }
+        price(meta, def, Quality.COMMON);
         if (def.portions() > 0) {
             Feasts.init(meta, def.portions());
         }
@@ -86,6 +93,13 @@ public final class CookingItems {
         return item;
     }
 
+    private void price(ItemMeta meta, CookItem def, Quality quality) {
+        double base = prices.getOrDefault(def.id(), 0.0);
+        if (base > 0) {
+            meta.getPersistentDataContainer().set(SellValue.KEY, PersistentDataType.DOUBLE, base * quality.factor);
+        }
+    }
+
     /** El mismo con esa calidad, si es de los que la llevan. Uno común queda como siempre: así se apila con los de antes. */
     public ItemStack graded(ItemStack item, Quality quality) {
         CookItem def = quality == Quality.COMMON ? null : id(item).flatMap(content::item).filter(Qualities::graded).orElse(null);
@@ -95,6 +109,7 @@ public final class CookingItems {
         ItemStack out = item.clone();
         ItemMeta meta = out.getItemMeta();
         meta.getPersistentDataContainer().set(Qualities.KEY, PersistentDataType.INTEGER, quality.ordinal());
+        price(meta, def, quality);
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         lore.addFirst(qualityLine.apply(quality)); // la fecha, si la lleva, sigue la última
         meta.lore(lore);

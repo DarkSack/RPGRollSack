@@ -35,3 +35,15 @@ yield_fertilizer:
       - {item: "minecraft:dried_kelp", amount: 2}
     amount: 2
     duration_ticks: 100
+
+quality_fertilizer:
+  kind: fertilizer
+  name: {es: "Abono de calidad", en: "Quality Fertilizer", pt_BR: "Adubo de Qualidade"}
+  fallback: YELLOW_DYE
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:compost"}
+      - {item: "minecraft:glowstone_dust", amount: 2}
+    amount: 2
+    duration_ticks: 100

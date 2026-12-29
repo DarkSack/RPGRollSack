@@ -75,7 +75,7 @@ class CookingItemsTest {
             Damageable meta = mock(Damageable.class);
             PersistentDataContainer pdc = mock(PersistentDataContainer.class);
             when(meta.getPersistentDataContainer()).thenReturn(pdc);
-            CookingItems items = new CookingItems(content, new Effort(content), "en", pack, ref -> Optional.empty(), q -> net.kyori.adventure.text.Component.text(q.name()));
+            CookingItems items = new CookingItems(content, new Effort(content), "en", pack, ref -> Optional.empty(), q -> net.kyori.adventure.text.Component.text(q.name()), java.util.Map.of("knife_iron", 7.5));
             try (MockedConstruction<ItemStack> made = mockConstruction(ItemStack.class, (item, context) -> {
                 assertEquals(List.of(Material.TRIAL_KEY, 1), context.arguments());
                 when(item.getItemMeta()).thenReturn(meta);
@@ -89,6 +89,7 @@ class CookingItemsTest {
             verify(meta).setItemModel(NamespacedKey.fromString(pack ? "rpgroll_cooking:knife_iron" : "minecraft:iron_sword"));
             verify(meta).setMaxStackSize(1);
             verify(meta).setMaxDamage(250);
+            verify(pdc).set(new NamespacedKey("rpgroll", "sell-value"), PersistentDataType.DOUBLE, 7.5);
             ArgumentCaptor<Component> name = ArgumentCaptor.forClass(Component.class);
             verify(meta).itemName(name.capture());
             assertEquals("Iron knife", PlainTextComponentSerializer.plainText().serialize(name.getValue()));
