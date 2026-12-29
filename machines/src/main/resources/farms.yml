@@ -1,6 +1,6 @@
 # Granja de RPGRoll-Machines: cosecha lo maduro de un cuadrado centrado en ella (a su altura), lo
 # vuelve a plantar y deja lo demás en el cofre de al lado. Trigo, zanahoria, patata, remolacha,
-# verrugas, cacao, bayas dulces, y calabazas y sandías con su tallo pegado.
+# verrugas, cacao, bayas dulces, y calabazas y sandías con su tallo pegado. También los de RPGRoll-Cooking.
 
 enabled: true
 disabled-worlds: []

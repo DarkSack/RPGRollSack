@@ -13,7 +13,7 @@ sola clase puente.
 
 ## Restricciones
 
-- Ningún cambio en otro módulo ni en la Lib. `CropAdapter` (§5.6) pide una Lib nueva y solo sirve con Machines y Workers leyéndolo;
+- (Permiso de Sack el 2026-12-29: hecho en la 0.8.1.) Ningún cambio en otro módulo ni en la Lib. `CropAdapter` (§5.6) pide una Lib nueva y solo sirve con Machines y Workers leyéndolo;
   los contratos de Traders y los muebles en la cocina piden un gancho allí. Los tres quedan fuera hasta que Sack los apruebe.
 - Lo plantado con la 0.7.0 se lee igual, y la 0.7.0 lee lo que escriba esta (salvo las estaciones nuevas).
 - Todo menú lleva fondo dibujado; textos en es, en y pt_BR; todo se hace con clics.

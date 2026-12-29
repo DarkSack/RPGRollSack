@@ -35,7 +35,23 @@ estaciones nuevas y `crops/_garden.yml`, sin errores. Los cruces y las estacione
 - Maceta con hacha o cubo en la mano, en un servidor: solo en las pruebas automáticas.
 - Rendimiento con muchos invernaderos a la vez.
 
-## Pendiente de permiso
+## Con otros módulos (0.8.1, 2026-12-29)
 
-Tocan otros módulos: que Machines y los trabajadores cosechen estos cultivos (pide versión nueva de la Lib), contratos de platos en Traders
-y leer los almacenes de Furniture.
+Con permiso de Sack. RPGRoll-Lib 1.1.22 (`common.crop.CropAdapter`), Machines 1.1.18, Workers 1.1.16 y Traders 1.0.3. Furniture no cambia: ya
+ofrecía sus almacenes por la Lib (`ItemContainers`) y Cooking los lee. Bots en Paper 26.1.2, los siete módulos a la vez:
+
+| Caso | Resultado |
+|---|---|
+| La Granja cosecha tomate, fresa y maíz a su cofre y los deja plantados | PASS |
+| Un trabajador granjero cosecha tomate y lo replanta | PASS |
+| Lo que carga, tras cortar el servidor de golpe | PASS, lo sigue cargando |
+| Lo deja en su almacén | PASS, con lo demás que llevaba |
+| El molino gasta el trigo de una encimera de Furniture pegada a él | PASS |
+| Encargos de cocinar, de cosechar y de entregar una sopa de calidad distinta de la normal | PASS |
+
+Lo que recogen una máquina o un trabajador no lleva los puntos de quien cosecha a mano, no da cruces y no cuenta para los encargos. El abono
+de la Granja sigue siendo solo para los cultivos del juego. De los muebles se saca, pero no se guarda en ellos, y solo cuentan los que tocan
+una estación. Una tanda que acaba con quien la encargó desconectado no cuenta para su encargo.
+
+Sin comprobar: un vecino con el mueble de otro (solo en las pruebas automáticas) y los cajones de RPGRoll-Utilities, que entran por el mismo
+camino.
