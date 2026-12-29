@@ -1,0 +1,21 @@
+# RPGRoll-Cooking-Industrial. Los cambios se aplican al reiniciar.
+#
+# Las cuatro máquinas hacen las recetas de RPGRoll-Cooking, sin copiarlas: si cambias una allí y recargas, cambia aquí.
+# Traen su utensilio y no necesitan fuego. No hacen las recetas que un cocinero tiene que aprender, y lo que sale llega como mucho a
+# calidad excelente. Su dueño gana la cuarta parte de la experiencia de cocinero, y nada de maestría.
+#
+# Las mejoras de velocidad, eficiencia y paralelo de RPGRoll-Utilities valen en todas.
+machines:
+  # Las recetas de la tabla de cortar, el mortero, la batidora, la mesa de preparación, la sartén, la olla y la parrilla. El agua y la
+  # leche van en sus depósitos: un cubo son tres medidas.
+  kitchen_industrial:
+    capacity: 100000   # RE que guarda
+    transfer: 500      # RE por tick que recibe
+    energy: 30         # RE por tick que gasta cocinando
+    speed: 1.5         # veces más rápida que la estación, de 0.1 a 20
+  # Las del molino.
+  mill_electric: {capacity: 10000, transfer: 100, energy: 10, speed: 1.5}
+  # Las de la prensa.
+  press_electric: {capacity: 10000, transfer: 100, energy: 10, speed: 1.5}
+  # Las del horno.
+  oven_electric: {capacity: 10000, transfer: 100, energy: 15, speed: 1.5}

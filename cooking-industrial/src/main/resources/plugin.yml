@@ -1,0 +1,8 @@
+name: RPGRoll-Cooking-Industrial
+version: 0.9.0
+main: com.sack.rpgroll.cooking.industrial.IndustrialPlugin
+api-version: "26.1.1"
+author: Sack
+description: Máquinas con energía de RPGRoll-Utilities que hacen las recetas de RPGRoll-Cooking
+depend: [RPGRoll-Lib, RPGRoll-Cooking, RPGRoll-Utilities]
+softdepend: [SackResourcePack]

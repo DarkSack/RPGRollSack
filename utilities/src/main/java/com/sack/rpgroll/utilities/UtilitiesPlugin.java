@@ -1429,7 +1429,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         @Override public UtilitiesStorage storage() { return storage; }
         @Override public void registerItem(Plugin owner, String id, Supplier<ItemStack> factory) { newItem.accept(id, factory); }
         @Override public boolean trusts(UUID owner, UUID who) { return trust.isTrusted(owner, who); }
-        @Override public int push(DeviceView device) { return pusher.pushAll(device); }
+        @Override public int push(DeviceView device) { return device.type() instanceof WorkMachine ? pusher.push(device) : pusher.pushAll(device); }
         @Override public Optional<String> fluidOf(Material block) {
             return fluidsConfig.fluids().values().stream().filter(f -> f.block() == block).map(com.sack.rpgroll.utilities.fluid.FluidDef::id).findFirst();
         }

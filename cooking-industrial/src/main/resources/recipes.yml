@@ -1,0 +1,7 @@
+# Con qué se fabrican las máquinas en las mesas de RPGRoll-Utilities. Mismo formato que su recipes.yml. Se aplica con /rpgu reload.
+# Minúsculas = un id de Utilities; MAYÚSCULAS = un material de Minecraft.
+recipes:
+  mill_electric: {tier: 1, ingredients: {casing_basic: 1, gear: 4, coil: 2, circuit_basic: 1, SMOOTH_STONE: 4}}
+  press_electric: {tier: 1, ingredients: {casing_basic: 1, gear: 2, coil: 2, circuit_basic: 1, PISTON: 2}}
+  oven_electric: {tier: 1, ingredients: {casing_basic: 1, coil: 4, circuit_basic: 1, SMOKER: 1}}
+  kitchen_industrial: {tier: 2, ingredients: {casing_industrial: 1, motor: 2, coil: 4, circuit_advanced: 1, SMOKER: 1, CAULDRON: 1}}

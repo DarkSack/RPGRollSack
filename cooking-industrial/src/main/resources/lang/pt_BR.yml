@@ -1,0 +1,5 @@
+device:
+  kitchen_industrial: {name: "Cozinha industrial"}
+  mill_electric: {name: "Moinho elétrico"}
+  press_electric: {name: "Prensa elétrica"}
+  oven_electric: {name: "Forno de cozinha elétrico"}

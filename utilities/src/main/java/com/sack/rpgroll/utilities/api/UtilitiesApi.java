@@ -51,7 +51,9 @@ public interface UtilitiesApi {
     boolean trusts(UUID owner, UUID who);
     /**
      * Hilo principal: pasa el inventario de un dispositivo a las máquinas y las tuberías pegadas a él, por sus seis caras y
-     * con las reglas de siempre (dueños, caras y filtros del otro). Devuelve cuántos ítems salieron.
+     * con las reglas de siempre (dueños, caras y filtros del otro). De un tipo con el inventario de una máquina
+     * ({@link com.sack.rpgroll.utilities.machine.WorkMachine}), solo lo terminado y por sus caras de salida. Devuelve cuántos
+     * ítems salieron.
      */
     int push(DeviceView device);
     /** El fluido que es ese bloque del mundo (agua, lava), si está en fluids.yml. */

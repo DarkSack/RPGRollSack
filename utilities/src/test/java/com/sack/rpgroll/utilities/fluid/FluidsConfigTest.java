@@ -12,7 +12,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FluidsConfigTest {
-    private static final Set<Material> ITEMS = Set.of(Material.WATER_BUCKET, Material.LAVA_BUCKET, Material.STONE);
+    private static final Set<Material> ITEMS = Set.of(Material.WATER_BUCKET, Material.LAVA_BUCKET, Material.MILK_BUCKET, Material.STONE);
     private static final Set<Material> BLOCKS = Set.of(Material.WATER, Material.LAVA, Material.STONE);
 
     private static YamlConfiguration resource(String path) throws Exception {
@@ -30,7 +30,7 @@ class FluidsConfigTest {
     void defaultsLoad() throws Exception {
         FluidsConfig c = load(resource("/fluids.yml"));
         assertEquals(List.of(), c.problems());
-        assertEquals(List.of("water", "lava", "distilled_water", "crude_oil", "fuel", "molten_iron", "molten_gold",
+        assertEquals(List.of("water", "milk", "lava", "distilled_water", "crude_oil", "fuel", "molten_iron", "molten_gold",
                 "molten_copper", "experience"), List.copyOf(c.fluids().keySet()));
         FluidDef water = c.fluids().get("water");
         assertEquals(Material.WATER_BUCKET, water.bucket());
@@ -39,6 +39,8 @@ class FluidsConfigTest {
         assertEquals("Agua", water.names().get("es"));
         assertEquals("Water", water.names().get("en"));
         assertNotNull(water.names().get("pt_BR"));
+        assertEquals(Material.MILK_BUCKET, c.fluids().get("milk").bucket());
+        assertNull(c.fluids().get("milk").block());
         FluidDef fuel = c.fluids().get("fuel");
         assertNull(fuel.bucket());
         assertNull(fuel.block());

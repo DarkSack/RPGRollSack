@@ -1,0 +1,8 @@
+# Modelos y menús de RPGRoll-Cooking-Industrial, generados con cooking-industrial/art/industrial.py.
+id: rpgroll-cooking-industrial
+name: rpgroll-cooking-industrial
+version: '1.0'
+author: 'RPGRoll'
+namespace: rpgroll_utilities
+priority: 28
+description: 'Modelos de RPGRoll-Cooking-Industrial'

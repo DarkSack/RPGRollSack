@@ -241,7 +241,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 id -> kitchen.get().items().fresh(ItemRef.own(id), 1));
         RecipeSource.register(this, new CookingRecipeSource(services));
         CropAdapter.register(this, new CookingCrops(crops));
-        CookingAPI.init(kitchen);
+        CookingAPI.init(kitchen, cooks::automated);
         CookingCommand command = new CookingCommand(services, getServer()::getPlayerExact,
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
         BrigadierCommands.register(this, "rpgcooking", "Cocina de RPGRoll", List.of(), command, command, "rpgcooking.use");

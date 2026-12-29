@@ -47,6 +47,7 @@ include(
     "combat",
     "traders",
     "cooking",
+    "cooking-industrial",
 
     // Herramienta de escritorio para los compradores, no un plugin.
     "packinstaller"

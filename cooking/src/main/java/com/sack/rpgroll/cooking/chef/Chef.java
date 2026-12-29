@@ -49,11 +49,16 @@ public final class Chef {
 
     /** @param remembered cuántas de las últimas se recuerdan */
     void cooked(String id, int quality, long gained, int remembered) {
+        learned(id, gained, remembered);
+        dishes.merge(id, new Dish(1, quality), (a, b) -> new Dish(a.cooked() + 1, Math.max(a.best(), b.best())));
+    }
+
+    /** Solo la experiencia, sin apuntarle el plato. */
+    void learned(String id, long gained, int remembered) {
         xp += gained;
         recent.add(id);
         while (recent.size() > remembered) {
             recent.removeFirst();
         }
-        dishes.merge(id, new Dish(1, quality), (a, b) -> new Dish(a.cooked() + 1, Math.max(a.best(), b.best())));
     }
 }

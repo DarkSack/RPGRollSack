@@ -77,7 +77,7 @@ class ItemPusherTest {
 
     @Test void pushesIntoTheMachineNextDoor() {
         made(DUST, 2);
-        pusher.push(crusher);
+        assertEquals(2, pusher.push(crusher));
         assertEquals(0, made());
         assertEquals(2, fed());
         assertEquals(List.of(List.of(crusher, furnace)), moved);

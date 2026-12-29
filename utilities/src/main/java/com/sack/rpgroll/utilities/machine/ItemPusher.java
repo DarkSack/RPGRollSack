@@ -60,11 +60,11 @@ public final class ItemPusher {
         boolean sends(int face, int slot);
     }
 
-    /** Lo terminado de una máquina, por todas sus caras de salida; de los demás, solo sus fluidos. */
-    public void push(DeviceView view) {
+    /** Lo terminado de una máquina, por todas sus caras de salida; de los demás, solo sus fluidos. Devuelve cuántos ítems salieron. */
+    public int push(DeviceView view) {
         // Las escondidas no salen
         int end = view.type() instanceof WorkMachine m ? MachineType.OUTPUT + m.outputSlots() : 0;
-        push(view, (face, slot) -> slot >= MachineType.OUTPUT && slot < end, Integer.MAX_VALUE);
+        return push(view, (face, slot) -> slot >= MachineType.OUTPUT && slot < end, Integer.MAX_VALUE);
     }
 
     /** Todo el inventario de un dispositivo sin caras, por las seis. Devuelve cuántos ítems salieron. */
