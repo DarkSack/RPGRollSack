@@ -1,0 +1,8 @@
+# Ruedas de calle. kind: road = solo va en coches, los que llevan drive.offroad
+slot: motion
+size: medium
+tier: 1
+kind: road
+stats: {speed: 1}
+parts:
+  - {model: "rpgroll_vehicles:wheels_street", at: [0, 0.4, 0], spin: wheel, radius: 0.4}

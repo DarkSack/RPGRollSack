@@ -65,6 +65,18 @@ recipes:
   concrete_pump: {tier: 3, ingredients: {casing_advanced: 2, motor: 4, alloy_reinforced: 10, piston_industrial: 6, processor: 1, HOPPER: 4}}
   pile_driver: {tier: 3, ingredients: {casing_advanced: 2, motor: 4, alloy_reinforced: 12, piston_industrial: 4, processor: 1, OBSIDIAN: 8}}
   industrial_trencher: {tier: 3, ingredients: {casing_advanced: 2, motor: 6, alloy_reinforced: 12, processor: 1, IRON_CHAIN: 16}}
+  # Coches y carretera. PETRIFIED_OAK_SLAB es el asfalto
+  sedan: {tier: 2, ingredients: {casing_industrial: 1, motor: 2, plate_industrial: 6, circuit_advanced: 1, LEATHER: 8, GLASS_PANE: 6}}
+  pickup: {tier: 2, ingredients: {casing_industrial: 1, motor: 2, plate_industrial: 8, circuit_advanced: 1, LEATHER: 4, CHEST: 2}}
+  van: {tier: 2, ingredients: {casing_industrial: 1, motor: 2, plate_industrial: 10, circuit_advanced: 1, LEATHER: 4, CHEST: 4}}
+  sports_car: {tier: 3, ingredients: {casing_advanced: 1, motor: 4, alloy_reinforced: 6, processor: 1, LEATHER: 6, GLASS_PANE: 6}}
+  line_painter: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, plate_industrial: 4, circuit_advanced: 1, WHITE_DYE: 8, YELLOW_DYE: 8}}
+  line_sprayer: {tier: 2, ingredients: {plate_industrial: 2, ingot_steel: 2, screw: 4, BUCKET: 1}}
+  road_roller: {tier: 1, ingredients: {rod: 2, plate_metal: 1, WHITE_WOOL: 1}}
+  wheels_street: {tier: 1, ingredients: {plate_metal: 2, gear: 2, rod: 2, LEATHER: 6}}
+  wheels_rally: {tier: 2, ingredients: {plate_industrial: 2, ingot_steel: 4, screw: 8, LEATHER: 8}}
+  wheels_sport: {tier: 3, ingredients: {alloy_reinforced: 4, ingot_steel: 4, screw: 8, LEATHER: 8}}
+  spoiler: {tier: 3, ingredients: {alloy_reinforced: 2, plate_industrial: 2, screw: 4}}
   # Procesamiento
   jaw_crusher: {tier: 2, ingredients: {casing_industrial: 3, motor: 3, plate_industrial: 12, gear: 12, circuit_advanced: 1, FLINT: 16}}
   industrial_mill: {tier: 2, ingredients: {casing_industrial: 3, motor: 3, plate_industrial: 12, gear: 8, circuit_advanced: 1, FLINT: 24}}
@@ -178,6 +190,7 @@ recipes:
   mill_rollers: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 1, FLINT: 12}}
   mill_rollers_fine: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, motor: 2, FLINT: 24}}
   mixer_drum: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, motor: 1, CAULDRON: 1}}
+  asphalt_drum: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 4, screw: 8, motor: 1, coil: 4, CAULDRON: 1}}
   mixer_drum_large: {tier: 3, ingredients: {casing_advanced: 1, alloy_reinforced: 4, processor: 1, motor: 2, CAULDRON: 3}}
   mulcher: {tier: 1, ingredients: {plate_metal: 6, gear: 4, rod: 2, screw: 6, SHEARS: 1}}
   night_visor: {tier: 2, ingredients: {plate_industrial: 4, ingot_steel: 3, screw: 8, circuit_advanced: 1, GOLDEN_CARROT: 4}}

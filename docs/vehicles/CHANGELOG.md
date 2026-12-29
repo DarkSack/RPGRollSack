@@ -50,7 +50,16 @@ Necesita RPGRoll-Utilities 1.2.0. RPGRoll-Machines no cambia.
   tala enteros, replanta y descarga, y sigue con los que crezcan. No toca casas ni troncos sueltos.
 - Excavadores: otro oficio, `digger`. Aparca una excavadora, elige en su panel el largo, el ancho y la hondura, y el excavador que contrates abre el hoyo con
   el brazo, capa a capa, deja una rampa para salir y descarga. No destapa agua ni lava, y deja lo protegido y lo que su cabezal no puede quitar.
-- 160 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
+- Asfalto: un bloque nuevo, sin quitar ninguno del juego. Sale de la mesa de fabricar o, en más cantidad, de la mezcladora con el tambor de asfalto
+  y crudo. La pavimentadora lo pone entero, gasta dos losas por bloque y deja rampas de medio bloque en las cuestas.
+- Carreteras: las máquinas de ruedas corren más y gastan menos sobre asfalto, concreto y tierra apisonada. Se cambia en `config.yml`.
+- Cuatro coches: utilitario, deportivo, camioneta y furgoneta. Hasta 20 bloques por segundo en carretera y mucho menos en el campo. Llevan acompañantes
+  (tú eliges en el panel si suben tus conocidos, todos o nadie), bocina con Q, y se pintan con un clic de tinte.
+- Módulos de coche: ruedas de calle, deportivas y de rally, y alerón.
+- Pintalíneas: pinta rayas continuas, discontinuas o dobles, en blanco o amarillo, mientras avanza. Sin tocar el volante va recta.
+- Rodillo de pintar: a mano, flechas, pasos de peatones, líneas de pare y plazas de aparcamiento, en tres colores, y borra. Lo pintado se va con su suelo.
+- En tercera persona la cámara se aleja según el tamaño de la máquina.
+- 166 módulos en 15 ranuras, y casi todos se ven puestos: taladros, hojas, palas, rodillos, brazos, cabezales de brazo, ruedas, orugas, motores,
   baterías, impulsos, refrigeración, almacenes, luces, techo, laterales, chasis y accesorios.
 - El brazo y su cabezal son dos piezas distintas, y la cabina gira con ellos. Se maneja de cuatro formas, que se cambian en el panel (clic, la
   siguiente; clic derecho, la anterior) y se guardan con cada máquina:

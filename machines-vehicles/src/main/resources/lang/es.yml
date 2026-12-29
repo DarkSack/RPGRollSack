@@ -1,6 +1,39 @@
 plugin:
   prefix: "&8[&6Vehículos&8] &r"
 device:
+  line_painter:
+    name: "Pintalíneas"
+    lore: "&7Pinta rayas en la carretera mientras avanza."
+  line_sprayer:
+    name: "Boquilla de pintura"
+    lore: "&7Pinta con el tinte de la bodega. El panel elige la raya."
+  road_roller:
+    name: "Rodillo de pintar"
+    lore: "&7Pinta flechas, pasos, líneas de pare y plazas."
+  sedan:
+    name: "Utilitario"
+    lore: "&7Cuatro plazas. Corre mucho más por carretera que por el campo."
+  sports_car:
+    name: "Deportivo"
+    lore: "&7Dos plazas y lo más rápido que hay, si tienes carretera."
+  pickup:
+    name: "Camioneta"
+    lore: "&7Dos plazas y caja. El coche que menos sufre en el campo."
+  van:
+    name: "Furgoneta"
+    lore: "&7Dos plazas y una bodega enorme."
+  wheels_street:
+    name: "Ruedas de calle"
+    lore: "&7Para coches. Las de siempre."
+  wheels_sport:
+    name: "Ruedas deportivas"
+    lore: "&7Para coches. Corren y agarran más, y gastan más."
+  wheels_rally:
+    name: "Ruedas de campo"
+    lore: "&7Para coches. Más rápidos por el campo y algo menos en carretera. Suben escalones."
+  spoiler:
+    name: "Alerón"
+    lore: "&7Para coches. Agarra más en las curvas."
   light_drill:
     name: "Perforadora ligera"
     lore: "&7Pica de frente un túnel de dos por dos."
@@ -543,6 +576,9 @@ device:
   mixer_drum:
     name: "Tambor mezclador"
     lore: "&74 de arena, 4 de grava, un tinte y un cubo de agua: 8 de concreto."
+  asphalt_drum:
+    name: "Tambor de asfalto"
+    lore: "&7Mezcla grava, arena y crudo. Cada media losa es medio bloque de carretera."
   mixer_drum_large:
     name: "Tambor grande"
     lore: "&7Mezcla cuatro veces más rápido y lleva más agua."
@@ -700,6 +736,10 @@ pickup:
   owner: "&cSolo su dueño puede recogerlo."
 drive:
   hint: "&7W A S D conduce · F abre el panel · Mayús baja"
+  hint_line: "&7&fEspacio &7pinta al avanzar. Sin tocar A ni D, va derecha. En el panel eliges la raya."
+  hint_horn: "&7&fQ &7toca la bocina."
+  riding: "&7Vas de acompañante. Mayús baja."
+  full: "&cNo quedan asientos libres."
   hint_tool: "&7Espacio enciende o apaga la herramienta."
   hint_dump: "&7Mira hacia la caja y pulsa &fEspacio &7para volcar."
   hint_pump: "&7&fEspacio &7enciende la bomba. En el panel eliges si llena o vacía."
@@ -743,6 +783,12 @@ status:
   pouring: "&avertiendo"
   mixing: "&amezclando"
   no_mix: "&efaltan arena, grava o tinte"
+  painting: "&apintando"
+  no_road: "&eno es carretera"
+  no_dye: "&efalta tinte de ese color"
+  painted: "&eya está pintado"
+  too_many: "&edemasiada pintura en esta zona"
+  no_liquid: "&efalta el líquido de la mezcla"
   no_water: "&efalta agua"
   no_material: "&eno queda material que poner"
   piled: "&apilote terminado"
@@ -847,7 +893,37 @@ dig:
   hard: "&eTu excavador encontró bloques que su cabezal no puede quitar cerca de {x} {y} {z}. Los deja y sigue."
   far: "&eTu excavador no llega a una parte del hoyo de {x} {y} {z}. La deja y sigue: con un hoyo más ancho o un brazo más largo llega a más."
   moved: "&eAlguien movió la excavadora ({x} {y} {z}). Encarga el hoyo otra vez."
+roller:
+  title: "&8Rodillo"
+  now: "&7Pinta: &f{mark}&7, &f{color}"
+  how: "&7Clic derecho en la carretera: pintar. Agachado: elegir."
+  dye: "&cTe falta tinte de ese color."
+  floor: "&cAhí no cabe: hace falta carretera plana y despejada."
+  nothing: "&cAhí no hay nada pintado."
+  too_many: "&cEn esta zona ya hay demasiada pintura."
+  mark_arrow: "flecha recta"
+  mark_left: "flecha a la izquierda"
+  mark_right: "flecha a la derecha"
+  mark_split: "recto o derecha"
+  mark_crossing: "paso de peatones"
+  mark_stop: "línea de pare"
+  mark_parking: "plaza de aparcamiento"
+  mark_erase: "borrar"
+  color_white: "blanco"
+  color_yellow: "amarillo"
+  color_blue: "azul"
+  mark:
+    name: "&e{mark}"
+    lore: "&7{width} × {length} bloques. Gasta {dye} de tinte."
+  erase:
+    name: "&eBorrar"
+    lore: "&7Quita lo pintado en el bloque que tocas."
+  color:
+    name: "&eColor: &f{color}"
+    lore: "&7Clic: otro color."
 menu:
+  car:
+    title: "&8{vehicle}"
   mine:
     title: "&8Zona del perforista"
     name: "&ePerforista"
@@ -984,6 +1060,33 @@ menu:
     none: "ninguno"
     how: "&7Clic: de dónde toma. Derecho: dónde deja. Mayús: ninguno."
     how_sorter: "&7Clic: de dónde toma. Mayús: ninguno."
+  line_solid:
+    name: "&eRaya: &fcontinua blanca"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_solid_yellow:
+    name: "&eRaya: &fcontinua amarilla"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_dash:
+    name: "&eRaya: &fdiscontinua blanca"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_dash_yellow:
+    name: "&eRaya: &fdiscontinua amarilla"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_double:
+    name: "&eRaya: &fdoble blanca"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_double_yellow:
+    name: "&eRaya: &fdoble amarilla"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  riders_trusted:
+    name: "&eAcompañantes: &flos de confianza"
+    lore: "&7Suben los de tu lista de confianza. &7Clic: cambiar."
+  riders_all:
+    name: "&eAcompañantes: &ftodos"
+    lore: "&7Sube cualquiera. No conducen ni abren la bodega. &7Clic: cambiar."
+  riders_nobody:
+    name: "&eAcompañantes: &fnadie"
+    lore: "&7Solo tú. &7Clic: cambiar."
   view_how: "&7Clic: otra vista. Clic derecho: la anterior."
   view_cab:
     name: "&eVista: &fborde de la cabina"
@@ -1066,6 +1169,7 @@ stat:
   speed: "&8▸ &7Velocidad: &f{value}"
   acceleration: "&8▸ &7Aceleración: &f{value}"
   turn: "&8▸ &7Giro: &f{value}"
+  offroad: "&8▸ &7Velocidad en el campo: &f{value}"
   work-speed: "&8▸ &7Velocidad trabajando: &f{value}"
   drive-energy: "&8▸ &7Gasto al conducir: &f{value}"
   dig-rate: "&8▸ &7Rapidez al trabajar: &f{value}"

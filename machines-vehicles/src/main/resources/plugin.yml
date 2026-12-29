@@ -10,6 +10,9 @@ permissions:
   rpgvehicles.use:
     description: Colocar, conducir y usar vehículos.
     default: true
+  rpgvehicles.ride:
+    description: Subir de acompañante al coche de otro, si su dueño deja subir a todos.
+    default: true
   rpgvehicles.admin:
     description: Listar, traer y dar vehículos, y usar los ajenos.
     default: op

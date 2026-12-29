@@ -866,6 +866,123 @@ def cab_rim():
 
 
 raw('cab_rim', cab_rim())
+
+# ------------------------------------------------------------------ coches
+
+R = 6.4  # el radio de sus ruedas
+
+
+def pane(z0, y0, z1, y1, w):
+    """Un parabrisas o una luneta: un cristal inclinado entre dos alturas, con su marco."""
+    L, a = math.hypot(y1 - y0, z1 - z0), -math.degrees(math.atan2(y1 - y0, z1 - z0))
+    p = [box('glass', (0, (y0 + y1) / 2, (z0 + z1) / 2), (w - 3, .5, L - 1), 'clear', r=(a, 0, 0))]
+    return p + both([beam(w / 2 - 1, y0, z0, y1, z1, 1.8, 1.6)])
+
+
+def car_seat(x, z, back=13):
+    p = bevel('cushion', (x, 6.6, z + 1), (10, 3.6, 11), 'leather', edge=.6) + bevel('back', (x, 8 + back / 2, z - 5.6), (10, back, 2.8), 'leather', edge=.6)
+    return p + [box('head', (x, 9.6 + back, z - 5.8), (5.4, 3, 2.2), 'leather'), box('stripe', (x, 8 + back / 2, z - 4.1), (3, back - 2, .3), 'body2')]
+
+
+def car(front, back, axles, glass, roof, belt=17, hood=17, tail=17, top=30, w=37, seats=((7.6, 3),), bed=False, windows=2, blind=0):
+    """De morro (front) a cola (back). axles: las ruedas; glass: la base del parabrisas y de la luneta; roof: de dónde a dónde va el techo;
+    blind: cuántas ventanas de atrás son de chapa."""
+    x, arch, low = w / 2, R + 1.4, 2 * R + .8
+    f, r = axles
+    p = [box('floor', (0, 4.6, (front + back) / 2), (w - 14, 2.4, front - back - 6), 'frame')]
+    # Los bajos entre ruedas y en las puntas, y encima de las ruedas las aletas
+    for z0, z1 in ((r + arch, f - arch), (f + arch, front - 1.5), (back + 1.5, r - arch)):
+        if z1 - z0 > .5:
+            p += both([box('sill', (x - 1.2, 5.4, (z0 + z1) / 2), (2.6, 4.4, z1 - z0), 'black'), box('door', (x - 1, (7.4 + belt) / 2, (z0 + z1) / 2), (2, belt - 7.4, z1 - z0), 'body')])
+    p += both([box('arch', (x - 1, (low + belt) / 2, z), (2, belt - low, arch * 2), 'body') for z in (f, r)] + [box('lip', (x + .1, low + .2, z), (.6, 1.2, arch * 2), 'black') for z in (f, r)] + [box('well', (x - 6.2, (3.6 + low) / 2, z), (1, low - 3.6, arch * 2), 'black') for z in (f, r)])
+    g1, g0 = glass
+    # Morro: capó, faldón, parrilla y matrícula
+    p += bevel('hood', (0, hood - 2, (g1 + front) / 2), (w - 1, 4.4, front - g1), 'body', edge=1.2) + [box('bay', (0, (4 + hood) / 2 - 1, (g1 + front) / 2 - 1), (w - 13, hood - 6, front - g1 - 3), 'frame')]
+    p += bevel('bumper', (0, 7.6, front - .4), (w, 5.4, 3.4), 'black', edge=1) + bevel('nose', (0, 12, front - 1.6), (w - 1, 5, 3), 'body', edge=.8) + grille(0, 12, front + .1, w * .42, 3.6, 4)
+    p += both([box('crease', (x * .45, hood + .3, (g1 + front) / 2), (1.2, .5, (front - g1) * .8), 'body2')])
+    # Cola
+    p += bevel('bumper', (0, 7.6, back + .4), (w, 5.4, 3.4), 'black', edge=1) + [box('plate', (0, 9, back - 1.4), (9, 3, .4), 'white_paint')]
+    if bed:
+        p += [box('bedfloor', (0, low + .4, (g0 + back) / 2 - .5), (w - 3, 1.4, g0 - back - 1), 'frame'), box('gate', (0, (belt + 9) / 2, back + 1), (w - 1, belt - 9, 2), 'body'), box('wall', (0, (low + belt) / 2 + 1, g0 - 1), (w - 3, belt - low + 2, 2), 'body')]
+        p += both([box('rail', (x - 1, belt + .5, (g0 + back) / 2), (2.6, 1, g0 - back), 'black')]) + [box('rib', (0, low + 1.3, (g0 + back) / 2 + k), (w - 5, .5, 1), 'steel') for k in (-8, -4, 0, 4, 8)]
+    else:
+        p += bevel('trunk', (0, tail - 2, (g0 + back) / 2), (w - 1, 4.4, g0 - back), 'body', edge=1.2) if g0 - back > 3 else []
+        p += [box('back', (0, (9 + tail) / 2, back + 1.2), (w - 1, tail - 9, 2.4), 'body')]
+    # Habitáculo
+    r1, r0 = roof
+    p += pane(g1, belt, r1, top - .8, w - 2) + (pane(g0, belt if not bed else belt + 1, r0, top - .8, w - 2) if not blind else [box('doors', (0, (belt + top) / 2, g0 + .6), (w - 3, top - belt, 1.4), 'body'), box('seam', (0, (belt + top) / 2 - 4, g0 - .2), (.6, top - belt + 6, .4), 'black')] + both([box('window', (8, belt + 13, g0 - .2), (10, 8, .5), 'glass')])) + bevel('roof', (0, top, (r1 + r0) / 2), (w - 3, 2, r1 - r0 + 2), 'body', edge=.8)
+    n = windows
+    for i in range(n):
+        z1, z0 = r1 - (r1 - r0) * i / n, r1 - (r1 - r0) * (i + 1) / n
+        p += both([box('window', (x - 1.9, (belt + top) / 2 - .4, (z0 + z1) / 2), (.5, top - belt - 1, z1 - z0 - 1.4), 'clear' if i < n - blind else 'body'), box('pillar', (x - 1.9, (belt + top) / 2, z0), (1.6, top - belt, 1.8), 'black' if i < n - 1 else 'body')])
+        p += both([box('handle', (x + .2, belt - 2.4, z0 + 3.4), (.6, 1, 3.4), 'bright'), box('seam', (x + .05, (8 + belt) / 2, z0), (.3, belt - 8.6, .5), 'black')])
+    p += both([box('belt', (x - 1, belt + .3, (g1 + g0) / 2), (2.2, .8, g1 - g0), 'black')] + bevel('mirror', (x + 1.8, belt + 2.4, g1 - 3.4), (3.4, 3, 2), 'body', edge=.5))
+    p += [box('dash', (0, belt - 3.4, g1 - 3.2), (w - 5, 5.6, 5), 'frame'), box('screen', (0, belt - .2, g1 - 5.4), (7, 3.6, .6), 'cell'), box('tunnel', (0, 7.4, (seats[0][1] + g1) / 2 - 3), (3.4, 3.4, 14), 'frame')]
+    wx, wy, wz = seats[0][0], belt - 1.4, g1 - 8.4
+    p += [box('rim', (wx + 3.4 * math.cos(math.radians(a)), wy + 3.4 * math.sin(math.radians(a)), wz), (1.1, 3, 1), 'black', r=(0, 0, a)) for a in range(0, 360, 45)] + [box('spoke', (wx, wy, wz), (6, 1.2, .8), 'black')]
+    p += [box('column', (seats[0][0], belt - 2, g1 - 6.6), (1.4, 1.4, 4), 'frame')]
+    for sx, sz in seats:
+        p += both(car_seat(sx, sz))
+    return p
+
+
+def spoiler():
+    return bevel('wing', (0, 5, 0), (34, 1.2, 6), 'body', edge=.4) + both([box('strut', (10, 2.4, .6), (1.2, 5, 3), 'black'), box('end', (17, 5.2, 0), (.8, 4, 7), 'body2')])
+
+
+def painted(ident, parts, pivot, k):
+    """Parte el modelo en dos: lo que se tiñe va en ident_paint, y construir.py los junta en un solo ítem."""
+    skin = [q for q in parts if q.mat in ('body', 'body2')]
+    for q in skin:
+        q.mat = 'shell'
+    raw(ident, [q for q in parts if q.mat != 'shell'], pivot, k)
+    raw(ident + '_paint', skin, pivot, k)
+
+
+def line_painter():
+    """Una tolva de pintura sobre ruedas, con su asiento."""
+    p = bevel('chassis', (0, 11, 0), (17, 7, 38), 'frame', edge=.6) + bevel('hood', (0, 18, 12), (16, 9, 14), 'body', edge=1.2) + grille(0, 17.4, 19.2, 11, 6, 4)
+    p += [box('seat', (0, 15.5, -1), (9, 3, 8), 'black'), box('backrest', (0, 20.5, -4.6), (9, 9, 1.6), 'black'), box('dash', (0, 23, 5.4), (11, 5, 2), 'frame')]
+    for x, mat in ((-4.4, 'white_paint'), (4.4, 'yellow')):  # los dos bidones, uno de cada color
+        p += tube('can', (x, 20, -12), 11, 3.8, 'steel', axis='y', round=True) + tube('band', (x, 20, -12), 5, 4.1, mat, axis='y', round=True) + tube('lid', (x, 26, -12), 1.2, 4, 'frame', axis='y', round=True)
+    p += both([box('pillar', (8.4, 26, -6.4), (1.4, 24, 1.4), 'frame'), box('pillar', (8.4, 29, 6), (1.4, 18, 1.4), 'frame')])
+    return paint(p + bevel('roof', (0, 38.4, -.5), (20, 2.2, 18), 'body', edge=.6) + hazard(11, -19.4, 8, 2), 'orange')
+
+
+def line_sprayer():
+    """El carrito de la boquilla, que va rozando el suelo."""
+    p = [box('arm', (0, 4, -1), (2.4, 2, 7), 'frame'), box('cross', (0, 4, 2), (13, 2, 2), 'steel'), box('gun', (0, 2.2, 2), (3, 4.6, 3), 'copper'), box('tip', (0, -.6, 2), (1.4, 1.4, 1.4), 'black')]
+    return p + both([box('shield', (3.4, .2, 2), (.6, 5, 7), 'body2'), box('hose', (2, 5.4, -2), (1, 1, 7), 'black')] + tube('wheel', (6, -.6, 2), 1.6, 2.6, 'rubber', axis='x', round=True))
+
+
+def road_roller():
+    p = tube('roll', (0, 0, 7), 13, 3.6, 'white_paint', axis='x', round=True) + both(tube('cap', (6.8, 0, 7), .8, 2.4, 'frame', axis='x', round=True))
+    return p + [box('axle', (8, 0, 4), (1, 1, 7), 'steel'), box('bar', (4, 0, .6), (9, 1, 1), 'steel'), box('stem', (0, 0, -4), (1.2, 1.2, 9), 'steel'), box('grip', (0, 0, -13), (3, 3, 11), 'body'), box('ring', (0, 0, -7.6), (3.4, 3.4, 1), 'frame')]
+
+
+def road_wheels(x, w, spokes, rim, mat):
+    p = []
+    for s in (1, -1):
+        p += tube('tire', (s * x, R, 0), w, R, 'rubber', axis='x', round=True) + tube('well', (s * (x + .15), R, 0), w, R * .74, 'black', axis='x', round=True)
+        p += tube('hub', (s * (x + .5), R, 0), w, R * .2, 'bright', axis='x', round=True)
+        for i in range(spokes):
+            a = i * 360 / spokes
+            c, d = math.cos(math.radians(a)), math.sin(math.radians(a))
+            p.append(box('spoke', (s * (x + w / 2 + .3), R + R * .4 * c, R * .4 * d), (.7, R * .66, rim), mat, r=(a, 0, 0)))
+    return p
+
+
+painted('body_sedan', car(37, -36, (24, -23), (17, -22), (8, -15), seats=((7.6, 3), (7.6, -13.4))), (0, 16, 0), 2)
+painted('body_sports', car(38, -35, (24, -22), (14, -19), (3, -9), belt=15, hood=14.6, tail=16, top=28, seats=((7.6, 0),), windows=1), (0, 16, 0), 2)
+painted('body_pickup', car(39, -41, (26, -26), (19, -9), (11, -7), belt=20, hood=20, top=33, w=39, seats=((8, 4),), bed=True, windows=1), (0, 16, 0), 2)
+painted('body_van', car(36, -42, (25, -26), (26, -41), (17, -41), belt=20, hood=20, top=41, w=39, seats=((8, 9),), windows=3, blind=2), (0, 16, 0), 2)
+raw('wheels_street', road_wheels(15.6, 5, 5, 1.6, 'steel'), (0, R, 0), 1)
+raw('body_line_painter', line_painter(), (0, 20, 0), 2)
+raw('line_sprayer', line_sprayer())
+raw('road_roller', road_roller())
+raw('wheels_rally', road_wheels(15.6, 5.4, 6, 2.2, 'frame') + both([box('lug', (15.6, R + R * 1.04 * math.cos(math.radians(a)), R * 1.04 * math.sin(math.radians(a))), (5.8, 1, 1.5), 'black', r=(a, 0, 0)) for a in range(0, 360, 30)]), (0, R, 0), 1)
+raw('wheels_sport', road_wheels(15.4, 5.6, 10, .9, 'yellow'), (0, R, 0), 1)
+painted('spoiler', spoiler(), (0, 0, 0), 1)
 raw('body_mini', mini(), (0, 22.4, 0), 2)
 for ident, parts, pivot in (('body_feller', feller(), 24), ('body_harvester', house('green', y=21) + cage(2, 24, 17, 26, 18), 32), ('body_forwarder', forwarder(), 24), ('body_skidder', skidder(), 24),
                             ('body_chipper', chipper(), 24), ('body_brush', brush(), 20), ('body_cutter', cutter(), 20),
@@ -1217,6 +1334,10 @@ raw('pour_hose', hose(False), (0, 0, 10))
 raw('pour_hose_wide', hose(True), (0, 0, 10))
 raw('body_concrete_mixer', mixer_truck(), (0, 28, 0), 2)
 raw('mixer_drum', mixer_drum(46, 13), k=2)
+_hot = mixer_drum(46, 13)
+for _q in _hot:
+    _q.mat = {'white_paint': 'frame', 'body2_orange': 'copper', 'body_orange': 'steel'}.get(_q.mat, _q.mat)
+raw('asphalt_drum', _hot, k=2)
 raw('mixer_drum_large', mixer_drum(50, 16), k=2)
 raw('concrete_chute', chute(), (0, 14, 8))
 raw('body_pile_driver', pile_driver(), (0, 38, 0), 2)
@@ -1489,8 +1610,12 @@ def assemble(vehicle, modules, extra=None):
     level = modules[fitted.get('tool')]['work'].get('lift') if fitted.get('tool') else False
 
     def put(part, at, k, yaw=0, axle=0, joint=None):
-        parts, export, _ = RAW[part['model'].split(':')[1]]
+        ident = part['model'].split(':')[1]
+        parts, export, _ = RAW[ident]
         parts = copy.deepcopy(parts)
+        for q in copy.deepcopy(RAW[ident + '_paint'][0]) if ident + '_paint' in RAW else ():
+            q.mat = 'shell' + vehicle.get('paint', '')
+            parts.append(q)
         offset = [v * k * 16 for v in part.get('at', (0, 0, 0))]
         scale_parts(parts, k * part.get('scale', 1) / export, (0, 0, 0))
         move_parts(parts, offset)

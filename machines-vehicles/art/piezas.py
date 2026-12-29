@@ -38,6 +38,8 @@ def mats(paint):
         'black': material('flat', ramp('#0b0b0d', '#17181b', '#2a2c30')),
         'yellow': material('flat', ramp('#a86f00', '#f2b21a', '#ffd95c')),
         'glass': material('metal', ramp('#0f2c3a', '#2f7d9c', '#a9ecff')),
+        'clear': material('flat', ramp((120, 190, 215, 60), (160, 215, 235, 70), (225, 245, 255, 90))),
+        'leather': material('flat', ramp('#1a1512', '#3b2f28', '#6b574a')),
         'lamp': material('flat', ramp('#fff0b0', '#fffbe0', '#ffffff'), glow=15),
         'cell': material('energy', ramp('#003a4a', '#12c8e8', '#c8fbff'), glow=13),
         'hot': material('energy', ramp('#4a0a00', '#ff6a18', '#ffe6a0'), glow=12),
@@ -56,10 +58,17 @@ def mats(paint):
         'woodcut': material('flat', ramp('#8a6a3c', '#caa56a', '#ecd3a0')),
         'violet': material('energy', ramp('#2a0050', '#a040ff', '#f0d0ff'), glow=14),
     }
+    out['shell'] = shell('#d4d4d4')
     for name, colors in PAINTS.items():
         out['body_' + name] = material('plate', ramp(*colors), panel=14)
         out['body2_' + name] = material('metal', ramp(*colors))
     return out
+
+
+def shell(color):
+    """La chapa de un coche. En el juego va en gris y la tiñe el servidor (paint, en su YAML); en los iconos ya lleva su color."""
+    c = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    return material('metal', ramp('#8c8c8c', '#d4d4d4', '#ffffff') if color == '#d4d4d4' else ramp(*('#%02x%02x%02x' % tuple(min(255, int(v * k)) for v in c) for k in (.55, .83, 1))))
 
 
 def both(parts):

@@ -11,6 +11,7 @@ import com.sack.rpgroll.vehicles.def.VehicleDef;
 import com.sack.rpgroll.vehicles.def.Work;
 import com.sack.rpgroll.vehicles.drive.Mover;
 import com.sack.rpgroll.vehicles.drive.Rails;
+import com.sack.rpgroll.vehicles.drive.Roads;
 import com.sack.rpgroll.vehicles.store.ChunkDug;
 import com.sack.rpgroll.vehicles.store.DugLog;
 import com.sack.rpgroll.vehicles.store.PutLog;
@@ -72,6 +73,9 @@ public final class VehicleService {
     private final Map<UUID, VehicleRow> unknown = new HashMap<>();
     private final Set<ChunkKey> settled = new HashSet<>();
     private List<Vehicle> out = new ArrayList<>();
+    private Roads roads;
+    private Marks marks;
+    private Painter painter;
     private int age, turn;
     private boolean urgent;
 
@@ -97,6 +101,7 @@ public final class VehicleService {
         this.processor = new Processor(this, api);
         this.autopilot = new Autopilot(this, api, digger, lang);
         this.store = new VehicleStore(api.storage(), dugLog, putLog, this::snapshot);
+        roads(Roads.read(null, s -> { }), 0);
         read(loaded.vehicles(), catalog);
     }
 
@@ -124,6 +129,14 @@ public final class VehicleService {
         unknown.clear();
         read(rows, catalog);
     }
+
+    public void roads(Roads roads, int perChunk) {
+        this.roads = roads;
+        marks = new Marks(roads, perChunk);
+        painter = new Painter(marks);
+    }
+
+    public Marks marks() { return marks; }
 
     public Digger digger() { return digger; }
     public Scanner scanner() { return scanner; }
@@ -238,6 +251,12 @@ public final class VehicleService {
         return of(p.getVehicle());
     }
 
+    /** El que conduce; null si no va en ninguno o va de acompañante. */
+    public Vehicle driven(Player p) {
+        Vehicle v = ridden(p);
+        return v != null && v.body.pilot() == p ? v : null;
+    }
+
     public void removeBodies() {
         for (Vehicle v : out) {
             autopilot.leave(v);
@@ -269,6 +288,22 @@ public final class VehicleService {
                     return;
                 }
             }
+        }
+    }
+
+    /** Al bajar de un coche, de pie junto a su puerta; si ahí no cabe, donde estaba. */
+    public void beside(Player p, Vehicle v) {
+        org.bukkit.Location was = p.getLocation();
+        if (!was.getWorld().getName().equals(v.world) || Math.hypot(was.getX() - v.x, was.getZ() - v.z) > v.def.length()) return;
+        double yaw = Math.toRadians(v.yaw), lx = Math.cos(yaw), lz = Math.sin(yaw), out = (was.getX() - v.x) * lx + (was.getZ() - v.z) * lz;
+        double far = Math.copySign(v.def.width() / 2 + .5, out) - out;
+        for (double up : new double[] {0, .5, 1, -.5, -1}) {
+            org.bukkit.Location to = new org.bukkit.Location(was.getWorld(), was.getX() + lx * far, v.y + up, was.getZ() + lz * far, was.getYaw(), was.getPitch());
+            var body = org.bukkit.util.BoundingBox.of(to.clone().add(0, .92, 0), .3, .9, .3);
+            if (!to.isChunkLoaded() || was.getWorld().hasCollisionsIn(body) || !was.getWorld().hasCollisionsIn(body.clone().shift(0, -.6, 0))) continue;
+            p.setFallDistance(0);
+            p.teleport(to);
+            return;
         }
     }
 
@@ -346,6 +381,7 @@ public final class VehicleService {
         if (v.levers || v.towedBy != null || v.hungBy != null || v.reeled == v || v.def.fixed() || v.drill && v.pile != null) throttle = steer = 0;
         if (v.raised > 0 || work != null && work.type() == Work.Type.PLATFORM) on = hauler.raise(w, v, pilot, in, work, tool) && work != null;
         if (v.def.rails() && throttle != 0 && v.towedBy == null && Rails.under(w, v) == null) Arms.note(v, phase, "off_rails");
+        if (throttle != 0 || v.speed != 0) roads.feel(w, v);
         long drive = v.driveEnergy();
         if (throttle != 0 && v.energy < drive || throttle > 0 && on && v.behind) throttle = 0;
         v.behind = false;
@@ -375,6 +411,7 @@ public final class VehicleService {
         v.braking = pilot != null && (v.speed < 0 || Math.abs(v.speed) < was - .02);
         lights(w, v, pilot != null, phase);
         int broken = 0;
+        if (!on) Painter.lift(v);
         // Marcha atrás no pica por delante, ni levanta un muro contra el que iría a chocar
         if (!on || throttle < 0 && (work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 || work.type() == Work.Type.PLACE && !work.swap())) {
             digger.stop(v);
@@ -401,6 +438,8 @@ public final class VehicleService {
                 Player who = pilot != null ? pilot : v.operator == null ? null : Bukkit.getPlayer(v.operator);
                 if (work.type() == Work.Type.SORT) processor.sort(w, v, who, tool, phase);
                 else processor.process(w, v, who, tool, phase);
+            } else if (work.type() == Work.Type.LINE) {
+                painter.paint(w, v, pilot, tool, phase, steer);
             } else if (work.type() == Work.Type.MIX) {
                 layer.mix(w, v, tool, phase);
             } else if (arm && v.pours()) {
@@ -471,7 +510,7 @@ public final class VehicleService {
         return broken;
     }
 
-    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing", "processing", "sorting");
+    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing", "processing", "sorting", "painting");
 
     /** Se enfría siempre, también aparcado. */
     private static void cool(World w, Vehicle v, int phase) {

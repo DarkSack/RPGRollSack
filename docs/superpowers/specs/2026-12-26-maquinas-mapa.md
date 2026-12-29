@@ -53,7 +53,7 @@ de Sack (2026-12-27). De paso salieron **clasificar**, las cintas de entrada y s
 
 ## Propuesta — Carreteras y coches · diseño escrito
 
-El diseño está en `2026-12-28-carreteras-y-coches-design.md`, pendiente de que Sack lo apruebe.
+El diseño está en `2026-12-28-carreteras-y-coches-design.md`, aprobado por Sack el 2026-12-28.
 
 Idea de Sack (2026-12-27): si se asfalta, hacen falta el asfalto, las carreteras y, por tanto, coches. La pavimentadora ya pone cualquier bloque macizo.
 
@@ -113,6 +113,14 @@ El tercer oficio, el excavador, con el mismo encargo, menú y piloto. Lo propio:
 - **Se guarda cuántas capas lleva, y nada más.** Tras un corte se vuelve a mirar la capa en la que iba.
 - **Se pregunta el permiso antes de cada palada**, y otra vez al romper.
 
+### Hecho: carreteras y coches (2026-12-28)
+
+El diseño está en `2026-12-28-carreteras-y-coches-design.md`. Lo que se decidió al hacerlo:
+
+- **El tope es 20 bloques por segundo**, un bloque por tick. En el cliente va igual de liso que a 14, y así nunca se salta un bloque al chocar.
+- **Una raya es una sola pieza cada 16 bloques**, que el servidor estira y tiñe. Se guarda con el mundo y no en la base.
+- **El suelo manda:** lo pintado se borra al romper, empujar o volar su bloque, y se revisa al cargar el chunk.
+
 ### Falta: más pilotos · sin fecha
 
 La dragalina y la retroexcavadora, y las que talan con un brazo.
@@ -121,10 +129,10 @@ La dragalina y la retroexcavadora, y las que talan con un brazo.
 
 | Sistema | Hoy | Cuándo |
 |---|---|---|
-| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 160 módulos | Entrega 1 |
+| Piezas intercambiables: taladros, brazos, ruedas, orugas, cucharones, accesorios | Hecho, 15 ranuras y 166 módulos | Entrega 1 |
 | Mejoras internas: motor, batería, almacén, refrigeración | Hecho | Entrega 1 |
 | Energía y combustible | RE, placa solar, diésel con carbón, biomasa y combustibles líquidos | Hecho |
-| Operador | Hecho: un jugador | Copiloto, si se pide |
+| Operador | Hecho: un jugador | Acompañantes en los coches: hecho |
 | Progresión tecnológica | Niveles 1 a 5 y recetas en las mesas de Utilities | Ajustar con las entregas |
 | Estaciones de fabricación | Las mesas de Utilities | Una mesa propia, si hace falta |
 | Estaciones de servicio | El muelle: recarga y vacía | Reparación, con el desgaste |

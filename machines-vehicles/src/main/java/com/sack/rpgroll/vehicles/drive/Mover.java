@@ -27,7 +27,9 @@ public final class Mover {
             settle(w, v);
             return 0;
         }
-        v.speed = DriveMath.speed(v.speed, throttle, v.maxSpeed(), v.def.reverse(), v.acceleration());
+        double most = v.maxSpeed();
+        if (v.speed > SLOW && !ahead(w, v)) most = SLOW; // el mundo aún no está: se llega despacio, no de golpe
+        v.speed = DriveMath.speed(v.speed, throttle, most, v.def.reverse(), v.acceleration());
         if (v.def.rails()) {
             double want = v.speed / 20, got = Rails.move(w, v, want) * Math.signum(want);
             if (Math.abs(got) < Math.abs(want) - 1e-6) v.speed = 0;
@@ -50,6 +52,17 @@ public final class Mover {
         if (step != 0 && !go(w, v, dx, dz, climb) && !go(w, v, dx, 0, climb) && !go(w, v, 0, dz, climb)) v.speed = 0;
         settle(w, v);
         return Math.hypot(v.x - ox, v.z - oz) * Math.signum(v.speed);
+    }
+
+    private static final double SLOW = 6;
+
+    /** Si está cargado lo que va a pisar en lo que tarda en frenar. */
+    private static boolean ahead(World w, Vehicle v) {
+        double rad = Math.toRadians(v.yaw), far = v.def.length() / 2 + 2 + (v.speed * v.speed - SLOW * SLOW) / (2 * v.acceleration());
+        for (double d = Math.min(far, 8); ; d = Math.min(far, d + 12)) {
+            if (!w.isChunkLoaded((int) Math.floor(v.x - Math.sin(rad) * d) >> 4, (int) Math.floor(v.z + Math.cos(rad) * d) >> 4)) return false;
+            if (d >= far) return true;
+        }
     }
 
     /** Lo deja caer si no tiene suelo. */

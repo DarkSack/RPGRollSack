@@ -1,0 +1,8 @@
+# Ruedas deportivas: solo para coches
+slot: motion
+size: medium
+tier: 3
+kind: road
+stats: {speed: 1.1, acceleration: 1.2, turn: 1.15, drive-energy: 1.2}
+parts:
+  - {model: "rpgroll_vehicles:wheels_sport", at: [0, 0.4, 0], spin: wheel, radius: 0.4}

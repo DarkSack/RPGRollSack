@@ -1,5 +1,33 @@
 # RPGRoll-Vehicles — Pruebas
 
+## 0.1.0, carreteras y coches (2026-12-28)
+
+Pruebas nuevas en `coches.js` (las carga `tierras.js`), `cortes-coches.js` y `carga-coches.js`.
+
+| Prueba | Resultado |
+|---|---|
+| Java | PASS. Nuevas: `MarkMathTest` (una raya corta cada bloque una vez, también en diagonal; romper el medio deja dos), `CarOptionsTest` (pintura, acompañantes, raya, luces y vista comparten un número y ninguno toca a otro), y en `CatalogTest` los asientos, el color y que las ruedas de calle solo entren en coches |
+| `sedan`, `sports_car`, `pickup`, `van` | PASS: 14,3, 20,3, 12,8 y 12,3 bloques por segundo en asfalto; 5,9, 5,0, 8,9 y 5,9 en el campo |
+| `coche` | PASS: un desconocido no sube, con «todos» sí; el acompañante no conduce ni abre el panel, va a 0,23 bloques de su asiento como mucho y baja junto a su puerta; bocina, pintura y no se recoge con alguien dentro |
+| `cuesta` | PASS: losas enteras y la rampa del escalón |
+| `tambor` | PASS: sin crudo no mezcla; cuatro mezclas dan 128 losas y gastan lo suyo |
+| `rayas`, `rayas_tipos` | PASS: pinta lo que recorre con un tinte cada 8 bloques, no repite sobre lo pintado, al romper un bloque se va exactamente ese, y sin tinte o fuera de la carretera no pinta |
+| `rodillo` | PASS: pinta, cambia, borra, gasta su tinte y se niega sin tinte o en suelo que no es carretera |
+| Zona ajena, con `zona.jar` | PASS: la raya acaba en el borde (z 16,85 de 17), y el rodillo no pinta dentro ni a caballo del límite, sin gastar tinte. Las demás pruebas de zona ajena, también |
+| `cortes-coches.js`: apagar de golpe con un coche y su acompañante en marcha y una pintalíneas pintando | 6 cortes con SQLite y 4 con MariaDB 11.8: un coche y una pintalíneas, el mismo color, y nunca más tinte del que había |
+| `carga-coches.js` | 20 utilitarios a la vez, 0,90 ms por tick de este plugin (2,3 en el peor 1 %); 20 deportivos, 0,52; 100 aparcados, 0,09 |
+| Las demás máquinas y los trabajadores | PASS. Lo que falló en la tanda larga se repitió aparte y pasa: eran restos del banco o tirones de carga |
+| Cliente 26.3 | Visto: a 20 bloques por segundo va igual de liso que a 14, el asfalto, los cristales, la chapa teñida, el interior y bajar junto a la puerta |
+
+Sin ver en el cliente: el acompañante, la camioneta, la furgoneta, la pintalíneas, el rodillo y sus menús, las marcas en el suelo, los faros más pequeños, la cámara
+más lejos y las luces de noche. Sin probar: `excavador_hondo_ancho` con estos cambios (`excavador_hondo` y `excavador_worldguard`, sí), y MySQL (sí MariaDB).
+
+Fallos que salieron y se arreglaron: las ruedas de coche encajaban en cualquier máquina con ruedas, y al subir un escalón, una de las cinco losas de la
+rampa salía a veces entera (una de cada seis pasadas).
+
+Trampas del banco: `fill` y `setblock` no avisan a los plugins, así que dejan pintura en el aire hasta que el chunk se recarga y tuberías fantasma donde
+luego un cofre no funciona. Y mineflayer no actualiza la posición de una máquina que otra ha movido: el bot tiene que alejarse y volver.
+
 ## 0.1.0, los excavadores (2026-12-28)
 
 Pruebas nuevas en `excavador.js` (las carga `tierras.js`), `cortes-excavador.js` y `carga-excavador.js`. Se cava en una meseta de 20 de alto: el mundo del

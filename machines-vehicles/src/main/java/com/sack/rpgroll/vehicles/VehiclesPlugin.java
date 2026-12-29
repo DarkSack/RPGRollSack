@@ -19,6 +19,7 @@ import com.sack.rpgroll.vehicles.gui.PanelMenu;
 import com.sack.rpgroll.vehicles.gui.VehicleMenu;
 import com.sack.rpgroll.vehicles.store.VehicleMigrations;
 import com.sack.rpgroll.vehicles.store.VehicleStore;
+import com.sack.rpgroll.vehicles.vehicle.Roller;
 import com.sack.rpgroll.vehicles.vehicle.Vehicle;
 import com.sack.rpgroll.vehicles.vehicle.VehicleItems;
 import com.sack.rpgroll.vehicles.vehicle.VehicleService;
@@ -103,16 +104,25 @@ public final class VehiclesPlugin extends JavaPlugin {
             return;
         }
         api.registerDevice(this, new DockType(api, () -> service, getConfig().getLong("dock.capacity", 20_000), getConfig().getLong("dock.transfer", 200)));
+        Roller roller = new Roller(texts);
+        api.registerItem(this, Roller.ID, roller::fresh);
         api.registerRecipes(this, new File(getDataFolder(), "recipes.yml"));
         api.storage().companion(this, service.store());
 
         BiPredicate<Player, Vehicle> access = (p, v) -> v.owner.equals(p.getUniqueId()) || api.trusts(v.owner, p.getUniqueId()) || p.hasPermission("rpgvehicles.admin");
         service.arms().access(access);
+        int craft = getConfig().getInt("asphalt.craft", 8);
+        if (craft > 0) { // la mesa de Utilities no puede dar un bloque del juego
+            var hand = new org.bukkit.inventory.ShapelessRecipe(new org.bukkit.NamespacedKey(this, "asphalt"), new org.bukkit.inventory.ItemStack(Material.PETRIFIED_OAK_SLAB, Math.min(64, craft)));
+            getServer().addRecipe(hand.addIngredient(4, Material.GRAVEL).addIngredient(4, Material.SAND).addIngredient(1, Material.COAL), true);
+        }
+        service.roads(com.sack.rpgroll.vehicles.drive.Roads.read(getConfig().getConfigurationSection("roads"), getLogger()::warning), getConfig().getInt("roads.marks-per-chunk", 80));
         Menus menus = new Menus(this, service, items, catalog, texts, access, f -> api.fluidName(f, texts.locale), staff(texts));
         var events = getServer().getPluginManager();
         events.registerEvents(service.digger(), this);
         events.registerEvents(new VehicleListener(this, service, items, catalog, menus, texts, getConfig().getInt("limits.per-player", 2),
                 getConfig().getInt("limits.per-chunk", 4), Set.copyOf(getConfig().getStringList("disabled-worlds"))), this);
+        events.registerEvents(new RoadListener(this, service, roller, texts), this);
         getServer().getScheduler().runTaskTimer(this, service::tick, 1, 1);
         getServer().getScheduler().runTaskTimer(this, menus::refresh, 10, 10);
         VehiclesCommand command = new VehiclesCommand(api, service, items, catalog, texts, getConfig().getBoolean("debug"), () -> {

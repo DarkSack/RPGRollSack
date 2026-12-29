@@ -179,7 +179,12 @@ final class VehicleListener implements Listener {
         if (v == null) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
-        if (e.getHand() != EquipmentSlot.HAND || v.auto || !allowed(p, v)) return;
+        if (e.getHand() != EquipmentSlot.HAND || service.ridden(p) == v) return;
+        boolean mine = p.hasPermission("rpgvehicles.use") && menus.access().test(p, v);
+        if (!p.isSneaking() && !v.def.seats().isEmpty() && (v.auto || !mine || v.body.pilot() != null) && rides(p, v, mine)) return;
+        if (v.auto) return;
+        if (!allowed(p, v)) return;
+        if (mine && dye(p, v)) return;
         if (p.isSneaking()) {
             new PanelMenu(p, v, menus).open();
         } else if (v.hungBy != null) {
@@ -191,6 +196,7 @@ final class VehicleListener implements Listener {
             lang.send(p, "drive.hint");
             if (v.view() != com.sack.rpgroll.vehicles.vehicle.ViewMode.FULL) lang.send(p, "drive.hint_view");
             v.hints().forEach(k -> lang.send(p, "drive.hint_" + k));
+            if (v.def.horn() > 0) lang.send(p, "drive.hint_horn");
             if (v.pours()) lang.send(p, "drive.hint_pour");
             if (v.lifts()) lang.send(p, v.forks() ? "drive.hint_lift" : "drive.hint_hook");
             else if (v.armSlot() != null) lang.send(p, "arm." + v.armMode().key() + ".hint");
@@ -199,6 +205,53 @@ final class VehicleListener implements Listener {
             lang.send(p, "drive.busy");
         }
     }
+
+    /** Lo sienta de acompañante. Falso si no lo dejan; y si no queda sitio, se lo dice. */
+    private boolean rides(Player p, Vehicle v, boolean mine) {
+        boolean lets = switch (v.riders()) {
+            case ALL -> p.hasPermission("rpgvehicles.ride");
+            case TRUSTED -> mine;
+            case NOBODY -> v.owner.equals(p.getUniqueId());
+        };
+        if (!lets) return false;
+        lang.send(p, v.body.ride(p) ? "drive.riding" : "drive.full");
+        return true;
+    }
+
+    /** Con un tinte en la mano, pinta la carrocería. */
+    private boolean dye(Player p, Vehicle v) {
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        String name = hand.getType().name();
+        if (v.def.paint() < 0 || !name.endsWith("_DYE")) return false;
+        if (!v.paint(org.bukkit.DyeColor.valueOf(name.substring(0, name.length() - 4)))) return true;
+        if (p.getGameMode() != org.bukkit.GameMode.CREATIVE) hand.subtract();
+        v.body.dress();
+        service.changed(v);
+        p.getWorld().playSound(p.getLocation(), org.bukkit.Sound.ITEM_DYE_USE, 1, 1);
+        return true;
+    }
+
+    /** La bocina, con la tecla de soltar: aparta a los animales y a las criaturas, nunca a un jugador. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onHorn(org.bukkit.event.player.PlayerDropItemEvent e) {
+        Player p = e.getPlayer();
+        Vehicle v = service.driven(p);
+        if (v == null || v.def.horn() <= 0) return;
+        e.setCancelled(true);
+        if (p.getCooldown(HORN) > 0) return;
+        p.setCooldown(HORN, 8);
+        Location at = v.body.root().getLocation();
+        for (float third : new float[] {1, 1.26f}) at.getWorld().playSound(at, org.bukkit.Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 2, (float) Math.min(2, v.def.horn() * third));
+        for (Entity o : at.getWorld().getNearbyEntities(at, 10, 4, 10)) {
+            if (!(o instanceof org.bukkit.entity.Mob m) || !m.hasAI() || m.isInsideVehicle() || !m.getPassengers().isEmpty()) continue;
+            org.bukkit.util.Vector away = m.getLocation().toVector().subtract(at.toVector()).setY(0);
+            if (away.lengthSquared() < .01) continue;
+            m.getPathfinder().moveTo(m.getLocation().add(away.normalize().multiply(8)), 1.6);
+        }
+    }
+
+    /** Un ítem que nadie lleva, para contar la espera de la bocina. */
+    private static final NamespacedKey HORN = new NamespacedKey("rpgroll_vehicles", "horn");
 
     /** Un golpe agachado lo recoge: solo su dueño y sin nadie dentro. */
     @EventHandler
@@ -212,7 +265,7 @@ final class VehicleListener implements Listener {
             lang.send(p, "pickup.hint");
         } else if (!v.owner.equals(p.getUniqueId()) && !p.hasPermission("rpgvehicles.admin")) {
             lang.send(p, "pickup.owner");
-        } else if (v.body.pilot() != null) {
+        } else if (v.body.pilot() != null || !v.body.riders().isEmpty()) {
             lang.send(p, "drive.busy");
         } else if (v.manned()) {
             lang.send(p, Autopilot.text(v, "driving"));
@@ -234,7 +287,7 @@ final class VehicleListener implements Listener {
     @EventHandler
     public void onSwing(PlayerAnimationEvent e) {
         Player p = e.getPlayer();
-        Vehicle v = service.ridden(p);
+        Vehicle v = service.driven(p);
         // Montar también mueve el brazo: ese no cuenta
         if (v != null && !v.platform() && p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING
                 && riding(p) > 5 && !service.arms().click(v)) {
@@ -247,6 +300,7 @@ final class VehicleListener implements Listener {
         Vehicle v = service.ridden(e.getPlayer());
         if (v == null) return;
         e.setCancelled(true);
+        if (service.driven(e.getPlayer()) == null) return;
         new PanelMenu(e.getPlayer(), v, menus).open();
     }
 
@@ -254,7 +308,7 @@ final class VehicleListener implements Listener {
     @EventHandler
     public void onInput(PlayerInputEvent e) {
         if (!e.getInput().isJump() || e.getPlayer().getCurrentInput().isJump()) return;
-        Vehicle v = service.ridden(e.getPlayer());
+        Vehicle v = service.driven(e.getPlayer());
         if (v == null || v.auto) return;
         SlotType tool = v.working(e.getPlayer().getYaw());
         if (tool != null && tool == v.armSlot()) service.arms().press(v);
@@ -273,10 +327,20 @@ final class VehicleListener implements Listener {
         if (e.getEntity() instanceof Player p && service.of(e.getMount()) != null) mounted.put(p.getUniqueId(), Bukkit.getCurrentTick());
         Vehicle v = e.getEntity() instanceof Player ? service.of(e.getMount()) : null;
         if (v != null && v.platform()) hands((Player) e.getEntity()).addTransientModifier(STEADY);
+        if (v != null) eyes((Player) e.getEntity()).addTransientModifier(new AttributeModifier(AWAY, v.def.length() * .7, AttributeModifier.Operation.ADD_NUMBER));
     }
 
     /** Sin los pies en el suelo se pica cinco veces más lento: en la plataforma, no. */
     private static final AttributeModifier STEADY = new AttributeModifier(new NamespacedKey("rpgroll_vehicles", "platform"), 4, AttributeModifier.Operation.ADD_SCALAR);
+
+    /** En tercera persona, la cámara se aleja con el tamaño de la máquina: si no, queda dentro. */
+    private static final NamespacedKey AWAY = new NamespacedKey("rpgroll_vehicles", "camera");
+
+    private static AttributeInstance eyes(Player p) {
+        AttributeInstance camera = p.getAttribute(Attribute.CAMERA_DISTANCE);
+        camera.removeModifier(AWAY);
+        return camera;
+    }
 
     private static AttributeInstance hands(Player p) {
         AttributeInstance speed = p.getAttribute(Attribute.BLOCK_BREAK_SPEED);
@@ -298,10 +362,18 @@ final class VehicleListener implements Listener {
     /** De lo alto se baja a pie firme. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDismount(org.bukkit.event.entity.EntityDismountEvent e) {
-        if (e.getEntity() instanceof Player p) hands(p);
+        if (e.getEntity() instanceof Player p) {
+            hands(p);
+            eyes(p);
+        }
         Vehicle v = e.getEntity() instanceof Player ? service.of(e.getDismounted()) : null;
-        if (v == null || v.def.seat() + v.raised < 3 || !plugin.isEnabled()) return;
+        if (v == null || !plugin.isEnabled()) return;
         Player p = (Player) e.getEntity();
+        if (!v.def.seats().isEmpty()) {
+            Bukkit.getScheduler().runTask(plugin, () -> { if (p.isOnline() && !p.isDead() && p.getVehicle() == null) service.beside(p, v); });
+            return;
+        }
+        if (v.def.seat() + v.raised < 3) return;
         double high = v.def.seat() + v.raised;
         Location was = p.getLocation();
         Bukkit.getScheduler().runTask(plugin, () -> {

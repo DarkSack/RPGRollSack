@@ -1,0 +1,7 @@
+slot: accessory
+size: small
+tier: 3
+kind: road
+stats: {turn: 1.2, acceleration: 1.1}
+parts:
+  - {model: "rpgroll_vehicles:spoiler", at: [0, 0, 0]}

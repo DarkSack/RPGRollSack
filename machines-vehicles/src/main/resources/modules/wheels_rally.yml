@@ -1,0 +1,8 @@
+# Ruedas de campo: solo para coches. offroad = la velocidad fuera de la carretera; step = bloques de más que sube de un escalón
+slot: motion
+size: medium
+tier: 2
+kind: road
+stats: {speed: 0.9, offroad: 1.6, step: 0.5}
+parts:
+  - {model: "rpgroll_vehicles:wheels_rally", at: [0, 0.43, 0], spin: wheel, radius: 0.43}

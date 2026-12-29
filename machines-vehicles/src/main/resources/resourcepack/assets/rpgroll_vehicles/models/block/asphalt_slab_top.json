@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "top": "rpgroll_vehicles:block/asphalt",
+    "bottom": "rpgroll_vehicles:block/asphalt",
+    "side": "rpgroll_vehicles:block/asphalt_side"
+  }
+}

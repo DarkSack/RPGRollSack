@@ -4,6 +4,7 @@ import com.sack.rpgroll.vehicles.def.ModuleDef;
 import com.sack.rpgroll.vehicles.def.Part;
 import com.sack.rpgroll.vehicles.def.SlotDef;
 import com.sack.rpgroll.vehicles.def.SlotType;
+import com.sack.rpgroll.vehicles.def.VehicleDef;
 import com.sack.rpgroll.vehicles.def.Work;
 import com.sack.rpgroll.vehicles.drive.ArmMath;
 import io.papermc.paper.entity.TeleportFlag;
@@ -48,6 +49,8 @@ public final class VehicleBody {
     /** Las cajas de clic, de encima y de debajo del asiento. */
     private final Interaction above, below;
     private final List<Piece> pieces = new ArrayList<>();
+    /** Los asientos de los acompañantes; solo existe el que va ocupado. */
+    private final Entity[] seats;
     /** Quien conduce sin verla entera, para que vea por dónde va; null si nadie. */
     private Player veiled;
     private ViewMode view = ViewMode.FULL;
@@ -70,6 +73,7 @@ public final class VehicleBody {
     VehicleBody(Vehicle v, World w) {
         this.v = v;
         seenY = v.y;
+        seats = new Entity[v.def.seats().size()];
         root = w.spawn(seat(w), ItemDisplay.class, d -> {
             tag(d);
             d.setTeleportDuration(SMOOTH);
@@ -84,9 +88,52 @@ public final class VehicleBody {
     }
 
     /** Dónde va la raíz, que es donde se sienta el piloto. */
-    private Location seat(World w) {
-        double yaw = Math.toRadians(v.yaw), tilt = Math.toRadians(pitch), out = v.def.seatZ() * Math.cos(tilt);
-        return new Location(w, v.x - Math.sin(yaw) * out, seenY + v.def.seat() + v.raised - Math.sin(tilt) * v.def.seatZ(), v.z + Math.cos(yaw) * out);
+    private Location seat(World w) { return at(w, v.def.seatX(), v.def.seat(), v.def.seatZ()); }
+
+    /** Ese punto del vehículo, en el mundo: a la izquierda, arriba y por delante de su centro. */
+    private Location at(World w, double x, double y, double z) {
+        double yaw = Math.toRadians(v.yaw), tilt = Math.toRadians(pitch), out = z * Math.cos(tilt);
+        return new Location(w, v.x - Math.sin(yaw) * out + Math.cos(yaw) * x, seenY + y + v.raised - Math.sin(tilt) * z, v.z + Math.cos(yaw) * out + Math.sin(yaw) * x);
+    }
+
+    /** Sienta a ese jugador en el primer asiento de acompañante libre; falso si no queda. */
+    public boolean ride(Player p) {
+        for (int i = 0; i < seats.length; i++) {
+            if (rider(i) != null) continue;
+            if (seats[i] != null) seats[i].remove();
+            VehicleDef.Seat s = v.def.seats().get(i);
+            seats[i] = root.getWorld().spawn(at(root.getWorld(), s.x(), s.y(), s.z()), ItemDisplay.class, d -> {
+                tag(d);
+                d.setTeleportDuration(SMOOTH);
+            });
+            return seats[i].addPassenger(p);
+        }
+        return false;
+    }
+
+    private Player rider(int i) {
+        if (seats[i] != null) for (Entity e : seats[i].getPassengers()) if (e instanceof Player p) return p;
+        return null;
+    }
+
+    public List<Player> riders() {
+        List<Player> out = new ArrayList<>();
+        for (int i = 0; i < seats.length; i++) if (rider(i) != null) out.add(rider(i));
+        return out;
+    }
+
+    /** Lleva los asientos con el coche; el que se queda vacío, desaparece. */
+    private void carry() {
+        for (int i = 0; i < seats.length; i++) {
+            if (seats[i] == null) continue;
+            if (rider(i) == null) {
+                seats[i].remove();
+                seats[i] = null;
+                continue;
+            }
+            VehicleDef.Seat s = v.def.seats().get(i);
+            seats[i].teleport(at(root.getWorld(), s.x(), s.y(), s.z()), TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        }
     }
 
     /** Donde se hace clic para montar, abrir o recoger. */
@@ -117,7 +164,7 @@ public final class VehicleBody {
     }
 
     /** Si es una de las entidades de este vehículo en las que se puede hacer clic. */
-    boolean owns(Entity e) { return e.equals(root) || e.equals(below) || root.equals(e.getVehicle()); }
+    boolean owns(Entity e) { return e.equals(root) || e.equals(below) || root.equals(e.getVehicle()) || java.util.Arrays.asList(seats).contains(e); }
 
     boolean valid() { return root.isValid(); }
 
@@ -132,6 +179,10 @@ public final class VehicleBody {
         for (Entity e : List.copyOf(root.getPassengers())) {
             root.removePassenger(e);
             if (!(e instanceof Player)) e.remove();
+        }
+        for (Entity s : seats) if (s != null) {
+            s.eject();
+            s.remove();
         }
         below.remove();
         root.remove();
@@ -233,7 +284,7 @@ public final class VehicleBody {
 
     private void rim() {
         if (veiled == null || !view.rim) return;
-        add(RIM, null, 0, v.def.seat() + EYES, v.def.seatZ(), 1, v.def.turret());
+        add(RIM, null, v.def.seatX(), v.def.seat() + EYES, v.def.seatZ(), 1, v.def.turret());
         Display e = pieces.getLast().entity();
         e.setVisibleByDefault(false);
         veiled.showEntity(plugin(), e);
@@ -305,7 +356,7 @@ public final class VehicleBody {
             case RADAR -> q.rotateY(radar);
             default -> { }
         }
-        at.sub(0, (float) (v.def.seat() + (spin == Part.Spin.RISE ? 0 : v.raised)), (float) v.def.seatZ());
+        at.sub((float) v.def.seatX(), (float) (v.def.seat() + (spin == Part.Spin.RISE ? 0 : v.raised)), (float) v.def.seatZ());
         if (p.entity() instanceof BlockDisplay) return new Transformation(at.add(q.transform(new Vector3f(-.5f))), q, size, new Quaternionf()); // se pinta desde su esquina
         return new Transformation(at, q.mul(flip()), size, new Quaternionf());
     }
@@ -459,9 +510,15 @@ public final class VehicleBody {
         bend();
     }
 
-    private static ItemStack model(String key) {
+    private ItemStack model(String key) {
         ItemStack i = new ItemStack(Material.PAPER);
-        i.editMeta(m -> m.setItemModel(NamespacedKey.fromString(key)));
+        i.editMeta(m -> {
+            m.setItemModel(NamespacedKey.fromString(key));
+            if (v.color() < 0) return;
+            var data = m.getCustomModelDataComponent(); // la chapa del modelo toma este color
+            data.setColors(List.of(org.bukkit.Color.fromRGB(v.color())));
+            m.setCustomModelDataComponent(data);
+        });
         return i;
     }
 
@@ -480,6 +537,7 @@ public final class VehicleBody {
         if (to.distanceSquared(root.getLocation()) > 1e-6) {
             root.teleport(to, TeleportCause.PLUGIN, TeleportFlag.EntityState.RETAIN_PASSENGERS);
             ground();
+            carry();
         }
         for (Piece p : pieces) {
             Display d = p.entity();
@@ -531,7 +589,7 @@ public final class VehicleBody {
         if (age % 2 == 0) reeling = v.reeled != null;
     }
 
-    private static void show(Piece p, String suffix) {
+    private void show(Piece p, String suffix) {
         ((ItemDisplay) p.entity()).setItemStack(model(p.part().model() + suffix));
     }
 

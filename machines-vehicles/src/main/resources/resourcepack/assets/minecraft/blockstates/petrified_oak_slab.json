@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "rpgroll_vehicles:block/asphalt_slab"
+    },
+    "type=top": {
+      "model": "rpgroll_vehicles:block/asphalt_slab_top"
+    },
+    "type=double": {
+      "model": "rpgroll_vehicles:block/asphalt"
+    }
+  }
+}

@@ -6,6 +6,8 @@ repo, con la skill minecraft-models:
     python -I machines-vehicles/art/construir.py [ruta a minecraft-models/scripts]
 """
 import copy
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -106,6 +108,7 @@ def yaml_files(folder):
 
 
 VEHICLES, MODULES = yaml_files('vehicles'), yaml_files('modules')
+M.update({'shell' + _v['paint']: shell(_v['paint']) for _v in VEHICLES.values() if 'paint' in _v})
 MODELS += [fitted(_id, assemble(_v, MODULES), density=1.4) for _id, _v in VEHICLES.items()]
 # Los módulos que no tienen un modelo con su nombre (los de varias piezas) llevan el ítem montado
 _known = {m.id for m in MODELS}
@@ -114,6 +117,8 @@ for _id, _m in MODULES.items():
         _bench = {'body': [], 'default-modules': {_m['slot']: _id}, 'slots': {_m['slot']: {'at': (0, 0, 0)}}}
         MODELS.append(fitted(_id, assemble(_bench, MODULES), 30))
 
+MODELS = [m for m in MODELS if m.id != 'road_roller'] + [fitted('road_roller', RAW['road_roller'][0])]
+
 # En el inventario se ven por detrás: a los que tienen la cara delante se les da media vuelta
 for _m in MODELS:
     if MODULES.get(_m.id, {}).get('slot') in ('lights_front', 'lights_rear', 'cooling', 'battery', 'engine', 'accessory'):
@@ -121,3 +126,7 @@ for _m in MODELS:
         _low, _high = _m.bounds()
         _c = [(a + b) / 2 - 8 for a, b in zip(_low, _high)]
         _m.display['gui'] = {**_gui, 'rotation': _turn, 'translation': [round(-v * _gui['scale'][0], 3) for v in apply(display_rot(_turn), _c)]}
+
+# SOLO='coche|asphalt': dibuja solo esos, en segundos; los demás se quedan como estén
+if os.environ.get('SOLO'):
+    MODELS = [m for m in MODELS if re.search(os.environ['SOLO'], m.id)]

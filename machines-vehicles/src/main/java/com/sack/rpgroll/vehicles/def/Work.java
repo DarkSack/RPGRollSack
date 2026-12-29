@@ -33,17 +33,18 @@ import java.util.Map;
 public record Work(Type type, int width, int height, int from, Materials only, boolean fill, Map<Material, Material> convert, double boom, double stick,
                    Shape shape, boolean fell, boolean replant, boolean lift, int load, boolean hoist,
                    boolean level, boolean pour, boolean swap, boolean once, List<String> devices, Mix mix, List<String> recipes, int batch) {
-    /** Cada mezcla gasta {@code with} y {@code water} mB de agua, y da {@code amount} bloques. */
-    public record Mix(Map<Material, Integer> with, int water, int amount) {}
+    /** Cada mezcla gasta {@code with} y {@code water} mB de {@code fluid}, y da {@code amount} bloques. */
+    public record Mix(Map<Material, Integer> with, String fluid, int water, int amount) {}
 
     /**
      * {@code DIG}: pica lo de delante. {@code ARM}: un brazo, que lleva a donde mira el piloto el {@code HEAD} de la ranura {@code tool}.
      * {@code CONVERT}: cambia el suelo que pisa. {@code DUMP}: suelta la bodega por detrás. {@code PUMP}: llena y vacía el depósito.
      * {@code HITCH}: engancha otro vehículo. {@code WINCH}: tira de otro, o de sí mismo, con un cable. {@code PLATFORM}: sube al piloto.
      * {@code PLACE}: pone bloques de la bodega. {@code MIX}: los amasa con lo que lleve.
+     * {@code LINE}: pinta rayas en la carretera, con tinte de la bodega.
      * {@code PROCESS}: hace recetas de Utilities con lo de su bodega. {@code SORT}: reparte la bodega por los cofres de alrededor.
      */
-    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM, PLACE, MIX, PROCESS, SORT;
+    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM, PLACE, MIX, PROCESS, SORT, LINE;
 
         /** Si sigue sola cuando el piloto se baja. */
         public boolean alone() { return this == PROCESS || this == SORT; }
