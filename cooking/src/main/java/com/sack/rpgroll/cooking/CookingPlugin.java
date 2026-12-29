@@ -217,9 +217,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 new ContestNews(lang, this::dishName));
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = states() ? new StateSkin() : new CropDisplays(look -> cropLook("crop/", look));
-        Function<Block, StationKind> stationAt = block -> repository.get(block).filter(s -> !s.locked()).map(s -> s.state().kind()).orElse(null);
-        Greenhouses greenhouses = new Greenhouses(() -> repository.loaded().stream().filter(s -> !s.locked() && s.state().kind() == StationKind.GREENHOUSE)
-                .map(Station::block).toList(), block -> WorldGround.cell(block, b -> repository.get(b).isPresent()), Bukkit::getCurrentTick);
+        // Sin at(), que retiraría lo que ya no está: se pregunta desde el barrido de las plantas.
+        Function<Block, StationKind> stationAt = block -> repository.get(block).filter(s -> !s.locked() && block.getType() == StationService.CARRIER)
+                .map(s -> s.state().kind()).orElse(null);
+        Greenhouses greenhouses = new Greenhouses(() -> repository.loaded().stream().map(Station::block)
+                .filter(block -> stationAt.apply(block) == StationKind.GREENHOUSE).toList(), block -> WorldGround.cell(block, b -> stationAt.apply(b) != null), Bukkit::getCurrentTick);
         boolean seasons = getServer().getPluginManager().isPluginEnabled("RPGRoll-Seasons");
         WorldGround ground = new WorldGround(stationAt, greenhouses::covers,
                 block -> seasons ? SeasonsBridge.at(block.getLocation()).orElse(null) : null);
