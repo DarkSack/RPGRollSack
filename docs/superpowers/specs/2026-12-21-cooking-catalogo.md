@@ -238,7 +238,7 @@ Semilla: probabilidad al romper lo que se indica, además de Traders. Las planta
 | `tart` | Tarta | 2 | Horno culinario | 2 Masa quebrada, Crema pastelera, 2 Cualquier fruta | plato, molde | 9 | 12 |  |
 | `brownie` | Brownies | 4 | Horno culinario | Mezcla de pastel, 2 Chocolate, Mantequilla | bandeja | 11 | 6 | 1 |
 | `ice_cream` | Helado | 2 | Refrigerador | 2 Crema, Crema pastelera, Extracto de vainilla, Hielo | cuenco | 5 | 12 |  |
-| `pudding` | Pudín | 2 | Refrigerador | 2 Crema pastelera, Caramelo | cuenco | 8 | 12 |  |
+| `pudding` | Pudín | 2 | Refrigerador | 2 Crema pastelera, Caramelo | plato | 8 | 12 |  |
 | `sweet_bread` | Pan dulce | 3 | Horno culinario | Masa enriquecida levada, Azúcar refinada, Mantequilla, Canela molida | bandeja | 10 | 9 | 1 |
 | `churros` | Churros | 4 | Sartén | 2 Masa de trigo, Aceite, Azúcar refinada, Canela molida | espátula | 7 | 2 | 1 |
 | `caramel_fruit` | Fruta caramelizada | 2 | Mesa de preparación | 2 Cualquier fruta, Caramelo | brocheta | 6 | 2 | 1 |

@@ -210,7 +210,7 @@ cake|Pastel|1|prep|sponge*2,whipped_cream*2,fruit_jam,strawberry|plate|spatula
 tart|Tarta|2|oven|pastry_dough*2,custard,#fruit*2|plate|mold
 brownie|Brownies|4|oven|cake_batter,chocolate*2,butter||tray
 ice_cream|Helado|2|fridge|cream*2,custard,vanilla_extract,mc:ice|bowl
-pudding|Pudín|2|fridge|custard*2,caramel|bowl
+pudding|Pudín|2|fridge|custard*2,caramel|plate
 sweet_bread|Pan dulce|3|oven|proofed_enriched,refined_sugar,butter,cinnamon_powder||tray
 churros|Churros|4|pan|flour_dough*2,oil,refined_sugar,cinnamon_powder||spatula
 caramel_fruit|Fruta caramelizada|2|prep|#fruit*2,caramel||skewer

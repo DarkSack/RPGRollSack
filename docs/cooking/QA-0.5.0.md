@@ -46,3 +46,15 @@ Otros bancos de pruebas estaban en marcha en la misma máquina durante la medida
 
 - Cliente de Java 26.3: las etapas de los 23 cultivos nuevos, un arrozal, y si parpadean al poner un bloque al lado.
 - Los bots no entran en 26.3 (mineflayer llega a 26.1), así que ese banco solo se probó arrancando.
+
+## B. Platos, ahumador y barril (2026-12-28)
+
+Bots en Paper 26.1.2, actualizando el mundo de la parte A.
+
+| Caso | Resultado |
+|---|---|
+| Cocinar en su estación, pulsando los menús, las 84 recetas nuevas con sus ingredientes directos | PASS, 84 de 84. En la primera pasada fallaron 43: al guion le faltaba dar los recipientes |
+| Servir, comer y recoger los 38 platos nuevos | PASS, 38 de 38, cada uno con su recipiente |
+| Ahumador sin combustible | PASS, espera, lo dice y no pierde nada; con un carbón acaba las dos raciones |
+
+**Arreglado:** el tónico chispa deja en la mesa una botella, y se veía su icono tumbado. Ahora tiene su modelo.

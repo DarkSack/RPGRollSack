@@ -334,7 +334,7 @@ ice_cream:
     amount: 2
     duration_ticks: 1200
 pudding:
-  vessel: 'minecraft:bowl'
+  vessel: 'rpgcooking:plate'
   recipe:
     station: fridge
     ingredients: [{item: 'rpgcooking:custard', amount: 2}, {item: 'rpgcooking:caramel', amount: 1}]

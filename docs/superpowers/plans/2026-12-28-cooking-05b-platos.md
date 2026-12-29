@@ -43,29 +43,29 @@ y el barril, el menú de las que van solas.
 
 **Files:** `model/StationKind.java`, `tools/cooking/estaciones.py`, `contenido.py` (`STATIONS`), pruebas de estaciones y de arte.
 
-- [ ] `StationKindTest`: `smoker` es `OVEN` y gasta combustible; `barrel` es `TIME`.
-- [ ] `SMOKER(Group.OVEN, Heat.NONE)` y `BARREL(Group.TIME, Heat.NONE)`, al final para no mover los ordinales.
-- [ ] Modelos apagado y encendido, y pieza que se mueve si la hay; lámina.
-- [ ] Pruebas en verde y commit.
+- [x] `StationKindTest`: `smoker` es `OVEN` y gasta combustible; `barrel` es `TIME`.
+- [x] `SMOKER(Group.OVEN, Heat.NONE)` y `BARREL(Group.TIME, Heat.NONE)`, al final para no mover los ordinales.
+- [x] Modelos apagado y encendido, y pieza que se mueve si la hay; lámina.
+- [x] Pruebas en verde y commit.
 
 ### Task 2: Contenido y efectos
 
 **Files:** `contenido.py`, `effects.yml`, YAML generados, pruebas con cifras fijas.
 
-- [ ] `BundledContentTest`: 69 comidas y bebidas; `FoodEffectTest`: cada una con su efecto y sus tres idiomas.
-- [ ] Quitar el límite `C1`; `NAMES` con los nombres nuevos; `EFFECTS` ampliado.
-- [ ] `CropMenusTest`: vuelve a exigir «usos» a todo cultivo menos a la reineta dorada, que espera a la parte C.
-- [ ] Commit.
+- [x] `BundledContentTest`: 69 comidas y bebidas; `FoodEffectTest`: cada una con su efecto y sus tres idiomas.
+- [x] Quitar el límite `C1`; `NAMES` con los nombres nuevos; `EFFECTS` ampliado.
+- [x] `CropMenusTest`: vuelve a exigir «usos» a todo cultivo menos a la reineta dorada, que espera a la parte C.
+- [x] Commit.
 
 ### Task 3: Iconos
 
-- [ ] Un icono por ítem nuevo; mirar la lámina entera sobre el color de los menús. Commit.
+- [x] Un icono por ítem nuevo; mirar la lámina entera sobre el color de los menús. Commit.
 
 ### Task 4: Platos servidos
 
-- [ ] Un modelo por comida nueva; mirar la lámina. `ServedArtTest` lo exige. Commit.
+- [x] Un modelo por comida nueva; mirar la lámina. `ServedArtTest` lo exige. Commit.
 
 ### Task 5: Banco y cliente
 
-- [ ] 26.1.2: actualizar desde la 0.4.0; cocinar los 38 con bots; servir, comer y recoger cada uno; ahumador sin combustible.
+- [x] 26.1.2: actualizar desde la 0.4.0; cocinar los 38 con bots; servir, comer y recoger cada uno; ahumador sin combustible.
 - [ ] 26.3: láminas en el cliente, si está libre. QA y commit.

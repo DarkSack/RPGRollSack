@@ -410,12 +410,11 @@ def models(on):
         'smoker': cube('brick', 'firebox' + fire, 'brick') + [
             box(1, 16, 1, 15, 27, 15, 'dark', 'iron', 'smokehouse' + fire), box(0.5, 27, 0.5, 15.5, 28, 15.5, 'iron'),
             box(9.5, 28, 9.5, 12.5, 32, 12.5, 'iron', 'ember' if on else 'coal')],
-        'barrel': [box(1, 0, 2, 15, 3, 4, 'dark'), box(1, 0, 12, 15, 3, 14, 'dark'),
-                   box(3, 2, 2, 13, 15, 16, 'cask', 'cask_top', 'cask_end'), box(1.5, 4, 2.2, 14.5, 13, 15.8, 'cask', 'cask_top', 'cask_end'),
-                   box(7, 4.5, 0, 9, 6, 2, 'copper'), box(7.5, 6, 0.3, 8.5, 7.5, 1.3, 'red'),
-                   *([box(7, 15, 7, 9, 17, 9, 'steel', 'water'), box(7.5, 17, 7.5, 8.5, 18.5, 8.5, 'copper')] if on else [box(6.8, 15, 6.8, 9.2, 16, 9.2, 'wood')])],
-        'banquet': [box(1, 0, 1, 3, 3, 3, 'dark'), box(13, 0, 1, 15, 3, 3, 'dark'), box(1, 0, 13, 3, 3, 15, 'dark'), box(13, 0, 13, 15, 3, 15, 'dark'),
-                    box(0, 2, 0, 16, 16, 16, 'drape', 'cloth'), box(7, 16, 11, 9, 17, 13, 'gold'), box(7.5, 17, 11.5, 8.5, 21, 12.5, 'gold'),
+        'barrel': cube('cask', 'cask_end', 'cask_top') + [
+            box(3, 16, 0.5, 13, 18.5, 15.5, 'cask', 'cask_top', 'cask_end'),  # el lomo del barril
+            *([box(7, 18.5, 7, 9, 20.5, 9, 'steel', 'water'), box(7.5, 20.5, 7.5, 8.5, 22, 8.5, 'copper')] if on else [box(6.8, 18.5, 6.8, 9.2, 19.5, 9.2, 'wood')])],
+        'banquet': cube('drape', 'drape', 'cloth') + [
+                    box(7, 16, 11, 9, 17, 13, 'gold'), box(7.5, 17, 11.5, 8.5, 21, 12.5, 'gold'),
                     box(4, 21, 11.5, 12, 22, 12.5, 'gold'), *[box(x, 22, 11.4, x + 1.2, 25, 12.6, 'enamel') for x in (3.9, 7.4, 10.9)],
                     *([box(x + 0.35, 25, 11.75, x + 0.85, 26.2, 12.25, 'flame') for x in (3.9, 7.4, 10.9)] if on else []),
                     *([box(2, 16, 2, 14, 16.8, 10, 'gold')] if on else
@@ -528,8 +527,12 @@ def _(d):
     flat(d, mix(WOOD, (255, 255, 255), 0.12), 'cask_end', 0.08)
     for x in range(3, 16, 3):
         d.line([(x, 0), (x, 15)], fill=mix(WOOD, INK, 0.35))
-    d.rectangle([1, 0, 14, 12], outline=DARK)
-    d.rectangle([5, 3, 10, 5], fill=(252, 244, 230), outline=RED)
+    d.rectangle([0, 0, 15, 15], outline=DARK)
+    d.rectangle([1, 1, 14, 14], outline=COPPER)
+    d.rectangle([4, 2, 11, 5], fill=(252, 244, 230), outline=RED)
+    d.line([(6, 4), (9, 4)], fill=RED)
+    d.rectangle([7, 8, 8, 9], fill=COPPER, outline=mix(COPPER, INK, 0.4))  # el grifo
+    d.line([(6, 7), (9, 7)], fill=RED)
 
 
 @tile('drape')

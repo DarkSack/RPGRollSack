@@ -1,7 +1,7 @@
 pudding:
   name: {es: "Pudín", en: "Pudding", pt_BR: "Pudim"}
   fallback: MUSHROOM_STEW
-  vessel: "minecraft:bowl"
+  vessel: "rpgcooking:plate"
   effect: sweet
   recipe:
     station: fridge

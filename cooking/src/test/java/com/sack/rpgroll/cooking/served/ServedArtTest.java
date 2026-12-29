@@ -88,6 +88,18 @@ class ServedArtTest {
         }
     }
 
+    /** Debajo hay una rejilla de cobre de verdad: lo que el modelo no tape se ve. */
+    @Test
+    void stationsHideTheirBlock() throws IOException {
+        for (String id : ids("models/station")) {
+            if (id.endsWith("_part")) {
+                continue;
+            }
+            assertTrue(json("models/station/" + id + ".json").getAsJsonArray("elements").asList().stream()
+                    .anyMatch(b -> java.util.Arrays.equals(new double[3], point(b, "from")) && java.util.Arrays.equals(new double[] {16, 16, 16}, point(b, "to"))), id);
+        }
+    }
+
     /** Cada mueble se reconoce de frente, sin mirar lo que lleva encima. */
     @Test
     void everyCabinetHasItsOwnFront() throws IOException {
