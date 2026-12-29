@@ -140,6 +140,11 @@ public final class ChestStore implements DeviceService.ChestMoves {
         return out;
     }
 
+    /** Si sacar de un hueco puede cambiar los otros: en un contenedor de otro plugin no se sabe. */
+    public boolean linked(BlockPos p) {
+        return world.custom(p);
+    }
+
     public int count(BlockPos p, Predicate<ItemStack> what) {
         int n = 0;
         for (ItemStack s : contents(p)) if (!stacks.empty(s) && what.test(s)) n += s.getAmount();

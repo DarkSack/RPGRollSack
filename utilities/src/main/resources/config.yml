@@ -11,6 +11,9 @@ limits:
   # Extractores, insertadores, nodos, enlaces y puentes; las tuberías cuentan como cables.
   transport-per-player: 300
   transport-per-chunk: 64
+  # Cajones, barriles, cofres mejorados y las demás piezas de almacén.
+  storage-per-player: 500
+  storage-per-chunk: 128
 # Mundos donde no se pueden colocar.
 disabled-worlds: []
 

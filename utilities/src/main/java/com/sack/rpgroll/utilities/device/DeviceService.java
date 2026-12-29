@@ -328,7 +328,7 @@ public final class DeviceService {
         if (boundId == null) {
             DeviceRow r = d.toRow();
             write = repo.placeNew(new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), DeviceState.OFF,
-                    r.dataJson(), r.broken(), r.inventory(), r.fluids()));
+                    r.dataJson(), r.broken(), r.inventory(), r.fluids(), r.bins(), r.absorbed()));
         } else {
             write = repo.placeBound(boundId, pos, d.owner);
         }
@@ -516,6 +516,58 @@ public final class DeviceService {
             saveNow(d); // si cae antes del volcado, la base no debe volver a tenerlo
         }
         return out;
+    }
+
+    /** Si se le puede hacer algo ahora: en juego y sin una rotura o una colocación en curso. */
+    public boolean ready(Device d) {
+        return !d.busy && d.state != DeviceState.PENDING && index.byId(d.id).orElse(null) == d;
+    }
+
+    /**
+     * Hilo principal: la misma pieza con otro tipo del mismo portador y al menos los mismos huecos, sin tocar el bloque. Mientras la base
+     * confirma está fuera de juego, como en una rotura; si falla, sigue como estaba. Acaba en el hilo principal.
+     */
+    public CompletableFuture<Void> retype(Device d, DeviceType to) {
+        if (!ready(d)) return CompletableFuture.failedFuture(new IllegalStateException("ocupado"));
+        if (linked.contains(d)) { // sus ítems pueden estar a medias con el vecino: antes, como en la rotura
+            saveImmediately(takeLinked());
+        }
+        d.busy = true;
+        ticks.unregister(d.id);
+        leave(d);
+        menuCloser.accept(d);
+        DeviceRow r = d.toRow();
+        DeviceRow row = new DeviceRow(r.id(), to.id(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(), r.broken(), r.inventory(),
+                r.fluids(), r.bins(), r.absorbed());
+        CompletableFuture<Void> done = new CompletableFuture<>();
+        repo.retype(row).whenComplete((v, ex) -> main.execute(() -> {
+            d.busy = false;
+            boolean here = index.byId(d.id).orElse(null) == d; // si un admin lo sacó mientras tanto, no vuelve
+            if (ex != null) {
+                if (here) {
+                    appear(d);
+                    redrawModel(d);
+                }
+                done.completeExceptionally(ex);
+                return;
+            }
+            unsaved.remove(d.id);
+            if (here) {
+                index.remove(d.id);
+                World w = worlds.apply(d.pos.world());
+                if (w != null && w.isChunkLoaded(d.pos.x() >> 4, d.pos.z() >> 4)) { // si no, la próxima carga lee el tipo nuevo
+                    Device now = Device.fromRow(row, to, stacks);
+                    markers.put(w.getBlockAt(d.pos.x(), d.pos.y(), d.pos.z()).getChunk(), d.pos, d.id, to.id(), d.owner);
+                    displays.remove(d);
+                    index.put(now);
+                    displays.spawn(now);
+                    appear(now);
+                }
+            }
+            done.complete(null);
+        }));
+        afterImmediateSave.run();
+        return done;
     }
 
     /** true si empezó la rotura (el resto es asíncrono); false si no se pudo (ocupado, pendiente o cancelado). */
@@ -845,11 +897,12 @@ public final class DeviceService {
         DeviceRow src = u == null ? r : new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), u.row().access(),
                 u.row().state(), u.row().dataJson(), r.broken(),
                 u.row().inventory() != null ? u.row().inventory() : r.inventory(),
-                u.row().fluids() != null ? u.row().fluids() : r.fluids());
+                u.row().fluids() != null ? u.row().fluids() : r.fluids(), u.row().bins() != null ? u.row().bins() : r.bins(), List.of());
         Device d = Device.fromRow(src, type, stacks);
         d.dirty = u != null;
         d.inventory.setChanged(u != null && u.row().inventory() != null);
         d.fluids.setChanged(u != null && u.row().fluids() != null);
+        d.bins.setChanged(u != null && u.row().bins() != null);
         if (u != null) d.absorbed(u.row().absorbed());
         if (r.broken()) { // volvió el portador: deja de contar como rota
             repo.setBroken(r.id(), r.pos(), false);
@@ -967,11 +1020,11 @@ public final class DeviceService {
         unsaved.forEach((id, u) -> batch.put(id, u.row()));
         rows.forEach(r -> {
             DeviceRow old = batch.get(r.id());
-            // una fila nueva sin inventario o sin fluidos no debe tapar los pendientes de una anterior
+            // lo que una fila nueva no trae no debe tapar lo pendiente de una anterior
             batch.put(r.id(), old == null ? r
                     : new DeviceRow(r.id(), r.type(), r.pos(), r.owner(), r.access(), r.state(), r.dataJson(),
                             r.broken(), r.inventory() != null ? r.inventory() : old.inventory(),
-                            r.fluids() != null ? r.fluids() : old.fluids(),
+                            r.fluids() != null ? r.fluids() : old.fluids(), r.bins() != null ? r.bins() : old.bins(),
                             Stream.concat(old.absorbed().stream(), r.absorbed().stream()).toList()));
         });
         List<ChestLedger.Row> moves = chests.pending() ? chests.take() : List.of();
@@ -1033,6 +1086,9 @@ public final class DeviceService {
                     }
                     if (e.getValue().fluids() != null) {
                         live.fluids.setChanged(true); // los fluidos tampoco
+                    }
+                    if (e.getValue().bins() != null) {
+                        live.bins.setChanged(true);
                     }
                     live.absorbed(e.getValue().absorbed());
                 } else if (u == null || u.seq() < seq) {

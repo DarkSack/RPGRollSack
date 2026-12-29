@@ -592,4 +592,46 @@ class BlockFileTest {
         assertNotNull(parse("x", "{type: indexer, tier: 4}").def());
         assertNotNull(parse("x", "{type: signal, tier: 2}").def());
     }
+
+    @Test void drawerFields() {
+        BlockFile.Result r = parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 2048}");
+        assertNull(r.reason());
+        assertEquals(java.util.Map.of("bins", 1L, "capacity", 2048L), r.def().numbers());
+        assertNotEquals(r.def().restart(), parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 100}").def().restart());
+        assertEquals("bins", parse("d", "{type: drawer, tier: 1, bins: 3, capacity: 2048}").reason());
+        assertEquals("bins", parse("d", "{type: drawer, tier: 1, capacity: 2048}").reason());
+        assertEquals("capacity", parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 0}").reason());
+        assertEquals("capacity", parse("d", "{type: drawer, tier: 1, bins: 1}").reason());
+    }
+
+    @Test void aCompactingDrawerHasOneBin() {
+        BlockFile.Result r = parse("d", "{type: drawer, tier: 3, compacting: true, capacity: 1024}");
+        assertNull(r.reason());
+        assertEquals(java.util.Map.of("bins", 1L, "capacity", 1024L, "compacting", 1L), r.def().numbers());
+        assertEquals("bins", parse("d", "{type: drawer, tier: 3, bins: 4, compacting: true, capacity: 1024}").reason());
+        assertEquals("compacting", parse("d", "{type: drawer, tier: 3, bins: 1, compacting: a veces, capacity: 1024}").reason());
+        assertEquals(java.util.Map.of("bins", 4L, "capacity", 9L), parse("d", "{type: drawer, tier: 3, bins: 4, compacting: false, capacity: 9}").def().numbers());
+    }
+
+    @Test void aChestHasWholePages() {
+        assertEquals(java.util.Map.of("slots", 135L), parse("d", "{type: chest, tier: 2, slots: 135}").def().numbers());
+        for (String bad : new String[]{"0", "54", "100", "315", "muchos"}) assertEquals("slots", parse("d", "{type: chest, tier: 2, slots: " + bad + "}").reason(), bad);
+        assertEquals("slots", parse("d", "{type: chest, tier: 2}").reason());
+    }
+
+    @Test void aTrashSaysWhatItDeletes() {
+        assertEquals("item", parse("t", "{type: trash, tier: 1, of: item}").def().only());
+        assertEquals(java.util.Map.of("rate", 100L), parse("t", "{type: trash, tier: 1, of: fluid, rate: 100}").def().numbers());
+        assertEquals("of", reason("{type: trash, tier: 1}"));
+        assertEquals("of", reason("{type: trash, tier: 1, of: todo}"));
+        assertEquals("rate", reason("{type: trash, tier: 1, of: energy}"));
+        assertEquals("rate", reason("{type: trash, tier: 1, of: fluid, rate: 9000}"));
+    }
+
+    @Test void aTankCanBeOfOneFluid() {
+        assertEquals("experience", parse("t", "{type: tank, tier: 1, capacity: 10, fluid: experience}").def().only());
+        assertNull(parse("t", "{type: tank, tier: 1, capacity: 10}").def().only());
+        assertEquals("fluid", reason("{type: tank, tier: 1, capacity: 10, fluid: 5}"));
+        assertNotEquals(parse("t", "{type: tank, tier: 1, capacity: 10}").def().restart(), parse("t", "{type: tank, tier: 1, capacity: 10, fluid: lava}").def().restart());
+    }
 }

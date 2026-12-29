@@ -1,0 +1,41 @@
+# Papelera de fluidos (trash_fluid) de RPGRoll-Utilities-Storage. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on, menu y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type, tier, of y rate. /rpgu reload avisa si hay algo pendiente.
+#   Un model o un menu nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con lo que guardan y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Borra para siempre el fluido que elijas en su menú. Le llega por conducto, y solo lo que no cabe en ningún otro sitio: lo que ya
+#   guarda un tanque no se tira. Sin elegir fluido no acepta nada. Lo borrado queda en la auditoría de RPGRoll-Utilities (/rpgu audit).
+#   Cuenta en limits.storage-* de config.yml de RPGRoll-Utilities.
+#
+# Campos
+#   type        trash (borra)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, el bloque queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N) y el nivel que se enseña
+#   name        nombre en es, en y pt_BR
+#   model, model_on, menu   opcionales: modelo (item_model, "pack:modelo") y fondo del menú
+#   of          qué borra: item, fluid o energy
+#   rate        mB por tick que puede borrar, de 1 a 8000
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: trash
+enabled: true
+tier: 1
+name:
+  es: "Papelera de fluidos"
+  en: "Fluid Trash Can"
+  pt_BR: "Lixeira de fluidos"
+of: fluid
+rate: 1000
+craft: {tier: 1, ingredients: {casing_basic: 1, IRON_INGOT: 4, BUCKET: 1, LAVA_BUCKET: 1}}

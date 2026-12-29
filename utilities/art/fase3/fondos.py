@@ -15,7 +15,8 @@ cámbiala también en el menú. El de los dispositivos va por número de filas (
 
 Los de las máquinas (machine_<id>) van al pack de RPGRoll-Utilities-Machines: la misma distribución para todas
 (MachineMenu) y una banda del color de cada una. machine_generic, con la banda gris, va en el de la base: es el fondo de
-un bloque de blocks/ que no trae el suyo (Fase 4B-1). Los de las tuberías van al de RPGRoll-Utilities-Transport.
+un bloque de blocks/ que no trae el suyo (Fase 4B-1). Los de las tuberías van al de RPGRoll-Utilities-Transport y los de los
+almacenes, al de RPGRoll-Utilities-Storage.
 
 Los de la 4B-2 llevan fluidos. Las máquinas tienen sus ranuras de serie, los depósitos que usan (con tubo y marco del
 color de la máquina) y los dos huecos de cubo, con la silueta de un cubo lleno y la de uno vacío: se ven mientras no hay
@@ -26,7 +27,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b, el de fase5c y el de fase5d.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b, el de fase5c, el de fase5d y el de fase6a.
 """
 import json
 import sys
@@ -38,6 +39,7 @@ ASSETS = Path('src') / 'main' / 'resources' / 'resourcepack' / 'assets' / NS
 OUT = Path(__file__).resolve().parents[2] / ASSETS
 OUT_MACHINES = Path(__file__).resolve().parents[3] / 'utilities-machines' / ASSETS
 OUT_TRANSPORT = Path(__file__).resolve().parents[3] / 'utilities-transport' / ASSETS
+OUT_STORAGE = Path(__file__).resolve().parents[3] / 'utilities-storage' / ASSETS
 
 
 def rng(a, b):
@@ -131,6 +133,8 @@ CROSSING = ('forja', 4, rng(9, 17), {}, [1, 3, 5, 7, 18, 20, 24, 27, 29, 31, 35]
 KINDS = {1: (168, 116, 60), 3: (47, 106, 168), 5: (112, 196, 60), 7: (204, 52, 48)}
 LINK, BRIDGE, RECEIVER = (124, 84, 208), (212, 124, 48), (44, 168, 160)
 INDEXER = (60, 192, 104)
+# Los de Storage (ChestMenu, DrawerMenu, IndexerMenu con un controlador, TrashMenu y FluidDeviceMenu con el tanque de experiencia).
+CHEST, DRAWER, CONTROLLER, TRASH, XP = (176, 124, 60), (156, 108, 60), (204, 116, 72), (196, 60, 48), (112, 196, 60)
 
 
 def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False):
@@ -349,6 +353,71 @@ def indexer(m, color, im, chests=False):
     d.line([(x + 2, y + 1), (x + 6, y + 5)], fill=(216, 104, 28), width=3)
 
 
+def chest(m, color, im):
+    """El filo del título y un cofre en el hueco libre de la fila de botones."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    x, y = m.center(52)
+    d.rectangle([x - 7, y - 6, x + 6, y + 5], fill=color, outline=m.OUT)
+    d.line([(x - 6, y - 5), (x + 5, y - 5)], fill=m.mix(color, (255, 255, 255), 0.45))
+    d.line([(x - 6, y - 1), (x + 5, y - 1)], fill=m.OUT)
+    d.rectangle([x - 2, y - 3, x + 1, y + 1], fill=(206, 212, 220), outline=m.OUT)
+
+
+def drawer(m, color, im):
+    """Los cuatro compartimentos sobre la banda, cada uno con el tirador de su cajón."""
+    d = band(m, color, im)
+    for slot in (1, 3, 5, 7):
+        hole(m, d, slot, color)
+    for slot in (2, 4, 6):
+        x, y = m.center(slot)
+        d.rectangle([x - 5, y - 2, x + 4, y + 1], fill=(206, 212, 220), outline=m.OUT)
+
+
+def trash_item(m, color, im):
+    """Una franja de aviso entre lo que se mete y las marcas, y un aspa a cada lado del botón de borrar."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    (x0, y), (x1, _) = m.slot_xy(18), m.slot_xy(26)
+    d.rectangle([x0, y + 3, x1 + 17, y + 14], fill=(30, 32, 36), outline=m.OUT)
+    for x in range(x0 + 1, x1 + 12, 12):
+        d.polygon([(x + 5, y + 4), (x + 10, y + 4), (x + 5, y + 13), (x, y + 13)], fill=(230, 180, 34))
+    for slot in rng(27, 35):
+        tank(m, d, slot, color)
+    for slot in (39, 41):
+        aspa(m, d, slot, color)
+
+
+def aspa(m, d, slot, color):
+    x, y = m.center(slot)
+    for a, b in (((x - 5, y - 5), (x + 4, y + 4)), ((x - 5, y + 4), (x + 4, y - 5))):
+        d.line([a, b], fill=m.OUT, width=5)
+        d.line([a, b], fill=color, width=3)
+
+
+def trash(m, color, im):
+    """Lo que llega por los dos lados y lo que se borra, en el centro."""
+    d = band(m, color, im)
+    arrow(m, d, 11, color)
+    aspa(m, d, 12, color)
+    aspa(m, d, 14, color)
+    x, y = m.center(15)
+    d.polygon([(x + 6, y - 2), (x - 1, y - 2), (x - 1, y - 6), (x - 8, y), (x - 1, y + 6), (x - 1, y + 2), (x + 6, y + 2)], fill=color, outline=m.OUT)
+    tank(m, d, 13, color)
+
+
+def xp_tank(m, color, im):
+    """El depósito entre orbes de experiencia, cada vez más grandes hacia él."""
+    d = band(m, color, im)
+    for slot, r in ((10, 2), (11, 4), (12, 5), (14, 5), (15, 4), (16, 2)):
+        x, y = m.center(slot)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=color, outline=m.OUT)
+        d.ellipse([x - r // 2 - 1, y - r // 2 - 1, x, y], fill=m.mix(color, (255, 255, 255), 0.6))
+    tank(m, d, 13, color)
+
+
 def pattern(m, im):
     """La flecha del patrón a lo que se fabrica."""
     from PIL import ImageDraw
@@ -412,6 +481,13 @@ def main(maquinas, preview_dir):
     index = {'indexer': (('forja', 6, rng(0, 44), {}, [45, 47, 49, 50, 51, 53]), OUT_TRANSPORT, partial(indexer, m, INDEXER)),
              'indexer_chests': (('forja', 6, rng(0, 44), {}, [45, 49, 53]), OUT_TRANSPORT, partial(indexer, m, INDEXER, chests=True))}
     menus.update(index)
+    stores = {'chest': (('forja', 6, rng(0, 44), {}, rng(45, 51) + [53]), OUT_STORAGE, partial(chest, m, CHEST)),
+              'drawer': (('forja', 3, [], {}, [1, 3, 5, 7, 10, 12, 14, 16, 20, 22, 26]), OUT_STORAGE, partial(drawer, m, DRAWER)),
+              'drawer_controller': (index['indexer'][0], OUT_STORAGE, partial(indexer, m, CONTROLLER)),
+              'trash_item': (('forja', 5, rng(0, 17) + rng(27, 35), {}, [36, 38, 40, 44]), OUT_STORAGE, partial(trash_item, m, TRASH)),
+              'trash': (('forja', 3, [13], {}, [18, 20, 26]), OUT_STORAGE, partial(trash, m, TRASH)),
+              'machine_tank_xp': (('forja', 3, [13], {}, [18, 20, 22, 24, 26]), OUT_STORAGE, partial(xp_tank, m, XP))}
+    menus.update(stores)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -435,11 +511,11 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - index.keys() - {'valve'}), ('fase4b2', fluids.keys()),
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - index.keys() - stores.keys() - {'valve'}), ('fase4b2', fluids.keys()),
                        ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys()),
-                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys()), ('fase5d', index.keys())):
+                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys()), ('fase5d', index.keys()), ('fase6a', stores.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
-    print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES} y {OUT_TRANSPORT}')
+    print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES}, {OUT_TRANSPORT} y {OUT_STORAGE}')
 
 
 def preview(images, out):

@@ -254,4 +254,69 @@ class NetChestsTest extends IndexerFixture {
         assertEquals(64, count(from, IRON_INGOT));
         assertEquals(List.of(), moved);
     }
+
+    /** Fase 6A: como un cofre, tocando la tubería o delante de un extremo, y una sola vez. */
+    @Test void aDrawerCountsOnceWithAllItHas() {
+        put(PIPE, at(1, 0, 0));
+        put(PIPE, at(2, 0, 0));
+        Device d = drawer(at(2, 0, 1), IRON_INGOT, 2000);
+        put(PipeFixture.end("extractor", work::tick), at(1, 0, 1), EAST);
+        assertEquals(List.of(d.pos), found());
+        assertEquals(2000, count(d.pos, IRON_INGOT));
+        grid.deactivate(d);
+        stores.remove(d.pos);
+        assertEquals(List.of(), found());
+    }
+
+    @Test void aDrawerThatOnlyTouchesTheIndexerDoesNotCount() {
+        drawer(at(0, 1, 0), IRON_INGOT, 5);
+        assertEquals(List.of(), found());
+    }
+
+    @Test void aControllerBringsItsWholeWallOnce() {
+        put(PIPE, at(1, 0, 0));
+        put(PIPE, at(2, 0, 0));
+        put(PIPE, at(3, 0, 0));
+        Device c = put(CONTROLLER, at(1, 0, 1));
+        Device a = piece(at(2, 0, 1), IRON_INGOT, 5);   // también toca una tubería
+        Device b = piece(at(1, 0, 2), IRON_INGOT, 7);
+        assertEquals(java.util.Set.of(a.pos, b.pos), java.util.Set.copyOf(found()));
+        assertEquals(2, found().size());
+        assertTrue(nets.arrives(indexer, nets.of(indexer).getFirst(), of(IRON_INGOT, 1)));
+        assertEquals(java.util.Set.of(a.pos, b.pos), new java.util.HashSet<>(nets.of(c).stream().map(NetChests.Found::chest).toList()));
+        grid.deactivate(b);
+        index.remove(b.id);
+        wall.changed();
+        nets.forget();
+        assertEquals(List.of(a.pos), found());
+    }
+
+    @Test void anEndInFrontOfAControllerBringsItToo() {
+        put(PIPE, at(1, 0, 0));
+        put(CONTROLLER, at(3, 0, 0));
+        Device a = piece(at(4, 0, 0), IRON_INGOT, 5);
+        put(PipeFixture.end("extractor", work::tick), at(2, 0, 0), EAST);
+        assertEquals(List.of(a.pos), found());
+    }
+
+    /** Uno de sus cajones también toca la red: lo que sale de la pared no puede volver a ella. */
+    @Test void whatAnExtractorTakesFromAControllerDoesNotComeBack() {
+        Device c = put(CONTROLLER, at(1, 0, 0));
+        stores.put(c.pos, c);
+        Device a = piece(at(1, 0, 1), IRON_INGOT, 200);
+        Device b = piece(at(1, 1, 0), IRON_INGOT, 5);
+        put(PIPE, at(3, 0, 0));
+        put(PIPE, at(3, 0, 1));
+        put(PIPE, at(2, 0, 1));                         // toca a «a»
+        Device e = end("extractor", 2, WEST);
+        for (int i = 0; i < 4; i++) tick(e);
+        assertEquals(List.of(200L, 5L), List.of(a.bins.amount(0), b.bins.amount(0)));
+        assertTrue(touched.isEmpty(), "ni una vuelta en balde");
+        chest(at(4, 0, 0));
+        end("inserter", 4, EAST);
+        chest(at(5, 0, 0));
+        for (int i = 0; i < 4; i++) tick(e);
+        assertTrue(count(at(5, 0, 0), IRON_INGOT) > 0);
+        assertEquals(205, a.bins.amount(0) + b.bins.amount(0) + count(at(5, 0, 0), IRON_INGOT));
+    }
 }

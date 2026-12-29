@@ -17,8 +17,9 @@ public final class PlacementRules {
     private final Map<LimitGroup, Limit> limits;
     private final Set<String> disabledWorlds;
 
-    public PlacementRules(Limit machines, Limit cables, Limit transport, Set<String> disabledWorlds) {
-        this.limits = Map.of(LimitGroup.MACHINE, machines, LimitGroup.CABLE, cables, LimitGroup.TRANSPORT, transport);
+    public PlacementRules(Limit machines, Limit cables, Limit transport, Limit storage, Set<String> disabledWorlds) {
+        this.limits = Map.of(LimitGroup.MACHINE, machines, LimitGroup.CABLE, cables, LimitGroup.TRANSPORT, transport,
+                LimitGroup.STORAGE, storage);
         this.disabledWorlds = disabledWorlds;
     }
 

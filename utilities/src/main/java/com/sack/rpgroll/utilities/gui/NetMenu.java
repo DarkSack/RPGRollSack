@@ -92,6 +92,7 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
             }));
             info.add(lang.component("menu.pipe_network.pipes", "count", net.pipes()));
             info.add(lang.component("menu.pipe_network.ends", "count", net.ends().size()));
+            info.add(lang.component("menu.pipe_network.stores", "count", net.stores()));
             info.add(lang.component("menu.pipe_network.machines", "count", net.machines()));
         }
         Set<Device> valves = new LinkedHashSet<>();

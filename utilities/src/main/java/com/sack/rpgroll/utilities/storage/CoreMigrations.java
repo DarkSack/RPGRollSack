@@ -2,7 +2,7 @@ package com.sack.rpgroll.utilities.storage;
 
 import java.util.List;
 
-/** Tablas del núcleo: dispositivos, su inventario y sus fluidos, confianza, diario de entregas, auditoría, entidades recogidas y cofres. */
+/** Tablas del núcleo: dispositivos, su inventario, sus fluidos y sus cantidades, confianza, diario de entregas, auditoría, entidades recogidas y cofres. */
 public final class CoreMigrations implements ModuleMigrations {
 
     @Override
@@ -48,6 +48,10 @@ public final class CoreMigrations implements ModuleMigrations {
                 List.of("CREATE TABLE IF NOT EXISTS u_index_chest(world " + t + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL,"
                                 + " z INTEGER NOT NULL, contents " + d.blob() + " NOT NULL, seen_at BIGINT NOT NULL, PRIMARY KEY(world, x, y, z))",
                         "CREATE TABLE IF NOT EXISTS u_index_link(world " + t + " NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL,"
-                                + " z INTEGER NOT NULL, indexer " + t + " NOT NULL, path TEXT NOT NULL, PRIMARY KEY(world, x, y, z, indexer))"));
+                                + " z INTEGER NOT NULL, indexer " + t + " NOT NULL, path TEXT NOT NULL, PRIMARY KEY(world, x, y, z, indexer))"),
+                // v6 (fase 6A): lo que pasa de una pila, un objeto y su cantidad por compartimento
+                List.of("CREATE TABLE IF NOT EXISTS u_device_bin(device_id " + t + " NOT NULL, bin INTEGER NOT NULL,"
+                        + " item " + d.blob() + " NOT NULL, amount BIGINT NOT NULL, PRIMARY KEY(device_id, bin),"
+                        + " FOREIGN KEY(device_id) REFERENCES u_device(id) ON DELETE CASCADE)"));
     }
 }

@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -108,6 +109,7 @@ public final class DeviceRepository {
         }
         writeInventory(c, r);
         writeFluids(c, r);
+        writeBins(c, r);
     }
 
     public CompletableFuture<List<DeviceRow>> loadChunk(ChunkKey k) {
@@ -200,15 +202,24 @@ public final class DeviceRepository {
             }
         }
         // null = solo cambiaron datos, estado o acceso: lo guardado sigue valiendo
-        if (r.inventory() != null) {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ?")) {
-                del.setString(1, r.id().toString());
-                del.executeUpdate();
-            }
-            writeInventory(c, r);
-        }
+        writeInventory(c, r);
         writeFluids(c, r);
+        writeBins(c, r);
         writeAbsorbed(c, r);
+    }
+
+    /** La misma pieza con otro tipo ({@code r.type()}) y todo lo que lleva {@code r}, en una transacción; falla si ya no está ahí. */
+    public CompletableFuture<Void> retype(DeviceRow r) {
+        return db.transaction(c -> {
+            try (PreparedStatement ps = c.prepareStatement("UPDATE u_device SET type = ? WHERE id = ? AND world = ? AND x = ? AND y = ? AND z = ?")) {
+                ps.setString(1, r.type());
+                ps.setString(2, r.id().toString());
+                bindPos(ps, 3, r.pos());
+                if (ps.executeUpdate() == 0) throw new SQLException("no está en " + r.pos());
+            }
+            saveRow(c, r);
+            return null;
+        });
     }
 
     /** Solo si la fila sigue en {@code pos}: un re-ligado que llegó antes no hereda la marca de otra posición. */
@@ -243,12 +254,9 @@ public final class DeviceRepository {
             ps.setString(2, r.id().toString());
             ps.executeUpdate();
         }
-        try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ?")) {
-            del.setString(1, r.id().toString());
-            del.executeUpdate();
-        }
         writeInventory(c, r);
         writeFluids(c, r);
+        writeBins(c, r);
         writeAbsorbed(c, r);
     }
 
@@ -448,14 +456,35 @@ public final class DeviceRepository {
         void bind(PreparedStatement ps) throws SQLException;
     }
 
+    /** Deja guardado ese inventario tocando solo los huecos que cambiaron: un cofre lleno tiene 270. Con {@code null}, nada. */
     private static void writeInventory(Connection c, DeviceRow r) throws SQLException {
         if (r.inventory() == null) {
             return;
         }
+        String id = r.id().toString();
+        Map<Integer, byte[]> was = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT slot, item FROM u_device_inv WHERE device_id = ?")) {
+            ps.setString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    was.put(rs.getInt(1), rs.getBytes(2));
+                }
+            }
+        }
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM u_device_inv WHERE device_id = ? AND slot = ?")) {
+            for (var e : was.entrySet()) {
+                if (Arrays.equals(e.getValue(), r.inventory().get(e.getKey()))) continue;
+                ps.setString(1, id);
+                ps.setInt(2, e.getKey());
+                ps.executeUpdate();
+            }
+        }
         try (PreparedStatement ps = c.prepareStatement(
                 "INSERT INTO u_device_inv(device_id, slot, item) VALUES(?,?,?)")) {
             for (var e : r.inventory().entrySet()) {
-                ps.setString(1, r.id().toString());
+                byte[] old = was.get(e.getKey());
+                if (old != null && Arrays.equals(e.getValue(), old)) continue; // uno nulo tiene que fallar aquí
+                ps.setString(1, id);
                 ps.setInt(2, e.getKey());
                 ps.setBytes(3, e.getValue());
                 ps.executeUpdate();
@@ -482,6 +511,61 @@ public final class DeviceRepository {
                 ps.executeUpdate();
             }
         }
+    }
+
+    /** Sustituye las cantidades guardadas por las de la fila; con {@code bins() == null} no las toca. */
+    private static void writeBins(Connection c, DeviceRow r) throws SQLException {
+        if (r.bins() == null) {
+            return;
+        }
+        try (PreparedStatement del = c.prepareStatement("DELETE FROM u_device_bin WHERE device_id = ?")) {
+            del.setString(1, r.id().toString());
+            del.executeUpdate();
+        }
+        try (PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO u_device_bin(device_id, bin, item, amount) VALUES(?,?,?,?)")) {
+            for (var e : r.bins().entrySet()) {
+                ps.setString(1, r.id().toString());
+                ps.setInt(2, e.getKey());
+                ps.setBytes(3, e.getValue().item());
+                ps.setLong(4, e.getValue().amount());
+                ps.executeUpdate();
+            }
+        }
+    }
+
+    private static Map<Integer, DeviceRow.BinAmount> bins(Connection c, UUID id) throws SQLException {
+        Map<Integer, DeviceRow.BinAmount> out = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT bin, item, amount FROM u_device_bin WHERE device_id = ?")) {
+            ps.setString(1, id.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.put(rs.getInt(1), new DeviceRow.BinAmount(rs.getBytes(2), rs.getLong(3)));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Saca hasta {@code max} de un compartimento de un dispositivo que no está cargado; cuánto salió. */
+    public CompletableFuture<Integer> takeBin(UUID id, int bin, int max) {
+        return db.transaction(c -> {
+            DeviceRow.BinAmount has = bins(c, id).get(bin);
+            int out = has == null ? 0 : (int) Math.min(Math.max(0, max), has.amount());
+            if (out == 0) {
+                return 0;
+            }
+            boolean all = out == has.amount();
+            try (PreparedStatement ps = c.prepareStatement(all ? "DELETE FROM u_device_bin WHERE device_id = ? AND bin = ?"
+                    : "UPDATE u_device_bin SET amount = amount - ? WHERE device_id = ? AND bin = ?")) {
+                int i = 1;
+                if (!all) ps.setLong(i++, out);
+                ps.setString(i++, id.toString());
+                ps.setInt(i, bin);
+                ps.executeUpdate();
+            }
+            return out;
+        });
     }
 
     private static void writeAbsorbed(Connection c, DeviceRow r) throws SQLException {
@@ -572,7 +656,7 @@ public final class DeviceRepository {
                                     : new BlockPos(world, rs.getInt("x"), rs.getInt("y"), rs.getInt("z")),
                             UUID.fromString(rs.getString("owner")), rs.getString("access"),
                             DeviceState.valueOf(rs.getString("state")), rs.getString("data"),
-                            rs.getInt("broken") != 0, inventory(c, id), fluids(c, id)));
+                            rs.getInt("broken") != 0, inventory(c, id), fluids(c, id), bins(c, id), List.of()));
                 }
             }
         }

@@ -19,6 +19,9 @@ public interface Target {
     /** Cuánto tiene ya de eso. */
     int has(ItemStack s);
 
+    /** Si es un almacén que ya guarda eso: a igual prioridad, va antes que los demás. */
+    default boolean holds(ItemStack s) { return false; }
+
     /** Su cofre (de uno doble, siempre la misma mitad), o null. */
     BlockPos chest();
 }

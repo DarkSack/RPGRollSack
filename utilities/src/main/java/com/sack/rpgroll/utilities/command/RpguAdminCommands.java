@@ -307,7 +307,7 @@ public final class RpguAdminCommands {
         List<EnergyService.NetworkInfo> nets = pos == null ? List.of() : energy.networksAt(pos);
         Pipes.View tubes = pos == null || pipes == null ? null : Pipes.view(pipes, pos);
         if (tubes != null) {
-            lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "machines", tubes.machines(),
+            lang.send(s, "pipe.network", "pipes", tubes.pipes(), "ends", tubes.ends().size(), "stores", tubes.stores(), "machines", tubes.machines(),
                     "moved", tubes.ends().stream().mapToLong(pipeStats::lastMinute).sum());
             for (Device d : tubes.indexers()) {
                 FarChests.Seen sees = seen.apply(d);
@@ -617,7 +617,7 @@ public final class RpguAdminCommands {
     /** De un tipo apagado o borrado no hay máquina que dar, ni está cargada: solo lo que lleva dentro, de la base. */
     private void giveContent(Player admin, DeviceRow r) {
         if (r.inventory() == null || r.inventory().isEmpty()) {
-            lang.send(admin, "rpgu.unknown_type", "type", r.type());
+            giveBin(admin, r);
             return;
         }
         repo.takeSlots(r.id(), r.inventory().keySet()).whenComplete((taken, ex) -> main.execute(() -> {
@@ -628,6 +628,30 @@ public final class RpguAdminCommands {
             taken.values().forEach(b -> give(admin, host.item(b)));
             audit.record(admin.getName(), "device.admin.recover.hidden", r.id().toString(), r.type() + " " + taken.size());
             lang.send(admin, "rpgu.machine.recovered_hidden", "count", taken.size(), "id", r.id());
+        }));
+    }
+
+    /** Lo primero que quede en sus compartimentos, solo lo que cabe en el inventario: el resto sigue en la base para la próxima vez. */
+    private void giveBin(Player admin, DeviceRow r) {
+        var full = r.bins() == null ? null : r.bins().entrySet().stream().filter(e -> e.getValue().amount() > 0).findFirst().orElse(null);
+        if (full == null) {
+            lang.send(admin, "rpgu.unknown_type", "type", r.type());
+            return;
+        }
+        ItemStack one = host.item(full.getValue().item());
+        int room = 0;
+        for (ItemStack s : admin.getInventory().getStorageContents()) {
+            if (s == null || s.isEmpty()) room += one.getMaxStackSize();
+            else if (s.isSimilar(one)) room += Math.max(0, one.getMaxStackSize() - s.getAmount());
+        }
+        repo.takeBin(r.id(), full.getKey(), room).whenComplete((n, ex) -> main.execute(() -> {
+            if (ex != null) {
+                lang.send(admin, "rpgu.db_error");
+                return;
+            }
+            for (int left = n; left > 0; left -= one.getMaxStackSize()) give(admin, one.asQuantity(Math.min(left, one.getMaxStackSize())));
+            audit.record(admin.getName(), "device.admin.recover.hidden", r.id().toString(), r.type() + " " + n + " " + one.getType());
+            lang.send(admin, "rpgu.machine.recovered_hidden", "count", n, "id", r.id());
         }));
     }
 

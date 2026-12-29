@@ -51,6 +51,11 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
         return yaml.contains("pick");
     }
 
+    /** De un tanque, el único fluido que guarda ({@code fluid}); de una papelera, qué borra ({@code of}). Null si no lo dice. */
+    public String only() {
+        return yaml.getString(type.equals("trash") ? "of" : "fluid");
+    }
+
     BlockDef off() {
         return new BlockDef(id, type, false, tier, names, model, modelOn, menu, inputs, outputs, onePerIngredient, tanks, pump,
                 yaml, numbers, fuels, work, world, body);
@@ -66,10 +71,10 @@ public record BlockDef(String id, String type, boolean enabled, int tier, Map<St
     /** Lo que solo cambia al reiniciar; dos fotos distintas piden reinicio. */
     record Restart(String type, boolean enabled, int tier, int inputs, int outputs, boolean onePerIngredient,
                    List<TankSpec> tanks, PumpSpec pump, Map<String, Long> numbers, Map<String, Long> fuels, WorkSpec work,
-                   WorldSpec world, boolean strict, Body body) {}
+                   WorldSpec world, boolean strict, Body body, String only) {}
 
     Restart restart() {
         return new Restart(type, enabled, tier, inputs, outputs, onePerIngredient, tanks, pump, numbers, fuels, work,
-                world, strict(), body);
+                world, strict(), body, only());
     }
 }

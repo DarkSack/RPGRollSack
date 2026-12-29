@@ -60,8 +60,11 @@ class FarFetchTest extends FarFixture implements ChunkLoads {
         releases.add(k);
     }
 
+    private final com.sack.rpgroll.utilities.store.PlayerSaves saves =
+            new com.sack.rpgroll.utilities.store.PlayerSaves(() -> { }, mock(AuditLog.class), STACKS::kind);
+
     @BeforeEach void far() {
-        withdraw = new Withdraw(nets, chests, (p, at) -> !closed.contains(at), STACKS, STACKS::kind, mock(AuditLog.class), () -> { });
+        withdraw = new Withdraw(nets, chests, (p, at) -> !closed.contains(at), STACKS, STACKS::kind, mock(AuditLog.class), saves);
         fetch = new FarFetch(this, withdraw, memory, nets, chests, k -> !unloaded.contains(k), (p, d) -> !gone.contains(p) && index.byId(d.id).isPresent(),
                 () -> millis);
         look(indexer);
@@ -95,7 +98,7 @@ class FarFetchTest extends FarFixture implements ChunkLoads {
     /** La base confirma lo movido y se guarda al jugador. */
     private void saved() {
         chests.saved(chests.take());
-        withdraw.second();
+        saves.second();
     }
 
     private int has(Material m) {
@@ -122,7 +125,7 @@ class FarFetchTest extends FarFixture implements ChunkLoads {
         chests.saved(chests.take());
         fetch.tick();
         assertEquals(Set.of(zero, one), held, "falta el jugador");
-        withdraw.second();
+        saves.second();
         fetch.tick();
         assertEquals(Set.of(), held);
         assertEquals(2, releases.size());

@@ -8,6 +8,9 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
+import com.sack.rpgroll.utilities.store.ControllerType;
+import com.sack.rpgroll.utilities.store.StoreType;
+import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.world.Front;
 
 import java.util.Comparator;
@@ -57,7 +60,7 @@ public final class Pipes {
     /** Lo que tiene inventario, un depósito para algo de eso o energía. */
     private static boolean uses(Device d, Carry c, Supplier<FluidsConfig> fluids) {
         return switch (c) {
-            case ITEM -> d.type.inventorySize() > 0 || d.type instanceof IndexerType;
+            case ITEM -> d.type.inventorySize() > 0 || d.type instanceof StoreType || d.type instanceof IndexerType;
             case ENERGY -> d.type.energy() != null;
             case EXPERIENCE -> d.type.usesFluid(d, Experience.FLUID);
             case FLUID -> !d.type.tanks().isEmpty() && fluids.get().fluids().keySet().stream()
@@ -65,8 +68,12 @@ public final class Pipes {
         };
     }
 
-    /** Lo que cuelga de las redes de una pieza. */
-    public record View(int pipes, List<Device> ends, List<Device> indexers, int machines) {}
+    /**
+     * Lo que cuelga de las redes de una pieza.
+     *
+     * @param stores cajones, cofres mejorados, controladores y papeleras
+     */
+    public record View(int pipes, List<Device> ends, List<Device> indexers, int stores, int machines) {}
 
     /** Las redes que tocan esa posición, juntas; null si no hay ninguna. */
     public static View view(DeviceGrid grid, BlockPos p) {
@@ -82,7 +89,8 @@ public final class Pipes {
                 .sorted(Comparator.comparing((Device d) -> d.type.id()).thenComparing(d -> d.pos.x()).thenComparing(d -> d.pos.z())
                         .thenComparing(d -> d.pos.y())).toList();
         List<Device> indexers = hanging.stream().filter(d -> d.type instanceof IndexerType).toList();
-        return new View(pipes, ends, indexers, hanging.size() - ends.size() - indexers.size());
+        int stores = (int) hanging.stream().filter(d -> d.type instanceof StoreType || d.type instanceof ControllerType || d.type instanceof TrashType).count();
+        return new View(pipes, ends, indexers, stores, hanging.size() - ends.size() - indexers.size() - stores);
     }
 
     /** Un bit por cara cerrada: el frente de un extremo es para su cofre, y un puente es de la red que tiene delante. */

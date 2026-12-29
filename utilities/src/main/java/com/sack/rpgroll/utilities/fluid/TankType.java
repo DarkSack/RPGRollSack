@@ -33,9 +33,12 @@ public final class TankType extends OneTankType {
     @Override public String itemModel() { return look.get().model(); }
     @Override public String menu() { return look.get().menu(); }
 
+    /** El de su archivo, que no se cambia en el menú; null si no lo trae. */
+    public String only() { return def.only(); }
+
     /** A qué líquido está fijado, o null; uno que ya no está en fluids.yml no cuenta. */
     public String fixed(DeviceView d) {
-        String f = d.data(FIXED);
+        String f = only() == null ? d.data(FIXED) : only();
         return fluids().get(f) == null ? null : f;
     }
 
@@ -48,11 +51,11 @@ public final class TankType extends OneTankType {
 
     @Override public boolean acceptsFluid(DeviceView d, int tank, String fluid) {
         String fixed = fixed(d);
-        return super.acceptsFluid(d, tank, fluid) && (fixed == null || fixed.equals(fluid));
+        return super.acceptsFluid(d, tank, fluid) && (only() == null ? fixed == null || fixed.equals(fluid) : only().equals(fluid));
     }
 
     /** Fijado o no: si no, cambiarlo lo soltaría de sus conductos. */
-    @Override public boolean usesFluid(DeviceView d, String fluid) { return fluids().get(fluid) != null; }
+    @Override public boolean usesFluid(DeviceView d, String fluid) { return fluids().get(fluid) != null && (only() == null || only().equals(fluid)); }
 
     @Override public void tick(DeviceView d, long elapsed) {
         buckets(d);

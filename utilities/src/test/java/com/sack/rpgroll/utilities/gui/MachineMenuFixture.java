@@ -88,8 +88,9 @@ abstract class MachineMenuFixture {
     });
     long ticks;
     final List<String> emptied = new java.util.ArrayList<>();
+    final List<Device> learned = new java.util.ArrayList<>();
     final FluidIcons fluidIcons = new FluidIcons(lang, () -> fluids, () -> items, stacks, () -> "es",
-            new Emptying(() -> ticks, (who, d, what) -> emptied.add(what)));
+            new Emptying(() -> ticks, (who, d, what) -> emptied.add(what)), (p, d) -> learned.add(d));
     /** Lo que se ve en el último menú abierto. */
     ItemStack[] top;
     Location location = new Location(null, 1.5, 2.5, 3.5); // el centro del bloque de la máquina

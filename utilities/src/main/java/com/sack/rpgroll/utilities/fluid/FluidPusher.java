@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.fluid;
 
+import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.api.FluidRole;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
@@ -28,7 +29,7 @@ public final class FluidPusher implements ItemPusher.Fluids {
 
     /** Pasa líquido de los depósitos que dan al vecino; quien llama ya miró las caras y los permisos. */
     @Override public long move(Device from, Device to) {
-        if (to.fluids.size() == 0) return 0;
+        if (to.fluids.size() == 0 || to.type instanceof TrashType) return 0; // pegada no sabe si cabe en otro sitio: solo por conducto
         return pour(from, rate.applyAsLong(from.type.tier()), (fluid, max) -> to.fluids.fill(fluid, max, false));
     }
 

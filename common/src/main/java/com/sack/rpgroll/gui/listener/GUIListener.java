@@ -4,6 +4,7 @@ import org.bukkit.plugin.Plugin;
 import com.sack.rpgroll.gui.InventoryGUI;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -67,8 +68,11 @@ public class GUIListener implements Listener {
         }
     }
 
-    /** Arrastrar ítems que caen en el menú: se cancela (si no, quedan en casillas que el menú repinta y se pierden). */
-    @EventHandler
+    /**
+     * Arrastrar ítems que caen en el menú: se cancela (si no, quedan en casillas que el menú repinta y se pierden) y se le ofrece por si
+     * sabe apuntarlo ({@link InventoryGUI#handleDrag}). HIGHEST: el menú decide el último, y nunca sobre lo que otro ya canceló.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryDrag(InventoryDragEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
@@ -77,6 +81,7 @@ public class GUIListener implements Listener {
         if (gui != null && event.getView().getTopInventory().equals(gui.getInventory())
                 && touchesMenu(event.getRawSlots(), event.getView().getTopInventory().getSize())) {
             event.setCancelled(true);
+            gui.handleDrag(event);
         }
     }
 

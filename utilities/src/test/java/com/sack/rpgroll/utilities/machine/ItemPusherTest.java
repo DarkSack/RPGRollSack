@@ -281,4 +281,20 @@ class ItemPusherTest {
         assertEquals(6, far.inventory.get(MachineType.INPUT).getAmount());
         assertEquals(List.of(List.of(crusher, furnace), List.of(crusher, far)), moved);
     }
+
+    /** Fase 6A. */
+    @Test void aMachineFillsTheDrawerNextToItWithWhatItHolds() {
+        var type = new com.sack.rpgroll.utilities.store.DrawerType(TestBlocks.def("cajon", "{type: drawer, tier: 1, bins: 1, capacity: 70}"),
+                () -> com.sack.rpgroll.utilities.block.BlockLook.of("cajon"), stacks, null, d -> { });
+        index.remove(furnace.id);
+        Device drawer = device(type, 1, owner);
+        made(DUST, 64);
+        pusher.push(crusher);
+        assertEquals(0, drawer.bins.amount(0));
+        drawer.bins.add(0, stacks.of(DUST, 1), 10, false);
+        pusher.push(crusher);
+        assertEquals(70, drawer.bins.amount(0));
+        assertEquals(4, made());
+        assertEquals(List.of(List.of(crusher, drawer)), moved);
+    }
 }

@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.materials;
 
 import com.sack.rpgroll.utilities.recipe.UtilRecipe;
+import com.sack.rpgroll.utilities.store.Compacting;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import org.bukkit.Keyed;
 import org.bukkit.Material;
@@ -106,6 +107,18 @@ public final class CompressionRecipes implements Listener {
                         : new UtilRecipe.Part(MaterialItems.compressedId(base, n - 1), DECOMPRESS_AMOUNT);
                 out.add(new UtilRecipe(n == 1 ? "decompress_" + name : "decompress_" + name + "/x" + n, UtilRecipe.CRAFTING, 0, 0,
                         List.of(new UtilRecipe.Part(MaterialItems.compressedId(base, n), 1)), res, 0));
+            }
+        }
+        return out;
+    }
+
+    /** Cada base y sus comprimidos, de uno en uno, para los cajones que compactan. */
+    public List<Compacting.Pair> pairs() {
+        List<Compacting.Pair> out = new ArrayList<>();
+        for (Material base : bases) {
+            for (int n = 1; n <= LEVELS; n++) {
+                out.add(new Compacting.Pair(n == 1 ? vanilla.apply(base, 1) : items.create(MaterialItems.compressedId(base, n - 1), 1),
+                        items.create(MaterialItems.compressedId(base, n), 1), DECOMPRESS_AMOUNT));
             }
         }
         return out;

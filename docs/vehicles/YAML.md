@@ -187,6 +187,7 @@ contratarlo, pararlo, despedirlo, el cofre, la energía, los cortes y estar cone
   bloques (tres si la máquina es grande), por la que baja y sale. También quita lo que sobresale del suelo dentro de la zona, hasta 24 bloques de alto si llega con el brazo.
 - **Qué deja:** lo que toque agua o lava, para que no entren; lo protegido; lo que su cabezal no puede quitar, y lo que no alcanza sin quedarse encerrada.
   Deja también lo que haya debajo, avisa una vez por motivo y sigue con lo demás.
+- **Hoyos hondos:** con 9 de ancho, desde la capa 7 el brazo de serie no llega al pie de la rampa y deja ahí un poco. Con 17 de ancho llega a todo.
 - **Al acabar** vuelve a su sitio, descarga y se baja. Si cambias la medida, el hoyo se repasa desde arriba.
 - **config.yml:** la misma `workers.mine`; de ancho, 8 bloques por cada `lanes`, y uno más.
 

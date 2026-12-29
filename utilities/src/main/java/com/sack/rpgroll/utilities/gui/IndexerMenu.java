@@ -19,6 +19,7 @@ import com.sack.rpgroll.utilities.index.Stock.Order;
 import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.pipe.IndexerType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
+import com.sack.rpgroll.utilities.store.ControllerType;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,7 +36,7 @@ import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
-/** El menú del indexador: lo que hay entre todos los cofres de su red, y un clic lo saca. */
+/** El menú del indexador y el del controlador de cajones: lo que hay entre todos los suyos, y un clic lo saca. */
 public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private static final int PAGE = 45;
     private static final int PREV = 45;
@@ -47,6 +48,9 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     /** Ticks entre dos vueltas de lectura, y entre dos dibujos mientras lee la primera. */
     private static final int AGAIN = 20;
     private static final int PARTIAL = 10;
+    /** Cada cuántos ticks se repite un clic que pilló el chunk yéndose o llegando, y hasta cuándo. */
+    private static final int RETRY = 5;
+    private static final int PATIENCE = 100;
 
     /** Pide qué buscar sin cerrar el menú. */
     @FunctionalInterface public interface Ask {
@@ -74,11 +78,16 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     private long next;
     private long redraw;
     private boolean fetching;
+    private long now;
+    /** El último clic que no encontró su chunk; null si no hay. Otro clic que tampoco lo encuentre lo sustituye. */
+    private Again again;
 
-    /** @param device uno de tipo {@link IndexerType} */
+    private record Again(ItemStack what, int amount, long next, long until) {}
+
+    /** @param device un indexador o un controlador de cajones */
     public IndexerMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust, Executor main,
             BiPredicate<Player, Device> access, Tools tools) {
-        super(player, MenuSkin.get(MainMenu.MODULE).title("indexer", lang.component("menu.machine.title",
+        super(player, MenuSkin.get(MainMenu.MODULE).title(device.type instanceof ControllerType ? "drawer_controller" : "indexer", lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
         this.lang = lang;
@@ -102,7 +111,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     }
 
     void watching(boolean in) {
-        ((IndexerType) device.type).watch(device, in);
+        if (device.type instanceof IndexerType t) t.watch(device, in);
     }
 
     /** Lee otro poco; falso si ya no está delante del jugador. */
@@ -110,8 +119,17 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         if (GUIListener.getActiveGUI(player) != this) {
             return false;
         }
+        this.now = now;
         if (session.arrived()) {
             build();
+        }
+        if (again != null && now >= again.next()) {
+            if (gone()) {
+                return false;
+            }
+            Again a = again;
+            again = null;
+            take(a.what(), a.amount(), a.until());
         }
         if (now < next) {
             return true;
@@ -206,7 +224,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
             return new ItemBuilder(Material.CHEST).setName(lang.component("menu.indexer.reading", "read", session.read(), "total", session.total()))
                     .setLore(List.of()).build();
         }
-        if (fetching) {
+        if (fetching || again != null) {
             return new ItemBuilder(Material.ENDER_PEARL).setName(lang.component("menu.indexer.fetching"))
                     .setLore(List.of(lang.component("menu.indexer.fetching_hint"))).build();
         }
@@ -221,7 +239,7 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         if (mine()) {
             lore.add(lang.component("menu.indexer.chests_hint"));
         }
-        return new ItemBuilder(Material.CHEST).setName(lang.component("menu.indexer.chests", "count", session.chests().size())).setLore(lore).build();
+        return new ItemBuilder(Material.CHEST).setName(lang.component(device.type instanceof ControllerType ? "menu.indexer.pieces" : "menu.indexer.chests", "count", session.chests().size())).setLore(lore).build();
     }
 
     @Override
@@ -287,6 +305,11 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
     }
 
     private void take(ItemStack what, int amount) {
+        take(what, amount, 0);
+    }
+
+    /** @param until hasta cuándo se repite; 0 si es el clic */
+    private void take(ItemStack what, int amount, long until) {
         Stock stock = session.stock();
         List<BlockPos> from = stock.holding(what).stream().filter(p -> !stock.far(p)).toList();
         Withdraw.Result r = tools.withdraw().take(player, device, from, what, amount);
@@ -303,7 +326,14 @@ public final class IndexerMenu extends InventoryGUI implements DeviceGui {
         session.reread(touched);
         List<Far> far = r.why() == Withdraw.Why.FULL || r.moved() == amount || tools.fetch() == null ? List.of() : session.far(what);
         if (far.isEmpty()) {
-            say(r.why().name());
+            // Al repetir puede no estar ni cerca ni lejos todavía: lo recordado llega de la base.
+            boolean away = r.why() == Withdraw.Why.WAITING || until > 0 && r.why() == Withdraw.Why.GONE;
+            if (away && (until == 0 || now < until)) {
+                again = new Again(what, amount, now + RETRY, until == 0 ? now + PATIENCE : until);
+                next = 0; // que se entere ya de que no está
+            } else {
+                say(away ? Withdraw.Why.WAITING.name() : r.why().name());
+            }
         } else if (!fetching) {
             fetching = true; // de los lejanos, solo lo que falte
             tools.fetch().fetch(player, device, far, what, amount == Integer.MAX_VALUE ? amount : amount - r.moved(), this::fetched);

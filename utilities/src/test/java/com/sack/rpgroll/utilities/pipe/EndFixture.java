@@ -3,7 +3,11 @@ package com.sack.rpgroll.utilities.pipe;
 import com.sack.rpgroll.utilities.audit.AuditLog;
 import com.sack.rpgroll.utilities.chest.ChestRepository;
 import com.sack.rpgroll.utilities.chest.ChestStore;
+import com.sack.rpgroll.utilities.block.BlockLook;
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.chest.ChestWorld;
+import com.sack.rpgroll.utilities.store.DrawerType;
+import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkKey;
 import com.sack.rpgroll.utilities.device.Device;
@@ -35,6 +39,13 @@ class EndFixture {
     final Map<BlockPos, List<BlockPos>> pairs = new HashMap<>();
     /** Los bloques que ocupa cada contenedor de otro plugin, y su principal: lo que guarda está en {@link #boxes}. */
     final Map<BlockPos, BlockPos> customs = new HashMap<>();
+    /** Los cajones: se leen y se tocan por su tipo, como hace la puerta común. */
+    final Map<BlockPos, Device> stores = new HashMap<>();
+    final List<Device> touched = new ArrayList<>();
+    final com.sack.rpgroll.utilities.store.Compacting compacting = new com.sack.rpgroll.utilities.store.Compacting(() -> List.of(
+            new com.sack.rpgroll.utilities.store.Compacting.Pair(of(Material.IRON_NUGGET, 1), of(Material.IRON_INGOT, 1), 9),
+            new com.sack.rpgroll.utilities.store.Compacting.Pair(of(Material.IRON_INGOT, 1), of(Material.IRON_BLOCK, 1), 9)), STACKS);
+    final DrawerType drawer = drawer(1, 2048);
     int halvesAsked;
     /** Los que se marcaron. */
     final Set<BlockPos> marks = new java.util.HashSet<>();
@@ -43,17 +54,27 @@ class EndFixture {
     final ChestStore chests = new ChestStore(new ChestWorld() {
         @Override public boolean loaded(ChunkKey k) { return true; }
         @Override public boolean autosaves(String w) { return true; }
-        @Override public Kind kind(BlockPos p) { return kinds.getOrDefault(p, boxes.containsKey(p) || customs.containsKey(p) ? Kind.CHEST : Kind.NONE); }
-        @Override public List<BlockPos> halves(BlockPos p) { halvesAsked++; return customs.containsKey(p) ? List.of(customs.get(p)) : pairs.getOrDefault(p, List.of(p)); }
-        @Override public ItemStack[] read(BlockPos half) { return boxes.get(half).clone(); }
+        @Override public Kind kind(BlockPos p) { return kinds.getOrDefault(p, boxes.containsKey(p) || customs.containsKey(p) || stores.containsKey(p) ? Kind.CHEST : Kind.NONE); }
+        @Override public List<BlockPos> halves(BlockPos p) { halvesAsked++; return stores.containsKey(p) ? List.of(p) : customs.containsKey(p) ? List.of(customs.get(p)) : pairs.getOrDefault(p, List.of(p)); }
+        @Override public ItemStack[] read(BlockPos half) {
+            Device d = stores.get(half);
+            if (d == null) return boxes.get(half).clone();
+            StoreType t = (StoreType) d.type;
+            ItemStack[] out = new ItemStack[t.slots(d)];
+            for (int i = 0; i < out.length; i++) if (t.amount(d, i) > 0) out[i] = STACKS.withAmount(t.item(d, i), (int) t.amount(d, i));
+            return out;
+        }
+        @Override public boolean marks(BlockPos half) { return !stores.containsKey(half); }
         @Override public void write(BlockPos half, int slot, ItemStack s) { boxes.get(half)[slot] = s; }
         @Override public String mark(BlockPos half) { return null; }
         @Override public void mark(BlockPos half, String s) { marks.add(half); }
         @Override public Set<BlockPos> marked(ChunkKey k) { return Set.of(); }
         @Override public void marked(ChunkKey k, Set<BlockPos> all) { }
-        @Override public boolean custom(BlockPos p) { return customs.containsKey(p); }
+        @Override public boolean custom(BlockPos p) { return customs.containsKey(p) || stores.containsKey(p); }
         /** Un solo hueco sin tope. */
         @Override public int push(BlockPos p, ItemStack s, boolean simulate) {
+            Device d = stores.get(p);
+            if (d != null) return ((StoreType) d.type).insert(d, s, simulate);
             ItemStack[] t = boxes.get(p);
             boolean empty = STACKS.empty(t[0]);
             if (!empty && !STACKS.similar(t[0], s)) return 0;
@@ -61,6 +82,8 @@ class EndFixture {
             return s.getAmount();
         }
         @Override public int pull(BlockPos p, int slot, int n) {
+            Device d = stores.get(p);
+            if (d != null) return ((StoreType) d.type).take(d, slot, n);
             ItemStack[] t = boxes.get(p);
             t[slot] = STACKS.withAmount(t[slot], t[slot].getAmount() - n);
             return n;
@@ -78,6 +101,20 @@ class EndFixture {
     EndFixture() {
         routing[0] = new PipeRoutes(grid, (a, b) -> a.owner.equals(b.owner), (a, b) -> moved.add(List.of(a, b)), work::target, STACKS, crossings(world, () -> world.now));
         for (int cx = -1; cx <= 2; cx++) for (int cz = -1; cz <= 0; cz++) chests.onChunk(new ChunkKey("w", cx, cz), false);
+    }
+
+    DrawerType drawer(int bins, long capacity) {
+        return new DrawerType(TestBlocks.def("cajon", "{type: drawer, tier: 1, bins: " + bins + ", capacity: " + capacity + "}"),
+                () -> BlockLook.of("cajon"), STACKS, compacting, touched::add);
+    }
+
+    /** Un cajón con eso ya dentro. */
+    Device drawer(BlockPos p, Material m, int n) {
+        Device d = device(drawer, p, OWNER);
+        d.bins.add(0, STACKS.of(m.name(), 1), n, false);
+        stores.put(p, d);
+        grid.activate(d);
+        return d;
     }
 
     static ItemStack of(Material m, int n) { return STACKS.of(m.name(), n); }

@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.gui;
 
+import com.sack.rpgroll.utilities.fluid.Experience;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.gui.InventoryGUI;
 import com.sack.rpgroll.gui.MenuSkin;
@@ -45,6 +46,7 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
     private final BiPredicate<Player, Device> access;
     private final Function<String, ItemStack> icon;
     private final FluidIcons fluids;
+    private final boolean experience;
 
     /**
      * @param device uno de tipo {@link OneTankType}
@@ -62,6 +64,7 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
         this.access = access;
         this.icon = icon;
         this.fluids = fluids;
+        this.experience = device.type instanceof TankType t && Experience.FLUID.equals(t.only());
     }
 
     @Override
@@ -97,10 +100,12 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
 
     /** Lo que cambia solo. */
     private void repaint() {
-        setItem(BUCKET_IN, device.inventory.get(OneTankType.BUCKET_IN));
-        setItem(BUCKET_OUT, device.inventory.get(OneTankType.BUCKET_OUT));
+        if (!experience) { // no va en cubos
+            setItem(BUCKET_IN, device.inventory.get(OneTankType.BUCKET_IN));
+            setItem(BUCKET_OUT, device.inventory.get(OneTankType.BUCKET_OUT));
+        }
         setItem(TANK, fluids.tank(device, 0));
-        if (device.type instanceof TankType t) {
+        if (device.type instanceof TankType t && t.only() == null) {
             setItem(FIXED, fluids.choice("menu.fluid.fixed", t.fixed(device)));
         }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
@@ -122,7 +127,7 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
         }
         int raw = event.getRawSlot();
         ItemStack cursor = event.getCursor();
-        if (raw == BUCKET_IN || raw == BUCKET_OUT && (cursor == null || cursor.isEmpty())) { // de la salida solo se retira
+        if (!experience && (raw == BUCKET_IN || raw == BUCKET_OUT && (cursor == null || cursor.isEmpty()))) { // de la salida solo se retira
             SlotClicks.device(event, player, device, raw == BUCKET_IN ? OneTankType.BUCKET_IN : OneTankType.BUCKET_OUT);
             repaint();
             return;
@@ -137,7 +142,7 @@ public final class FluidDeviceMenu extends InventoryGUI implements DeviceGui {
             return;
         }
         Runnable back = () -> new FluidDeviceMenu(player, device, lang, index, trust, main, access, icon, fluids).open();
-        if (raw == FIXED && device.type instanceof TankType t) {
+        if (raw == FIXED && device.type instanceof TankType t && t.only() == null) {
             t.fix(device, event.getClick() == ClickType.LEFT ? 1 : -1);
             repaint();
         } else if (raw == FACES) {

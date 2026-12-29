@@ -31,6 +31,7 @@ public final class EndWork {
     }
 
     private static final String PRIORITY = "priority";
+    private static final List<Priority> CHOICES = List.of(Priority.HIGH, Priority.NORMAL, Priority.LOW);
     private static final String BALANCED = "balanced";
     private static final int ASK_AGAIN = 1_200;
     private static final int REST = 10;
@@ -82,13 +83,13 @@ public final class EndWork {
     public static Priority priority(Device d) {
         String s = d.data(PRIORITY);
         if (s == null) return Priority.NORMAL;
-        for (Priority p : Priority.values()) if (p.name().toLowerCase(Locale.ROOT).equals(s)) return p;
+        for (Priority p : CHOICES) if (p.name().toLowerCase(Locale.ROOT).equals(s)) return p;
         return Priority.NORMAL;
     }
 
     /** Alta, normal, baja y otra vez alta. */
     public static void cyclePriority(Device d) {
-        Priority next = Priority.values()[(priority(d).ordinal() + 1) % Priority.values().length];
+        Priority next = CHOICES.get((CHOICES.indexOf(priority(d)) + 1) % CHOICES.size());
         d.data(PRIORITY, next == Priority.NORMAL ? null : next.name().toLowerCase(Locale.ROOT));
     }
 
@@ -157,7 +158,10 @@ public final class EndWork {
             if (n <= 0) continue;
             wanted = true;
             int in = routes.get().send(d, stacks.withAmount(s, n), balanced, chest);
-            if (in > 0) chests.take(at, i, in);
+            if (in > 0) {
+                chests.take(at, i, in);
+                if (chests.linked(at)) has = chests.contents(at);
+            }
             if (limited) spare.merge(rule, -in, Integer::sum);
             if (in < n) nowhere.add(s);
             left -= in;

@@ -240,7 +240,7 @@ class EndMenuTest extends MachineMenuFixture {
         m.open();
         assertEquals(List.of("menu.end.why.empty", "menu.end.moved count 5", "menu.pipe_network.at x 0 y 0 z -1"), lores.get(top[0]));
         assertEquals("PAPER#extractor", stacks.kind(top[44]));
-        assertEquals(List.of("menu.pipe_network.pipes count 25", "menu.pipe_network.ends count 50", "menu.pipe_network.machines count 0"),
+        assertEquals(List.of("menu.pipe_network.pipes count 25", "menu.pipe_network.ends count 50", "menu.pipe_network.stores count 0", "menu.pipe_network.machines count 0"),
                 lores.get(top[49]));
         assertNull(top[45]);
         click(m, 53, ClickType.LEFT, stacks.air());

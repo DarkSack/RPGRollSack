@@ -11,7 +11,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PlacementRulesTest {
-    private final PlacementRules rules = new PlacementRules(new Limit(2, 3), new Limit(5, 7), new Limit(9, 11), Set.of("nether"));
+    private final PlacementRules rules = new PlacementRules(new Limit(2, 3), new Limit(5, 7), new Limit(9, 11), new Limit(20, 128), Set.of("nether"));
 
     private static PlaceContext ctx(String world, boolean place, boolean type, boolean tier, boolean bypass, int owner,
             int chunk) {
@@ -58,7 +58,7 @@ class PlacementRulesTest {
     }
 
     @Test void minusOneIsUnlimited() {
-        var open = new PlacementRules(new Limit(-1, -1), new Limit(-1, -1), new Limit(-1, -1), Set.of());
+        var open = new PlacementRules(new Limit(-1, -1), new Limit(-1, -1), new Limit(-1, -1), new Limit(-1, -1), Set.of());
         assertEquals(Optional.empty(), open.deny(ctx("w", true, true, true, false, 9999, 9999)));
     }
 
@@ -67,7 +67,16 @@ class PlacementRulesTest {
     }
 
     @Test void minusOneIsUnlimitedForTheEndsToo() {
-        var open = new PlacementRules(new Limit(0, 0), new Limit(0, 0), new Limit(-1, -1), Set.of());
+        var open = new PlacementRules(new Limit(0, 0), new Limit(0, 0), new Limit(-1, -1), new Limit(-1, -1), Set.of());
         assertEquals(Optional.empty(), open.deny(new PlaceContext("w", true, true, true, false, 9999, 9999, LimitGroup.TRANSPORT)));
+    }
+
+    /** Una pared de cajones no gasta el límite de las máquinas. */
+    @Test void storageHasItsOwnLimits() {
+        assertEquals(Optional.empty(), rules.deny(new PlaceContext("w", true, true, true, false, 5, 127, LimitGroup.STORAGE)));
+        assertEquals(Optional.of("place.denied.limit-chunk"),
+                rules.deny(new PlaceContext("w", true, true, true, false, 5, 128, LimitGroup.STORAGE)));
+        assertEquals(Optional.of("place.denied.limit-player"),
+                rules.deny(new PlaceContext("w", true, true, true, false, 20, 0, LimitGroup.STORAGE)));
     }
 }

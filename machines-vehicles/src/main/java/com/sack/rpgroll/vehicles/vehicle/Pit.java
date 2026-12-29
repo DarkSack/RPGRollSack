@@ -17,6 +17,7 @@ import java.util.BitSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 
 /**
@@ -29,6 +30,8 @@ final class Pit extends Rover {
     private static final int COLUMNS = 128, ASKS = 8;
     /** Lo más que cuenta desde un sitio, y a ojo: bloques que cava y que anda por segundo, y lo que tarda en girar y colocarse. */
     private static final double MOST = 150, DIGS = 5, WALKS = 3, TURNS = 2;
+    /** A ojo, en ticks: lo que tarda una palada, y el brazo en girar un radián. Alargarlo un bloque es más o menos uno. */
+    private static final double BITE = 8, SPIN = 10;
     /** Lo más alto que quita sobre el suelo. */
     private static final int TALL = 24;
     /** Ticks que espera a que el brazo llegue. */
@@ -41,6 +44,8 @@ final class Pit extends Rover {
     private int layer, cursor, aimed;
     private boolean measured, filled, planned, planning;
     private final BitSet left = new BitSet(), skip = new BitSet();
+    /** Las de esta capa por las que ya preguntó si se pueden romper. */
+    private final BitSet asked = new BitSet();
     /** Desde dónde puede cavar esta capa sin quedarse encerrada, y lo que alcanza desde ahí. */
     private final Set<Long> safe = new HashSet<>();
     private final BitSet covered = new BitSet();
@@ -130,6 +135,7 @@ final class Pit extends Rover {
         cursor = 0;
         filled = planned = false;
         left.clear();
+        asked.clear();
         bad.clear();
         pause(v);
     }
@@ -157,15 +163,17 @@ final class Pit extends Rover {
         return n[0];
     }
 
-    /** De lo que alcanza desde donde está, la columna donde una palada coge más, y de esas la más cercana a {@code from}. -1 si no hay. */
+    /** De lo que alcanza desde donde está, la columna donde más coge por lo que tarda en llevar el brazo hasta ahí desde {@code from}. -1 si no hay. */
     private int pick(Vehicle v, Block from) {
         int[] found = {-1};
-        double[] least = {Double.MAX_VALUE};
+        double[] most = {0};
+        double fx = from.getX() + .5 - v.x, fz = from.getZ() + .5 - v.z, toward = Math.atan2(fz, fx), out = Math.hypot(fx, fz);
         each(v, v.x, v.y, v.z, 0, c -> {
             int x = shape.x(c), z = shape.z(c);
-            double score = Math.hypot(x - from.getX(), z - from.getZ()) - 100 * scoop(x, z, v.head().width());
-            if (score < least[0]) {
-                least[0] = score;
+            double dx = x + .5 - v.x, dz = z + .5 - v.z, turn = Math.abs(Math.IEEEremainder(Math.atan2(dz, dx) - toward, Math.PI * 2));
+            double score = scoop(x, z, v.head().width()) / (BITE + turn * SPIN + Math.abs(Math.hypot(dx, dz) - out));
+            if (score > most[0]) {
+                most[0] = score;
                 found[0] = c;
             }
             return true;
@@ -175,12 +183,17 @@ final class Pit extends Rover {
 
     /** Cuántos de los que faltan coge una palada ahí. */
     private int scoop(int x, int z, int width) {
-        int half = (width - 1) / 2, n = 0;
+        int[] n = {0};
+        scooped(x, z, width, c -> n[0]++);
+        return n[0];
+    }
+
+    private void scooped(int x, int z, int width, IntConsumer to) {
+        int half = (width - 1) / 2;
         for (int cx = x - half; cx < x - half + width; cx++) for (int cz = z - half; cz < z - half + width; cz++) {
             int c = shape.at(cx, cz);
-            if (c >= 0 && left.get(c)) n++;
+            if (c >= 0 && left.get(c)) to.accept(c);
         }
-        return n;
     }
 
     // --- Ir ---
@@ -275,8 +288,14 @@ final class Pit extends Rover {
             if (c < 0) return false;
             Block b = block(w, c, ground - layer);
             if (b.isEmpty() || b.isPassable()) left.clear(c); // alguien lo quitó, o ya cayó
-            else if (!Protection.canBreak(boss, b)) leave(v, t, c, "protected");
             else {
+                // La palada entera antes de darla: si topa con uno protegido, se pierde lo que tiene al lado
+                scooped(b.getX(), b.getZ(), v.head().width(), n -> {
+                    if (asked.get(n)) return;
+                    asked.set(n);
+                    if (!Protection.canBreak(boss, block(w, n, ground - layer))) leave(v, t, n, "protected");
+                });
+                if (!left.get(c)) continue;
                 v.aim = last = b;
                 v.aimFace = BlockFace.UP;
                 aimed = Bukkit.getCurrentTick();
