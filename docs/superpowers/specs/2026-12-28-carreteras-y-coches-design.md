@@ -1,7 +1,7 @@
 # Carreteras y coches: diseño
 
 Fecha: 2026-12-28 · Pide: Sack («si llegamos a hacer asfaltadoras vamos a tener que hacer asfalto y carreteras y por ende carros y automóviles») ·
-Estado: **pendiente de su aprobación**. No hay nada programado.
+Estado: **aprobado entero por Sack el 2026-12-28** (líneas finas, coches en este módulo).
 
 ## Qué se busca
 

@@ -1,6 +1,30 @@
 plugin:
   prefix: "&8[&6Veículos&8] &r"
 device:
+  sedan:
+    name: "Carro popular"
+    lore: "&7Quatro lugares. Corre muito mais na estrada do que no campo."
+  sports_car:
+    name: "Carro esportivo"
+    lore: "&7Dois lugares e o mais rápido que existe, se houver estrada."
+  pickup:
+    name: "Picape"
+    lore: "&7Dois lugares e caçamba. O carro que menos sofre no campo."
+  van:
+    name: "Furgão"
+    lore: "&7Dois lugares e um compartimento enorme."
+  wheels_street:
+    name: "Rodas de rua"
+    lore: "&7Para carros. As de sempre."
+  wheels_sport:
+    name: "Rodas esportivas"
+    lore: "&7Para carros. Correm e aderem mais, e gastam mais."
+  wheels_rally:
+    name: "Rodas de rali"
+    lore: "&7Para carros. Mais rápidos no campo e um pouco menos na estrada. Sobem degraus."
+  spoiler:
+    name: "Aerofólio"
+    lore: "&7Para carros. Mais aderência nas curvas."
   light_drill:
     name: "Perfuradora leve"
     lore: "&7Escava à frente um túnel de dois por dois."
@@ -543,6 +567,9 @@ device:
   mixer_drum:
     name: "Tambor misturador"
     lore: "&74 de areia, 4 de cascalho, um corante e um balde de água: 8 de concreto."
+  asphalt_drum:
+    name: "Tambor de asfalto"
+    lore: "&7Mistura cascalho, areia e petróleo bruto. Cada laje é meio bloco de estrada."
   mixer_drum_large:
     name: "Tambor grande"
     lore: "&7Mistura quatro vezes mais rápido e leva mais água."
@@ -700,6 +727,9 @@ pickup:
   owner: "&cSó o dono pode recolher."
 drive:
   hint: "&7W A S D dirige · F abre o painel · Shift desce"
+  hint_horn: "&7&fQ &7toca a buzina."
+  riding: "&7Você é passageiro. Shift desce."
+  full: "&cNão há assentos livres."
   hint_tool: "&7Espaço liga ou desliga a ferramenta."
   hint_dump: "&7Olhe para a caçamba e aperte &fEspaço &7para despejar."
   hint_pump: "&7&fEspaço &7liga a bomba. No painel você escolhe encher ou esvaziar."
@@ -743,6 +773,7 @@ status:
   pouring: "&adespejando"
   mixing: "&amisturando"
   no_mix: "&efaltam areia, cascalho ou corante"
+  no_liquid: "&efalta o líquido da mistura"
   no_water: "&efalta água"
   no_material: "&enão resta material para colocar"
   piled: "&aestaca terminada"
@@ -984,6 +1015,15 @@ menu:
     none: "nenhum"
     how: "&7Clique: de onde pega. Direito: onde deixa. Shift: nenhum."
     how_sorter: "&7Clique: de onde pega. Shift: nenhum."
+  riders_trusted:
+    name: "&ePassageiros: &fos de confiança"
+    lore: "&7Entram os da sua lista de confiança. &7Clique: mudar."
+  riders_all:
+    name: "&ePassageiros: &ftodos"
+    lore: "&7Qualquer um entra. Não dirigem nem abrem o compartimento. &7Clique: mudar."
+  riders_nobody:
+    name: "&ePassageiros: &fninguém"
+    lore: "&7Só você. &7Clique: mudar."
   view_how: "&7Clique: próxima visão. Clique direito: a anterior."
   view_cab:
     name: "&eVisão: &fborda da cabine"
@@ -1066,6 +1106,7 @@ stat:
   speed: "&8▸ &7Velocidade: &f{value}"
   acceleration: "&8▸ &7Aceleração: &f{value}"
   turn: "&8▸ &7Giro: &f{value}"
+  offroad: "&8▸ &7Velocidade no campo: &f{value}"
   work-speed: "&8▸ &7Velocidade trabalhando: &f{value}"
   drive-energy: "&8▸ &7Gasto ao dirigir: &f{value}"
   dig-rate: "&8▸ &7Rapidez ao trabalhar: &f{value}"

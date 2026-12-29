@@ -45,7 +45,7 @@ class ResourcesTest {
         Catalog c = catalog();
         Set<String> models = new TreeSet<>(Set.of(DockType.ID, DockType.ID + "_on", "menus/invisible", "menus/energy", "menus/cargo", "menus/modules", "menus/look_on",
                 "menus/look_off", "menus/drill_on"));
-        models.addAll(List.of("cab_rim", "menus/staff", "menus/mine", "menus/fell", "menus/fell_lanes", "menus/dig", "menus/dig_lanes", "menus/dig_depth", "menus/mine_length", "menus/mine_lanes", "menus/mine_zone", "menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul", "menus/pump_in", "menus/pump_out", "menus/previous", "menus/next", "menus/plant_0", "menus/plant_1", "menus/plant_2", "menus/plant_3", "menus/plant_4", "menus/plant_5", "menus/plant_6"));
+        models.addAll(List.of("cab_rim", "menus/riders_trusted", "menus/riders_all", "menus/riders_nobody", "menus/staff", "menus/mine", "menus/fell", "menus/fell_lanes", "menus/dig", "menus/dig_lanes", "menus/dig_depth", "menus/mine_length", "menus/mine_lanes", "menus/mine_zone", "menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul", "menus/pump_in", "menus/pump_out", "menus/previous", "menus/next", "menus/plant_0", "menus/plant_1", "menus/plant_2", "menus/plant_3", "menus/plant_4", "menus/plant_5", "menus/plant_6"));
         for (SlotType t : SlotType.values()) models.add("menus/empty_" + t.key());
         for (com.sack.rpgroll.vehicles.vehicle.ViewMode m : com.sack.rpgroll.vehicles.vehicle.ViewMode.values()) models.add("menus/view_" + m.key());
         c.vehicles().values().forEach(v -> models.add(v.item().split(":")[1]));
@@ -58,9 +58,12 @@ class ResourcesTest {
         }));
         for (String id : models) {
             JsonObject item = JsonParser.parseString(Files.readString(PACK.resolve("items/" + id + ".json"))).getAsJsonObject();
-            String model = item.getAsJsonObject("model").get("model").getAsString().split(":")[1];
-            JsonObject textures = JsonParser.parseString(Files.readString(PACK.resolve("models/" + model + ".json"))).getAsJsonObject().getAsJsonObject("textures");
-            textures.asMap().values().forEach(t -> assertTrue(Files.exists(PACK.resolve("textures/" + t.getAsString().split(":")[1] + ".png")), id + ": " + t));
+            JsonObject top = item.getAsJsonObject("model"); // lo que se pinta va en dos: la chapa y el resto
+            for (var one : top.has("models") ? top.getAsJsonArray("models") : List.of(top)) {
+                String model = ((com.google.gson.JsonElement) one).getAsJsonObject().get("model").getAsString().split(":")[1];
+                JsonObject textures = JsonParser.parseString(Files.readString(PACK.resolve("models/" + model + ".json"))).getAsJsonObject().getAsJsonObject("textures");
+                textures.asMap().values().forEach(t -> assertTrue(Files.exists(PACK.resolve("textures/" + t.getAsString().split(":")[1] + ".png")), id + ": " + t));
+            }
         }
         for (String menu : List.of("panel", "cargo", "modules", "plant", "mine", "fell", "dig")) {
             assertTrue(Files.exists(PACK.resolve("font/menus/" + menu + ".json")) && Files.exists(PACK.resolve("textures/menus/" + menu + ".png")), menu);
@@ -109,7 +112,9 @@ class ResourcesTest {
         for (String s : List.of("levers", "loaded", "dumped", "no_room", "locked", "stuck", "aim", "processing", "no_input", "no_fluid", "no_recipes", "sorting", "sorted", "no_home")) assertTrue(es.contains("status." + s), s);
         for (String s : List.of("plant_on", "plant_off", "plant_tank", "plant_made", "plant_help")) assertTrue(es.contains("menu." + s + ".name") && es.contains("menu." + s + ".lore"), s);
         for (String s : List.of("done", "full", "no_energy", "stranded", "blocked", "protected", "lava", "moved", "working", "parked", "room")) assertTrue(es.contains("mine." + s), s);
-        for (String s : List.of("returning", "unloading")) assertTrue(es.contains("status." + s), s);
+        for (String s : List.of("trusted", "all", "nobody")) assertTrue(es.contains("menu.riders_" + s + ".name") && es.contains("menu.riders_" + s + ".lore"), s);
+        for (String s : List.of("riding", "full", "hint_horn")) assertTrue(es.contains("drive." + s), s);
+        for (String s : List.of("no_liquid", "returning", "unloading")) assertTrue(es.contains("status." + s), s);
         c.modules().keySet().forEach(id -> assertTrue(es.contains("device." + id + ".name") && es.contains("device." + id + ".lore"), id));
         for (String s : List.of("kind", "no_slot", "size")) assertTrue(es.contains("module." + s), s);
     }

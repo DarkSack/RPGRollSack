@@ -36,7 +36,9 @@ public final class PanelMenu extends VehicleMenu {
             String way = v.option(Vehicle.PUMP_OUT) ? "pump_out" : "pump_in";
             setItem(ARM, icon(Material.BUCKET, way, way, "fluid", v.fluid == null ? lang.raw("tank.empty") : menus.fluidName(v.fluid), "stored", buckets(v.mB), "capacity", buckets(v.tank())));
         } else setItem(ARM, v.armSlot() == null || v.lifts() ? icon(Material.GRAY_DYE, "closed", "arm_none") : icon(Material.LEVER, "arm_" + mode, "arm_" + mode));
-        if (!mines()) setItem(MINE, icon(Material.GRAY_DYE, "closed", "mine_none"));
+        String who = "riders_" + v.riders().name().toLowerCase(java.util.Locale.ROOT);
+        if (!mines() && !v.def.seats().isEmpty()) setItem(MINE, icon(Material.PLAYER_HEAD, who, who, "seats", v.def.seats().size()));
+        else if (!mines()) setItem(MINE, icon(Material.GRAY_DYE, "closed", "mine_none"));
         else setItem(MINE, switch (Autopilot.job(v)) {
             case DRILL -> icon(Material.IRON_PICKAXE, "mine", "mine");
             case FELL -> icon(Material.IRON_AXE, "fell", "fell");
@@ -56,7 +58,15 @@ public final class PanelMenu extends VehicleMenu {
     @Override void click(int slot, InventoryClickEvent event) {
         switch (slot) {
             case CARGO -> new CargoMenu(player, v, menus).open();
-            case MINE -> { if (mines()) new MineMenu(player, v, menus).open(); }
+            case MINE -> {
+                if (mines()) new MineMenu(player, v, menus).open();
+                else if (!v.def.seats().isEmpty()) {
+                    v.riders(Vehicle.Riders.values()[(v.riders().ordinal() + 1) % 3]);
+                    menus.service().changed(v);
+                    player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
+                    paint();
+                }
+            }
             case MODULES -> new ModulesMenu(player, v, menus).open();
             case ARM -> { // izquierdo, el siguiente; derecho, el anterior
                 if (tank()) {

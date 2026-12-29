@@ -1,0 +1,9 @@
+# type: mix, como el del concreto, pero con fluid: cada mezcla gasta una de convert, lo de with y water mB de ese líquido, y da amount medias losas
+slot: front
+size: medium
+tier: 2
+kind: mixer
+work: {type: mix, with: {SAND: 4, GRAVEL: 3}, fluid: crude_oil, water: 250, amount: 32, convert: {GRAVEL: PETRIFIED_OAK_SLAB}}
+stats: {rate: 16, drain: 60, tank: 16000}
+parts:
+  - {model: "rpgroll_vehicles:asphalt_drum", at: [0, 0, 0], spin: drill, scale: 2}

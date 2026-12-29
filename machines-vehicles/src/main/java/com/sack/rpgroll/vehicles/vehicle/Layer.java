@@ -10,6 +10,7 @@ import com.sack.rpgroll.vehicles.drive.Section;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -20,6 +21,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.block.data.type.Bed;
 import org.bukkit.block.data.type.Leaves;
+import org.bukkit.block.data.type.Slab;
 import org.bukkit.block.data.type.Stairs;
 import org.bukkit.block.data.type.TrapDoor;
 import org.bukkit.entity.LivingEntity;
@@ -83,7 +85,7 @@ final class Layer {
                 v.behind = true; // que no deje huecos
                 return done;
             }
-            if (!put(v, p, b, now)) {
+            if (!put(v, p, b, now, each(v, work))) {
                 if (!refuse(v, b)) return done;
                 refused = true;
                 if (!work.once()) continue;
@@ -94,6 +96,7 @@ final class Layer {
             }
             if (work.once()) v.pile.remove(b);
             v.laid = b;
+            if (work.swap() && work.height() == 1) ramp(v, p, b, now);
             done++;
             if (!choose(v, work, now)) return done;
         }
@@ -123,12 +126,15 @@ final class Layer {
             ItemStack s = v.cargo().get(i);
             if (!s.isEmpty() && usable(s, work)) v.laying = s.asOne();
         }
-        if (v.laying != null && where(v) >= 0) return true;
+        if (v.laying != null && where(v) >= 0 && (each(v, work) == 1 || count(v, v.laying.getType()) > 1)) return true;
         v.drill = false;
         v.pile = null;
         Arms.note(v, now, "no_material");
         return false;
     }
+
+    /** Una losa que hace de suelo va entera: gasta dos. */
+    private static int each(Vehicle v, Work work) { return work.swap() && !work.once() && Tag.SLABS.isTagged(v.laying.getType()) ? 2 : 1; }
 
     private static int where(Vehicle v) {
         for (int i = 0; i < v.cargo().size(); i++) if (v.laying.isSimilar(v.cargo().get(i))) return i;
@@ -214,8 +220,36 @@ final class Layer {
         return out;
     }
 
-    /** Pone uno, y antes pica lo que haya. Si no puede, deja dicho por qué en el estado. */
-    private boolean put(Vehicle v, Player p, Block b, int now) {
+    /** Con losas, el escalón entre una fila y la siguiente se hace en dos: media losa sobre la de abajo. */
+    private void ramp(Vehicle v, Player p, Block b, int now) {
+        if (!(b.getBlockData() instanceof Slab)) return;
+        double rad = Math.toRadians(v.yaw);
+        BlockFace along = Math.abs(Math.sin(rad)) > Math.abs(Math.cos(rad)) ? BlockFace.EAST : BlockFace.SOUTH;
+        for (BlockFace f : new BlockFace[] {along, along.getOppositeFace()}) {
+            Block low = b.getRelative(f), high = low.getRelative(BlockFace.UP);
+            if (Groundwork.open(low) && paved(low.getRelative(BlockFace.DOWN), b)) half(v, p, low, now);
+            if (paved(high, b) && Groundwork.open(b.getRelative(BlockFace.UP))) half(v, p, b.getRelative(BlockFace.UP), now);
+        }
+    }
+
+    private static boolean paved(Block b, Block like) {
+        return b.getType() == like.getType() && b.getBlockData() instanceof Slab s && s.getType() == Slab.Type.DOUBLE;
+    }
+
+    /** Si no queda material o no lo dejan, se queda el escalón: no es motivo para parar. */
+    private void half(Vehicle v, Player p, Block b, int now) {
+        String status = v.status;
+        if (where(v) >= 0 && !v.refused.contains(b) && !taken(v, b) && !put(v, p, b, now, 1)) {
+            if (v.status.equals("protected")) v.refused.add(b);
+            v.behind = false;
+        }
+        v.status = status;
+    }
+
+    private boolean put(Vehicle v, Player p, Block b, int now) { return put(v, p, b, now, 1); }
+
+    /** Pone uno, y antes pica lo que haya. Si no puede, deja dicho por qué en el estado. {@code each}: con 2, la losa va entera. */
+    private boolean put(Vehicle v, Player p, Block b, int now, int each) {
         boolean dig = !Groundwork.open(b) && !b.isLiquid();
         float hard = b.getType().getHardness();
         double mul = v.stats().mul("dig-energy");
@@ -227,6 +261,7 @@ final class Layer {
         ItemStack one = v.cargo().get(from).asOne();
         BlockState before = b.getState();
         BlockData data = one.getType().createBlockData();
+        if (each == 2 && data instanceof Slab s) s.setType(Slab.Type.DOUBLE);
         if (data instanceof Waterlogged wet) wet.setWaterlogged(b.getType() == Material.WATER);
         if (data instanceof Leaves l) l.setPersistent(true);
         b.setBlockData(data, false); // el evento espera verlo ya puesto; los vecinos se enteran si nadie lo cancela
@@ -235,7 +270,8 @@ final class Layer {
             before.update(true, false);
             return stop(v, now, "protected");
         }
-        v.cargo().extract(from, 1, false);
+        if (each == 1) v.cargo().extract(from, 1, false);
+        else take(v, one.getType(), each);
         service.placed(v);
         if (b.getType() != Material.BARRIER && b.getBlockData().equals(data)) { // ponerlo igual no avisaría a nadie
             before.update(true, false);
@@ -337,8 +373,8 @@ final class Layer {
             if (!s.isEmpty() && !s.hasItemMeta() && tool.work().convert().containsKey(s.getType())) dye = i;
         }
         long cost = (long) (tool.stat("drain", 0) * every);
-        if (dye < 0 || mix.with().entrySet().stream().anyMatch(e -> count(v, e.getKey()) < e.getValue())) v.status = "no_mix";
-        else if (v.mB < mix.water() && !bucket(v) || mix.water() > 0 && !WATER.equals(v.fluid)) v.status = "no_water";
+        if (dye < 0 || !enough(v, mix, v.cargo().get(dye).getType())) v.status = "no_mix";
+        else if (v.mB < mix.water() && !(mix.fluid().equals(WATER) && bucket(v)) || mix.water() > 0 && !mix.fluid().equals(v.fluid)) v.status = mix.fluid().equals(WATER) ? "no_water" : "no_liquid";
         else if (v.mB < mix.water()) v.status = "mixing"; // el cubo no bastó: el siguiente, en la próxima
         else if (v.energy < cost) v.status = "no_energy";
         else {
@@ -358,6 +394,11 @@ final class Layer {
             w.playSound(v.body.root().getLocation(), Sound.BLOCK_GRAVEL_STEP, 1, .6f);
             w.spawnParticle(Particle.CLOUD, v.x, v.y + v.def.height(), v.z, 2, .3, .1, .3, .01);
         }
+    }
+
+    /** Si está todo, contando el que hace de tinte: la grava del asfalto es las dos cosas. */
+    private static boolean enough(Vehicle v, Work.Mix mix, Material dye) {
+        return mix.with().entrySet().stream().allMatch(e -> count(v, e.getKey()) >= e.getValue() + (e.getKey() == dye ? 1 : 0));
     }
 
     /** Vacía en el depósito un cubo de agua de la bodega. */

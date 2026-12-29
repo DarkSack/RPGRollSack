@@ -53,7 +53,7 @@ de Sack (2026-12-27). De paso salieron **clasificar**, las cintas de entrada y s
 
 ## Propuesta — Carreteras y coches · diseño escrito
 
-El diseño está en `2026-12-28-carreteras-y-coches-design.md`, pendiente de que Sack lo apruebe.
+El diseño está en `2026-12-28-carreteras-y-coches-design.md`, aprobado por Sack el 2026-12-28.
 
 Idea de Sack (2026-12-27): si se asfalta, hacen falta el asfalto, las carreteras y, por tanto, coches. La pavimentadora ya pone cualquier bloque macizo.
 

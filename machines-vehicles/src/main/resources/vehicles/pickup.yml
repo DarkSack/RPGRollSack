@@ -1,0 +1,23 @@
+# La camioneta: dos plazas y caja descubierta; la que menos sufre en el campo. seats = los demás asientos, como size.seat-x, seat y seat-z: a la izquierda, alto y adelante, en bloques
+tier: 2
+drive: {forward: 13.0, offroad: 9.0, reverse: 5.0, acceleration: 5.0, turn: 80, energy: 12}
+size: {width: 2.45, height: 2.15, length: 5.0, seat: 0.5, seat-x: 0.5, seat-z: 0.25}
+seats: [[-0.5, 0.5, 0.25]]
+horn: 0.8
+paint: "#cf5a16"
+battery: 500000
+storage: 45
+cooling: 10
+slots:
+  motion: {size: medium, at: [0, 0, 0], scale: 1, accepts: [road], axles: [1.625, -1.625]}
+  engine: {size: small, at: [0, 0.75, 1.75], scale: 0.7}
+  battery: {size: small, at: [0, 0.45, 1.6], scale: 0.6}
+  boost: {size: small, at: [0, 0.55, -2.52], scale: 1}
+  cooling: {size: small, at: [0, 0.6, 2.10], scale: 0.7}
+  lights_front: {size: small, at: [0, 0.78, 2.45], scale: 1.8}
+  lights_rear: {size: small, at: [0, 0.78, -2.64], scale: 1.8, yaw: 180}
+  top: {size: small, at: [0, 2.15, 0], scale: 1}
+  accessory: {size: small, at: [0, 1.00, -2.32], scale: 1}
+default-modules: {motion: wheels_street, lights_front: headlights_led, lights_rear: taillights_led}
+body:
+  - {model: "rpgroll_vehicles:body_pickup", at: [0, 1, 0], scale: 2}

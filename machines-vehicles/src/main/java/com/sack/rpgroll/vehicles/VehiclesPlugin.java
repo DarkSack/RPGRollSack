@@ -108,6 +108,12 @@ public final class VehiclesPlugin extends JavaPlugin {
 
         BiPredicate<Player, Vehicle> access = (p, v) -> v.owner.equals(p.getUniqueId()) || api.trusts(v.owner, p.getUniqueId()) || p.hasPermission("rpgvehicles.admin");
         service.arms().access(access);
+        int craft = getConfig().getInt("asphalt.craft", 8);
+        if (craft > 0) { // la mesa de Utilities no puede dar un bloque del juego
+            var hand = new org.bukkit.inventory.ShapelessRecipe(new org.bukkit.NamespacedKey(this, "asphalt"), new org.bukkit.inventory.ItemStack(Material.PETRIFIED_OAK_SLAB, Math.min(64, craft)));
+            getServer().addRecipe(hand.addIngredient(4, Material.GRAVEL).addIngredient(4, Material.SAND).addIngredient(1, Material.COAL), true);
+        }
+        service.roads(com.sack.rpgroll.vehicles.drive.Roads.read(getConfig().getConfigurationSection("roads"), getLogger()::warning));
         Menus menus = new Menus(this, service, items, catalog, texts, access, f -> api.fluidName(f, texts.locale), staff(texts));
         var events = getServer().getPluginManager();
         events.registerEvents(service.digger(), this);

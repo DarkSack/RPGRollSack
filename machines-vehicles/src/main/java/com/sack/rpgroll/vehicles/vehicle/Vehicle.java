@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.device.DeviceInventory;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.vehicles.def.Catalog;
 import com.sack.rpgroll.vehicles.def.ModuleDef;
+import com.sack.rpgroll.vehicles.def.Part;
 import com.sack.rpgroll.vehicles.def.SlotDef;
 import com.sack.rpgroll.vehicles.def.SlotType;
 import com.sack.rpgroll.vehicles.def.Stats;
@@ -29,6 +30,8 @@ import java.util.UUID;
 public final class Vehicle {
     /** Opciones que se guardan: girar con la mirada, las luces siempre encendidas o siempre apagadas (ninguna = solas) y si la bomba vacía. El 8 y el 16 son del {@link ArmMode}. */
     public static final int LOOK = 1, LIGHTS_ON = 2, LIGHTS_OFF = 4, PUMP_OUT = 32;
+    /** Quién sube de acompañante, y el color con el que se pintó más uno: en las mismas opciones. */
+    private static final int RIDERS = 9, PAINT = 11;
     /** Por encima pica a la mitad; al llegar a 100 se para hasta bajar a {@link #COOLED}. */
     public static final double WARM = 80, COOLED = 60;
 
@@ -41,6 +44,8 @@ public final class Vehicle {
     public float yaw;
     public long energy;
     public int options;
+    /** Cuánta carretera pisa, de 0 a 1, y lo que cambia por ella su velocidad y su gasto. */
+    public double road, roadSpeed = 1, roadEnergy = 1;
     /** Lo que lleva el depósito, en mB; {@code fluid} null = vacío. */
     public String fluid;
     public long mB;
@@ -154,7 +159,7 @@ public final class Vehicle {
         this.catalog = catalog;
         this.stacks = stacks;
         modules.putAll(def.defaults());
-        options = def.arm().in(0);
+        options = def.arm().in(def.offroad() > 0 ? ViewMode.FULL.in(0) : 0); // un coche tiene cristales: se ve por ellos
         refit();
         cargo = new DeviceInventory(room(), stacks);
         gate();
@@ -364,7 +369,7 @@ public final class Vehicle {
     }
 
     /** Lo que gasta conducir un tick. */
-    public long driveEnergy() { return Math.round(def.driveEnergy() * stats.mul("drive-energy")); }
+    public long driveEnergy() { return Math.round(def.driveEnergy() * stats.mul("drive-energy") * roadEnergy); }
 
     /** Calor que pierde por segundo. */
     public double cooling() { return def.cooling() + stats.sum("cooling"); }
@@ -413,6 +418,32 @@ public final class Vehicle {
         return out;
     }
 
+    /** A quién deja subir de acompañante. */
+    public enum Riders { TRUSTED, ALL, NOBODY }
+
+    public Riders riders() { return Riders.values()[Math.min(options >> RIDERS & 3, 2)]; }
+
+    public void riders(Riders r) { options = options & ~(3 << RIDERS) | r.ordinal() << RIDERS; }
+
+    /** El color de la carrocería; -1 si no se puede pintar. */
+    public int color() {
+        int dye = options >> PAINT & 31;
+        return def.paint() < 0 || dye == 0 || dye > 16 ? def.paint() : org.bukkit.DyeColor.values()[dye - 1].getColor().asRGB();
+    }
+
+    /** Falso si ya es de ese color o no se puede pintar. */
+    public boolean paint(org.bukkit.DyeColor dye) {
+        int now = options & ~(31 << PAINT) | dye.ordinal() + 1 << PAINT;
+        if (def.paint() < 0 || now == options) return false;
+        options = now;
+        return true;
+    }
+
+    /** Con ruedas, y no sobre vías: le importa lo que pisa. */
+    public boolean wheeled() {
+        return !def.rails() && module(SlotType.MOTION) != null && module(SlotType.MOTION).parts().stream().anyMatch(p -> p.spin() == Part.Spin.WHEEL);
+    }
+
     public boolean option(int bit) { return (options & bit) != 0; }
 
     public int cargoUsed() {
@@ -423,7 +454,8 @@ public final class Vehicle {
 
     /** Hasta 20: un bloque por tick, lo más que se mueve sin saltarse una pared. */
     public double maxSpeed() {
-        return Math.min(20, def.forward() * stats.mul("speed") * boosted("speed") * (drill || aim != null || tow != null ? stats.mul("work-speed") : 1) * (raised > .1 ? .3 : 1));
+        double base = def.offroad() > 0 ? def.offroad() * stats.mul("offroad") * (1 - road) + def.forward() * road : def.forward() * roadSpeed;
+        return Math.min(20, base * stats.mul("speed") * boosted("speed") * (drill || aim != null || tow != null ? stats.mul("work-speed") : 1) * (raised > .1 ? .3 : 1));
     }
     public double acceleration() { return def.acceleration() * stats.mul("acceleration") * boosted("acceleration"); }
     private double boosted(String key) { return boost ? stat(SlotType.BOOST, key, 1) : 1; }

@@ -27,11 +27,30 @@ class CatalogTest {
         assertEquals(18, v.storage());
         assertEquals(6, v.forward());
         assertEquals(3, c.modules().get("drill_light").stat("hardness", 0));
-        assertEquals(59, c.vehicles().size());
+        assertEquals(63, c.vehicles().size());
         assertFalse(SlotType.BOOST.required() || v.defaults().containsKey(SlotType.BOOST));
         // Todo módulo va en alguna máquina y toda máquina sale con luces delante y detrás
         c.modules().values().forEach(m -> assertTrue(c.vehicles().values().stream().anyMatch(x -> Catalog.incompatible(x, m).isEmpty()), m.id()));
         c.vehicles().values().forEach(x -> assertTrue(x.defaults().keySet().containsAll(List.of(SlotType.LIGHTS_FRONT, SlotType.LIGHTS_REAR)), x.id()));
+    }
+
+    @Test void aCarHasSeatsAColourAndOnlyRoadWheels() {
+        Catalog c = stock();
+        VehicleDef v = c.vehicles().get("sedan");
+        assertEquals(3, v.seats().size());
+        assertEquals(new VehicleDef.Seat(-.475, .5, .19), v.seats().getFirst());
+        assertEquals(14, v.forward());
+        assertEquals(6, v.offroad());
+        assertEquals(0x2f6aa0, v.paint());
+        assertEquals(Optional.of("kind"), Catalog.incompatible(v, c.modules().get("wheels_offroad")));
+        for (String w : List.of("wheels_street", "wheels_sport", "wheels_rally")) {
+            assertEquals(Optional.empty(), Catalog.incompatible(v, c.modules().get(w)));
+            assertFalse(Catalog.incompatible(c.vehicles().get("front_loader"), c.modules().get(w)).isEmpty(), w); // ni ellas en una máquina
+        }
+        VehicleDef other = c.vehicles().get("bulldozer");
+        assertTrue(other.seats().isEmpty() && other.offroad() == 0 && other.paint() == -1 && other.horn() == 0);
+        assertEquals("crude_oil", c.modules().get("asphalt_drum").work().mix().fluid());
+        assertEquals("water", c.modules().get("mixer_drum").work().mix().fluid());
     }
 
     @Test void aModuleThatDoesNotFitSaysWhy() {
@@ -110,7 +129,7 @@ class CatalogTest {
         assertTrue(pile.once() && pile.swap() && pile.height() == 24 && pile.from() == -24);
         assertTrue(pipe.devices().contains("pipe_*") && pipe.only().empty());
         assertTrue(c.modules().get("blade_laser").work().level() && c.modules().get("pour_hose").work().pour());
-        assertEquals(new Work.Mix(java.util.Map.of(org.bukkit.Material.SAND, 4, org.bukkit.Material.GRAVEL, 4), 1000, 8), drum.mix());
+        assertEquals(new Work.Mix(java.util.Map.of(org.bukkit.Material.SAND, 4, org.bukkit.Material.GRAVEL, 4), "water", 1000, 8), drum.mix());
         assertEquals(16, drum.convert().size());
         assertEquals(org.bukkit.Material.CYAN_CONCRETE, drum.convert().get(org.bukkit.Material.CYAN_DYE));
         Path v = Files.createDirectories(dir.resolve("vehicles")), m = Files.createDirectories(dir.resolve("modules"));

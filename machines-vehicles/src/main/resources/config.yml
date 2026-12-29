@@ -15,6 +15,23 @@ digging:
   # Lo que ningún taladro rompe, además de lo irrompible y de lo que guarda algo dentro.
   deny: [BUDDING_AMETHYST, REINFORCED_DEEPSLATE, SPAWNER, TRIAL_SPAWNER, VAULT]
 
+# Los suelos por los que se rueda mejor. Solo lo notan las ruedas: las orugas van igual por todas partes.
+roads:
+  # Cuánta carretera es cada bloque, de 0 (campo) a 1. Con * delante, todos los que acaban así. PETRIFIED_OAK_SLAB es el asfalto.
+  floors:
+    PETRIFIED_OAK_SLAB: 1
+    "*_CONCRETE": 0.9
+    DIRT_PATH: 0.6
+  # En una carretera de 1, por cuánto se multiplica la velocidad de una máquina con ruedas. Los coches llevan las suyas en su archivo:
+  # drive.forward en carretera y drive.offroad en el campo.
+  speed: 1.3
+  # Y por cuánto, la energía que gasta conducir.
+  energy: 0.6
+
+# Cuántas medias losas de asfalto dan a mano 4 de grava, 4 de arena y 1 de carbón; 0 = no se puede. El tambor de asfalto da cuatro veces más.
+asphalt:
+  craft: 8
+
 # El muelle: cuánta energía guarda y cuánta recibe por tick. Al vehículo le pasa el doble.
 dock:
   capacity: 20000

@@ -1,6 +1,30 @@
 plugin:
   prefix: "&8[&6Vehicles&8] &r"
 device:
+  sedan:
+    name: "Family Car"
+    lore: "&7Seats four. Much faster on a road than across country."
+  sports_car:
+    name: "Sports Car"
+    lore: "&7Seats two, and nothing is faster on a road."
+  pickup:
+    name: "Pickup"
+    lore: "&7Two seats and a bed. The car that minds rough ground the least."
+  van:
+    name: "Van"
+    lore: "&7Two seats and a huge cargo hold."
+  wheels_street:
+    name: "Street Wheels"
+    lore: "&7For cars. The usual ones."
+  wheels_sport:
+    name: "Sport Wheels"
+    lore: "&7For cars. Faster, with more grip, and they use more energy."
+  wheels_rally:
+    name: "Rally Wheels"
+    lore: "&7For cars. Faster off the road and a little slower on it. They climb steps."
+  spoiler:
+    name: "Spoiler"
+    lore: "&7For cars. More grip in corners."
   light_drill:
     name: "Light drill"
     lore: "&7Digs a two by two tunnel ahead."
@@ -543,6 +567,9 @@ device:
   mixer_drum:
     name: "Mixer drum"
     lore: "&74 sand, 4 gravel, a dye and a bucket of water: 8 concrete."
+  asphalt_drum:
+    name: "Asphalt Drum"
+    lore: "&7Mixes gravel, sand and crude oil. Each slab is half a block of road."
   mixer_drum_large:
     name: "Large drum"
     lore: "&7Mixes four times as fast and carries more water."
@@ -700,6 +727,9 @@ pickup:
   owner: "&cOnly its owner can pick it up."
 drive:
   hint: "&7W A S D drives · F opens the panel · Shift gets out"
+  hint_horn: "&7&fQ &7sounds the horn."
+  riding: "&7You are a passenger. Shift gets off."
+  full: "&cThere are no free seats."
   hint_tool: "&7Space turns the tool on or off."
   hint_dump: "&7Look at the bed and press &fSpace &7to dump."
   hint_pump: "&7&fSpace &7turns the pump on. The panel sets fill or empty."
@@ -743,6 +773,7 @@ status:
   pouring: "&apouring"
   mixing: "&amixing"
   no_mix: "&eneeds sand, gravel or dye"
+  no_liquid: "&eneeds the liquid for the mix"
   no_water: "&eneeds water"
   no_material: "&eno material left to place"
   piled: "&apile finished"
@@ -984,6 +1015,15 @@ menu:
     none: "none"
     how: "&7Click: where to take from. Right: where to leave. Shift: none."
     how_sorter: "&7Click: where to take from. Shift: none."
+  riders_trusted:
+    name: "&ePassengers: &ftrusted"
+    lore: "&7Players on your trust list can get in. &7Click: change."
+  riders_all:
+    name: "&ePassengers: &feveryone"
+    lore: "&7Anyone can get in. They cannot drive or open the cargo. &7Click: change."
+  riders_nobody:
+    name: "&ePassengers: &fnobody"
+    lore: "&7Only you. &7Click: change."
   view_how: "&7Click: next view. Right click: the previous one."
   view_cab:
     name: "&eView: &fcab edge"
@@ -1066,6 +1106,7 @@ stat:
   speed: "&8▸ &7Speed: &f{value}"
   acceleration: "&8▸ &7Acceleration: &f{value}"
   turn: "&8▸ &7Turning: &f{value}"
+  offroad: "&8▸ &7Speed off the road: &f{value}"
   work-speed: "&8▸ &7Speed while working: &f{value}"
   drive-energy: "&8▸ &7Driving cost: &f{value}"
   dig-rate: "&8▸ &7Working rate: &f{value}"

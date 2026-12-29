@@ -340,6 +340,18 @@ def icons():
         d = new(name)
         d.rectangle([0, 0, 15, 15], outline=(242, 178, 26), fill=(24, 28, 34))
         d.polygon(points, fill=(255, 255, 255), outline=ink)
+    # Quién sube de acompañante: uno con su visto bueno, tres, o uno tachado
+    for name, heads in (('trusted', [6]), ('all', [2, 11, 6]), ('nobody', [6])):
+        d = new(f'riders_{name}')
+        for x in heads:
+            y = 2 if x == 6 else 4
+            d.rectangle([x - 2, y + 6, x + 5, y + 11], fill=(58, 110, 170), outline=ink)
+            d.rectangle([x, y, x + 3, y + 4], fill=(224, 172, 126), outline=ink)
+        if name == 'trusted':
+            d.line([(9, 11), (11, 13), (15, 8)], fill=GREEN, width=2)
+        if name == 'nobody':
+            d.line([(2, 2), (13, 14)], fill=(226, 60, 48), width=2)
+            d.line([(13, 2), (2, 14)], fill=(226, 60, 48), width=2)
     # Las ranuras vacías: la silueta de lo que va dentro
     def shape(name, *lines):
         q = new('empty_' + name)
@@ -383,8 +395,54 @@ def models(skill, preview):
         made = next(Path(tmp).glob(f'vanilla/*/assets/{NS}'))
         for sub in ('items', 'models', 'textures'):
             shutil.copytree(made / sub, OUT / sub, dirs_exist_ok=True)
+        tinted()
         for png in (Path(tmp) / 'preview').glob('*.png'):
             shutil.copy(png, preview / png.name)
+
+
+def tinted():
+    """Junta cada modelo con su parte teñida en un ítem de un solo dibujo; el color lo pone el servidor en los datos del ítem."""
+    for item in (OUT / 'items').glob('*_paint.json'):
+        skin = OUT / 'models' / 'item' / item.name
+        model = json.loads(skin.read_text(encoding='utf-8'))
+        for element in model['elements']:
+            for face in element['faces'].values():
+                face['tintindex'] = 0
+        skin.write_text(json.dumps(model, separators=(',', ':')), encoding='utf-8')
+        whole = item.with_name(item.name.replace('_paint', ''))
+        write_json(whole, {'model': {'type': 'minecraft:composite', 'models': [
+            {'type': 'minecraft:model', 'model': f'{NS}:item/{whole.stem}'},
+            {'type': 'minecraft:model', 'model': f'{NS}:item/{item.stem}', 'tints': [{'type': 'minecraft:custom_model_data', 'index': 0, 'default': 0xD4D4D4}]}]}})
+        item.unlink()
+
+
+def asphalt():
+    """El asfalto: la losa de roble petrificada, con otra cara y otro nombre."""
+    import random
+    from PIL import Image
+    rnd, mc = random.Random(7), OUT.parent / 'minecraft'
+    top = Image.new('RGBA', (16, 16))
+    for x in range(16):
+        for y in range(16):
+            k = rnd.choice((0, 0, 0, 3, 3, -4, -4, 7, 12 if rnd.random() < .3 else 0))
+            top.putpixel((x, y), (54 + k, 55 + k, 59 + k, 255))
+    side = top.copy()
+    for x in range(16):  # la base de grava, por debajo de cada media altura
+        for y in (6, 7, 14, 15):
+            k = rnd.choice((0, 8, 16, -8)) + (0 if y % 2 else -10)
+            side.putpixel((x, y), (92 + k, 88 + k, 84 + k, 255))
+    for name, image in (('asphalt', top), ('asphalt_side', side)):
+        path = OUT / 'textures' / 'block' / f'{name}.png'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        image.save(path)
+    faces = {'top': f'{NS}:block/asphalt', 'bottom': f'{NS}:block/asphalt', 'side': f'{NS}:block/asphalt_side'}
+    for name, parent in (('asphalt_slab', 'slab'), ('asphalt_slab_top', 'slab_top'), ('asphalt', 'cube_bottom_top')):
+        write_json(OUT / 'models' / 'block' / f'{name}.json', {'parent': f'minecraft:block/{parent}', 'textures': faces})
+    write_json(mc / 'blockstates' / 'petrified_oak_slab.json', {'variants': {f'type={t}': {'model': f'{NS}:block/{m}'} for t, m in (('bottom', 'asphalt_slab'), ('top', 'asphalt_slab_top'), ('double', 'asphalt'))}})
+    write_json(mc / 'items' / 'petrified_oak_slab.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/asphalt_slab'}})
+    for word, langs in (('Asphalt', 'en_us en_gb en_au en_ca en_nz'), ('Asfalto', 'es_es es_mx es_ar es_cl es_ec es_uy es_ve pt_br pt_pt')):
+        for lang in langs.split():
+            write_json(mc / 'lang' / f'{lang}.json', {'block.minecraft.petrified_oak_slab': word})
 
 
 def menus(maquinas, preview):
@@ -407,7 +465,7 @@ def menus(maquinas, preview):
         sheet.alpha_composite(im.resize((im.width * 2, im.height * 2), Image.NEAREST), (6 + n * (m.W * 2 + 12), 6))
     drawn = icons()
     # En la vista previa, cada icono en su casilla
-    shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (0, 23, 'view_cab'), (1, 49, 'help'), (2, 40, 'help')]
+    shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (0, 23, 'view_cab'), (0, 18, 'riders_trusted'), (0, 19, 'riders_all'), (0, 20, 'riders_nobody'), (1, 49, 'help'), (2, 40, 'help')]
     names = ('front', 'tool', 'rear', 'motion', 'chassis', 'engine', 'battery', 'boost', 'cooling', 'storage', 'lights_front', 'lights_rear', 'top', 'side', 'accessory')
     shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)] + [(3, 4, 'pump_in'), (3, 22, 'plant_4'), (3, 31, 'energy'), (3, 40, 'pump_out'), (3, 49, 'help'), (3, 53, 'staff')]
     shown += [(0, 21, 'mine'), (4, 10, 'mine_length'), (4, 11, 'mine_lanes'), (4, 12, 'mine_zone'), (4, 14, 'cargo'), (4, 16, 'drill_off')]
@@ -429,4 +487,5 @@ if __name__ == '__main__':
     preview = Path(args[2] if len(args) > 2 else HERE.parents[1] / 'docs' / 'vehicles' / 'arte')
     preview.mkdir(parents=True, exist_ok=True)
     models(skill, preview)
+    asphalt()
     menus(maquinas, preview)

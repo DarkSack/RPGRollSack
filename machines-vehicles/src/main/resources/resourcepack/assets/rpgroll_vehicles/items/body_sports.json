@@ -1,0 +1,22 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "rpgroll_vehicles:item/body_sports"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rpgroll_vehicles:item/body_sports_paint",
+        "tints": [
+          {
+            "type": "minecraft:custom_model_data",
+            "index": 0,
+            "default": 13948116
+          }
+        ]
+      }
+    ]
+  }
+}

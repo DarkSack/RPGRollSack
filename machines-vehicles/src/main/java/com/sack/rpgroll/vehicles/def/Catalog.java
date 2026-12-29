@@ -76,6 +76,7 @@ public final class Catalog {
         SlotDef room = v.slots().get(m.slot());
         if (room == null) return Optional.of("no_slot");
         if (!room.accepts().isEmpty() && !room.accepts().contains(m.kind())) return Optional.of("kind");
+        if (m.kind().equals("road") && v.offroad() == 0) return Optional.of("kind"); // lo de los coches, solo en los coches
         return m.size().compareTo(room.size()) > 0 ? Optional.of("size") : Optional.empty();
     }
 
@@ -157,7 +158,7 @@ public final class Catalog {
                 y.getBoolean("fill"), Map.copyOf(convert), arm || type == Work.Type.WINCH || type == Work.Type.PLATFORM ? number(y, "boom", .2, 40) : type == Work.Type.SORT ? number(y, "reach", 1, 16) : 0, arm ? number(y, "stick", .2, 40) : 0, constant(Work.Shape.class, y.getString("shape", y.getBoolean("cable") ? "cable" : "jointed")),
                 y.getBoolean("fell"), y.getBoolean("replant"), y.getBoolean("lift"), or(y, "load", 0, 0, 3), y.getBoolean("hoist"),
                 y.getBoolean("level"), y.getBoolean("pour"), y.getBoolean("swap"), y.getBoolean("once"), List.copyOf(y.getStringList("devices")),
-                type == Work.Type.MIX ? new Work.Mix(Map.copyOf(with), whole(y, "water", 0, 100_000), whole(y, "amount", 1, 64)) : null,
+                type == Work.Type.MIX ? new Work.Mix(Map.copyOf(with), y.getString("fluid", "water"), whole(y, "water", 0, 100_000), whole(y, "amount", 1, 64)) : null,
                 recipes, or(y, "batch", 1, 1, 64));
     }
 
@@ -204,9 +205,10 @@ public final class Catalog {
         double start = y.contains("tunnel.start") ? number(y, "tunnel.start", 0, 12) : length / 2 - .12;
         VehicleDef def = new VehicleDef(id, whole(y, "tier", 1, 5), model(y, id), number(y, "drive.forward", 0.1, 20), number(y, "drive.reverse", 0, 20),
                 number(y, "drive.acceleration", 0.1, 100), number(y, "drive.turn", 1, 720), whole(y, "drive.energy", 0, 100_000),
-                width, height, length, number(y, "size.seat", 0, 24), y.contains("size.seat-z") ? number(y, "size.seat-z", -6, 6) : 0, or(y, "tunnel.width", (int) Math.ceil(width), 1, 15),
+                width, height, length, number(y, "size.seat", 0, 24), y.contains("size.seat-x") ? number(y, "size.seat-x", -6, 6) : 0, y.contains("size.seat-z") ? number(y, "size.seat-z", -6, 6) : 0, seats(y), or(y, "tunnel.width", (int) Math.ceil(width), 1, 15),
                 or(y, "tunnel.height", Math.min(9, (int) Math.ceil(height)), 1, 9), start, y.contains("tunnel.reach") ? number(y, "tunnel.reach", 0, 14) : start + 1.35,
                 whole(y, "battery", 1, 1_000_000_000), whole(y, "storage", 1, MAX_STORAGE), number(y, "cooling", 0, 1000), y.getBoolean("turret"), constant(ArmMode.class, y.getString("arm", "bite")), y.getBoolean("rails"), y.getBoolean("fixed"), y.contains("size.legs") ? number(y, "size.legs", .1, 4) : 0,
+                y.contains("drive.offroad") ? number(y, "drive.offroad", 0.1, 20) : 0, y.contains("horn") ? number(y, "horn", .5, 2) : 0, paint(y.getString("paint")),
                 java.util.Collections.unmodifiableMap(slots), Map.copyOf(defaults), parts(y, "body"));
         defaults.forEach((slot, module) -> {
             ModuleDef m = modules.get(module);
@@ -217,6 +219,21 @@ public final class Catalog {
             });
         });
         return def;
+    }
+
+    private static int paint(String hex) {
+        if (hex == null) return -1;
+        if (!hex.matches("#[0-9a-fA-F]{6}")) throw new IllegalArgumentException("paint tiene que ser \"#rrggbb\": " + hex);
+        return Integer.parseInt(hex.substring(1), 16);
+    }
+
+    private static List<VehicleDef.Seat> seats(ConfigurationSection y) {
+        List<?> each = y.getList("seats", List.of());
+        if (each.size() > 7) throw new IllegalArgumentException("seats: como mucho 7");
+        return each.stream().map(o -> {
+            double[] at = vector(o, "seats");
+            return new VehicleDef.Seat(at[0], at[1], at[2]);
+        }).toList();
     }
 
     private static double[] vector(Object at, String key) {

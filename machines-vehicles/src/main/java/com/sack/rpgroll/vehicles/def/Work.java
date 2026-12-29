@@ -33,8 +33,8 @@ import java.util.Map;
 public record Work(Type type, int width, int height, int from, Materials only, boolean fill, Map<Material, Material> convert, double boom, double stick,
                    Shape shape, boolean fell, boolean replant, boolean lift, int load, boolean hoist,
                    boolean level, boolean pour, boolean swap, boolean once, List<String> devices, Mix mix, List<String> recipes, int batch) {
-    /** Cada mezcla gasta {@code with} y {@code water} mB de agua, y da {@code amount} bloques. */
-    public record Mix(Map<Material, Integer> with, int water, int amount) {}
+    /** Cada mezcla gasta {@code with} y {@code water} mB de {@code fluid}, y da {@code amount} bloques. */
+    public record Mix(Map<Material, Integer> with, String fluid, int water, int amount) {}
 
     /**
      * {@code DIG}: pica lo de delante. {@code ARM}: un brazo, que lleva a donde mira el piloto el {@code HEAD} de la ranura {@code tool}.

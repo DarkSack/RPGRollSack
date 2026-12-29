@@ -1,0 +1,23 @@
+# El deportivo: dos plazas, y muy deprisa por carretera. seats = los demás asientos, como size.seat-x, seat y seat-z: a la izquierda, alto y adelante, en bloques
+tier: 3
+drive: {forward: 18.5, offroad: 4.6, reverse: 6.0, acceleration: 11.0, turn: 110, energy: 18}
+size: {width: 2.3, height: 1.8, length: 4.6, seat: 0.38, seat-x: 0.475, seat-z: 0}
+seats: [[-0.475, 0.38, 0]]
+horn: 1.25
+paint: "#b3261e"
+battery: 500000
+storage: 9
+cooling: 10
+slots:
+  motion: {size: medium, at: [0, 0, 0], scale: 1, accepts: [road], axles: [1.5, -1.375]}
+  engine: {size: small, at: [0, 0.47, 1.75], scale: 0.7}
+  battery: {size: small, at: [0, 0.45, 1.6], scale: 0.6}
+  boost: {size: small, at: [0, 0.55, -2.15], scale: 1}
+  cooling: {size: small, at: [0, 0.6, 2.05], scale: 0.7}
+  lights_front: {size: small, at: [0, 0.78, 2.40], scale: 1.8}
+  lights_rear: {size: small, at: [0, 0.78, -2.27], scale: 1.8, yaw: 180}
+  top: {size: small, at: [0, 1.82, 0], scale: 1}
+  accessory: {size: small, at: [0, 0.95, -1.95], scale: 1}
+default-modules: {motion: wheels_sport, lights_front: headlights_led, lights_rear: taillights_led, accessory: spoiler}
+body:
+  - {model: "rpgroll_vehicles:body_sports", at: [0, 1, 0], scale: 2}
