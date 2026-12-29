@@ -15,6 +15,8 @@ import com.sack.rpgroll.utilities.recipe.Brewing;
 import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.utilities.machine.SorterType;
 import com.sack.rpgroll.utilities.machine.Crafting;
+import com.sack.rpgroll.utilities.order.Ways;
+import com.sack.rpgroll.utilities.recipe.VanillaCrafting;
 import com.sack.rpgroll.utilities.machine.CraftWork;
 import com.sack.rpgroll.utilities.machine.DisenchantWork;
 import com.sack.rpgroll.utilities.machine.EnchantWork;
@@ -345,6 +347,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Los fluidos de la última lectura buena de fluids.yml; las máquinas y las recetas lo leen cada vez. */
     private FluidsConfig fluidsConfig = FluidsConfig.NONE;
     private RecipeLoader recipeLoader;
+    /** Null: hay que rehacerlo. */
+    private Ways ways;
     private RecipeItems recipeItems;
     private UtilitiesRecipeSource recipeSource;
     private boolean debug;
@@ -1074,8 +1078,18 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
      * montado) y lo rehace al abrirse. Solo el nuestro: el de otros plugins no se toca.
      */
     private void publishRecipes() {
+        ways = null;
         Bukkit.getServicesManager().unregister(RecipeSource.class, recipeSource);
         RecipeSource.register(this, recipeSource);
+    }
+
+    /** Lo que se puede pedir con las recetas de ahora; se rehace la primera vez que hace falta tras cada recarga. */
+    private Ways ways() {
+        if (ways == null) {
+            ways = Ways.of(recipeLoader.current(), recipeLoader.machines(), VanillaCrafting.read(Bukkit.recipeIterator(),
+                    java.util.Set.copyOf(getConfig().getStringList("orders.recipe-plugins")), recipeItems::keyOf, Material::getCraftingRemainingItem));
+        }
+        return ways;
     }
 
     /** Una pieza de almacén llegó o se fue: las paredes y lo que ve cada indexador se miran otra vez. */
