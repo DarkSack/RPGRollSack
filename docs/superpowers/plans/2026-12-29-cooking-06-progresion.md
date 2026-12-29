@@ -1,6 +1,6 @@
 # RPGRoll Cooking 0.6.0: calidad y progresión
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** cocinar sube de nivel, cada plato tiene su maestría y lo que sale lleva una calidad que se nota al comerlo.
 
@@ -66,9 +66,9 @@ se cocine. La calidad va en el PDC del ítem; Común no escribe nada, y todo lo 
 `<T> CompletableFuture<T> submit(SqlWork<T>)`; `close()`; `Schema.Step = Function<Dialect, List<String>>`, la versión es su posición;
 `Dialect.shortText()`, `insertIgnore()`, `autoId()`.
 
-- [ ] Tests: crea las tablas y guarda la versión; añade solo los pasos que faltan y copia antes el archivo; una base más nueva no se abre;
+- [x] Tests: crea las tablas y guarda la versión; añade solo los pasos que faltan y copia antes el archivo; una base más nueva no se abre;
   tras caer la conexión, el trabajo siguiente la reabre; cerrar espera lo pendiente; un trabajo tras cerrar falla sin lanzar.
-- [ ] Implementar sobre la copia de Traders. El driver de MariaDB se instancia con el `ClassLoader` del plugin: `DriverManager` no deja usar
+- [x] Implementar sobre la copia de Traders. El driver de MariaDB se instancia con el `ClassLoader` del plugin: `DriverManager` no deja usar
   uno que la Lib no ve. Commit.
 
 ### Task A2: el cocinero
@@ -79,11 +79,11 @@ se cocine. La calidad va en el PDC del ítem; Común no escribe nada, y todo lo 
 `ChefRules.gain(Recipe, int steps, Chef)`, `ChefService.view(Player) -> Optional<Chef>`, `cooked(UUID, Recipe, Quality, double bonus)`,
 `join`, `quit`, `tick`, `close`.
 
-- [ ] `ChefRulesTest`: nivel 1 con 0, 50 como tope; repetir baja hasta el 25 % y variar lo recupera; más pasos dan más; rangos 0 a 5.
-- [ ] `ChefStoreTest` con SQLite de verdad: ida y vuelta, jugador nuevo, dos jugadores.
-- [ ] `ChefServiceTest`: gana al acabar; desconectado, se guarda y lo ve al volver; entrar y salir antes de cargar no pisa nada; la base
+- [x] `ChefRulesTest`: nivel 1 con 0, 50 como tope; repetir baja hasta el 25 % y variar lo recupera; más pasos dan más; rangos 0 a 5.
+- [x] `ChefStoreTest` con SQLite de verdad: ida y vuelta, jugador nuevo, dos jugadores.
+- [x] `ChefServiceTest`: gana al acabar; desconectado, se guarda y lo ve al volver; entrar y salir antes de cargar no pisa nada; la base
   caída no impide cocinar y lo ganado se guarda luego; sube de nivel y lo dice una vez.
-- [ ] Commit.
+- [x] Commit.
 
 ### Task A3: el pedido lleva al cocinero
 
@@ -92,12 +92,12 @@ se cocine. La calidad va en el PDC del ítem; Común no escribe nada, y todo lo 
 **Produces:** `Hand(double points, double speed, double xp)` con `Hand.NONE = (0, 1, 1)`; `Order.hand()`; `Running.by()` y `hand()`;
 `Env.finished(Running)`.
 
-- [ ] `StationCodecTest`: lee la versión 1 con `Hand.NONE`; escribe y lee la 2. `StationLogicTest`: avisa una vez por tanda guardada, nunca si
+- [x] `StationCodecTest`: lee la versión 1 con `Hand.NONE`; escribe y lee la 2. `StationLogicTest`: avisa una vez por tanda guardada, nunca si
   se rompe o si el resultado no cabe todavía; la prisa acorta la tanda. Commit.
 
 ### Task A4: menú de perfil
 
-- [ ] `ProfileMenu` (fondo `profile`): nivel y barra, maestrías por página de más a menos, y cuánto falta. Botón en el principal y `/rpgcooking profile`.
+- [x] `ProfileMenu` (fondo `profile`): nivel y barra, maestrías por página de más a menos, y cuánto falta. Botón en el principal y `/rpgcooking profile`.
   La receta de un plato dice su maestría. Láminas miradas. Commit.
 
 ## Parte B: calidad
@@ -106,35 +106,35 @@ se cocine. La calidad va en el PDC del ítem; Común no escribe nada, y todo lo 
 
 **Produces:** `Quality` (corte, valor, factor), `Quality.of(double points)`, `Qualities.of(ItemStack)`, `Qualities.with(ItemStack, Quality)`.
 
-- [ ] Común no escribe nada y se apila con lo de antes; dos iguales se apilan; dos distintas no; el banquete conserva la suya al servirse por
+- [x] Común no escribe nada y se apila con lo de antes; dos iguales se apilan; dos distintas no; el banquete conserva la suya al servirse por
   porciones y la fecha sigue siendo la última línea. Solo la llevan lo crudo, las preparaciones y lo que se come.
-- [ ] Lee la de Ranching (`rpgrollranching:product-quality`) y la de Crafting (`rpgroll:crafting_quality`), y `ItemMatcher` acepta como leche, huevo o carne los
+- [x] Lee la de Ranching (`rpgrollranching:product-quality`) y la de Crafting (`rpgroll:crafting_quality`), y `ItemMatcher` acepta como leche, huevo o carne los
   productos de Ranching. Commit.
 
 ### Task B2: la fórmula
 
-- [ ] `QualityMathTest`: los cuatro pesos por separado, media ponderada por cantidad sin recipientes, cortes exactos, principiante con todo Común
+- [x] `QualityMathTest`: los cuatro pesos por separado, media ponderada por cantidad sin recipientes, cortes exactos, principiante con todo Común
   siempre Común, tope con todo Común Excelente. `StationEnv.outputsOf` la pone; el subproducto sale Común. Commit.
 
 ### Task B3: comer y cosechar
 
-- [ ] Nutrientes, hambre (hasta 20) y duración por su factor. `SellValue` solo si `quality.yml` pone precio base. Cosecha por suelo, clima y agua, y el
+- [x] Nutrientes, hambre (hasta 20) y duración por su factor. `SellValue` solo si `quality.yml` pone precio base. Cosecha por suelo, clima y agua, y el
   abono de calidad. La mesa de crafteo acepta cualquier calidad. Commit.
 
 ### Task B4: que se vea
 
-- [ ] Estrellas en la descripción; la estación dice la calidad que saldría y qué la subiría; menú de calidad con fondo. Commit.
+- [x] Estrellas en la descripción; la estación dice la calidad que saldría y qué la subiría; menú de calidad con fondo. Commit.
 
 ## Parte C: especialización, desbloqueos y desafíos
 
-- [ ] Especialización a nivel 15 (panadería, parrilla, guisos, repostería, bebidas, campo): +25 % de experiencia y +5 puntos en lo suyo; campo, en la
+- [x] Especialización a nivel 15 (panadería, parrilla, guisos, repostería, bebidas, campo): +25 % de experiencia y +5 puntos en lo suyo; campo, en la
   cosecha. La primera es gratis; cambiarla cuesta dinero con Vault.
-- [ ] `unlock:` en la receta (nivel, desafío o plato), y además al probarlo o con su recetario. Unos 40 platos abiertos; `progression.locks: false`
+- [x] `unlock:` en la receta (nivel, desafío o plato), y además al probarlo o con su recetario. Unos 40 platos abiertos; `progression.locks: false`
   lo abre todo. Lo ya cocinado o probado antes de actualizar queda abierto.
-- [ ] Doce desafíos en `challenges.yml`, calculados del perfil: platos distintos, veces un plato, platos de una calidad. Menú con fondo.
+- [x] Doce desafíos en `challenges.yml`, calculados del perfil: platos distintos, veces un plato, platos de una calidad. Menú con fondo.
 
 ## Parte D: utensilios que se llevan
 
-- [ ] Mortero portátil: las recetas del mortero, en la mano, gastando usos. Bolsa: 9 pilas, solo comida; no cabe una en otra. Delantal: +15 % de
+- [x] Mortero portátil: las recetas del mortero, en la mano, gastando usos. Bolsa: 9 pilas, solo comida; no cabe una en otra. Delantal: +15 % de
   experiencia. Guantes, en la otra mano: −20 % de tiempo con calor. Iconos, modelos, recetas de mesa y menús con fondo.
-- [ ] Banco 26.1.2 con bots, cliente 26.3, QA-0.6.0, versión 0.6.0.
+- [x] Banco 26.1.2 con bots, cliente 26.3, QA-0.6.0, versión 0.6.0.

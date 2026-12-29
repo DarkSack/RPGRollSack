@@ -49,7 +49,7 @@ public final class ChallengesMenu extends CookingMenu {
             lore.add(text("chef.opens", "list", list(opens)));
         }
         ItemStack item = MenuIcons.icon(done ? Material.GOLD_INGOT : challenge.dish() != null ? Material.IRON_INGOT
-                : challenge.quality() != null ? Material.NETHER_STAR : Material.PAPER, text("chef.challenge", "name", challenge.name(s.language().get())), lore);
+                : challenge.quality() != null ? Material.AMETHYST_SHARD : Material.PAPER, text("chef.challenge", "name", challenge.name(s.language().get())), lore);
         return CookingMenus.model(done ? MenuIcons.glow(item) : item, done ? "medal" : "medal_off");
     }
 
