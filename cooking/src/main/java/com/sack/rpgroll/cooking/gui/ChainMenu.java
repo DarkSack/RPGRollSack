@@ -95,7 +95,7 @@ public final class ChainMenu extends CookingMenu {
         setItem(LESS, batches > 1 ? CookingMenus.model(MenuIcons.icon(Material.ARROW, text("chain.less"), List.of()), CookingMenus.PREVIOUS) : null);
         setItem(MORE, batches < StationService.MAX_BATCHES ? CookingMenus.model(MenuIcons.icon(Material.ARROW, text("chain.more"), List.of()),
                 CookingMenus.FOLLOWING) : null);
-        setItem(GO, ready ? MenuIcons.icon(Material.LIME_DYE, text("chain.start"), List.of(text("chain.start_about")))
+        setItem(GO, ready ? MenuIcons.icon(Material.LIME_DYE, text("chain.start"), List.of(text("chain.start_about"), text("chain.start_supply")))
                 : MenuIcons.icon(Material.GRAY_DYE, text("chain.not_ready"), List.of(text("chain.not_ready_about"))));
     }
 
