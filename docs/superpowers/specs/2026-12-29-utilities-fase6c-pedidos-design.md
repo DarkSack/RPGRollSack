@@ -1,6 +1,6 @@
 # RPGRoll Utilities, fase 6C: pedidos — diseño (2026-12-29)
 
-Pendiente de que lo apruebe Sack. Concreta la sección 8 de `2026-12-28-utilities-fase6-almacenamiento-design.md`. Lo que aquí no se dice sigue como allí
+Aprobado por Sack el 2026-12-29. Concreta la sección 8 de `2026-12-28-utilities-fase6-almacenamiento-design.md`. Lo que aquí no se dice sigue como allí
 y como quedaron la 6A y la 6B. Hay **cinco cambios sobre lo aprobado**, en la sección 14.
 
 ## 1. Intención
@@ -204,7 +204,7 @@ de personas con su cuarto botón.
 4. Una máquina con receta elegida también vale: su elección se aparta y vuelve.
 5. Preferidas y prohibidas se recuerdan por terminal, no por red: una red cambia al poner o quitar una tubería.
 
-**Mías, que Sack puede cambiar al aprobar:**
+**Mías, aprobadas por Sack:**
 1. «Pedidos» viene en «da turno» en todas las máquinas, también en las ya puestas.
 2. Usa lo que ya está hecho antes de fabricar.
 3. 10 000 unidades por pedido como mucho.
