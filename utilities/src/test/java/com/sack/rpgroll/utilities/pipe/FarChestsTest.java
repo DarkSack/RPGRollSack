@@ -1,5 +1,7 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.block.BlockLook;
+import com.sack.rpgroll.utilities.block.TestBlocks;
 import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.ChunkKey;
 import com.sack.rpgroll.utilities.device.Device;
@@ -7,12 +9,14 @@ import com.sack.rpgroll.utilities.index.FarChests;
 import com.sack.rpgroll.utilities.index.FarChests.Far;
 import com.sack.rpgroll.utilities.index.Session;
 import com.sack.rpgroll.utilities.index.Stock;
+import com.sack.rpgroll.utilities.store.MonitorType;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -277,5 +281,42 @@ class FarChestsTest extends FarFixture {
         look(indexer);
         look(indexer);
         assertEquals(Set.of(near, far), memory.known(indexer));
+    }
+
+    private final MonitorType MONITOR = new MonitorType(TestBlocks.def("storage_monitor", "{type: monitor, tier: 2}"), () -> BlockLook.of("storage_monitor"),
+            (d, s) -> OptionalLong.empty(), null, () -> null, STACKS, d -> { });
+
+    private Device monitor(int x) {
+        Device d = put(MONITOR, at(x, 0, -1));
+        row(d.id);
+        return d;
+    }
+
+    /** Recorrer la red es lo caro: cincuenta monitores en la misma no la recorren cincuenta veces. */
+    @Test void monitorsOfTheSameNetworkLookTogether() {
+        NetChests spied = org.mockito.Mockito.spy(nets);
+        memory = new FarChests(repo, Map.of(), spied, chests, STACKS, STACKS::kind, k -> !unloaded.contains(k), main, () -> millis);
+        List<Device> all = java.util.stream.IntStream.rangeClosed(3, 8).mapToObj(this::monitor).toList();
+        Device apart = put(MONITOR, at(1, 0, 9)); // en otra red, con su cofre
+        row(apart.id);
+        put(PIPE, at(1, 0, 10));
+        chest(at(1, 1, 10), of(STONE, 1));
+        memory.arrived(indexer);
+        all.forEach(memory::arrived);
+        memory.arrived(apart);
+        nets.forget();
+        for (int i = 0; i < 8; i++) memory.turn();
+        for (Device d : all) assertEquals(Set.of(near, far), memory.known(d));
+        assertEquals(Set.of(at(1, 1, 10)), memory.known(apart));
+        assertEquals(Set.of(near, far), memory.known(indexer));
+        org.mockito.Mockito.verify(spied, org.mockito.Mockito.times(3)).of(org.mockito.ArgumentMatchers.any());
+
+        boxes.remove(near);                             // y sueltan juntos lo que ya no está
+        for (int k = 0; k < 2; k++) {
+            millis += 5_000;
+            nets.forget();
+            for (int i = 0; i < 3; i++) memory.turn();
+        }
+        for (Device d : all) assertEquals(Set.of(far), memory.known(d));
     }
 }
