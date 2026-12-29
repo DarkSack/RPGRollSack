@@ -112,4 +112,16 @@ class ItemMatcherTest {
         assertEquals(Optional.of(ItemRef.own("tomato")), matcher.paid(tomato));
         assertTrue(com.sack.rpgroll.cooking.plan.Bundled.get().recipe("compost").orElseThrow().parts().getFirst().options().contains(ItemMatcher.SPOILED));
     }
+
+    /** Lo de un animal de Ranching lleva marca, calidad y lore, y sigue siendo leche, huevo o carne. */
+    @Test
+    void ranchProductsCountAsTheirMaterial() {
+        ItemStack egg = Stacks.plain(Material.EGG, 3);
+        org.bukkit.persistence.PersistentDataContainer data = Stacks.withMeta(egg).getPersistentDataContainer();
+        when(data.isEmpty()).thenReturn(false);
+        when(data.has(new org.bukkit.NamespacedKey("rpgrollranching", "product-type"), org.bukkit.persistence.PersistentDataType.STRING))
+                .thenReturn(true);
+        assertTrue(matcher.matches(egg, EGG));
+        assertFalse(matcher.matches(egg, TROUT));
+    }
 }

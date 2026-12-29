@@ -73,16 +73,18 @@ public final class StationService {
     private final StationRepository repository;
     private final StationDisplays displays;
     private final BiPredicate<Player, Block> canBreak;
+    private final Cooks cooks;
     private final Map<Station, Map<UUID, Viewer>> viewers = new HashMap<>();
     /** Las que ya se avisó que fallan. */
     private final Set<Station> failed = Collections.newSetFromMap(new WeakHashMap<>());
 
     public StationService(Supplier<Kitchen> kitchen, StationRepository repository, StationDisplays displays,
-            BiPredicate<Player, Block> canBreak) {
+            BiPredicate<Player, Block> canBreak, Cooks cooks) {
         this.kitchen = kitchen;
         this.repository = repository;
         this.displays = displays;
         this.canBreak = canBreak;
+        this.cooks = cooks;
     }
 
     public Kitchen kitchen() {
@@ -140,7 +142,11 @@ public final class StationService {
         }
         drops.add(state.utensil());
         if (state.running() != null) {
-            drops.addAll(state.running().done() < state.running().total() ? state.running().spent() : state.running().outputs());
+            boolean done = state.running().done() >= state.running().total();
+            drops.addAll(done ? state.running().outputs() : state.running().spent());
+            if (done) {
+                env(station).finished(state.running());
+            }
         }
         state.queue().forEach(order -> drops.addAll(order.items()));
         if (dropItself) {
@@ -266,7 +272,7 @@ public final class StationService {
     }
 
     private StationEnv env(Station station) {
-        return new StationEnv(kitchen(), station.block());
+        return new StationEnv(kitchen(), station.block(), cooks);
     }
 
     /** Tras cualquier cosa que hizo un jugador: empieza lo que ya pueda empezar, se escribe y se avisa. */
@@ -310,7 +316,8 @@ public final class StationService {
         if (chosen.isEmpty() || StationLogic.check(station.state(), recipe, env(station)) != StationLogic.Result.OK) {
             return 0;
         }
-        StationLogic.enqueue(station.state(), recipe, player.getUniqueId(), withdraw(inventory, chosen), env(station));
+        StationLogic.enqueue(station.state(), recipe, player.getUniqueId(), cooks.hand(player, recipe), withdraw(inventory, chosen),
+                env(station));
         touched(station);
         return chosen.size();
     }

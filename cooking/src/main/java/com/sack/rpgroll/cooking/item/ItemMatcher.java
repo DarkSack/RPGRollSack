@@ -1,8 +1,10 @@
 package com.sack.rpgroll.cooking.item;
 
 import com.sack.rpgroll.cooking.model.ItemRef;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -21,6 +23,9 @@ public final class ItemMatcher {
 
     /** Lo que es cualquier comida pasada: solo vale de compost. */
     static final ItemRef SPOILED = ItemRef.own("spoiled_food");
+
+    /** Lo marca RPGRoll-Ranching en lo que da un animal. */
+    private static final NamespacedKey RANCHING = new NamespacedKey("rpgrollranching", "product-type");
 
     private final Map<ItemRef, ItemStack> samples = new LinkedHashMap<>();
     private final Map<ItemRef, Optional<ItemStack>> vanilla = new HashMap<>();
@@ -54,6 +59,9 @@ public final class ItemMatcher {
         }
         if (own.isPresent()) {
             return Feasts.of(item).filter(Feast::started).isPresent() ? Optional.empty() : own.map(ItemRef::own);
+        }
+        if (item.hasItemMeta() && item.getPersistentDataContainer().has(RANCHING, PersistentDataType.STRING)) {
+            return Optional.of(new ItemRef(ItemRef.VANILLA, item.getType().name().toLowerCase(Locale.ROOT))); // leche, huevo o carne de un rancho
         }
         for (Map.Entry<ItemRef, ItemStack> sample : samples.entrySet()) {
             if (sample.getValue().isSimilar(item)) {

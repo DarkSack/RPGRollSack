@@ -28,10 +28,15 @@ record Edible(int hunger, float saturation, boolean drink, boolean feast, ItemRe
         return new Edible(hunger, hunger * Effort.SATURATION, item.kind() == ItemKind.DRINK, item.kind() == ItemKind.FEAST, item.vessel());
     }
 
+    /** Lo que quita el hambre, por ese factor y sin pasar de lo que cabe. */
+    void feed(ItemStack item, double factor) {
+        item.setData(DataComponentTypes.FOOD, FoodProperties.food().nutrition(Math.min(20, (int) Math.round(hunger * factor)))
+                .saturation((float) (saturation * factor)).canAlwaysEat(drink || feast).build());
+    }
+
     /** @param vessel el recipiente ya creado, o null */
     void apply(ItemStack item, ItemStack vessel) {
-        item.setData(DataComponentTypes.FOOD, FoodProperties.food().nutrition(hunger).saturation(saturation)
-                .canAlwaysEat(drink || feast).build());
+        feed(item, 1);
         if (!feast) {
             item.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
                     .animation(drink ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT).hasConsumeParticles(!drink).build());

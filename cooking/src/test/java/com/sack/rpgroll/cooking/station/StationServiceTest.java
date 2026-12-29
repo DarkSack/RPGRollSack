@@ -337,4 +337,34 @@ class StationServiceTest {
         assertTrue(mill.state().queue().isEmpty());
         assertEquals(4, Live.count(mill.state().outputs().toArray(ItemStack[]::new)).get(own("mc:wheat")));
     }
+
+    /** Sale con lo que trajo quien la encargó, aunque se haya ido y el servidor se haya reiniciado. */
+    @Test
+    void theOrderKeepsWhatItsCookBrings() {
+        List<com.sack.rpgroll.cooking.model.Quality> made = new java.util.ArrayList<>();
+        world.items = new Kitchen.Items() {
+            @Override
+            public java.util.Optional<ItemStack> create(ItemRef ref, int amount) {
+                return Live.create(ref, amount);
+            }
+
+            @Override
+            public ItemStack graded(ItemStack item, com.sack.rpgroll.cooking.model.Quality quality) {
+                made.add(quality);
+                return item;
+            }
+        };
+        world.restart();
+        Station mill = world.place(StationKind.MILL);
+        world.hand = new Hand(40, 1, 1.25);
+        Player cook = world.player(Live.inventory(Live.stack(WHEAT, 4), null));
+        world.service.enqueue(cook, mill, recipe("flour"), 2);
+        world.hand = Hand.NONE;
+        world.service.unload(world.chunk);
+        world.restart();
+        world.run(8000);
+        String line = cook.getUniqueId().getLeastSignificantBits() + " flour 1.25";
+        assertEquals(List.of(line, line), world.finished);
+        assertEquals(List.of(com.sack.rpgroll.cooking.model.Quality.EXCELLENT, com.sack.rpgroll.cooking.model.Quality.EXCELLENT), made);
+    }
 }

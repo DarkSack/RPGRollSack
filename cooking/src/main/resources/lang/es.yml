@@ -46,6 +46,13 @@ station:
   locked: "&cEsta estación es de una versión más nueva de RPGRoll-Cooking. No se toca para no perder lo que guarda."
   sink: "&bUsa un cubo o una botella vacía para llenarlos."
 
+chef:
+  leveled: "&eCocinas mejor: &fnivel {level}"
+  mastered: "&e{dish}: &fmaestría {rank} de 5"
+
+quality:
+  line: "&6{stars} &e{quality}"
+
 served:
   denied: "&cNo puedes servir ni recoger platos aquí."
   full: "&cNo caben más platos servidos por aquí. El máximo es {max} por zona."
@@ -307,6 +314,12 @@ command:
   nutrition_reset: "&aNutrición de {player}, de cero."
 
 enum:
+  Quality:
+    COMMON: "Común"
+    GOOD: "Buena"
+    EXCELLENT: "Excelente"
+    GOURMET: "Gourmet"
+    LEGENDARY: "Legendaria"
   Nutrient:
     PROTEIN: "Proteína"
     CARBS: "Hidratos"

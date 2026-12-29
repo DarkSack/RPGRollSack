@@ -3,6 +3,7 @@ package com.sack.rpgroll.cooking.nutrition;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.Feasts;
+import com.sack.rpgroll.cooking.item.Qualities;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemKind;
 import com.sack.rpgroll.cooking.model.ItemRef;
@@ -242,14 +243,15 @@ public final class NutritionService {
             if (dish == null) {
                 return;
             }
-            dish(player, state, dish, Feasts.isShared(item) ? COMPANY : 1);
+            dish(player, state, dish, Qualities.of(item).factor, Feasts.isShared(item) ? COMPANY : 1);
         }
         refresh(player, state);
         save(player, state);
     }
 
-    private void dish(Player player, State state, CookItem dish, double longer) {
-        Nutrients gives = kitchen.get().nutrients().of(dish.ref());
+    private void dish(Player player, State state, CookItem dish, double quality, double company) {
+        double longer = quality * company;
+        Nutrients gives = kitchen.get().nutrients().of(dish.ref()).times(quality);
         int hearts = hearts(state);
         boolean first = state.profile.eat(dish.id(), ownHydration() ? gives : gives.with(Nutrient.HYDRATION, 0));
         FoodEffect effect = content().effect(dish.effect()).orElse(null);

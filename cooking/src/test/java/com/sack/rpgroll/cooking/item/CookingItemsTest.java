@@ -75,7 +75,7 @@ class CookingItemsTest {
             Damageable meta = mock(Damageable.class);
             PersistentDataContainer pdc = mock(PersistentDataContainer.class);
             when(meta.getPersistentDataContainer()).thenReturn(pdc);
-            CookingItems items = new CookingItems(content, new Effort(content), "en", pack, ref -> Optional.empty());
+            CookingItems items = new CookingItems(content, new Effort(content), "en", pack, ref -> Optional.empty(), q -> net.kyori.adventure.text.Component.text(q.name()));
             try (MockedConstruction<ItemStack> made = mockConstruction(ItemStack.class, (item, context) -> {
                 assertEquals(List.of(Material.TRIAL_KEY, 1), context.arguments());
                 when(item.getItemMeta()).thenReturn(meta);

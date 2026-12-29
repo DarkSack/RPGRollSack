@@ -16,6 +16,13 @@ import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.common.recipe.RecipeSource;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
+import com.sack.rpgroll.common.storage.Database;
+import com.sack.rpgroll.cooking.chef.Chef;
+import com.sack.rpgroll.cooking.chef.ChefCooks;
+import com.sack.rpgroll.cooking.chef.ChefRules;
+import com.sack.rpgroll.cooking.chef.ChefService;
+import com.sack.rpgroll.cooking.chef.ChefStore;
+import com.sack.rpgroll.cooking.chef.SqlChefStore;
 import com.sack.rpgroll.cooking.command.CookingCommand;
 import com.sack.rpgroll.cooking.crop.Crop;
 import com.sack.rpgroll.cooking.crop.CropDisplays;
@@ -49,6 +56,7 @@ import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.nutrition.EffectsBridge;
 import com.sack.rpgroll.cooking.nutrition.ExtrasNeeds;
 import com.sack.rpgroll.cooking.nutrition.NutrientTable;
@@ -79,18 +87,21 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Campfire;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -101,6 +112,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.logging.Level;
@@ -126,6 +139,9 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     private CropService.Settings farming;
     private NutritionService nutrition;
     private ServedRules served;
+    private ChefRules progression;
+    private Database database;
+    private ChefService chefs;
     private Freshness.Rules preservation;
     private final Map<String, Boolean> servedModels = new HashMap<>();
     private boolean started;
@@ -133,13 +149,14 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
-                LicenseIdentity.VERIFY_TOKEN) || !LibVersion.atLeast(this, "1.1.16")) {
+                LicenseIdentity.VERIFY_TOKEN) || !LibVersion.atLeast(this, "1.1.21")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
         ResourceCopier copier = new ResourceCopier(this);
         copier.copyFiles(List.of(new ResourceFile("config.yml", "config.yml", true),
-                new ResourceFile("nutrition.yml", "nutrition.yml", true), new ResourceFile("effects.yml", "effects.yml", true)));
+                new ResourceFile("nutrition.yml", "nutrition.yml", true), new ResourceFile("effects.yml", "effects.yml", true),
+                new ResourceFile("progression.yml", "progression.yml", true)));
         copier.copyDirectories(CONTENT);
         lang = new LangManager(this, List.of("es", "en", "pt_BR"), "es");
         packServed = ModuleAssetSync.registerEmbeddedPack(this);
@@ -147,12 +164,14 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             getLogger().info("✔ Ítems, estaciones y menús registrados en SackResourcePack (aplica con /srp publish).");
         }
         load();
+        chefs = new ChefService(openChefs(), () -> progression, this::onMain, chefNews());
 
         StationRepository repository = new StationRepository(new StationCodec<>(
                 items -> ItemStack.serializeItemsAsBytes(items.stream().map(i -> i == null ? ItemStack.empty() : i).toList()),
                 bytes -> Arrays.stream(ItemStack.deserializeItemsFromBytes(bytes)).map(i -> i.isEmpty() ? null : i)
                         .collect(Collectors.toList())));
-        stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak);
+        stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak,
+                new ChefCooks(() -> kitchen.get(), () -> chefs, ThreadLocalRandom.current()));
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = states() ? new StateSkin() : new CropDisplays(look -> cropLook("crop/", look));
         crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
@@ -197,7 +216,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                     getServer().getPluginManager().isPluginEnabled("RPGRoll-Effects") ? (player, id) -> EffectsBridge.apply(player, id) : null,
                     lang, () -> language);
             getServer().getPluginManager().registerEvents(new NutritionListener(nutrition), this);
-            getServer().getOnlinePlayers().forEach(nutrition::join);
+            getServer().getOnlinePlayers().forEach(player -> {
+                nutrition.join(player);
+                chefs.join(player.getUniqueId());
+            });
+            getServer().getScheduler().runTaskTimer(this, chefs::tick, ChefService.PERIOD, ChefService.PERIOD);
             started = true;
             getServer().getScheduler().runTaskTimer(this, nutrition::tick, NutritionService.PERIOD, NutritionService.PERIOD);
             getServer().getScheduler().runTaskTimer(this, stations::tick, StationService.PERIOD, StationService.PERIOD);
@@ -245,6 +268,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 states() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
         served = ServedRules.read(config);
         preservation = Freshness.Rules.read(config);
+        progression = ChefRules.read(YamlConfiguration.loadConfiguration(folder.resolve("progression.yml").toFile()));
         CookingMenus.register(config.getString("menus.pack", "auto"), packServed);
         hardFoods = VanillaFoods.hard(config.getString("vanilla-foods", "keep"));
         List<GainCheck.Edge> edges = new ArrayList<>(ServerRecipes.edges());
@@ -259,7 +283,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
 
     private Kitchen build(ContentRegistry content) {
         Effort effort = new Effort(content);
-        CookingItems items = new CookingItems(content, effort, language, packServed, ExternalItems::create);
+        CookingItems items = new CookingItems(content, effort, language, packServed, ExternalItems::create,
+                quality -> lang.component("quality.line", "quality", quality, "stars", "★".repeat(quality.ordinal())));
         Freshness fresh = new Freshness(content, preservation, () -> (int) (getServer().getWorlds().getFirst().getFullTime() / 24_000), lang);
         Set<ItemRef> foreign = content.recipes().stream().flatMap(r -> CookPlan.costs(r).stream())
                 .flatMap(p -> p.options().stream()).filter(ref -> !ref.isOwn() && !ref.type().equals(ItemRef.VANILLA))
@@ -280,6 +305,11 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
             @Override
             public Optional<ItemStack> fresh(ItemRef ref, int amount) {
                 return items.create(ref, amount).map(fresh::stamp);
+            }
+
+            @Override
+            public ItemStack graded(ItemStack item, Quality quality) {
+                return items.graded(item, quality);
             }
 
             @Override
@@ -332,6 +362,64 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         teach(e.getPlayer());
+        chefs.join(e.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        chefs.quit(e.getPlayer().getUniqueId());
+    }
+
+    /** Sin base de datos se cocina igual, pero nadie sube de nivel hasta que se arregle y se reinicie. */
+    private ChefStore openChefs() {
+        try {
+            ConfigurationSection storage = YamlConfiguration.loadConfiguration(getDataFolder().toPath().resolve("config.yml").toFile())
+                    .getConfigurationSection("storage");
+            database = Database.open("RPGRoll-Cooking", getDataFolder().toPath(), storage, getClassLoader(), SqlChefStore.SCHEMA, getLogger());
+            return new SqlChefStore(database);
+        } catch (SQLException e) {
+            getLogger().log(Level.SEVERE, "No se pudo abrir la base de datos de los cocineros: revisa «storage» en config.yml.", e);
+            return new ChefStore() {
+                @Override
+                public CompletableFuture<Chef> load(UUID player) {
+                    return CompletableFuture.failedFuture(e);
+                }
+
+                @Override
+                public CompletableFuture<Void> save(UUID player, Chef chef) {
+                    return CompletableFuture.failedFuture(e);
+                }
+            };
+        }
+    }
+
+    /** Al hilo del servidor. Apagándose ya no hace falta: lo pendiente va directo a la base. */
+    private void onMain(Runnable task) {
+        if (isEnabled()) {
+            getServer().getScheduler().runTask(this, task);
+        }
+    }
+
+    private ChefService.Listener chefNews() {
+        return new ChefService.Listener() {
+            @Override
+            public void leveled(UUID player, int level) {
+                tell(player, "chef.leveled", "level", level);
+            }
+
+            @Override
+            public void mastered(UUID player, String dish, int rank) {
+                tell(player, "chef.mastered", "dish", kitchen.get().content().item(dish).map(i -> i.name(language)).orElse(dish), "rank", rank);
+            }
+
+            private void tell(UUID id, String key, Object... args) {
+                Player player = getServer().getPlayer(id);
+                if (player != null) {
+                    lang.send(player, key, args);
+                    player.playSound(player, "minecraft:entity.player.levelup", 0.6f, 1.4f);
+                }
+            }
+        };
     }
 
     private void teach(Player player) {
@@ -432,6 +520,12 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         step(() -> closeMenus(CookingMenu.class));
         step(nutrition::close);
         step(stations::close);
+        step(chefs::close);
+        step(() -> {
+            if (database != null) {
+                database.close();
+            }
+        });
         step(crops::close);
         step(crafts::unregister);
         step(vanillaFoods::close);

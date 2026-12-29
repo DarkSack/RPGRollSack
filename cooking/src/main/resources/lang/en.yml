@@ -46,6 +46,13 @@ station:
   locked: "&cThis station comes from a newer version of RPGRoll-Cooking. It stays untouched so its contents are not lost."
   sink: "&bUse an empty bucket or bottle to fill it."
 
+chef:
+  leveled: "&eYou cook better: &flevel {level}"
+  mastered: "&e{dish}: &fmastery {rank} of 5"
+
+quality:
+  line: "&6{stars} &e{quality}"
+
 served:
   denied: "&cYou can't serve or pick up dishes here."
   full: "&cNo more dishes can be served around here. The limit is {max} per area."
@@ -307,6 +314,12 @@ command:
   nutrition_reset: "&aNutrition of {player} started over."
 
 enum:
+  Quality:
+    COMMON: "Common"
+    GOOD: "Good"
+    EXCELLENT: "Excellent"
+    GOURMET: "Gourmet"
+    LEGENDARY: "Legendary"
   Nutrient:
     PROTEIN: "Protein"
     CARBS: "Carbs"

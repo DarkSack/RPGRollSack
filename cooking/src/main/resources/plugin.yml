@@ -7,6 +7,10 @@ description: Cocina por pasos con cultivos, estaciones, utensilios y un libro qu
 depend: [RPGRoll-Lib]
 softdepend: [SackResourcePack, RPGRoll-Recipes, RPGRoll-Extras, RPGRoll-Effects, WorldGuard, Nexo, ItemsAdder, Oraxen]
 
+# El driver de MariaDB solo se usa con storage.type: mysql; SQLite ya viene con Paper.
+libraries:
+  - "org.mariadb.jdbc:mariadb-java-client:3.5.11"
+
 permissions:
   rpgcooking.use:
     description: Cocinar, ver el libro de recetas y usar /rpgcooking

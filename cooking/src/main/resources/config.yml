@@ -10,6 +10,19 @@ language: es
 menus:
   pack: auto
 
+# Dónde se guardan los niveles y la maestría de los cocineros: sqlite (un archivo en esta carpeta) o mysql (también MariaDB).
+# Una base por servidor; no compartirla entre servidores. Cambiar esto pide reiniciar.
+storage:
+  type: sqlite
+  sqlite:
+    file: data.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: rpgrollcooking
+    user: root
+    password: ""
+
 # Cultivos. Cada uno tiene su archivo en crops/.
 crops:
   # Cómo se ven: auto, states o displays. states dibuja cada planta sobre un estado del hilo y no usa entidades; displays pone un

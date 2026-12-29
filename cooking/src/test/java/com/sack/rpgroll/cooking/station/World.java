@@ -48,6 +48,20 @@ public final class World {
     public Heat heat = Heat.HIGH;
     public boolean protectedLand;
     public Kitchen.Items items = Live::create;
+    public Hand hand = Hand.NONE;
+    /** «quién receta experiencia», por tanda acabada. */
+    public final List<String> finished = new ArrayList<>();
+    public final Cooks cooks = new Cooks() {
+        @Override
+        public Hand hand(Player player, com.sack.rpgroll.cooking.model.Recipe recipe) {
+            return hand;
+        }
+
+        @Override
+        public void finished(UUID by, com.sack.rpgroll.cooking.model.Recipe recipe, ItemStack made, Hand hand) {
+            finished.add(by.getLeastSignificantBits() + " " + recipe.id() + " " + hand.xp());
+        }
+    };
     public StationRepository repository;
     public StationService service;
 
@@ -102,7 +116,7 @@ public final class World {
         repository = new StationRepository(new StationCodec<>(this::write, this::read));
         service = new StationService(() -> new Kitchen(content, new Effort(content), new com.sack.rpgroll.cooking.nutrition.NutrientTable(content, new Effort(content)),
                 new ItemMatcher(Set.of(), ref -> Optional.empty(), item -> false), items, below -> heat,
-                Map.of(Material.COAL, 1600)), repository, displays, (player, block) -> !protectedLand);
+                Map.of(Material.COAL, 1600)), repository, displays, (player, block) -> !protectedLand, cooks);
         service.load(chunk);
     }
 

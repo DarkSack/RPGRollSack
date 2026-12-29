@@ -2,6 +2,7 @@ package com.sack.rpgroll.cooking.item;
 
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
+import com.sack.rpgroll.cooking.model.Quality;
 import com.sack.rpgroll.cooking.plan.Effort;
 import com.sack.rpgroll.cooking.registry.ContentRegistry;
 import net.kyori.adventure.text.Component;
@@ -12,6 +13,8 @@ import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
@@ -31,18 +34,21 @@ public final class CookingItems {
     private final String language;
     private final boolean packServed;
     private final Function<ItemRef, Optional<ItemStack>> external;
+    private final Function<Quality, Component> qualityLine;
 
     /**
      * @param packServed si el paquete de recursos se sirve; si no, cada ítem lleva el aspecto de su material vanilla
      * @param external   crea un ítem que no es de Cooking, para los recipientes
+     * @param qualityLine cómo se lee una calidad en la descripción
      */
     public CookingItems(ContentRegistry content, Effort effort, String language, boolean packServed,
-            Function<ItemRef, Optional<ItemStack>> external) {
+            Function<ItemRef, Optional<ItemStack>> external, Function<Quality, Component> qualityLine) {
         this.content = content;
         this.effort = effort;
         this.language = language;
         this.packServed = packServed;
         this.external = external;
+        this.qualityLine = qualityLine;
     }
 
     public Optional<ItemStack> create(ItemRef ref, int amount) {
@@ -78,6 +84,26 @@ public final class CookingItems {
             edible.apply(item, edible.remainder() == null ? null : create(edible.remainder(), 1).orElse(null));
         }
         return item;
+    }
+
+    /** El mismo con esa calidad, si es de los que la llevan. Uno común queda como siempre: así se apila con los de antes. */
+    public ItemStack graded(ItemStack item, Quality quality) {
+        CookItem def = quality == Quality.COMMON ? null : id(item).flatMap(content::item).filter(Qualities::graded).orElse(null);
+        if (def == null) {
+            return item;
+        }
+        ItemStack out = item.clone();
+        ItemMeta meta = out.getItemMeta();
+        meta.getPersistentDataContainer().set(Qualities.KEY, PersistentDataType.INTEGER, quality.ordinal());
+        List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
+        lore.addFirst(qualityLine.apply(quality)); // la fecha, si la lleva, sigue la última
+        meta.lore(lore);
+        out.setItemMeta(meta);
+        Edible edible = Edible.of(def, effort);
+        if (edible != null) {
+            edible.feed(out, quality.factor);
+        }
+        return out;
     }
 
     /** El id, si es un ítem de Cooking. */
