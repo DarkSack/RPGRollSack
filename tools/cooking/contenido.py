@@ -261,6 +261,9 @@ STATIONS = {
     'pantry': ('Despensa', 'Pantry', 'Despensa', 'BARREL', ('WNW', 'W W', 'WCW'), dict(W=W, N='minecraft:white_carpet', C=BARREL)),
     'counter': ('Encimera', 'Counter', 'Bancada', 'SMOOTH_STONE', ('SSS', 'WWW'), dict(S='minecraft:smooth_stone_slab', W=W)),
     'table': ('Mesa de restaurante', 'Restaurant Table', 'Mesa de Restaurante', 'OAK_PLANKS', ('NNN', ' W ', 'WWW'), dict(N='minecraft:white_carpet', W=W)),
+    'planter': ('Maceta', 'Planter', 'Vaso de Plantio', 'FLOWER_POT', ('B B', 'BDB', 'BBB'), dict(B=BRICK, D='minecraft:dirt')),
+    'trellis': ('Enrejado', 'Trellis', 'Treliça', 'LADDER', ('T T', 'TST', 'T T'), dict(T=STICK, S='minecraft:string')),
+    'greenhouse': ('Invernadero', 'Greenhouse', 'Estufa', 'GLASS', ('GGG', 'GCG', 'III'), dict(G=GLASS, C=C_, I=IRON)),
     'sink': ('Fregadero', 'Sink', 'Pia', 'CAULDRON', ('CC ', 'QBQ', 'WWW'), dict(C=C_, Q='minecraft:quartz', B='minecraft:bucket', W=W)),
 }
 KNIVES = [  # material, es, en, pt, usos, velocidad, ingrediente, reserva

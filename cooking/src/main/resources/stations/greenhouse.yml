@@ -1,0 +1,6 @@
+greenhouse:
+  name: {es: "Invernadero", en: "Greenhouse", pt_BR: "Estufa"}
+  fallback: GLASS
+  craft:
+    shape: ["GGG", "GCG", "III"]
+    keys: {G: "minecraft:glass", C: "minecraft:copper_ingot", I: "minecraft:iron_ingot"}

@@ -94,6 +94,7 @@ class ConnectedKitchenTest {
         Station mill = put(StationKind.MILL, 1, 64, 0);
         put(StationKind.OVEN, 2, 65, 0); // en diagonal
         put(StationKind.TABLE, 0, 65, 0); // del comedor
+        put(StationKind.PLANTER, 0, 64, 1); // y del huerto
         assertEquals(List.of(pantry, mill), world.service.connected(pantry));
         put(StationKind.COUNTER, 1, 65, 0);
         assertEquals(4, world.service.connected(pantry).size());

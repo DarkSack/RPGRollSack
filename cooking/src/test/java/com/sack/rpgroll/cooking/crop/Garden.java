@@ -40,7 +40,13 @@ public final class Garden {
     boolean protectedLand;
     double farmer;
     boolean growAllowed = true;
-    CropService.Settings settings = new CropService.Settings(144_000, 256);
+    public static final CropService.Advanced ALL = new CropService.Advanced(true, true, true, true, true);
+    public CropService.Settings settings = new CropService.Settings(144_000, 256, ALL);
+    /** Bloques que son maceta. */
+    final java.util.Set<Block> planters = new java.util.HashSet<>();
+    public boolean trellis;
+    public boolean sheltered;
+    public Season season;
     CropRepository repository;
     public CropService service;
 
@@ -120,6 +126,26 @@ public final class Garden {
         @Override
         public boolean wet(Block soil) {
             return wet;
+        }
+
+        @Override
+        public boolean planter(Block soil) {
+            return planters.contains(soil);
+        }
+
+        @Override
+        public boolean trellis(Block plant) {
+            return trellis;
+        }
+
+        @Override
+        public boolean sheltered(Block plant) {
+            return sheltered;
+        }
+
+        @Override
+        public Season season(Block plant) {
+            return season;
         }
 
         @Override

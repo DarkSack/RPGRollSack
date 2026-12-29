@@ -37,16 +37,16 @@ class CropLogicTest {
     @Test
     void speeds() {
         Plant plant = new Plant("tomato", 0);
-        assertEquals(1, CropLogic.speed(tomato, PLAINS, true, soil(50), plant), 1e-9);
-        assertEquals(0.5 * 0.6 * 0.75, CropLogic.speed(tomato, TAIGA, false, soil(10), plant), 1e-9);
-        assertEquals(1.15, CropLogic.speed(tomato, PLAINS, true, soil(70), plant), 1e-9);
+        assertEquals(1, CropLogic.speed(tomato, tomato.likes(PLAINS), true, soil(50), plant), 1e-9);
+        assertEquals(0.5 * 0.6 * 0.75, CropLogic.speed(tomato, tomato.likes(TAIGA), false, soil(10), plant), 1e-9);
+        assertEquals(1.15, CropLogic.speed(tomato, tomato.likes(PLAINS), true, soil(70), plant), 1e-9);
         plant.boosted = true;
-        assertEquals(1.3 * 1.5, CropLogic.speed(tomato, PLAINS, true, soil(100), plant), 1e-9);
+        assertEquals(1.3 * 1.5, CropLogic.speed(tomato, tomato.likes(PLAINS), true, soil(100), plant), 1e-9);
     }
 
     @Test
     void treesDoNotNeedWater() {
-        assertEquals(1, CropLogic.speed(lemon, new Climate(Heat.WARM, Damp.DRY), false, soil(50), new Plant("lemon", 0)), 1e-9);
+        assertEquals(1, CropLogic.speed(lemon, lemon.likes(new Climate(Heat.WARM, Damp.DRY)), false, soil(50), new Plant("lemon", 0)), 1e-9);
     }
 
     @Test
@@ -138,7 +138,7 @@ class CropLogicTest {
         Plant plant = ripe(tomato);
         plant.fine = fine;
         for (int i = 0; i < 1000; i++) {
-            out.merge(CropLogic.quality(plant, tomato, climate, wet, soil(fertility), extra, random), 1, Integer::sum);
+            out.merge(CropLogic.quality(plant, tomato, tomato.likes(climate), wet, soil(fertility), extra, random), 1, Integer::sum);
         }
         return out;
     }

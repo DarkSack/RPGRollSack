@@ -84,6 +84,8 @@ class MenuArtTest {
                 Set.of(CropMenu.ITEM, CropMenu.CLIMATE, CropMenu.SOURCE, CropMenu.YIELD, CropMenu.SOIL));
         assertDrawn(PlantMenu.ID, 3, Set.of(), Set.of(PlantMenu.ABOUT),
                 Set.of(PlantMenu.PLANT, PlantMenu.CLIMATE, PlantMenu.WATER, PlantMenu.SOIL, PlantMenu.FOOD));
+        assertDrawn(GreenhouseMenu.ID, 3, Set.of(), Set.of(GreenhouseMenu.CLOSE),
+                Set.of(GreenhouseMenu.STATE, GreenhouseMenu.SIZE, GreenhouseMenu.GLASS, GreenhouseMenu.PLANTS, GreenhouseMenu.ABOUT));
         assertDrawn(PantryMenu.ID, 4, range(0, PantryMenu.SHELVES - 1), Set.of(PantryMenu.TRUST, PantryMenu.KITCHEN, PantryMenu.RESTAURANT, PantryMenu.CLOSE),
                 Set.of(PantryMenu.ACCESS));
         assertDrawn(TrustMenu.ID, 6, page, Set.of(PagedMenu.BACK), Set.of(PagedMenu.PREVIOUS, PagedMenu.NEXT));
@@ -115,7 +117,7 @@ class MenuArtTest {
         used.addAll(List.of(AmountMenu.ID, HubMenu.ID, BookMenu.ID, RecipeMenu.ID, StepsMenu.ID, AdminMenu.ID, ProblemsMenu.ID,
                 CropsMenu.ID, CropMenu.ID, PlantMenu.ID, NutritionMenu.ID, HistoryMenu.ID, CollectionMenu.ID,
                 ProfileMenu.ID, MasteryMenu.ID, SpecialtyMenu.ID, ChallengesMenu.ID, QualityMenu.ID, MortarMenu.ID, BagMenu.ID,
-                PantryMenu.ID, TrustMenu.ID, PickMenu.ID, KitchenMenu.ID, ChainMenu.ID, RestaurantMenu.ID, CardMenu.ID, OrderMenu.ID, PriceMenu.ID,
+                GreenhouseMenu.ID, PantryMenu.ID, TrustMenu.ID, PickMenu.ID, KitchenMenu.ID, ChainMenu.ID, RestaurantMenu.ID, CardMenu.ID, OrderMenu.ID, PriceMenu.ID,
                 ContestMenu.ID, ContestNewMenu.ID));
         assertEquals(used, DRAWN.getKeys(false));
         Map<Integer, String> seen = new HashMap<>();
@@ -146,7 +148,7 @@ class MenuArtTest {
             assertEquals(Set.of("StationMenu", "AmountMenu", "HubMenu", "BookMenu", "RecipeMenu", "StepsMenu", "AdminMenu",
                             "ProblemsMenu", "NutritionMenu", "HistoryMenu", "CollectionMenu", "CropsMenu", "CropMenu", "PlantMenu", "PagedMenu", "CookingMenu",
                             "ProfileMenu", "MasteryMenu", "SpecialtyMenu", "ChallengesMenu", "QualityMenu", "MortarMenu", "BagMenu",
-                            "PantryMenu", "TrustMenu", "PickMenu", "KitchenMenu", "ChainMenu", "RestaurantMenu", "CardMenu", "OrderMenu", "PriceMenu",
+                            "GreenhouseMenu", "PantryMenu", "TrustMenu", "PickMenu", "KitchenMenu", "ChainMenu", "RestaurantMenu", "CardMenu", "OrderMenu", "PriceMenu",
                             "ContestMenu", "ContestNewMenu"),
                     files.map(f -> f.getFileName().toString().replace(".java", "")).filter(n -> n.endsWith("Menu"))
                             .collect(Collectors.toSet()));

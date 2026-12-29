@@ -39,7 +39,7 @@ class CookingRecipeSourceTest {
         };
         LangManager lang = mock(LangManager.class, i -> i.getMethod().getReturnType() != String.class ? null
                 : i.getArgument(0) + (i.getRawArguments()[1] instanceof Object[] o ? Arrays.toString(o) : ""));
-        Collection<RecipeEntry> entries = new CookingRecipeSource(new CookingServices(world.service, null, null, null, null, null, lang, () -> "es", List::of, null, null, null, null)).recipes();
+        Collection<RecipeEntry> entries = new CookingRecipeSource(new CookingServices(world.service, null, null, null, null, null, lang, () -> "es", List::of, null, null, null, null, null)).recipes();
         assertEquals(178, entries.size());
         Map<String, RecipeEntry> byId = entries.stream().collect(Collectors.toMap(RecipeEntry::id, Function.identity()));
 

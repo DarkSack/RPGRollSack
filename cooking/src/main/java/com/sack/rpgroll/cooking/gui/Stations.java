@@ -15,6 +15,7 @@ public final class Stations {
             case COUNTER, SINK -> new KitchenMenu(player, s, station).open();
             case TABLE -> s.restaurants().forTable(station).ifPresentOrElse(r -> new CardMenu(player, s, station, r).open(),
                     () -> s.lang().send(player, "restaurant.no_table", "range", s.restaurants().rules().range()));
+            case GREENHOUSE -> new GreenhouseMenu(player, s, station).open();
             default -> new StationMenu(player, s, station).open();
         }
     }

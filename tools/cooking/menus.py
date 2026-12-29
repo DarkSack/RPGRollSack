@@ -45,6 +45,7 @@ MENUS = {
     'crops': ('campo_huerto', 6, list(range(45)), {49: 'volver'}, [45, 53]),
     'crop': ('campo_huerto', 6, [*range(19, 24), *range(37, 44)], {45: 'volver'}, [4, 28, 30, 32, 34]),
     'plant': ('campo_tierra', 3, [], {22: 'ficha'}, [4, 10, 12, 14, 16]),
+    'greenhouse': ('campo_invernadero', 3, [], {22: 'cerrar'}, [4, 10, 12, 14, 16]),
     'nutrition': ('campo_mesa', 6, [r * 9 + c for r in range(5) for c in range(7)], {45: 'volver', 47: 'historial', 51: 'coleccion'},
                   [8, 17, 26, 35, 44]),
     'history': ('campo_cuaderno', 4, list(range(27)), {31: 'volver'}, [29]),
@@ -406,6 +407,45 @@ def kitchen(m, mj):
                 d.line([(W // 2, 36), (W // 2 + dx // 2, 36 + dy // 2), (W // 2 + dx, 36 + dy)], fill=(214, 188, 142))
             for k in range(6):
                 d.ellipse([134 + k * 3, 64 + (k % 3), 137 + k * 3, 67 + (k % 3)], fill=(232, 140, 140))
+
+    class Invernadero(Campo):
+        """El invernadero: la cristalera blanca, con la selva dentro y las macetas en su repisa."""
+        name = 'campo_invernadero'
+        base, light, dark, edge = (186, 226, 222), (232, 250, 246), (140, 190, 184), (36, 66, 58)
+
+        def fill(self, d, x0, y0, x1, y1):
+            R(d, x0, y0, x1, y1, self.base)
+            for k, x in enumerate(range(x0 + 2, x1, 16)):
+                tuft(d, x + 4, y1 - 2, (98, 168, 72)); tuft(d, x + 11, y1 - 2, (70, 136, 58))
+                L(d, x + 3, y0 + 14, x + 8, y0 + 9, self.light)
+            for x in range(x0, x1 + 1, 16):
+                L(d, x, y0, x, y1, WHITE)
+                if x + 1 <= x1:
+                    L(d, x + 1, y0, x + 1, y1, self.dark)
+            for y in range(y0 + 20, y1, 28):
+                L(d, x0, y, x1, y, WHITE); L(d, x0, y + 1, x1, y + 1, self.dark)
+
+        def banner(self, d, y0, y1):
+            """El tejado a dos aguas, con hojas asomando."""
+            R(d, 4, y0, W - 5, y1, (164, 212, 236))
+            for x0 in range(4, W - 30, 42):
+                d.polygon([(x0, y1), (x0 + 21, y0 + 1), (x0 + 41, y1)], fill=self.light, outline=(120, 160, 170))
+                L(d, x0 + 21, y0 + 1, x0 + 21, y1, WHITE); L(d, x0 + 11, y0 + 8, x0 + 11, y1, WHITE); L(d, x0 + 31, y0 + 8, x0 + 31, y1, WHITE)
+                for x in (x0 + 7, x0 + 15, x0 + 26, x0 + 35):
+                    tuft(d, x, y1, (98, 168, 72))
+            R(d, 4, y0, W - 5, y1, None, self.edge)
+
+        def decorate(self, d, rows, content):
+            R(d, 2, 53, W - 3, 70, (98, 160, 72))
+            for x in range(5, W - 5, 6):
+                tuft(d, x, 58 + x % 3, (70, 136, 58))
+            R(d, 2, 66, W - 3, 70, (178, 124, 74), INK)
+            for k, x in enumerate((14, 34, 54, 121, 141, 161)):
+                c = ((236, 96, 110), (250, 200, 60), (186, 84, 180))[k % 3]
+                for dx in (-4, 0, 4):
+                    L(d, x, 61, x + dx, 57, (70, 136, 58))
+                    d.ellipse([x + dx - 2, 54 + abs(dx) // 2, x + dx + 2, 58 + abs(dx) // 2], fill=c, outline=INK)
+                d.polygon([(x - 5, 60), (x + 5, 60), (x + 3, 67), (x - 3, 67)], fill=(196, 106, 66), outline=INK)
 
     FOOD = tuple(BARS.values())
 
@@ -1193,7 +1233,7 @@ def kitchen(m, mj):
             write(d, cx, cy, text)
         return draw
 
-    for family in (Despensa(), Llavero(), Azulejo(), Cocina(), Comanda(), Restaurante(), Carta(), Velas(), Caja(), Carpa(), Reloj(), Perfil(), Vitrina(), Pizarra(), Concurso(), Balanza(), Mortero(), Bolsa(), Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Banquete(), Receta(), Huerto(), Tierra(), Mesa(), Cuaderno(), Alacena()):
+    for family in (Despensa(), Llavero(), Azulejo(), Cocina(), Comanda(), Restaurante(), Carta(), Velas(), Caja(), Carpa(), Reloj(), Perfil(), Vitrina(), Pizarra(), Concurso(), Balanza(), Mortero(), Bolsa(), Campo(), Fuego(), Mano(), Horno(), Tiempo(), Prensa(), Banquete(), Receta(), Huerto(), Tierra(), Invernadero(), Mesa(), Cuaderno(), Alacena()):
         mj.FAMILIES[family.name] = family
     mj.ICONS.update(recoger=take, libro=book, puedo=ready, x1=number('x1'), x4=number('x4'), x16=number('x16'), maximo=heap,
                     pasos=stairs, nutricion=plate, historial=notebook, coleccion=cloche, cultivos=sprout, ficha=page, problemas=warning, validar=validate,

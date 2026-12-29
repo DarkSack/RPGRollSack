@@ -72,6 +72,12 @@ public final class Screen {
     public final com.sack.rpgroll.cooking.restaurant.RestaurantService restaurants;
     public final com.sack.rpgroll.cooking.contest.ContestService contests;
     public long now = 1_000_000;
+    /** Las tandas acabadas de las que se avisó. */
+    public final List<String> told = new java.util.ArrayList<>();
+    public final com.sack.rpgroll.cooking.crop.Greenhouses greenhouses = new com.sack.rpgroll.cooking.crop.Greenhouses(List::of, block ->
+            block.getType() == org.bukkit.Material.GLASS ? com.sack.rpgroll.cooking.crop.Greenhouse.Cell.GLASS
+                    : block.getType() == org.bukkit.Material.STONE ? com.sack.rpgroll.cooking.crop.Greenhouse.Cell.WALL
+                    : com.sack.rpgroll.cooking.crop.Greenhouse.Cell.EMPTY, () -> 0);
     public final com.sack.rpgroll.cooking.nutrition.NutritionService nutrition;
     {
         progression.set("locks", false);
@@ -95,7 +101,8 @@ public final class Screen {
                 return java.util.concurrent.CompletableFuture.completedFuture(null);
             }
         }, () -> new Unlocks(world.content, ChefRules.read(progression)), Runnable::run, mock(ChefService.Listener.class));
-        cooks = new ChefCooks(() -> world.service.kitchen(), chefs, (p, dish) -> tried.contains(dish), new java.util.Random(4));
+        cooks = new ChefCooks(() -> world.service.kitchen(), chefs, (p, dish) -> tried.contains(dish), new java.util.Random(4),
+                (by, recipe, made, edible) -> told.add(recipe.id() + " " + made.getAmount() + " " + edible));
         world.chefs = cooks;
         world.restart();
         garden = new Garden(world);
@@ -108,7 +115,7 @@ public final class Screen {
                 () -> serves, lang, () -> "es", () -> {
             reloads++;
             return problems;
-        }, bags, world.chains, restaurants, contests);
+        }, bags, world.chains, restaurants, contests, greenhouses);
         ItemStack[] slots = Arrays.copyOf(carried, 36);
         bag = Live.inventory(slots);
         player = player(bag);

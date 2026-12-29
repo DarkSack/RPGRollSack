@@ -4,6 +4,7 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.cooking.chef.ChefCooks;
 import com.sack.rpgroll.cooking.contest.ContestService;
 import com.sack.rpgroll.cooking.crop.CropService;
+import com.sack.rpgroll.cooking.crop.Greenhouses;
 import com.sack.rpgroll.cooking.item.Bags;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.StationKind;
@@ -41,7 +42,8 @@ import java.util.function.Supplier;
  */
 public record CookingServices(StationService stations, CropService crops, ChefCooks cooks, Function<String, ItemStack> cropIcon, Supplier<NutritionService> nutrition,
         BooleanSupplier serves, LangManager lang, Supplier<String> language,
-        Supplier<List<Problem>> reload, Bags bags, ChainService chains, RestaurantService restaurants, ContestService contests) {
+        Supplier<List<Problem>> reload, Bags bags, ChainService chains, RestaurantService restaurants, ContestService contests,
+        Greenhouses greenhouses) {
 
     public static final String ADMIN = "rpgcooking.admin";
 

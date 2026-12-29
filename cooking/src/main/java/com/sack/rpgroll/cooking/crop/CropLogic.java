@@ -9,6 +9,10 @@ public final class CropLogic {
 
     private static final double WRONG_CLIMATE = 0.5;
     private static final double DRY = 0.6;
+    private static final double WINTER = 0.5;
+    private static final double SUMMER = 1.25;
+    /** Lo que gana una trepadora con su enrejado. */
+    public static final double CLIMBING = 1.25;
     private static final double BOOST = 1.5;
     private static final int YIELD = 2;
     /** Puntos de calidad: lo de siempre, y lo que suman el clima, el riego, el abono y la suerte. */
@@ -21,13 +25,22 @@ public final class CropLogic {
     private CropLogic() {
     }
 
-    /** @param wet si la tierra está húmeda; solo cuenta en la labrada */
-    public static double speed(Crop crop, Climate climate, boolean wet, Soil soil, Plant plant) {
-        return climate(crop, climate) * water(crop, wet) * soil(soil) * (plant.boosted ? BOOST : 1);
+    /**
+     * @param liked si su clima le va bien
+     * @param wet   si la tierra está húmeda; solo cuenta en la labrada
+     */
+    public static double speed(Crop crop, boolean liked, boolean wet, Soil soil, Plant plant) {
+        return climate(liked) * water(crop, wet) * soil(soil) * (plant.boosted ? BOOST : 1);
     }
 
-    public static double climate(Crop crop, Climate climate) {
-        return crop.likes(climate) ? 1 : WRONG_CLIMATE;
+    public static double climate(boolean liked) {
+        return liked ? 1 : WRONG_CLIMATE;
+    }
+
+    /** @param season null donde no hay estaciones */
+    public static double season(Crop crop, Season season) {
+        boolean hardy = crop.heat().contains(Climate.Heat.COLD);
+        return season == Season.WINTER && !hardy ? WINTER : season == Season.SUMMER && !hardy && crop.heat().contains(Climate.Heat.WARM) ? SUMMER : 1;
     }
 
     public static double water(Crop crop, boolean wet) {
@@ -73,8 +86,8 @@ public final class CropLogic {
      *
      * @param extra los puntos que pone quien cosecha
      */
-    public static Quality quality(Plant plant, Crop crop, Climate climate, boolean wet, Soil soil, double extra, RandomGenerator random) {
-        int points = PLAIN + (crop.likes(climate) ? LIKED : 0) + (wet || !crop.bed().dries() ? WATERED : 0) + (plant.fine ? FINE : 0)
+    public static Quality quality(Plant plant, Crop crop, boolean liked, boolean wet, Soil soil, double extra, RandomGenerator random) {
+        int points = PLAIN + (liked ? LIKED : 0) + (wet || !crop.bed().dries() ? WATERED : 0) + (plant.fine ? FINE : 0)
                 + switch (soil.level()) {
                     case POOR -> -10;
                     case NORMAL -> 0;

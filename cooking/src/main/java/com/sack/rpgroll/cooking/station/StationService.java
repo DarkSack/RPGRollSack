@@ -393,7 +393,7 @@ public final class StationService {
 
     // ---- la cocina conectada
 
-    /** Las que se tocan por una cara, con ella la primera. Las mesas de restaurante no cuentan: son del comedor. */
+    /** Las que se tocan por una cara, con ella la primera. Ni el comedor ni el huerto cuentan. */
     public List<Station> connected(Station from) {
         List<Station> out = new ArrayList<>(List.of(from));
         Set<Block> seen = new HashSet<>(Set.of(from.block()));
@@ -401,7 +401,7 @@ public final class StationService {
             for (BlockFace side : SIDES) {
                 Block next = out.get(i).block().getRelative(side);
                 if (out.size() < CONNECTED && seen.add(next)) {
-                    repository.get(next).filter(s -> !s.locked() && s.state().kind() != StationKind.TABLE).ifPresent(out::add);
+                    repository.get(next).filter(s -> !s.locked() && s.state().kind().kitchen()).ifPresent(out::add);
                 }
             }
         }
@@ -416,7 +416,7 @@ public final class StationService {
     /** La estación más cercana de las que tiene a mano, para saber en qué cocina está. */
     public Optional<Station> near(Player player) {
         Location at = player.getLocation();
-        return repository.loaded().stream().filter(s -> !s.locked() && s.state().kind() != StationKind.TABLE && reaches(player, s))
+        return repository.loaded().stream().filter(s -> !s.locked() && s.state().kind().kitchen() && reaches(player, s))
                 .sorted(Comparator.comparingDouble(s -> s.block().getLocation().add(0.5, 0.5, 0.5).distanceSquared(at)))
                 .filter(s -> allowed(player, s)).findFirst();
     }

@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.registry;
 
 import com.sack.rpgroll.cooking.crop.Crop;
+import com.sack.rpgroll.cooking.crop.Cross;
 import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.model.Challenge;
 import com.sack.rpgroll.cooking.model.CookItem;
@@ -49,6 +50,7 @@ public final class ContentRegistry {
     private static final Map<String, ItemKind> FOLDERS = new LinkedHashMap<>();
     private static final String LOOSE_RECIPES = "recipes";
     private static final String CROPS = "crops";
+    private static final String GARDEN = "crops/_garden.yml";
     /** Cada receta cerrada tiene su página, con este prefijo. */
     private static final String PAGE = "page_";
     private static final Map<String, String> PAGES = Map.of("es", "Receta: ", "en", "Recipe: ", "pt_BR", "Receita: ");
@@ -74,10 +76,14 @@ public final class ContentRegistry {
     private final NutritionRules nutrition;
     private final Map<String, FoodEffect> effects;
     private final Map<String, Challenge> challenges;
+    private final Set<String> climbers;
+    private final List<Cross> crosses;
 
     private ContentRegistry(Map<String, CookItem> items, Map<String, Recipe> recipes, Map<String, Crop> crops, List<Shape> crafts,
             ConfigurationSection heat, ConfigurationSection fuel, NutritionRules nutrition, Map<String, FoodEffect> effects,
-            Map<String, Challenge> challenges, List<Problem> problems) {
+            Map<String, Challenge> challenges, Set<String> climbers, List<Cross> crosses, List<Problem> problems) {
+        this.climbers = Set.copyOf(climbers);
+        this.crosses = List.copyOf(crosses);
         this.challenges = Collections.unmodifiableMap(challenges);
         this.nutrition = nutrition;
         this.effects = Collections.unmodifiableMap(effects);
@@ -145,6 +151,15 @@ public final class ContentRegistry {
 
     public Optional<Crop> crop(String id) {
         return Optional.ofNullable(crops.get(id));
+    }
+
+    /** Los cultivos que ganan con un enrejado. */
+    public Set<String> climbers() {
+        return climbers;
+    }
+
+    public List<Cross> crosses() {
+        return crosses;
     }
 
     public Collection<Crop> crops() {
@@ -220,6 +235,8 @@ public final class ContentRegistry {
         private final List<Problem> problems = new ArrayList<>();
         private final Map<String, FoodEffect> effects = new LinkedHashMap<>();
         private final Map<String, Challenge> challenges = new LinkedHashMap<>();
+        private final Set<String> climbers = new HashSet<>();
+        private final List<Cross> crosses = new ArrayList<>();
         private ContentParser parser;
 
         private Loader(Path folder, Predicate<ItemRef> external) {
@@ -260,12 +277,35 @@ public final class ContentRegistry {
             inline.forEach((id, s) -> guard(id, () -> addRecipe(id, s, items.get(id).ref())));
             each(LOOSE_RECIPES, (id, s) -> addRecipe(id, s, ContentParser.ref(s.getString("output"), "output")));
             each(CROPS, this::addCrop);
+            garden();
             validate();
             addChallenges();
             checkUnlocks();
             warnGains(server);
             NutritionRules nutrition = NutritionParser.rules(file("nutrition.yml"), problems::add);
-            return new ContentRegistry(items, recipes, crops, crafts, heat(), fuel(), nutrition, effects, challenges, problems);
+            return new ContentRegistry(items, recipes, crops, crafts, heat(), fuel(), nutrition, effects, challenges, climbers, crosses, problems);
+        }
+
+        /** Las trepadoras y los cruces. Lo mal escrito se avisa y se salta. */
+        private void garden() {
+            YamlConfiguration yaml = file(GARDEN);
+            yaml.getStringList("climbers").forEach(id -> guard(GARDEN, () -> climbers.add(known(id))));
+            for (Map<?, ?> row : yaml.getMapList("crosses")) {
+                guard(GARDEN, () -> {
+                    if (!(row.get("parents") instanceof List<?> parents) || parents.size() != 2
+                            || !(row.get("chance") instanceof Number chance) || !(chance.doubleValue() > 0 && chance.doubleValue() <= 1)) {
+                        throw new ContentParser.Invalid("cross", row);
+                    }
+                    crosses.add(new Cross(known(parents.get(0)), known(parents.get(1)), known(row.get("gives")), chance.doubleValue()));
+                });
+            }
+        }
+
+        private String known(Object crop) throws ContentParser.Invalid {
+            if (!crops.containsKey(String.valueOf(crop))) {
+                throw new ContentParser.Invalid("cross", crop);
+            }
+            return String.valueOf(crop);
         }
 
         private void addChallenges() {

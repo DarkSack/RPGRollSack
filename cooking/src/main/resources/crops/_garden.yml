@@ -1,0 +1,17 @@
+# Agricultura avanzada. Este archivo sí se carga. Cada parte se enciende o se apaga en config.yml, en crops.advanced.
+
+# Trepadoras: con un enrejado al lado crecen más deprisa y dan una más.
+climbers: [grape, bean, cucumber, tomato, vanilla, peppercorn]
+
+# Cruces: al cosechar a mano una planta madura con otra madura al lado, a veces sale la semilla de «gives».
+# chance va de 0 a 1. Los tres son ids de crops/.
+crosses:
+  - {parents: [tomato, chili], gives: bell_pepper, chance: 0.08}
+  - {parents: [onion, ginger], gives: garlic, chance: 0.08}
+  - {parents: [cabbage, spinach], gives: lettuce, chance: 0.08}
+  - {parents: [cucumber, eggplant], gives: zucchini, chance: 0.08}
+  - {parents: [basil, cilantro], gives: oregano, chance: 0.08}
+  - {parents: [bean, corn], gives: soybean, chance: 0.08}
+  - {parents: [strawberry, corn], gives: pineapple, chance: 0.05}
+  - {parents: [grape, bean], gives: vanilla, chance: 0.04}
+  - {parents: [ginger, chili], gives: ember_root, chance: 0.02}
