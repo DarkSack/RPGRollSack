@@ -586,4 +586,52 @@ class DeviceListenerTest {
         assertTrue(!upgraded(true, false));
         for (String no : new String[]{"rpgutilities.machine.break", "rpgutilities.machine.place", "rpgutilities.tier.2"}) assertTrue(!upgraded(true, true, no), no);
     }
+
+    // --- Fase 6B: la unidad de discos ---
+
+    private final com.sack.rpgroll.utilities.disk.DiskFixture disks = new com.sack.rpgroll.utilities.disk.DiskFixture(new FakeStacks(), d -> { });
+    private final com.sack.rpgroll.utilities.disk.DriveClicks driveClicks = mock(com.sack.rpgroll.utilities.disk.DriveClicks.class);
+
+    @Test void aDiskInHandGoesInAndAnythingElseOpensTheMenu() {
+        UUID owner = UUID.randomUUID();
+        Device d = disks.drive(new BlockPos("w", 1, 64, 0), owner);
+        index.put(d);
+        java.util.List<Device> opened = new java.util.ArrayList<>();
+        var l = new DeviceListener(service, index, mock(UtilitiesItems.class), mock(UtilitiesRegistry.class),
+                new PlacementRules(new PlacementRules.Limit(50, 16), new PlacementRules.Limit(2000, 256), new PlacementRules.Limit(300, 64), new PlacementRules.Limit(500, 128), Set.of()),
+                mock(TrustRepository.class), mock(LangManager.class), (who, x) -> opened.add(x), ev -> { });
+        l.drives(driveClicks);
+        Player p = survival(owner, true);
+        when(p.hasPermission("rpgutilities.machine.use")).thenReturn(true);
+        org.bukkit.inventory.PlayerInventory inv = mock(org.bukkit.inventory.PlayerInventory.class);
+        when(p.getInventory()).thenReturn(inv);
+        when(inv.getHeldItemSlot()).thenReturn(4);
+        ItemStack disk = mock(ItemStack.class);
+        when(inv.getItemInMainHand()).thenReturn(disk);
+        when(driveClicks.disk(disk)).thenReturn(true);
+        l.onInteract(on(rightClick(p, block(1), false), org.bukkit.block.BlockFace.UP));
+        verify(driveClicks).put(eq(p), eq(d), eq(4), any());
+        assertTrue(opened.isEmpty());
+        when(driveClicks.disk(disk)).thenReturn(false);
+        l.onInteract(on(rightClick(p, block(1), false), org.bukkit.block.BlockFace.UP));
+        assertTrue(opened.equals(java.util.List.of(d)));
+        Player stranger = survival(UUID.randomUUID(), false);
+        when(stranger.getInventory()).thenReturn(inv);
+        when(driveClicks.disk(disk)).thenReturn(true);
+        l.onInteract(on(rightClick(stranger, block(1), false), org.bukkit.block.BlockFace.UP));
+        verify(driveClicks, times(1)).put(any(), any(), anyInt(), any());
+    }
+
+    @Test void aDriveOnlyBreaksWhileSneaking() {
+        UUID owner = UUID.randomUUID();
+        Device d = disks.drive(new BlockPos("w", 1, 64, 0), owner);
+        index.put(d);
+        DeviceListener l = listener(true);
+        Player p = survival(owner, true);
+        l.onInteract(leftClick(p, block(1)));
+        verify(service, never()).breakDevice(any(), any());
+        when(p.isSneaking()).thenReturn(true);
+        l.onInteract(leftClick(p, block(1)));
+        verify(service).breakDevice(d, p);
+    }
 }

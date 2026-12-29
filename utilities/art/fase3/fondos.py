@@ -27,7 +27,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b, el de fase5c, el de fase5d y el de fase6a.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b, el de fase5c, el de fase5d, el de fase6a y el de fase6b.
 """
 import json
 import sys
@@ -133,6 +133,7 @@ CROSSING = ('forja', 4, rng(9, 17), {}, [1, 3, 5, 7, 18, 20, 24, 27, 29, 31, 35]
 KINDS = {1: (168, 116, 60), 3: (47, 106, 168), 5: (112, 196, 60), 7: (204, 52, 48)}
 LINK, BRIDGE, RECEIVER = (124, 84, 208), (212, 124, 48), (44, 168, 160)
 INDEXER = (60, 192, 104)
+DISKS, IN = (60, 146, 224), (240, 168, 48)  # los de la 6B, y lo que entra
 # Los de Storage (ChestMenu, DrawerMenu, IndexerMenu con un controlador, TrashMenu y FluidDeviceMenu con el tanque de experiencia).
 CHEST, DRAWER, CONTROLLER, TRASH, XP = (176, 124, 60), (156, 108, 60), (204, 116, 72), (196, 60, 48), (112, 196, 60)
 
@@ -418,6 +419,56 @@ def xp_tank(m, color, im):
     tank(m, d, 13, color)
 
 
+def drive(m, color, im):
+    """Los ocho huecos en su bastidor y, entre ellos y el total, un hilo de luz."""
+    d = band(m, color, im)
+    for slot in (1, 2, 3, 4, 10, 11, 12, 13):
+        hole(m, d, slot, color)
+    for slot in (5, 14):
+        x, y = m.center(slot)
+        d.rectangle([x - 8, y - 1, x + 7, y], fill=color, outline=m.OUT)
+    for slot in (7, 8, 16, 17):  # rejilla
+        x, y = m.center(slot)
+        for k in (-5, -1, 3):
+            d.rectangle([x - 6, y + k, x + 5, y + k + 1], fill=m.mix(color, m.INK, 0.5), outline=m.OUT)
+
+
+def terminal(m, color, im):
+    """La lupa del indexador y, junto al botón de guardar, una flecha que entra."""
+    from PIL import ImageDraw
+    indexer(m, color, im)
+    d = ImageDraw.Draw(im)
+    x, y = m.center(46)
+    d.rectangle([x - 1, y - 6, x, y], fill=IN, outline=None)
+    d.polygon([(x - 5, y), (x + 4, y), (x, y + 5), (x - 1, y + 5)], fill=IN, outline=m.OUT)
+    d.line([(x - 6, y + 7), (x + 5, y + 7)], fill=m.OUT)
+
+
+def people(m, color, im):
+    """Cada fila, una persona: su cara, lo que puede y el aspa de quitarla."""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    for slot in (0, 2, 6, 8):  # la primera fila, lisa como las demás
+        x, y = m.slot_xy(slot)
+        left, right = x - (4 if slot == 0 else 1), x + (20 if slot == 8 else 17)
+        im.paste(im.crop((left, y + 17, right, y + 35)), (left, y - 1))
+    for row in range(5):
+        tank(m, d, row * 9 + 1, color)
+        aspa(m, d, row * 9 + 8, TRASH)
+        x, y = m.center(row * 9)
+        d.ellipse([x - 3, y - 6, x + 2, y - 1], fill=color, outline=m.OUT)
+        d.rectangle([x - 5, y + 1, x + 4, y + 5], fill=color, outline=m.OUT)
+
+
+def monitor(m, color, im):
+    """De lo que se cuenta a la cifra, y de la cifra a la señal."""
+    d = band(m, color, im)
+    for slot in (11, 13, 15):
+        arrow(m, d, slot, IN if slot > 11 else color)
+    tank(m, d, 10, color)
+
+
 def pattern(m, im):
     """La flecha del patrón a lo que se fabrica."""
     from PIL import ImageDraw
@@ -488,6 +539,11 @@ def main(maquinas, preview_dir):
               'trash': (('forja', 3, [13], {}, [18, 20, 26]), OUT_STORAGE, partial(trash, m, TRASH)),
               'machine_tank_xp': (('forja', 3, [13], {}, [18, 20, 22, 24, 26]), OUT_STORAGE, partial(xp_tank, m, XP))}
     menus.update(stores)
+    disks = {'drive': (('forja', 3, [1, 2, 3, 4, 10, 11, 12, 13], {}, [6, 15, 18, 19, 20, 22, 23, 26]), OUT_STORAGE, partial(drive, m, DISKS)),
+             'terminal': (('forja', 6, rng(0, 44), {}, [45, 47, 48, 49, 50, 51, 53]), OUT_STORAGE, partial(terminal, m, DISKS)),
+             'people': (('forja', 6, [], {}, [r * 9 + c for r in range(5) for c in (1, 3, 4, 5, 7)] + [45, 46, 49, 53]), OUT_STORAGE, partial(people, m, DISKS)),
+             'monitor': (('forja', 3, [10], {}, [12, 14, 16, 20, 22, 26]), OUT_STORAGE, partial(monitor, m, DISKS))}
+    menus.update(disks)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -511,9 +567,9 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - index.keys() - stores.keys() - {'valve'}), ('fase4b2', fluids.keys()),
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - index.keys() - stores.keys() - disks.keys() - {'valve'}), ('fase4b2', fluids.keys()),
                        ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys()),
-                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys()), ('fase5d', index.keys()), ('fase6a', stores.keys())):
+                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys()), ('fase5d', index.keys()), ('fase6a', stores.keys()), ('fase6b', disks.keys())):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES}, {OUT_TRANSPORT} y {OUT_STORAGE}')
 

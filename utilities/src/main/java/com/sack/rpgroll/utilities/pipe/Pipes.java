@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.pipe;
 
+import com.sack.rpgroll.utilities.api.DeviceType;
 import java.util.function.Supplier;
 import com.sack.rpgroll.utilities.fluid.FluidsConfig;
 import com.sack.rpgroll.utilities.fluid.Experience;
@@ -9,6 +10,9 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 import com.sack.rpgroll.utilities.store.ControllerType;
+import com.sack.rpgroll.utilities.store.MonitorType;
+import com.sack.rpgroll.utilities.disk.DriveType;
+import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.world.Front;
@@ -57,10 +61,16 @@ public final class Pipes {
         return apart(d) ? c == Carry.FLUID || c == Carry.EXPERIENCE : pipe(d) && c == Carry.ITEM;
     }
 
+    /** Lo que se une a las tuberías para saber de la red, y no recibe nada. */
+    static boolean looks(Device d) { return sees(d.type) || d.type instanceof RangeType; }
+
+    /** Lo que mira qué cofres hay en su red, y recuerda los que ahora no están cargados. */
+    public static boolean sees(DeviceType t) { return t instanceof IndexerType || t instanceof MonitorType; }
+
     /** Lo que tiene inventario, un depósito para algo de eso o energía. */
     private static boolean uses(Device d, Carry c, Supplier<FluidsConfig> fluids) {
         return switch (c) {
-            case ITEM -> d.type.inventorySize() > 0 || d.type instanceof StoreType || d.type instanceof IndexerType;
+            case ITEM -> d.type.inventorySize() > 0 || d.type instanceof StoreType || looks(d);
             case ENERGY -> d.type.energy() != null;
             case EXPERIENCE -> d.type.usesFluid(d, Experience.FLUID);
             case FLUID -> !d.type.tanks().isEmpty() && fluids.get().fluids().keySet().stream()
@@ -71,9 +81,11 @@ public final class Pipes {
     /**
      * Lo que cuelga de las redes de una pieza.
      *
-     * @param stores cajones, cofres mejorados, controladores y papeleras
+     * @param indexers lo que mira qué hay: indexadores, terminales y monitores
+     * @param ranges   transmisores de alcance
+     * @param stores   cajones, cofres mejorados, controladores y papeleras
      */
-    public record View(int pipes, List<Device> ends, List<Device> indexers, int stores, int machines) {}
+    public record View(int pipes, List<Device> ends, List<Device> indexers, List<Device> ranges, int drives, int stores, int machines) {}
 
     /** Las redes que tocan esa posición, juntas; null si no hay ninguna. */
     public static View view(DeviceGrid grid, BlockPos p) {
@@ -88,9 +100,12 @@ public final class Pipes {
         List<Device> ends = hanging.stream().filter(d -> d.type instanceof EndType)
                 .sorted(Comparator.comparing((Device d) -> d.type.id()).thenComparing(d -> d.pos.x()).thenComparing(d -> d.pos.z())
                         .thenComparing(d -> d.pos.y())).toList();
-        List<Device> indexers = hanging.stream().filter(d -> d.type instanceof IndexerType).toList();
-        int stores = (int) hanging.stream().filter(d -> d.type instanceof StoreType || d.type instanceof ControllerType || d.type instanceof TrashType).count();
-        return new View(pipes, ends, indexers, stores, hanging.size() - ends.size() - indexers.size() - stores);
+        List<Device> indexers = hanging.stream().filter(d -> sees(d.type)).toList();
+        List<Device> ranges = hanging.stream().filter(d -> d.type instanceof RangeType).toList();
+        int drives = (int) hanging.stream().filter(d -> d.type instanceof DriveType).count();
+        int stores = (int) hanging.stream().filter(d -> d.type instanceof StoreType && !(d.type instanceof DriveType) || d.type instanceof ControllerType || d.type instanceof TrashType).count();
+        return new View(pipes, ends, indexers, ranges, drives, stores,
+                hanging.size() - ends.size() - indexers.size() - ranges.size() - drives - stores);
     }
 
     /** Un bit por cara cerrada: el frente de un extremo es para su cofre, y un puente es de la red que tiene delante. */

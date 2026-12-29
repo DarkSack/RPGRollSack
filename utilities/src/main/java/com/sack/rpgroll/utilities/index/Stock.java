@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** Lo que hay entre varios cofres, junto por objeto. */
 public final class Stock {
@@ -104,6 +105,11 @@ public final class Stock {
     public long amount(BlockPos chest, ItemStack what) {
         Entry e = entries.get(key.apply(what));
         return e == null ? 0 : e.where.getOrDefault(chest, 0L);
+    }
+
+    /** Cuánto hay de todo lo que cumpla eso. */
+    public long total(Predicate<ItemStack> what) {
+        return entries.values().stream().filter(e -> what.test(e.item)).mapToLong(e -> e.total).sum();
     }
 
     /** Si ese cofre está en la suma. */

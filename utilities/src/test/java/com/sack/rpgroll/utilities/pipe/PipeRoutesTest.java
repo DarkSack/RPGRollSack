@@ -621,4 +621,39 @@ class PipeRoutesTest {
         assertEquals(0, bin.inventory.count(iron(1), 18), "no guarda nada");
         assertEquals(0, routes.send(from, EAST, STACKS.of("IRON_INGOT#named", 5)));
     }
+
+    // --- Fase 6B: unidades de discos ---
+
+    private final com.sack.rpgroll.utilities.disk.DiskFixture disks = new com.sack.rpgroll.utilities.disk.DiskFixture(STACKS, d -> { });
+
+    private Device drive(int x) {
+        Device d = disks.drive(at(x, 0, 1), OWNER, "disk_1k");
+        grid.activate(d);
+        return d;
+    }
+
+    @Test void aDriveTakesAnythingWithoutAnInserterAfterTheMachines() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        Device drive = drive(1);
+        Device machine = put(new Box(1), 2, 0, 1);
+        assertEquals(64, routes.send(from, EAST, iron(64)));
+        assertEquals(64, has(machine));
+        assertEquals(5, routes.send(from, EAST, iron(5)));
+        assertEquals(java.util.Map.of("iron", 5L), disks.all(drive));
+        assertEquals(List.of(from, drive), moved.getLast());
+    }
+
+    @Test void theDrawerThatHoldsItGoesBeforeTheDrive() {
+        Device from = put(new Box(9), 0, 0, 0);
+        tubes(1, 2);
+        Device drive = drive(1);
+        Device kept = drawer(2, 98);
+        assertEquals(5, routes.send(from, EAST, iron(5)));
+        assertEquals(100, kept.bins.amount(0));
+        assertEquals(java.util.Map.of("iron", 3L), disks.all(drive));
+        com.sack.rpgroll.utilities.api.EnergySpec.setStored(drive, 0);
+        disks.type.tick(drive, 20);
+        assertEquals(0, routes.send(from, EAST, iron(5)), "sin energía no recibe");
+    }
 }

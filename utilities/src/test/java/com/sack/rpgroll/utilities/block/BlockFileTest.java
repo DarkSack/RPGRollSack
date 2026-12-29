@@ -593,6 +593,14 @@ class BlockFileTest {
         assertNotNull(parse("x", "{type: signal, tier: 2}").def());
     }
 
+    @Test void diskFields() {
+        assertEquals(1_024, parse("d", "{type: disk, tier: 3, bytes: 1024}").def().numbers().get("bytes"));
+        assertEquals("bytes", parse("d", "{type: disk, tier: 3}").reason());
+        assertEquals("bytes", parse("d", "{type: disk, tier: 3, bytes: 63}").reason());
+        assertEquals("bytes", parse("d", "{type: disk, tier: 3, bytes: 1099511627777}").reason());
+        assertNotEquals(parse("d", "{type: disk, tier: 3, bytes: 64}").def().restart(), parse("d", "{type: disk, tier: 3, bytes: 65}").def().restart());
+    }
+
     @Test void drawerFields() {
         BlockFile.Result r = parse("d", "{type: drawer, tier: 1, bins: 1, capacity: 2048}");
         assertNull(r.reason());

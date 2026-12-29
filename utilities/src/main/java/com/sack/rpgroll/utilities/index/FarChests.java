@@ -6,11 +6,14 @@ import com.sack.rpgroll.utilities.device.ChunkKey;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.pipe.NetChests;
+import com.sack.rpgroll.utilities.store.MonitorType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -81,22 +84,35 @@ public final class FarChests {
         turns.removeIf(t -> t.indexer() == indexer);
     }
 
-    /** Cada tick mira, como mucho, la red de uno. */
+    /** Cada tick mira, como mucho, la red de uno; los monitores de una misma red van con él, que recorrerla es lo caro. */
     public void turn() {
         Turn next = turns.peekFirst();
         if (next == null || next.due() > clock.getAsLong()) return;
-        turns.removeFirst();
-        tick(next.indexer());
-        turns.addLast(new Turn(next.indexer(), clock.getAsLong() + AGAIN));
+        List<Device> all = together(next.indexer());
+        turns.removeIf(t -> all.contains(t.indexer()));
+        // Siempre desde el mismo: si cambiara, cambiarían los caminos y habría que volver a guardarlos todos.
+        List<NetChests.Found> found = nets.of(Collections.min(all, Comparator.comparing(d -> d.id)));
+        for (Device d : all) {
+            tick(d, found);
+            turns.addLast(new Turn(d, clock.getAsLong() + AGAIN));
+        }
     }
 
+    private List<Device> together(Device d) {
+        Set<Long> in = d.type instanceof MonitorType ? nets.networks(d) : Set.of();
+        if (in.isEmpty()) return List.of(d);
+        return turns.stream().map(Turn::indexer).filter(x -> x.type instanceof MonitorType && nets.networks(x).equals(in)).toList();
+    }
+
+    public void tick(Device indexer) { tick(indexer, nets.of(indexer)); }
+
     /** Apunta los nuevos y suelta los que, con todo su camino cargado, ya no están unidos. */
-    public void tick(Device indexer) {
+    private void tick(Device indexer, List<NetChests.Found> found) {
         Map<BlockPos, List<ChunkKey>> mine = known.computeIfAbsent(indexer.id, k -> new HashMap<>());
         Map<BlockPos, List<ChunkKey>> joined = new HashMap<>();
         int room = nets.max() - mine.size();
         Set<BlockPos> now = new HashSet<>();
-        for (NetChests.Found f : nets.of(indexer)) {
+        for (NetChests.Found f : found) {
             now.add(f.chest());
             List<ChunkKey> path = f.chunks().size() <= LONGEST ? f.chunks() : f.chunks().subList(0, LONGEST + 1);
             List<ChunkKey> was = mine.get(f.chest());

@@ -10,12 +10,17 @@ import com.sack.rpgroll.utilities.multiblock.FrameType;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import com.sack.rpgroll.utilities.disk.DriveClicks;
+import com.sack.rpgroll.utilities.disk.DriveType;
+import com.sack.rpgroll.utilities.gui.DriveMenu;
+import com.sack.rpgroll.utilities.index.TerminalAccess;
 import com.sack.rpgroll.utilities.store.ChestType;
 import com.sack.rpgroll.utilities.store.ChestUpgrade;
 import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
 import com.sack.rpgroll.utilities.store.DrawerClicks.Did;
 import com.sack.rpgroll.utilities.store.DrawerType;
+import com.sack.rpgroll.utilities.store.MonitorType;
 import com.sack.rpgroll.utilities.world.Front;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -56,6 +61,8 @@ public final class DeviceListener implements Listener {
     private final Consumer<Event> events;
     private BiPredicate<Player, Block> canBreak = Protection::canBreak;
     private DrawerClicks drawers; // null: sin cajones
+    private DriveClicks drives;
+    private TerminalAccess rights;
     private ChestUpgrade upgrades; // null: no se cambian
 
     public DeviceListener(DeviceService service, ChunkIndex index, UtilitiesItems items, UtilitiesRegistry registry,
@@ -78,6 +85,15 @@ public final class DeviceListener implements Listener {
 
     public void upgrades(ChestUpgrade upgrades) {
         this.upgrades = upgrades;
+    }
+
+    /** Quién abre una terminal, que lleva su propia lista. */
+    public void terminals(TerminalAccess rights) {
+        this.rights = rights;
+    }
+
+    public void drives(DriveClicks clicks) {
+        this.drives = clicks;
     }
 
     public void drawers(DrawerClicks clicks) {
@@ -198,7 +214,7 @@ public final class DeviceListener implements Listener {
         if (e.getHand() != EquipmentSlot.HAND) {
             return; // el menú ya es cosa de la mano principal; un hacha en la otra le quitaría la cera al portador
         }
-        if (!allowed(p, d.get(), true, "rpgutilities.machine.use")) {
+        if (!(rights != null && TerminalAccess.terminal(d.get()) ? rights.may(p, d.get(), TerminalAccess.Right.SEE) : allowed(p, d.get(), true, "rpgutilities.machine.use"))) {
             lang.send(p, "device.access-denied");
             return;
         }
@@ -210,6 +226,15 @@ public final class DeviceListener implements Listener {
             int n = drawers.stow(p, t.pieces(d.get()).stream().filter(x -> allowed(p, x, true, "rpgutilities.machine.use")).toList());
             if (n > 0) p.playSound(p, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.5f, 1);
             p.sendActionBar(n > 0 ? lang.component("device.drawer.stowed", "count", UtilitiesItems.number(n)) : lang.component("device.drawer.nothing_stowed"));
+            return;
+        }
+        if (d.get().type instanceof MonitorType t && Front.toward(e.getBlockFace()) == Front.face(d.get()) && !p.getInventory().getItemInMainHand().isEmpty()) {
+            if (t.pick(d.get(), p.getInventory().getItemInMainHand())) p.playSound(p, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 0.5f, 1);
+            else lang.send(p, "menu.monitor.too_big");
+            return;
+        }
+        if (drives != null && d.get().type instanceof DriveType && drives.disk(p.getInventory().getItemInMainHand())) {
+            drives.put(p, d.get(), p.getInventory().getHeldItemSlot(), did -> DriveMenu.tell(lang, p, did));
             return;
         }
         if (menuOpener == null) {
@@ -258,7 +283,8 @@ public final class DeviceListener implements Listener {
             return;
         }
         e.setCancelled(true);
-        if (Body.of(d.get().type) != null && !p.isSneaking()) { // de un golpe sin querer se desmontaría entera
+        // De un golpe sin querer se desmontaría entera, o se iría con todos sus discos
+        if ((Body.of(d.get().type) != null || d.get().type instanceof DriveType) && !p.isSneaking()) {
             lang.send(p, "device.sneak_to_break");
             return;
         }

@@ -64,7 +64,7 @@ class FarFetchTest extends FarFixture implements ChunkLoads {
             new com.sack.rpgroll.utilities.store.PlayerSaves(() -> { }, mock(AuditLog.class), STACKS::kind);
 
     @BeforeEach void far() {
-        withdraw = new Withdraw(nets, chests, (p, at) -> !closed.contains(at), STACKS, STACKS::kind, mock(AuditLog.class), saves);
+        withdraw = new Withdraw(nets, chests, rights((p, at) -> !closed.contains(at)), STACKS, STACKS::kind, mock(AuditLog.class), saves);
         fetch = new FarFetch(this, withdraw, memory, nets, chests, k -> !unloaded.contains(k), (p, d) -> !gone.contains(p) && index.byId(d.id).isPresent(),
                 () -> millis);
         look(indexer);

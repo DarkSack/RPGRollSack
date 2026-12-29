@@ -49,6 +49,15 @@ class MenuIdsTest {
         }
     }
 
+    /** YAML lee on, off, yes y no sin comillas como verdadero o falso: el texto saldría vacío. */
+    @Test void noTextIsKeyedByABoolean() throws Exception {
+        for (String locale : List.of("es", "en", "pt_BR")) {
+            for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of("src/main/resources/lang/" + locale + ".yml"))) {
+                assertTrue(!line.strip().toLowerCase().matches("(on|off|yes|no|true|false):.*"), locale + ": " + line);
+            }
+        }
+    }
+
     @Test void menuIdsAreValidFontPaths() {
         assertEquals5(IDS);
         IDS.forEach(id -> assertTrue(id.matches("[a-z0-9_/]+"), id));

@@ -18,6 +18,14 @@ class IndexerFixture extends EndFixture {
     final com.sack.rpgroll.utilities.store.ControllerType CONTROLLER = new com.sack.rpgroll.utilities.store.ControllerType(
             com.sack.rpgroll.utilities.block.TestBlocks.def("c", "{type: drawer_controller, tier: 2}"), () -> com.sack.rpgroll.utilities.block.BlockLook.of("c"), wall, STACKS);
     final NetChests nets = new NetChests(grid, chests, crossings(world, () -> world.now, index), wall, () -> max, () -> world.now);
+    static final IndexerType TERMINAL = new IndexerType(com.sack.rpgroll.utilities.block.TestBlocks.def("terminal_storage", "{type: terminal, tier: 3}"),
+            () -> com.sack.rpgroll.utilities.block.BlockLook.of("terminal_storage"));
+
+    /** Todos pueden usarlo todo, salvo los contenedores que se digan. */
+    com.sack.rpgroll.utilities.index.TerminalAccess rights(java.util.function.BiPredicate<org.bukkit.entity.Player, BlockPos> mayUse) {
+        return new com.sack.rpgroll.utilities.index.TerminalAccess((p, d) -> true, mayUse, index);
+    }
+
     /** En {@code x = 0}; las tuberías, desde {@code x = 1}. */
     final Device indexer = put(INDEXER, at(0, 0, 0));
 

@@ -987,6 +987,45 @@ Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5
 
 La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
 
+## Fase 6B: discos y terminal (2026-12-29)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-6b-20261228`: `utilities-qa-6b` (Paper 26.1.2), `-v` (copia del mundo de la 6A), `-5` (copia del de la 5D) y `-cliente`
+(26.3). Pasos en `scripts/qa6b.js`, `qa6b2.js`, `qa6b3.js`, `cortes6b.js`, `cortesterm6b.js`, `sube6b.sh`, `carga6b.js`, `perf6b.sh` y `cliente6b.js`.
+
+| Paso | Resultado |
+|---|---|
+| `discos` y `terminal`: poner y quitar los ocho, frente, guardar una pila, una unidad, todo, buscar y sacar | PASS |
+| `cien`: 100 000 objetos dentro y fuera | PASS: exactos |
+| `raros`: 480 objetos distintos (encantados, con nombre, libros, cabezas, mapas) | PASS: vuelven con los mismos datos |
+| `dos`: dos bots guardando y sacando lo mismo a la vez, 300 clics | PASS: 2 000 = 2 000 |
+| `personas` y `gp`: mirar, guardar y sacar por separado, con el menú abierto; cajón de otra persona y cofre en terreno de GriefPrevention | PASS |
+| `inalambrica`: ligar, 63 y 79 bloques, transmisor, 90, otro mundo | PASS |
+| `energia` y `monitor`: sin energía no salen y se avisa; señal justo en su cantidad | PASS |
+| `copias` y `restaura`: dos ítems iguales, y la base vuelta a una copia de antes | PASS: vale uno; el otro dice que es una copia |
+| `suelo` y `rescate`: lava, fuego, tres TNT, cactus, sin caducidad; vacío y `restore` | PASS |
+| `lejos`: sacar de una unidad sin cargar (150 ms) y monitor con la mitad de la red sin cargar | PASS: exacto |
+| 14 `docker kill` poniendo y quitando discos | PASS: 14 exactos |
+| 18 `docker kill` por la terminal, entre inventario, cofre, cajón y discos | 12 exactos; en 6, diferencia de lo último movido. En las 12 últimas se midió: 0,4 s como mucho |
+| Actualizar el mundo de la 6A y el de la 5D (datos de la 1.1.0, mismo esquema que la 1.1.1), este sin Storage | PASS: todos los dispositivos, casillas, depósitos y cantidades idénticos, sin avisos |
+| Repetido de la 6A (`mano`, `cofre`, `red`) y de la 5D (`almacen`, `lejos`) | PASS, salvo los armarios de `almacen`: el banco trae armarios viejos y con los jars de la 5D falla igual |
+| 32 unidades llenas (16 128 tipos) en una red de 512 (tope 0,5 ms cerrado y 2 abierto) | PASS: 6,37 ms por tick cerrado y 6,75 abierto; sin ellas, 7,12 y 7,30. Abrir y leer, 1 s; sin ellas, 0,3 |
+| 50 monitores en esa red (tope 0,5 ms) | PASS: 7,60 ms contra 7,12. Antes del arreglo, 9,28 |
+| Cliente 26.3: la unidad por sus cuatro lados, encendida, apagada, de día y de noche; discos en la mano y en el suelo; monitor, transmisor y todos los menús | Bien. Discos e inalámbrica tapaban la esquina en la mano: más pequeños y vuelto a ver. Sin ver: una fila llena en la lista de personas y lo que se hace con Mayús |
+
+- Encontrado y arreglado: partida la red, un monitor podía seguir contando la otra mitad; y cada monitor recorría la red entera por su cuenta para
+  recordar los lejanos: ahora los de una misma red miran juntos.
+- Los cortes con diferencia son los de `save-all`: Paper guarda a la persona al momento y la base, en el segundo. Es el riesgo aceptado en la 5D
+  (`SECURITY.md`).
+- Sin arreglar, menor: tras reiniciar, si quien puso el monitor no ha entrado y en la red hay cofres del juego, la señal se queda como estaba hasta que
+  entre: no se puede preguntar a las protecciones.
+
+### Trampas nuevas
+
+- Con el disco en la mano, un clic en la unidad lo mete en vez de abrir el menú.
+- Tres TNT abren el suelo del mundo plano y el ítem cae al vacío: hay que poner roca madre alrededor.
+- GriefPrevention expulsa por entrar seguido y por muchas cuentas desde la misma IP: quitarlo en cuanto acabe `gp`.
+- Las repeticiones de la 5D gastan el `CajonQA` (`plugins/CajonQA/config.yml`).
+
 ## Fase 6A: almacenes (2026-12-28)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-6a-20261228`: `utilities-qa-6a` (Paper 26.1.2) y `-cliente` (26.3). Pasos en `scripts/qa6a.js`,

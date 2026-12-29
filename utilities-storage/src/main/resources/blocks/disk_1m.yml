@@ -1,0 +1,38 @@
+# Disco de 1M (disk_1m) de RPGRoll-Utilities-Storage. Un archivo por pieza: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un disco
+#   No borres este archivo si hay discos así en uso: con él fuera, o con enabled: false, no guardan ni dan nada hasta que vuelva.
+#   Lo que llevan no se borra. Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para
+#   recuperarlo, quita su línea de .copied y reinicia.
+#
+# Qué hace
+#   Guarda objetos dentro de una unidad de discos: hasta 63 distintos.
+#   Cada objeto distinto ocupa 8 bytes, y cada 8 unidades, uno más.
+#   Con algo dentro no se apila ni sirve en recetas, y en el suelo no se quema ni desaparece.
+#
+# Campos
+#   type        disk (un disco; no se coloca)
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, queda apagado como con enabled: false
+#   tier        1 a 5: el nivel que se enseña
+#   bytes       cuánto cabe, de 64 a 1099511627776. Bajarlo no borra nada: si no cabe, deja de entrar
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo (item_model, "pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: disk
+enabled: true
+tier: 4
+bytes: 1048576
+name:
+  es: "Disco de 1M"
+  en: "1M Disk"
+  pt_BR: "Disco de 1M"
+craft: {tier: 4, ingredients: {disk_256k: 3, core_advanced: 1, material_dense: 2}}

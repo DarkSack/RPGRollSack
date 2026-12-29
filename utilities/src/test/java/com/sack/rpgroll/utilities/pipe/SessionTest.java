@@ -21,10 +21,9 @@ import static org.mockito.Mockito.mock;
 /** Lo que ve alguien con el menú abierto. */
 class SessionTest extends IndexerFixture {
     final Set<BlockPos> closed = new HashSet<>();
-    final Player player = mock(Player.class);
     int asked;
     long nanos;
-    final Session session = new Session(player, indexer, new Stock(STACKS, STACKS::kind, STACKS::kind), nets, chests, (p, at) -> {
+    final Session session = new Session(false, indexer, new Stock(STACKS, STACKS::kind, STACKS::kind), nets, chests, at -> {
         asked++;
         nanos += 300;
         return !closed.contains(at);
@@ -87,5 +86,53 @@ class SessionTest extends IndexerFixture {
         kinds.put(at(1, 1, 0), Kind.LOCKED);
         session.reread(List.of(at(1, 1, 0)));
         assertEquals(List.of(), seen());
+    }
+
+    // --- Fase 6B ---
+
+    @Test void aDriveThatDoesNotChangeIsReadOnce() {
+        put(PIPE, at(1, 0, 0));
+        com.sack.rpgroll.utilities.device.Device d = drive(at(1, 1, 0), "disk_1k");
+        for (int i = 0; i < 63; i++) disks.type.insert(d, STACKS.of("STONE#" + i, 1 + i), false);
+        nets.forget();
+        for (int i = 0; i < 3; i++) assertTrue(session.step(1_000_000));
+        assertEquals(1, storesRead);
+        assertEquals(63, seen().size());
+        disks.type.take(d, 0, 1);
+        session.step(1_000_000);
+        assertEquals(2, storesRead);
+        assertEquals(62, seen().size());
+        closed.add(at(1, 1, 0));
+        com.sack.rpgroll.utilities.api.EnergySpec.setStored(d, 0);
+        disks.type.tick(d, 20);
+        session.step(1_000_000);
+        assertEquals(List.of(), seen(), "sin energía, como vacía");
+    }
+
+    @Test void aDrawerIsReadEveryTime() {
+        put(PIPE, at(1, 0, 0));
+        drawer(at(1, 1, 0), STONE, 5);
+        nets.forget();
+        for (int i = 0; i < 3; i++) session.step(1_000_000);
+        assertEquals(3, storesRead);
+    }
+
+    /** Por un enlace con filtro, lo que llega depende del filtro y no solo de la unidad. */
+    @Test void throughALinkItIsReadEveryTime() {
+        put(PIPE, at(1, 0, 0));
+        Device r = put(RECEIVER, at(2, 0, 0));
+        Device s = put(SENDER, at(10, 0, -8));
+        put(PIPE, at(11, 0, -8));
+        Links.toggle(s, r.id);
+        grid.refresh(s);
+        Device d = drive(at(11, 1, -8), "disk_1k");
+        disks.type.insert(d, of(STONE, 5), false);
+        disks.type.insert(d, of(DIRT, 6), false);
+        nets.forget();
+        session.step(1_000_000);
+        assertEquals(List.of("6 DIRT", "5 STONE"), seen());
+        Filter.mark(s, 0, of(DIRT, 1), ITEMS, STACKS);
+        session.step(1_000_000);
+        assertEquals(List.of("6 DIRT"), seen());
     }
 }

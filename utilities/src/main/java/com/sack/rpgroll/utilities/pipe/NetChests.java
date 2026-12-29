@@ -99,6 +99,50 @@ public final class NetChests {
         return false;
     }
 
+    /** Si eso puede ir ahora del indexador a ese contenedor. */
+    public boolean leaves(Device indexer, Found to, ItemStack s) {
+        if (indexer.type instanceof ControllerType) return true;
+        for (EnergyGraph.Network n : nets.networks(indexer, f -> true)) {
+            if (to.networks().contains(n)) return true;
+            for (Hangers.Leg leg : nets.reach(new Hangers.Start(n, null), v -> true, step -> crossings.lets(step.by(), step.to(), s))) {
+                if (to.networks().contains(leg.network())) return true;
+            }
+        }
+        return false;
+    }
+
+    /** La pieza que es ese contenedor; null si es un cofre del juego o de otro plugin. */
+    public Device store(Found f) { return store(f.chest()); }
+
+    /** Lo mismo por su sitio. */
+    public Device store(BlockPos at) {
+        Device d = grid.at(at);
+        return d != null && d.type instanceof StoreType ? d : null;
+    }
+
+    /** Las redes que toca, por su número: cambia si la red cambia. */
+    public Set<Long> networks(Device d) {
+        return nets.networks(d, f -> true).stream().map(EnergyGraph.Network::id).collect(java.util.stream.Collectors.toSet());
+    }
+
+    /** Lo que cuelga de las redes desde las que algo puede llegar a esa pieza. */
+    public Set<Device> hanging(Device indexer, Predicate<Device> what) {
+        Set<Device> out = new LinkedHashSet<>();
+        for (EnergyGraph.Network n : nets.networks(indexer, f -> true)) {
+            for (EnergyGraph.Network m : nets.sources(n, v -> true, step -> crossings.lets(step.by(), step.to(), Carry.ITEM))) {
+                for (Device d : grid.at(m.consumers())) if (what.test(d)) out.add(d);
+            }
+        }
+        return out;
+    }
+
+    /** La versión de lo que guarda ({@link StoreType#version}); -1 si no se sabe, o si el camino solo deja pasar algunas cosas. */
+    public long version(Device indexer, Found f) {
+        Device d = store(f);
+        if (d == null) return -1;
+        return Collections.disjoint(nets.networks(indexer, x -> true), f.networks()) ? -1 : ((StoreType) d.type).version(d);
+    }
+
     /** Lo de su pared; de un controlador no hay más. */
     private List<Found> pieces(Device controller) {
         return wall.pieces(controller).stream().filter(p -> chests.ready(p.device().pos) == ChestStore.Ready.YES)
