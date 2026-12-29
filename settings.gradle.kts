@@ -43,7 +43,7 @@ include(
     "utilities-machines",
     "utilities-transport",
     "utilities-storage",
-    "machines-vehicles",
+    "vehicles",
     "combat",
     "traders",
     "cooking",
@@ -51,3 +51,6 @@ include(
     // Herramienta de escritorio para los compradores, no un plugin.
     "packinstaller"
 )
+
+// El nombre del módulo es el identificador de su licencia en la tienda; la carpeta conserva el suyo.
+project(":vehicles").projectDir = file("machines-vehicles")

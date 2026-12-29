@@ -1,8 +1,8 @@
 # RPGRoll-Vehicles — Historial de cambios
 
-## Sin publicar — 0.1.0
+## 1.0.0 — 2026-12-29
 
-Necesita RPGRoll-Utilities 1.2.0. RPGRoll-Machines no cambia.
+Primera versión en la tienda. Necesita RPGRoll-Utilities 1.2.0 y RPGRoll-Lib 1.1.20 o posterior. RPGRoll-Machines no cambia.
 
 - Perforadora ligera (T1): se fabrica, se coloca con un clic y se conduce con W, A, S y D. Hace túneles de dos por dos y lo que pica va a
   su bodega. Cada bloque cuesta energía RE según su dureza.
