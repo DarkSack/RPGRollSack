@@ -845,7 +845,7 @@ dig:
   protected: "&eYour excavator operator reached protected blocks near {x} {y} {z}. It leaves them and goes on."
   wet: "&eYour excavator operator found water or lava near {x} {y} {z}. It leaves it sealed and goes on."
   hard: "&eYour excavator operator found blocks its tool cannot remove near {x} {y} {z}. It leaves them and goes on."
-  far: "&eYour excavator operator cannot reach part of the pit at {x} {y} {z}. It leaves it and goes on."
+  far: "&eYour excavator operator cannot reach part of the pit at {x} {y} {z}. It leaves it and goes on: a wider pit or a longer arm reaches more."
   moved: "&eSomeone moved the excavator ({x} {y} {z}). Assign the pit again."
 menu:
   mine:
@@ -874,7 +874,7 @@ menu:
     lore: "&7A worker drives it and opens a pit with the arm."
   dig_depth:
     name: "&eDepth: &f{depth} blocks"
-    lore: "&7Click: more. Right click: less. With this length, {max}."
+    lore: "&7Click: more. Right click: less. With this length, up to {max}."
   dig_on:
     name: "&aRunning: &f{done}/{depth} layers"
     lore: "&7{status}&7. Click: come back and stop."
@@ -889,7 +889,7 @@ menu:
     lore: "&7Click: more. Right click: less. Maximum {max}."
   mine_lanes:
     name: "&eTunnels: &f{lanes} &7({width} wide)"
-    lore: "&7Click: more. Right click: less. With this length, {max}."
+    lore: "&7Click: more. Right click: less. With this length, up to {max}."
   mine_zone:
     name: "&eArea: &f{length} × {width} × {height}"
     lore: "&7Where the machine faces. Click: see it in the world."

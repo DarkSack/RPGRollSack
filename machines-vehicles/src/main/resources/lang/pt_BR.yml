@@ -845,7 +845,7 @@ dig:
   protected: "&eSeu escavador chegou a blocos protegidos perto de {x} {y} {z}. Ele os deixa e segue com o resto."
   wet: "&eSeu escavador encontrou água ou lava perto de {x} {y} {z}. Ele a deixa tapada e segue com o resto."
   hard: "&eSeu escavador encontrou blocos que a ferramenta não consegue tirar perto de {x} {y} {z}. Ele os deixa e segue."
-  far: "&eSeu escavador não alcança uma parte do buraco de {x} {y} {z}. Ele a deixa e segue."
+  far: "&eSeu escavador não alcança uma parte do buraco de {x} {y} {z}. Ele a deixa e segue: com um buraco mais largo ou um braço mais longo alcança mais."
   moved: "&eAlguém moveu a escavadeira ({x} {y} {z}). Encomende o buraco de novo."
 menu:
   mine:
@@ -874,7 +874,7 @@ menu:
     lore: "&7Um trabalhador conduz e abre um buraco com o braço."
   dig_depth:
     name: "&eProfundidade: &f{depth} blocos"
-    lore: "&7Clique: mais. Clique direito: menos. Com este comprimento, {max}."
+    lore: "&7Clique: mais. Clique direito: menos. Com este comprimento, até {max}."
   dig_on:
     name: "&aTrabalhando: &f{done}/{depth} camadas"
     lore: "&7{status}&7. Clique: volta e para."
@@ -889,7 +889,7 @@ menu:
     lore: "&7Clique: mais. Clique direito: menos. Máximo {max}."
   mine_lanes:
     name: "&eGalerias: &f{lanes} &7({width} de largura)"
-    lore: "&7Clique: mais. Clique direito: menos. Com este comprimento, {max}."
+    lore: "&7Clique: mais. Clique direito: menos. Com este comprimento, até {max}."
   mine_zone:
     name: "&eÁrea: &f{length} × {width} × {height}"
     lore: "&7Para onde a máquina aponta. Clique: ver no mundo."

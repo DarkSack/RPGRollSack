@@ -845,7 +845,7 @@ dig:
   protected: "&eTu excavador dio con bloques protegidos cerca de {x} {y} {z}. Los deja y sigue con lo demás."
   wet: "&eTu excavador encontró agua o lava cerca de {x} {y} {z}. La deja tapada y sigue con lo demás."
   hard: "&eTu excavador encontró bloques que su cabezal no puede quitar cerca de {x} {y} {z}. Los deja y sigue."
-  far: "&eTu excavador no llega a una parte del hoyo de {x} {y} {z}. La deja y sigue."
+  far: "&eTu excavador no llega a una parte del hoyo de {x} {y} {z}. La deja y sigue: con un hoyo más ancho o un brazo más largo llega a más."
   moved: "&eAlguien movió la excavadora ({x} {y} {z}). Encarga el hoyo otra vez."
 menu:
   mine:
@@ -874,7 +874,7 @@ menu:
     lore: "&7Un trabajador la conduce y abre un hoyo con el brazo."
   dig_depth:
     name: "&eHondura: &f{depth} bloques"
-    lore: "&7Clic: más. Clic derecho: menos. Con este largo, {max}."
+    lore: "&7Clic: más. Clic derecho: menos. Con este largo, hasta {max}."
   dig_on:
     name: "&aEn marcha: &f{done}/{depth} capas"
     lore: "&7{status}&7. Clic: vuelve y para."
@@ -889,7 +889,7 @@ menu:
     lore: "&7Clic: más. Clic derecho: menos. Máximo {max}."
   mine_lanes:
     name: "&eGalerías: &f{lanes} &7({width} de ancho)"
-    lore: "&7Clic: más. Clic derecho: menos. Con este largo, {max}."
+    lore: "&7Clic: más. Clic derecho: menos. Con este largo, hasta {max}."
   mine_zone:
     name: "&eZona: &f{length} × {width} × {height}"
     lore: "&7Hacia donde mira la máquina. Clic: verla en el mundo."
