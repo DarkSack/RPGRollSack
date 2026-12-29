@@ -508,4 +508,62 @@ class MachineTypeTest {
             assertEquals(1, out("BONE"));
         }
     }
+
+    // --- Con el turno de un pedido ---
+
+    private void turn(Turn.Phase phase, String recipe, long todo) { Turn.set(d, new Turn.Held(UUID.randomUUID(), UUID.randomUUID(), phase, recipe, todo, 0, 0)); }
+
+    @Test void heldItOnlyMakesWhatTheOrderNeeds() {
+        recipes = new MachineRecipes(List.of(SLAB, BRICKS, IRON));
+        put("STONE", 5);
+        d.data(MachineType.PICK, SLAB.id());
+        turn(Turn.Phase.HELD, BRICKS.id(), 3);
+        tick(10);
+        assertEquals(3, out("STONE_BRICKS"));
+        assertEquals(2, in("STONE"), "ni una más");
+        assertEquals(DeviceState.NO_INPUT, d.state());
+        assertEquals(3, Turn.held(d).made());
+        assertEquals(0, Turn.held(d).todo());
+        assertEquals(SLAB, type.picked(d));
+        Turn.set(d, null);
+        tick(3);
+        assertEquals(4, out("STONE_SLAB"), "lo que eligió su dueño");
+    }
+
+    @Test void heldForARecipeThatIsGoneItStandsStill() {
+        recipes = new MachineRecipes(List.of(SLAB));
+        put("STONE", 5);
+        turn(Turn.Phase.HELD, BRICKS.id(), 3);
+        tick(5);
+        assertEquals(5, in("STONE"));
+        assertEquals(DeviceState.NO_INPUT, d.state());
+    }
+
+    @Test void heldNobodyPutsThingsIn() {
+        turn(Turn.Phase.HELD, IRON.id(), 1);
+        assertEquals(0, put("RAW_IRON", 5));
+        upgrades(Upgrades.SPEED, 1);
+        assertTrue(type.load(d, List.of(stacks.of("RAW_IRON", 5)), false), "su pedido, sí");
+        turn(Turn.Phase.ASKED, "", 0);
+        assertEquals(5, put("RAW_IRON", 5), "a mano aún se puede");
+    }
+
+    @Test void askedItFinishesItsOwn() {
+        put("RAW_IRON", 2);
+        turn(Turn.Phase.ASKED, "", 0);
+        tick(21);
+        assertEquals(4, out("PAPER#dust_iron"));
+        assertFalse(type.vacant(d), "sus salidas siguen dentro");
+        d.inventory.extract(6, 64, false);
+        assertTrue(type.vacant(d));
+    }
+
+    @Test void withUpgradesItIsWorthMore() {
+        assertEquals(1, type.cycle(d));
+        assertEquals(1.0, type.pace(d));
+        upgrades(Upgrades.PARALLEL, 1);
+        assertEquals(2, type.cycle(d));
+        upgrades(Upgrades.SPEED, 1);
+        assertEquals(2 / 0.75, type.pace(d), 0.001);
+    }
 }

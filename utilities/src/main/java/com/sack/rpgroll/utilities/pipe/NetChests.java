@@ -73,6 +73,9 @@ public final class NetChests {
         return all.size() <= max.getAsInt() ? all : all.subList(0, max.getAsInt());
     }
 
+    /** Cambia cuando cambia alguna red. */
+    public long version() { return grid.version(); }
+
     /** Cuántos ve un indexador. */
     public int max() {
         return max.getAsInt();

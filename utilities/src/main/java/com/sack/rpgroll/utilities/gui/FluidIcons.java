@@ -105,7 +105,7 @@ public record FluidIcons(LangManager lang, Supplier<FluidsConfig> fluids, Suppli
     }
 
     /** El nombre de un fluido; uno que ya no está en fluids.yml sale como «?». */
-    private String name(String id) {
+    public String name(String id) {
         FluidDef def = fluids.get().get(id);
         return def == null ? lang.raw("menu.fluid.unknown") : def.name(language.get());
     }

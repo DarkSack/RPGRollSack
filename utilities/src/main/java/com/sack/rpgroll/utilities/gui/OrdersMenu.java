@@ -51,7 +51,7 @@ final class OrdersMenu extends OrderGui {
             return icon;
         }
         List<Component> lore = new ArrayList<>(List.of(lang.component("menu.plan.amount", "count", UtilitiesItems.number(o.amount()))));
-        lore.addAll(OrderRows.about(lang, o));
+        lore.addAll(OrderRows.about(lang, kit, o));
         if (mayCancel(player, d, o, kit)) lore.add(lang.component("menu.orders.cancel_hint"));
         return thing(o.key(), o.amount(), lore);
     }

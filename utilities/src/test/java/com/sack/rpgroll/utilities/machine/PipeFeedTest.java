@@ -267,4 +267,31 @@ class PipeFeedTest {
         }
         assertTrue(made >= 50, def.id() + ": " + made + " con " + keys);
     }
+
+    @Test void heldByAnOrderOnlyItsLiquidEnters() {
+        Device d = wet(3, 2, false, wetRecipe("a", "water", "iron"), wetRecipe("b", "lava", "gold"));
+        Turn.set(d, new Turn.Held(UUID.randomUUID(), UUID.randomUUID(), Turn.Phase.HELD, "b", 1, 0, 0));
+        assertEquals(0, pour(d, "water", 250));
+        assertEquals(0, d.fluids.fill("water", 250, false), "ni pegada ni con un cubo");
+        assertEquals(250, pour(d, "lava", 250));
+        assertEquals(0, feed(d, "gold", 8));
+        Turn.set(d, null);
+        assertEquals(250, pour(d, "water", 250));
+        assertEquals(8, feed(d, "gold", 8));
+    }
+
+    /** Si no, nunca se vaciaría. */
+    @Test void askedForItsTurnItStartsNothingThatSpendsOnlyLiquid() {
+        for (boolean strict : new boolean[] {false, true}) {
+            Device d = wet(3, 1, strict, wetRecipe("a", "water"));
+            if (strict) d.data(MachineType.PICK, "a");
+            EnergySpec.setStored(d, 10_000);
+            d.fluids.fill("water", 8_000, false);
+            d.type.tick(d, 5);
+            Turn.set(d, new Turn.Held(UUID.randomUUID(), UUID.randomUUID(), Turn.Phase.ASKED, "", 0, 0, 0));
+            for (int i = 0; i < 10; i++) d.type.tick(d, 10);
+            assertEquals(1, d.inventory.get(MachineType.OUTPUT).getAmount(), "acaba la que hacía");
+            assertEquals(7_000, d.fluids.amount(0));
+        }
+    }
 }

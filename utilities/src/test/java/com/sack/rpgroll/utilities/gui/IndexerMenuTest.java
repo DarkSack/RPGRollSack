@@ -454,7 +454,7 @@ class IndexerMenuTest extends MachineMenuFixture {
     @Test void orderingNeedsATerminalAProcessorAndThePermission() {
         com.sack.rpgroll.utilities.order.Orders orders = mock(com.sack.rpgroll.utilities.order.Orders.class);
         OrderGui.Kit kit = new OrderGui.Kit(orders, new com.sack.rpgroll.utilities.order.Asks(() -> com.sack.rpgroll.utilities.order.Ways.NONE, orders, stacks::kind, null, null, null),
-                () -> com.sack.rpgroll.utilities.order.Ways.NONE, () -> items, stacks, menus, tools.rights(), null, null, (p, k) -> k, id -> null, (p, d) -> true, () -> 1, () -> 1);
+                () -> com.sack.rpgroll.utilities.order.Ways.NONE, () -> items, stacks, menus, tools.rights(), null, null, (p, k) -> k, id -> null, (p, d) -> true, () -> 1, () -> 1, f -> f);
         IndexerMenu.Tools with = new IndexerMenu.Tools(tools.sessions(), withdraw, deposit, fetch, stacks, ask, menus, tools.rights(), tools.people(), kit);
         when(orders.processors(any())).thenReturn(List.of(device));
         new IndexerMenu(player, device, lang, index, trust, Runnable::run, with).open();

@@ -4,6 +4,7 @@ import com.sack.rpgroll.gui.listener.GUIListener;
 import com.sack.rpgroll.utilities.api.DeviceState;
 import com.sack.rpgroll.utilities.api.EnergySpec;
 import com.sack.rpgroll.utilities.machine.MachineType;
+import com.sack.rpgroll.utilities.machine.Turn;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
@@ -344,5 +345,87 @@ class MachineMenuTest extends MachineMenuFixture {
         assertEquals(List.of("menu.machine.plan_whole"), lores.get(top[48]));
         click(menu, 48, ClickType.LEFT, stacks.air());
         assertEquals(1, shown.size()); // entera no hay nada que enseñar
+    }
+
+    // --- Los pedidos ---
+
+    private final com.sack.rpgroll.utilities.order.Orders orders = mock(com.sack.rpgroll.utilities.order.Orders.class);
+
+    private void turn(Turn.Phase phase) { Turn.set(device, new Turn.Held(UUID.randomUUID(), UUID.randomUUID(), phase, "", 0, 0, 0)); }
+
+    @Test void withoutOrdersThereIsNoButton() {
+        machineMenu();
+        assertNull(names.get(top[46]));
+        machineMenu(orders);
+        assertEquals("menu.machine.orders mode menu.machine.orders_share", names.get(top[46]));
+        assertNull(names.get(top[52]));
+    }
+
+    @Test void itsOwnerDecides() {
+        MachineMenu menu = machineMenu(orders);
+        click(menu, 46, ClickType.LEFT, stacks.air());
+        assertEquals("menu.machine.orders mode menu.machine.orders_free_only", names.get(top[46]));
+        click(menu, 46, ClickType.RIGHT, stacks.air());
+        click(menu, 46, ClickType.RIGHT, stacks.air());
+        assertEquals(Turn.Mode.NO, Turn.mode(device));
+        device = machine("crusher", 3, 1, UUID.randomUUID());
+        menu = machineMenu(orders);
+        click(menu, 46, ClickType.LEFT, stacks.air());
+        turn(Turn.Phase.HELD);
+        click(menu, 52, ClickType.LEFT, stacks.air());
+        assertEquals(Turn.Mode.SHARE, Turn.mode(device));
+        verify(orders, never()).release(any(), any());
+    }
+
+    @Test void workingForAnOrderItsSlotsAreNotTouched() {
+        fill(0, "RAW_IRON", 5);
+        fill(MachineType.OUTPUT, "PAPER#dust_iron", 5);
+        fill(MachineType.UPGRADE, SPEED, 1);
+        MachineMenu menu = machineMenu(orders);
+        turn(Turn.Phase.HELD); // después de abrirlo
+        click(menu, 10, ClickType.LEFT, stacks.air());
+        click(menu, 14, ClickType.LEFT, stacks.air());
+        shiftFromPlayer(menu, stacks.of("RAW_IRON", 5));
+        verify(player, never()).setItemOnCursor(any());
+        verify(lang, times(2)).send(player, "menu.machine.held");
+        assertEquals("RAW_IRON x5", in(0));
+        assertEquals("PAPER#dust_iron x5", in(MachineType.OUTPUT));
+        click(menu, 37, ClickType.LEFT, stacks.air());
+        verify(player).setItemOnCursor(argThat(s -> SPEED.equals(stacks.kind(s))));
+        turn(Turn.Phase.ASKED);
+        click(menu, 14, ClickType.LEFT, stacks.air());
+        assertEquals("", in(MachineType.OUTPUT), "lo suyo, sí");
+    }
+
+    @Test void itsTankIsNotTouchedEither() {
+        device = wetMachine("mixer", 8_000, 0, 8_000);
+        MachineMenu menu = machineMenu(orders);
+        turn(Turn.Phase.HELD);
+        click(menu, 28, ClickType.LEFT, stacks.of("WATER_BUCKET", 1));
+        verify(lang).send(player, "menu.machine.held");
+    }
+
+    @Test void itSaysWhoItWorksForAndLetsGo() {
+        turn(Turn.Phase.HELD);
+        MachineMenu menu = machineMenu(orders);
+        assertEquals("menu.machine.working", names.get(top[52]));
+        assertEquals(List.of("menu.machine.working_away", "menu.machine.release_away_hint"), lores.get(top[52]));
+        var order = com.sack.rpgroll.utilities.order.TestOrders.of(player.getUniqueId(),
+                new com.sack.rpgroll.utilities.order.Plan("STICK", 12, com.sack.rpgroll.utilities.order.Plan.Verdict.OK, List.of(), java.util.Map.of(), java.util.Map.of(), java.util.Map.of(), 0),
+                com.sack.rpgroll.utilities.order.Order.State.WORKING, com.sack.rpgroll.utilities.order.Order.Why.NONE);
+        when(orders.workingFor(device)).thenReturn(java.util.Optional.of(order));
+        menu.refreshEnergy();
+        assertEquals(List.of("menu.orders.who name Sack", "menu.machine.working_on count 12 item item.STICK", "menu.machine.release_hint"), lores.get(top[52]));
+        click(menu, 52, ClickType.LEFT, stacks.air());
+        verify(lang).send(player, "menu.machine.release_full");
+        when(orders.release(eq(device), any())).thenAnswer(i -> {
+            Turn.set(device, null);
+            return true;
+        });
+        click(menu, 52, ClickType.LEFT, stacks.air());
+        assertNull(names.get(top[52]));
+        turn(Turn.Phase.ASKED);
+        menu.refreshEnergy();
+        assertEquals("menu.machine.asked", names.get(top[52]));
     }
 }

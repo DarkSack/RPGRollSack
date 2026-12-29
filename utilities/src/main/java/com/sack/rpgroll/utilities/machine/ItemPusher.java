@@ -64,7 +64,8 @@ public final class ItemPusher {
     public int push(DeviceView view) {
         // Las escondidas no salen
         int end = view.type() instanceof WorkMachine m ? MachineType.OUTPUT + m.outputSlots() : 0;
-        return push(view, (face, slot) -> slot >= MachineType.OUTPUT && slot < end, Integer.MAX_VALUE);
+        boolean held = Turn.held(view) != null; // lo que hace para un pedido lo recoge su procesador
+        return push(view, (face, slot) -> !held && slot >= MachineType.OUTPUT && slot < end, Integer.MAX_VALUE);
     }
 
     /** Todo el inventario de un dispositivo sin caras, por las seis. Devuelve cuántos ítems salieron. */
@@ -86,7 +87,7 @@ public final class ItemPusher {
             for (Device to : index.around(d, face)) {
                 if (!admits(to, Faces.opposite(face)) || !mutual.test(d, to)) continue;
                 int items = to.type instanceof StoreType t ? move(d, face, rule, max - moved, s -> t.insert(to, s, false))
-                        : to.inventory.size() == 0 ? 0 : move(d, face, rule, max - moved, s -> to.inventory.insert(s, false));
+                        : to.inventory.size() == 0 || !Turn.open(to) ? 0 : move(d, face, rule, max - moved, s -> to.inventory.insert(s, false));
                 long wet = fluids.move(d, to);
                 liquid += wet;
                 if (items > 0 || wet > 0) {

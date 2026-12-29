@@ -16,6 +16,7 @@ import com.sack.rpgroll.utilities.index.Stock;
 import com.sack.rpgroll.utilities.index.TerminalAccess;
 import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.machine.Crafting;
+import com.sack.rpgroll.utilities.machine.MachineType;
 import com.sack.rpgroll.utilities.order.Order.State;
 import com.sack.rpgroll.utilities.order.Order.Why;
 import com.sack.rpgroll.utilities.order.Plan.Step;
@@ -45,6 +46,7 @@ import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -72,13 +74,17 @@ public final class Orders {
      * @param mutual  si los dueños de dos piezas se tienen confianza
      * @param players los conectados
      * @param pocket  quien pidió, si ahora puede recibirlo en su inventario; si no, null
-     * @param touched recibe el procesador después de cada cambio: hay que guardarlo con el otro lado
+     * @param touched recibe el procesador, y la máquina, después de cada cambio: hay que guardarlo con el otro lado
+     * @param byId    los cargados
+     * @param live    si los dispositivos de ese chunk ya están
+     * @param clock   la hora, en milisegundos
      */
     public record Tools(Supplier<Rules> rules, Supplier<Ways> ways, Supplier<RecipeItems> items, Function<ItemStack, String> keyOf,
                         Function<ItemStack, ?> same, Crafting.Cached crafting, Stacks stacks,
                         NetChests nets, ChestStore chests, Supplier<FarFetch> far, TerminalAccess rights, WorldAccess world,
                         BiPredicate<Device, Device> mutual, Function<BlockPos, Optional<Device>> at, Function<UUID, Player> players,
-                        BiFunction<UUID, Device, Player> pocket, PlayerSaves saves, Consumer<Device> touched, AuditLog audit, Consumer<Note> notes) {}
+                        BiFunction<UUID, Device, Player> pocket, PlayerSaves saves, Consumer<Device> touched, AuditLog audit, Consumer<Note> notes,
+                        Function<UUID, Optional<Device>> byId, Predicate<BlockPos> live, LongSupplier clock) {}
 
     private static final String KEY = "order";
     /** Las pilas que mueve en una vuelta, al reunir y al guardar. */
@@ -108,6 +114,7 @@ public final class Orders {
 
     private final Tools t;
     private final NetMoves moves;
+    private final Floor floor;
     private final Map<Device, Order> known = new WeakHashMap<>();
     private final Map<UUID, Gathering> gathering = new HashMap<>();
     /** Lo que hay en la red de uno que está guardando. */
@@ -116,6 +123,7 @@ public final class Orders {
     public Orders(Tools t) {
         this.t = t;
         this.moves = new NetMoves(t.nets(), t.chests(), t.stacks());
+        this.floor = new Floor(t, this::of);
     }
 
     // --- Saber ---
@@ -146,19 +154,34 @@ public final class Orders {
 
     /** El nivel de la mejor mesa entre los procesadores libres; si no hay ninguno libre, entre todos. */
     public int bestTable(Device terminal) {
+        return able(terminal).stream().mapToInt(d -> type(d).tableTier(d)).max().orElse(0);
+    }
+
+    /** Los libres o, si no hay ninguno, todos. */
+    private List<Device> able(Device terminal) {
         List<Device> all = processors(terminal);
         List<Device> free = all.stream().filter(this::free).toList();
-        return (free.isEmpty() ? all : free).stream().mapToInt(d -> type(d).tableTier(d)).max().orElse(0);
+        return free.isEmpty() ? all : free;
     }
 
     /** Las clases de máquina que trabajarían para un pedido en esa red. */
     public Set<String> stations(Device terminal) {
-        return Set.of();
+        Set<String> out = new HashSet<>();
+        for (Device d : able(terminal)) out.addAll(kinds(d));
+        return out;
+    }
+
+    private Set<String> kinds(Device processor) {
+        Set<String> out = new HashSet<>();
+        for (Device m : floor.machines(processor)) out.add(m.type.id());
+        return out;
     }
 
     /** Cuántas operaciones a la vez hacen entre todas las de esa clase. */
     public double speed(Device terminal, String station) {
-        return 1;
+        Set<Device> all = new HashSet<>();
+        for (Device d : able(terminal)) all.addAll(floor.machines(d));
+        return all.stream().filter(m -> m.type.id().equals(station)).mapToDouble(m -> ((MachineType) m.type).pace(m)).sum();
     }
 
     /** Lo que gasta el procesador en cada fabricación del juego. */
@@ -202,11 +225,17 @@ public final class Orders {
         return Did.OK;
     }
 
-    /** Si puede con todo lo que es de mesa. */
+    /** Si puede con todo lo que es de mesa y llega a las máquinas que hacen falta. */
     private boolean can(Device d, Plan plan) {
         int tier = 0;
-        for (Step s : plan.steps()) tier = Math.max(tier, t.ways().get().byId(s.way()).filter(w -> w.kind() == Kind.TABLE).map(Way::tier).orElse(0));
-        return type(d).tableTier(d) >= tier;
+        Set<String> stations = new HashSet<>();
+        for (Step s : plan.steps()) {
+            Way w = t.ways().get().byId(s.way()).orElse(null);
+            if (w == null) continue;
+            if (w.kind() == Kind.TABLE) tier = Math.max(tier, w.tier());
+            if (w.kind() == Kind.MACHINE) stations.add(w.station());
+        }
+        return type(d).tableTier(d) >= tier && (stations.isEmpty() || kinds(d).containsAll(stations));
     }
 
     /** Lo deja y devuelve lo que lleva. */
@@ -220,8 +249,30 @@ public final class Orders {
     private void stop(Device d, Order o) {
         gathering.remove(o.id());
         o.cancel();
+        floor.recall(d, o);
         save(d, o);
     }
+
+    /** «Soltar» en una máquina: lo de dentro vuelve a su procesador, que busca otra. Falso si ahora no cabe. */
+    public boolean release(Device machine, String actor) {
+        Device p = floor.boss(machine).orElse(null);
+        if (!floor.release(machine)) return false;
+        if (p != null) save(p, of(p).orElseThrow());
+        t.audit().record(actor, "order.machine_released", machine.id.toString(), p == null ? "sin su procesador" : p.id.toString());
+        return true;
+    }
+
+    /** El pedido para el que trabaja esa máquina, si su procesador está cargado. */
+    public Optional<Order> workingFor(Device machine) { return floor.boss(machine).flatMap(this::of); }
+
+    public void arrived(Device d) { floor.arrived(d); }
+
+    public void left(Device d) { floor.left(d); }
+
+    public void placed(Device d) { floor.placed(d); }
+
+    /** De vez en cuando: suelta las máquinas que esperan a un pedido que ya no existe. */
+    public void sweep() { floor.sweep(); }
 
     private void save(Device d, Order o) {
         d.data(KEY, o.write());
@@ -367,6 +418,7 @@ public final class Orders {
     private void work(Device d, Order o, long elapsed) {
         Rules rules = t.rules().get();
         o.credit = Math.min(rules.perSecond(), o.credit + elapsed * rules.perSecond() / 20.0);
+        Floor.Shift shift = floor.shift(d, o);
         boolean open = false;
         boolean ready = false;
         boolean gone = false;
@@ -382,11 +434,11 @@ public final class Orders {
                 gone = true;
                 continue;
             }
+            Map<String, Long> needs = needs(s, w);
             if (w.kind() == Kind.MACHINE) {
-                why = Why.MACHINE;
+                ready |= shift.step(i, w, needs);
                 continue;
             }
-            Map<String, Long> needs = needs(s, w);
             long can = left;
             for (Map.Entry<String, Long> n : needs.entrySet()) can = Math.min(can, type(d).held(d, n.getKey()) / n.getValue());
             if (can == 0) continue;
@@ -409,13 +461,24 @@ public final class Orders {
             o.made(i, n);
             progress = true;
         }
+        shift.close();
         if (!open) {
             o.state(State.DELIVERING);
             save(d, o);
             return;
         }
-        o.why = progress ? Why.NONE : why != Why.NONE ? why : gone ? Why.RECIPE : ready ? Why.NONE : Why.LOST;
-        if (progress) save(d, o);
+        o.spot = null;
+        if (progress || shift.moving()) {
+            o.why = Why.NONE;
+        } else if (why != Why.NONE) {
+            o.why = why;
+        } else if (shift.why() != Why.NONE) {
+            o.why = shift.why();
+            o.spot = shift.spot();
+        } else {
+            o.why = gone ? Why.RECIPE : ready ? Why.NONE : Why.LOST;
+        }
+        if (progress || shift.changed()) save(d, o);
     }
 
     /** Si ese paso sigue siendo de esa receta. */
@@ -474,6 +537,10 @@ public final class Orders {
     // --- Guardar ---
 
     private void deliver(Device d, Order o, long elapsed) {
+        if (!o.outs().isEmpty() && floor.recall(d, o)) { // las que estaban sin cargar al cancelar
+            o.wait = 0;
+            save(d, o);
+        }
         if (o.wait > 0 && (o.wait -= elapsed) > 0) return;
         if (!type(d).empty(d)) {
             boolean moved = pocket(d, o);
@@ -488,6 +555,11 @@ public final class Orders {
         }
         o.why = Why.NONE;
         if (!type(d).empty(d)) return;
+        if (!o.outs().isEmpty()) {
+            o.why = Why.UNLOADED;
+            o.spot = new Order.Spot("", "", o.outs().values().iterator().next().at());
+            return;
+        }
         storing.remove(d);
         known.remove(d);
         d.data(KEY, null);

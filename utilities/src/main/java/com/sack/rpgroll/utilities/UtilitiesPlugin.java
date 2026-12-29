@@ -461,6 +461,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (d.type instanceof MonitorType && counts != null) counts.arrived(d);
             if (d.type instanceof Fronted) fronts.show(d);
             if (d.type instanceof DriveType t) t.arrived(d);
+            if (orders != null) orders.arrived(d);
             stored(d);
             if (stores != null) stores.arrived(d);
         }, d -> {
@@ -470,6 +471,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (d.type instanceof MonitorType && counts != null) counts.left(d);
             fronts.hide(d);
             if (d.type instanceof DriveType t) t.left(d);
+            if (orders != null) orders.left(d);
             stored(d);
             if (stores != null) stores.left(d);
         });
@@ -583,14 +585,16 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                             || p.isConnected() && reach.of(p, d.id, d.pos) == WirelessReach.Why.OK, System::currentTimeMillis);
             scheduler.addSystemTask("indexer-far", 5, now -> farFetch.tick());
         }
+        scheduler.addSystemTask("orders", 100, now -> orders.sweep());
         TextDialog.Ask textAsk = TextDialog.ask(lang, main);
         IndexerMenu.Ask searchAsk = (p, d, current, then) -> SearchDialog.show(p, lang, items.create(d.type, 1), current, main, then);
         Function<ItemStack, String> orderKey = s -> orderKey(recipeItems, s, x -> items.idOf(x).orElse(null));
         orders = new Orders(new Orders.Tools(() -> orderRules, this::ways, () -> recipeItems, orderKey, ItemStack::asOne, crafting, Stacks.BUKKIT, netChests, chests,
-                () -> farFetch, rights, front, mutual, index::at, Bukkit::getPlayer, this::terminalOf, saves, devices::moved, audit, this::orderNote));
+                () -> farFetch, rights, front, mutual, index::at, Bukkit::getPlayer, this::terminalOf, saves, devices::moved, audit, this::orderNote,
+                index::byId, at -> activeChunks == null ? index.at(at).isPresent() : activeChunks.test(at.chunk()), System::currentTimeMillis));
         OrderGui.Kit orderKit = new OrderGui.Kit(orders, new Asks(this::ways, orders, s -> recipeItems.exactKey(s), () -> orderLimits,
                 task -> getServer().getScheduler().runTaskAsynchronously(this, task), main), this::ways, () -> recipeItems, Stacks.BUKKIT, indexerMenus, rights, textAsk, searchAsk,
-                (p, k) -> gameNames.text(recipeItems.icon(new UtilRecipe.Part(k, 1)), p.locale()) + " " + k, this::stationIcon, canUse, () -> orderMost, () -> orderRules.perSecond());
+                (p, k) -> gameNames.text(recipeItems.icon(new UtilRecipe.Part(k, 1)), p.locale()) + " " + k, this::stationIcon, canUse, () -> orderMost, () -> orderRules.perSecond(), f -> fluidIcons.name(f));
         IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p.getUniqueId().equals(d.owner), d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
                 s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, at -> rights.reaches(p, d, at), Stacks.BUKKIT, System::nanoTime, farChests),
                 withdraw, new Deposit(netChests, chests, rights, Stacks.BUKKIT, saves), farFetch, Stacks.BUKKIT,
@@ -688,7 +692,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             (switch (d.type) {
             case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                     recipeItems, Stacks.BUKKIT, prompts, s -> gameNames.text(s, p.locale()), "");
-            case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
+            case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint,
+                    registry.get("crafting_processor").isPresent() ? orders : null);
             case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
                     new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
             case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
@@ -848,7 +853,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
             @Override public void changed(Device c) { ghost[0].changed(c); }
 
-            @Override public void placed(Player p, Device c) { ghost[0].show(p, c); }
+            @Override public void placed(Player p, Device c) {
+                orders.placed(c);
+                ghost[0].show(p, c);
+            }
         });
         ghost[0] = new Ghost(all::missing, all::piece, d -> index.byId(d.id).orElse(null) == d, new BukkitGhost(this, this::stationIcon));
         this.ghost = ghost[0];

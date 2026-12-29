@@ -50,11 +50,11 @@ class ProcessorMenuTest extends MachineMenuFixture {
     private final AuditLog audit = mock(AuditLog.class);
     private final RecipeItems things = new RecipeItems(id -> Optional.of(stacks.of(id, 1)), s -> Optional.empty(), s -> false, m -> stacks.of(m.name(), 1), stacks);
     private final Orders orders = spy(new Orders(new Orders.Tools(() -> new Orders.Rules(true, 10, 50), () -> new Ways(List.of(STICK)), () -> things, stacks::kind, stacks::kind, null, stacks, null, null,
-            () -> null, null, null, null, null, null, (who, d) -> null, new PlayerSaves(() -> { }, audit, stacks::kind), d -> { }, audit, n -> { })));
+            () -> null, null, null, null, null, null, (who, d) -> null, new PlayerSaves(() -> { }, audit, stacks::kind), d -> { }, audit, n -> { }, index::byId, at -> true, () -> 0)));
     private final ProcessorType type = new ProcessorType(TestBlocks.def("crafting_processor", "{type: crafting_processor, tier: 4}"), EnergyConfig.DEFAULTS,
             () -> BlockLook.of("crafting_processor"), stacks, stacks::kind, s -> stacks.kind(s).startsWith("TABLE") ? 3 : 0, (d, n) -> { });
     private final OrderGui.Kit kit = new OrderGui.Kit(orders, null, () -> new Ways(List.of(STICK)), () -> things, stacks, new IndexerMenus(),
-            new TerminalAccess((p, d) -> true, (p, at) -> true, index), null, null, null, id -> null, (p, d) -> allowed, () -> 10_000, () -> 10);
+            new TerminalAccess((p, d) -> true, (p, at) -> true, index), null, null, null, id -> null, (p, d) -> allowed, () -> 10_000, () -> 10, f -> f.toUpperCase());
     private ProcessorMenu menu;
 
     @BeforeEach void processor() {
@@ -243,5 +243,18 @@ class ProcessorMenuTest extends MachineMenuFixture {
         has(TestOrders.cancelled(TestOrders.of(player.getUniqueId(), PLAN, State.WORKING, Why.NONE)));
         m.build();
         assertTrue(lore(0).contains("menu.orders.returning") && !lore(0).contains("cancel_hint"));
+    }
+
+    @Test void whichMachineStopsItAndWhere() {
+        Order o = TestOrders.of(player.getUniqueId(), PLAN, State.WORKING, Why.LIQUID);
+        TestOrders.at(o, "", "water", new com.sack.rpgroll.utilities.device.BlockPos("w", 4, 5, 6));
+        has(o);
+        show();
+        assertTrue(lore(ProcessorMenu.WHAT).endsWith("|menu.orders.why.liquid what WATER|menu.orders.where x 4 y 5 z 6"), lore(ProcessorMenu.WHAT));
+        o = TestOrders.of(player.getUniqueId(), PLAN, State.WORKING, Why.MACHINE);
+        TestOrders.at(o, "none", "crusher", null);
+        has(o);
+        show();
+        assertTrue(lore(ProcessorMenu.WHAT).endsWith("|menu.orders.why.machine_none what crusher"), lore(ProcessorMenu.WHAT));
     }
 }

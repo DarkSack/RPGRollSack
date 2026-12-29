@@ -14,6 +14,7 @@ import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -128,6 +129,17 @@ public final class ProcessorType implements DeviceType {
         Integer at = bins(d).get(key);
         if (at == null || d.bins.amount(at) < n) throw new IllegalStateException("El procesador no lleva " + n + " de " + key);
         take(d, at, n);
+    }
+
+    /** Pilas que suman {@code n} de esa clave, que salen del procesador si no es una prueba; quien llama ya miró {@link #held}. */
+    List<ItemStack> pull(Device d, String key, long n, boolean simulate) {
+        Integer at = bins(d).get(key);
+        if (at == null || d.bins.amount(at) < n) throw new IllegalStateException("El procesador no lleva " + n + " de " + key);
+        ItemStack one = d.bins.item(at);
+        List<ItemStack> out = new ArrayList<>();
+        for (long left = n; left > 0; left -= stacks.maxStack(one)) out.add(stacks.withAmount(one, (int) Math.min(left, stacks.maxStack(one))));
+        if (!simulate) take(d, at, n);
+        return out;
     }
 
     /** Saca de ese compartimento; cuánto salió. */

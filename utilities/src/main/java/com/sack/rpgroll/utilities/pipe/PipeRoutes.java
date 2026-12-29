@@ -5,6 +5,7 @@ import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.machine.ItemPusher;
+import com.sack.rpgroll.utilities.machine.Turn;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 import com.sack.rpgroll.utilities.store.ControllerType;
@@ -165,7 +166,7 @@ public final class PipeRoutes {
         if (d.type instanceof EndType e) return e.puts() ? ends.apply(d) : null;
         if (d.type instanceof StoreType t) return new Stored(d, t);
         if (d.type instanceof TrashType t) return t.of() == TrashType.Of.ITEM ? new Bin(d, t) : null;
-        return admits ? new Machine(d) : null;
+        return admits && Turn.open(d) ? new Machine(d) : null;
     }
 
     /** Una pieza que guarda. */

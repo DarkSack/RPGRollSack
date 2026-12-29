@@ -2,9 +2,11 @@ package com.sack.rpgroll.utilities.order;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.sack.rpgroll.utilities.device.BlockPos;
 import com.sack.rpgroll.utilities.order.Plan.Step;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,13 +22,19 @@ public final class Order {
     /** Por qué está parado ahora mismo; no se guarda. LOST: falta algo que ya no va a llegar. */
     public enum Why { NONE, ENERGY, LIQUID, UNLOADED, MACHINE, SPACE, LOST, RECIPE }
 
+    /** Una máquina que trabaja para él, por su sitio. {@code n}: las veces que se le dieron de ese paso y aún no se han recogido. */
+    public record Out(BlockPos at, int step, long n) {}
+
+    /** Dónde está parado y qué falta. {@code reason} afina el porqué; {@code what} es un líquido o una clase de máquina; {@code at}, si es una. */
+    public record Spot(String reason, String what, BlockPos at) {}
+
     /** Lo que cabe en una columna TEXT de MySQL, con margen para los demás datos y los acentos. */
     static final int LONGEST = 40_000;
     private static final Gson GSON = new Gson();
 
     /** Como va escrito. */
     private record Saved(UUID id, UUID who, String key, long amount, State state, boolean pocket, boolean cancelled, List<Step> steps,
-                         long[] done, Map<String, Long> want, long at) {}
+                         long[] done, Map<String, Long> want, long at, Map<UUID, Out> outs) {}
 
     private final UUID id;
     private final UUID requester;
@@ -38,11 +46,17 @@ public final class Order {
     private long[] done;
     /** Lo que falta por reunir. */
     private final Map<String, Long> want;
+    private final Map<UUID, Out> outs;
     private State state;
     private boolean cancelled;
 
     // Lo que no se guarda
     Why why = Why.NONE;
+    /** Null si no hay más que decir que {@link #why}. */
+    Spot spot;
+    /** Hasta cuándo no se le vuelve a pedir el turno a una que no pudo acabar lo suyo, ni se usa una que alguien soltó. */
+    private final Map<UUID, Long> refused = new HashMap<>();
+    private final Map<UUID, Long> barred = new HashMap<>();
     /** Las fabricaciones que puede hacer ya. */
     double credit;
     /** Ticks hasta el siguiente intento de entregar. */
@@ -58,6 +72,7 @@ public final class Order {
         this.steps = List.copyOf(s.steps());
         this.done = s.done().clone();
         this.want = new HashMap<>(s.want());
+        this.outs = new LinkedHashMap<>(s.outs() == null ? Map.of() : s.outs());
         this.state = s.state();
         this.cancelled = s.cancelled();
         if (done.length != steps.size() || state == null || id == null || requester == null) throw new JsonParseException("pedido incompleto");
@@ -65,12 +80,12 @@ public final class Order {
 
     static Order of(UUID requester, Plan plan, boolean pocket, long now) {
         return new Order(new Saved(UUID.randomUUID(), requester, plan.key(), plan.amount(), plan.spends().isEmpty() ? State.WORKING : State.GATHERING,
-                pocket, false, plan.steps(), new long[plan.steps().size()], plan.spends(), now));
+                pocket, false, plan.steps(), new long[plan.steps().size()], plan.spends(), now, Map.of()));
     }
 
     /** Lo que lleva un procesador sin un pedido que se entienda: solo queda devolverlo. */
     static Order leftover(UUID owner) {
-        return new Order(new Saved(UUID.randomUUID(), owner, "", 0, State.DELIVERING, false, true, List.of(), new long[0], Map.of(), 0));
+        return new Order(new Saved(UUID.randomUUID(), owner, "", 0, State.DELIVERING, false, true, List.of(), new long[0], Map.of(), 0, Map.of()));
     }
 
     /** Null si no se entiende. */
@@ -83,7 +98,7 @@ public final class Order {
         }
     }
 
-    String write() { return GSON.toJson(new Saved(id, requester, key, amount, state, pocket, cancelled, steps, done, want, at)); }
+    String write() { return GSON.toJson(new Saved(id, requester, key, amount, state, pocket, cancelled, steps, done, want, at, outs)); }
 
     public UUID id() { return id; }
     public UUID requester() { return requester; }
@@ -94,6 +109,7 @@ public final class Order {
     public long at() { return at; }
     public State state() { return state; }
     public Why why() { return why; }
+    public Spot spot() { return spot; }
     /** Si lo hecho va al inventario de quien lo pidió. */
     public boolean pocket() { return pocket; }
     public boolean cancelled() { return cancelled; }
@@ -102,6 +118,29 @@ public final class Order {
     public long left(int step) { return steps.get(step).times() - done[step]; }
     /** Lo que falta por reunir. */
     public Map<String, Long> want() { return Map.copyOf(want); }
+
+    /** Las máquinas que trabajan para él. */
+    public Map<UUID, Out> outs() { return new LinkedHashMap<>(outs); }
+
+    /** Lo que las máquinas tienen de ese paso. */
+    long busy(int step) { return outs.values().stream().filter(x -> x.step() == step).mapToLong(Out::n).sum(); }
+
+    void out(UUID machine, Out x) { outs.put(machine, x); }
+
+    void back(UUID machine) { outs.remove(machine); }
+
+    /** Si queda por repartir algún paso de esa clase de máquina. */
+    boolean wanted(String station, Ways ways) {
+        for (int i = 0; i < steps.size(); i++) {
+            if (left(i) > busy(i) && ways.byId(steps.get(i).way()).filter(w -> w.kind() == Way.Kind.MACHINE && w.station().equals(station)).isPresent()) return true;
+        }
+        return false;
+    }
+
+    void refuse(UUID machine, long until) { refused.put(machine, until); }
+    boolean refused(UUID machine, long now) { return refused.getOrDefault(machine, 0L) > now; }
+    void bar(UUID machine, long until) { barred.put(machine, until); }
+    boolean barred(UUID machine, long now) { return barred.getOrDefault(machine, 0L) > now; }
 
     /** Cuánto va hecho, de 0 a 1, contando cada fabricación igual. */
     public double progress() {
@@ -122,6 +161,7 @@ public final class Order {
     void state(State s) {
         state = s;
         why = Why.NONE;
+        spot = null;
         wait = 0;
     }
 

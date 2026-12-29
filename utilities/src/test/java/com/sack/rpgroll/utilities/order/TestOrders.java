@@ -17,6 +17,8 @@ public final class TestOrders {
         return o;
     }
 
+    public static void at(Order o, String reason, String what, com.sack.rpgroll.utilities.device.BlockPos at) { o.spot = new Order.Spot(reason, what, at); }
+
     public static Order cancelled(Order o) {
         o.cancel();
         return o;

@@ -77,7 +77,7 @@ MENUS = {
 }
 
 # Tres entradas, seis salidas y cuatro mejoras; progreso, estado, dueño, info, caras y acceso.
-MACHINE = ('forja', 6, [10, 11, 12] + [14, 15, 16, 23, 24, 25] + rng(37, 40), {}, [22, 45, 47, 49, 51, 53])
+MACHINE = ('forja', 6, [10, 11, 12] + [14, 15, 16, 23, 24, 25] + rng(37, 40), {}, [22, 45, 46, 47, 49, 51, 52, 53])  # 46 y 52, los pedidos
 # El color de cada una es el de su modelo (utilities-machines/art/maquinas.py).
 MACHINES = {'furnace_electric': (206, 92, 56), 'crusher': (74, 158, 88), 'alloy_smelter': (240, 158, 46),
             'compactor': (64, 130, 204), 'press_industrial': (134, 96, 190)}
@@ -141,9 +141,9 @@ ORDERS = (72, 176, 104)
 GOLD = (206, 164, 60)
 
 
-def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False):
+def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False, orders=True):
     return ('forja', 6, INPUTS[:inputs] + OUTPUTS[:outputs] + UPGRADES + tanks + (BUCKETS if tanks and buckets else []), {},
-            [22, 45, 47, 49, 51, 53] + ([31] if marks else []))
+            [22, 45, 47, 49, 51, 53] + ([31] if marks else []) + ([46, 52] if orders else []))
 
 
 def band(m, color, im):
@@ -503,14 +503,14 @@ def main(maquinas, preview_dir):
     fluids['tank_generic'] = (TANK, OUT, partial(fixed_tank, m, TANK_COLOR))
     menus.update(fluids)
     menus.update(late)
-    inside = {f'machine_{k}': (fluid_machine(i, o, tanks, k not in XP_MACHINES, marks), OUT_MACHINES,
+    inside = {f'machine_{k}': (fluid_machine(i, o, tanks, k not in XP_MACHINES, marks, k in ('brewery_auto', 'block_generator')), OUT_MACHINES,
                                partial(wet, m, color, tanks, buckets=k not in XP_MACHINES) if tanks else partial(machine, m, color))
               for k, (color, i, o, tanks, marks) in INSIDE_MACHINES.items()}
     inside.update({k: menus[k] for k in ('pattern', 'sorter')})
     menus.update(inside)
     world = {}
     for k, (color, i, o, tanks, marks, front) in WORLD_MACHINES.items():
-        kind, rows, content, icons, slots = fluid_machine(i, o, tanks, False, marks)
+        kind, rows, content, icons, slots = fluid_machine(i, o, tanks, False, marks, False)
         world[f'machine_{k}'] = ((kind, rows, content, icons, slots + ([48] if front else []) + [50]), OUT_MACHINES,
                                  partial(wet, m, color, tanks, buckets=False) if tanks else partial(machine, m, color))
     world['detector'] = (MENUS['detector'], OUT, partial(detector, m, GENERIC))

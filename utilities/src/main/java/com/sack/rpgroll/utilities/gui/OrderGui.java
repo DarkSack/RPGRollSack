@@ -28,6 +28,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /** Lo común de los menús para pedir desde una terminal: siguen leyendo su red y se cierran si ya no se puede usar. */
 public abstract class OrderGui extends InventoryGUI implements DeviceGui, IndexerMenus.Live {
@@ -39,10 +40,12 @@ public abstract class OrderGui extends InventoryGUI implements DeviceGui, Indexe
      * @param canUse    quién puede usar un procesador
      * @param most      unidades de un pedido
      * @param perSecond fabricaciones de un procesador
+     * @param fluid     el nombre de un líquido
      */
     public record Kit(Orders orders, Asks asks, Supplier<Ways> ways, Supplier<RecipeItems> items, Stacks stacks, IndexerMenus menus, TerminalAccess rights,
                       TextDialog.Ask ask, IndexerMenu.Ask search, BiFunction<Player, String, String> text, Function<String, ItemStack> station,
-                      BiPredicate<Player, Device> canUse, IntSupplier most, IntSupplier perSecond) {}
+                      BiPredicate<Player, Device> canUse, IntSupplier most, IntSupplier perSecond,
+                      UnaryOperator<String> fluid) {}
 
     /** @param gone por qué ya no puede usar la terminal, o null; {@code back}, a dónde se vuelve */
     record Place(Player player, Device terminal, LangManager lang, Session session, Kit kit, Function<Player, String> gone, Runnable back) {

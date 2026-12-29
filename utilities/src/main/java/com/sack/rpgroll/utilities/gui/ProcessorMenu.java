@@ -95,7 +95,7 @@ public final class ProcessorMenu extends InventoryGUI implements DeviceGui {
             return;
         }
         List<Component> about = new ArrayList<>(List.of(lang.component("menu.plan.amount", "count", UtilitiesItems.number(o.amount()))));
-        about.addAll(OrderRows.about(lang, o));
+        about.addAll(OrderRows.about(lang, kit, o));
         setItem(WHAT, OrderGui.thing(kit, o.key(), o.amount(), about));
         if (OrdersMenu.mayCancel(player, device, o, kit)) setItem(CANCEL, button(Material.BARRIER, "menu.processor.cancel"));
         if (o.state() == State.DELIVERING) setItem(OUT, button(Material.CHEST_MINECART, "menu.processor.out"));

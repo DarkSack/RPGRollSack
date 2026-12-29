@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -139,7 +140,14 @@ public final class MachineType implements WorkMachine {
 
     /** Los de entrada, solo lo que pide alguna receta; los de salida los llena la máquina. */
     @Override public boolean acceptsFluid(DeviceView d, int tank, String fluid) {
-        return spec.tanks().get(tank).role() != FluidRole.INPUT || recipes.get().fluids(id()).contains(fluid);
+        if (spec.tanks().get(tank).role() != FluidRole.INPUT) return true;
+        Turn.Held held = Turn.held(d);
+        return held == null ? recipes.get().fluids(id()).contains(fluid) : asks(held, fluid);
+    }
+
+    /** Si la receta de un pedido gasta ese líquido. */
+    private boolean asks(Turn.Held held, String fluid) {
+        return recipe(held.recipe()).filter(r -> liquids(r).contains(fluid)).isPresent();
     }
 
     /** Lo que pide o da alguna de sus recetas. */
@@ -171,9 +179,10 @@ public final class MachineType implements WorkMachine {
     /** Entradas: lo que gasta alguna receta. Mejoras: solo mejoras. La salida la llena la máquina, sin este filtro. */
     @Override
     public boolean accepts(DeviceView d, int slot, ItemStack item) {
-        if (slot == BUCKET_IN) return wet && Buckets.accepts(d, item, fluids.get(), items.get()); // seca: sin mirar el ítem
+        if (slot == BUCKET_IN) return wet && Turn.held(d) == null && Buckets.accepts(d, item, fluids.get(), items.get()); // seca: sin mirar el ítem
         boolean upgrade = slot >= UPGRADE && slot < UPGRADE + UPGRADES;
         if (!upgrade && slot >= INPUT + spec.inputSlots()) return false; // antes de mirar el ítem: pasa por todas las ranuras
+        if (!upgrade && Turn.held(d) != null) return false; // sus entradas son del pedido
         String key = items.get().keyOf(item);
         if (key == null) return false;
         if (upgrade) return Upgrades.IDS.contains(key);
@@ -217,6 +226,8 @@ public final class MachineType implements WorkMachine {
      * cabe duda de cuál hará falta: si no, el primero que llega ocuparía el depósito y lo de las otras recetas no entraría nunca.
      */
     @Override public boolean pipeFluid(DeviceView d, String fluid) {
+        Turn.Held held = Turn.held(d);
+        if (held != null) return asks(held, fluid);
         if (fluids(d).inInputs(fluid) > 0) return true;
         List<UtilRecipe> all = candidates(d);
         if (alone(all, fluid)) return true;
@@ -350,29 +361,35 @@ public final class MachineType implements WorkMachine {
         DeviceState stop = DeviceState.NO_INPUT;
         UtilRecipe pick = picked(d);
         Map<String, Integer> have = have(d);
-        if (strict && pick != null) return attempt(d, pick, upgrades(d), have);
+        Turn.Held turn = Turn.of(d).orElse(null);
+        if (turn != null && turn.phase() == Turn.Phase.HELD) {
+            UtilRecipe r = turn.todo() == 0 ? null : recipe(turn.recipe()).orElse(null);
+            return r == null ? new Start(null, stop) : attempt(d, r, upgrades(d), have, turn.todo());
+        }
+        // Lo que no gasta ítems no se acaba nunca: si le pidieron el turno, no lo empieza
+        if (strict && pick != null) return turn != null && pick.free() ? new Start(null, stop) : attempt(d, pick, upgrades(d), have, Long.MAX_VALUE);
         List<UtilRecipe> rivals = pick == null || pick.free() ? List.of() : recipes.get().variants(pick);
         for (String key : have.keySet()) {
             for (UtilRecipe r : recipes.get().of(id())) {
                 if (r.inputs().stream().noneMatch(p -> p.key().equals(key))) continue;
                 if (r != pick && rivals.contains(r)) continue; // con lo mismo se eligió otra
                 if (up == null) up = upgrades(d);
-                Start s = attempt(d, r, up, have);
+                Start s = attempt(d, r, up, have, Long.MAX_VALUE);
                 if (s.job != null) return s;
                 if (s.stop == DeviceState.OUTPUT_FULL) stop = s.stop;
             }
         }
-        for (UtilRecipe r : choices(d)) {
+        for (UtilRecipe r : turn == null ? choices(d) : List.<UtilRecipe>of()) {
             if (up == null) up = upgrades(d);
-            Start s = attempt(d, r, up, have);
+            Start s = attempt(d, r, up, have, Long.MAX_VALUE);
             if (s.job != null) return s;
             if (s.stop == DeviceState.OUTPUT_FULL) stop = s.stop;
         }
         return new Start(null, stop);
     }
 
-    private Start attempt(DeviceView d, UtilRecipe r, Upgrades up, Map<String, Integer> have) {
-        int wanted = affordable(d, r, up.operations() * batch(), have);
+    private Start attempt(DeviceView d, UtilRecipe r, Upgrades up, Map<String, Integer> have, long most) {
+        int wanted = affordable(d, r, (int) Math.min(most, up.operations() * batch()), have);
         if (wanted == 0) return new Start(null, DeviceState.NO_INPUT);
         int operations = fitting(d, r, wanted);
         if (operations == 0) return new Start(null, DeviceState.OUTPUT_FULL);
@@ -552,9 +569,61 @@ public final class MachineType implements WorkMachine {
             }
         }
         r.fluidInputs().forEach((f, n) -> fluids(d).drainInputs(f, n * operations));
+        Turn.Held held = Turn.held(d);
+        if (held != null) Turn.set(d, held.did(operations));
         d.markDirty();
         return true;
     }
+
+    // --- Para los pedidos ---
+
+    /** Una receta suya; vacío si ya no existe. */
+    public Optional<UtilRecipe> recipe(String id) { return recipes.get().byId(id).filter(r -> r.station().equals(id())); }
+
+    /** Cuántas veces hace una receta en cada tanda. */
+    public int cycle(DeviceView d) { return upgrades(d).operations() * batch(); }
+
+    /** Por cuántas vale de las que no llevan mejoras y hacen una sola operación. */
+    public double pace(DeviceView d) {
+        Upgrades up = upgrades(d);
+        return up.operations() * batch() * 1_000.0 / up.duration(1_000);
+    }
+
+    /** Si no tiene nada en las entradas ni en las salidas, ni nada a medias. */
+    public boolean vacant(DeviceView d) { return job(d) == null && stuff(d, INPUT).isEmpty() && stuff(d, OUTPUT).isEmpty(); }
+
+    /** Lo que hay en las entradas o en las salidas, por ranura. */
+    public Map<Integer, ItemStack> stuff(DeviceView d, int from) {
+        Map<Integer, ItemStack> out = new java.util.LinkedHashMap<>();
+        int end = from + (from == INPUT ? spec.inputSlots() : spec.outputSlots());
+        for (int i = from; i < end; i++) if (d.items().get(i).getAmount() > 0) out.put(i, d.items().get(i));
+        return out;
+    }
+
+    /** Si vacía puede hacer esa: sus líquidos tienen depósito y lo que da, sitio. */
+    public boolean ready(DeviceView d, UtilRecipe r) { return fits(d, r, List.of()) && fits(d, r, 1); }
+
+    /** Si tiene los ítems para hacerla al menos una vez. */
+    public boolean stocked(DeviceView d, UtilRecipe r) {
+        Map<String, Integer> have = have(d);
+        return r.inputs().stream().allMatch(p -> have.getOrDefault(p.key(), 0) >= p.amount());
+    }
+
+    /** El primer líquido que le falta para hacerla; null si no le falta ninguno. */
+    public String dry(DeviceView d, UtilRecipe r) {
+        for (String f : new java.util.TreeSet<>(liquids(r))) {
+            if (fluids(d).inInputs(f) < r.catalyst().getOrDefault(f, 0L) + r.fluidInputs().getOrDefault(f, 0L)) return f;
+        }
+        return null;
+    }
+
+    /** Mete eso en las entradas, en los huecos que hagan falta, o nada. */
+    public boolean load(DeviceView d, List<ItemStack> all, boolean simulate) {
+        return inventory(d).insertAll(all, INPUT, INPUT + spec.inputSlots(), simulate);
+    }
+
+    /** Olvida lo que tuviera a medias. */
+    public static void drop(DeviceView d) { d.data(JOB, null); }
 
     private static FluidTanks fluids(DeviceView d) {
         return (FluidTanks) d.fluids();

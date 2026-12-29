@@ -77,7 +77,7 @@ class OrderMenusTest extends MachineMenuFixture {
             if (now) r.run(); else async.add(r);
         }, Runnable::run), () -> new Ways(ways), () -> new com.sack.rpgroll.utilities.recipe.RecipeItems(id -> java.util.Optional.of(stacks.of(id, 1)), s -> java.util.Optional.empty(), s -> false,
                 m -> stacks.of(m.name(), 1), stacks), stacks, new IndexerMenus(), rights, (p, t, icon, cur, then) -> typed = then, (p, d, cur, then) -> searched = then,
-                (p, k) -> k, id -> null, (p, d) -> allowed, () -> 10_000, () -> 10);
+                (p, k) -> k, id -> null, (p, d) -> allowed, () -> 10_000, () -> 10, f -> f);
     }
 
     private void has(String kind, int n) { stock.put(new BlockPos("w", kind.hashCode(), 1, 1), List.of(stacks.of(kind, n)), false); }
