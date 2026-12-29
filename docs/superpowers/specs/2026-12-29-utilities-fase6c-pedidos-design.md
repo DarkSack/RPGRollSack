@@ -135,8 +135,8 @@ pedido dice cuál es y por qué.
 **A la vez.** Reparte cada paso entre todas las que valgan, y hace a la vez los pasos que no dependen unos de otros. A cada máquina le da poco trabajo por
 delante, para que cancelar devuelva casi todo.
 
-**En la máquina se ve:** su menú dice para quién trabaja, y su dueño puede pulsar **Soltar**. Lo de dentro se queda en ella y el pedido lo da por perdido, como si se
-hubiera roto.
+**En la máquina se ve:** su menú dice para quién trabaja, y su dueño puede pulsar **Soltar**: lo de dentro vuelve al procesador y el pedido busca otra. Si
+el procesador no está cargado, lo de dentro se queda en ella y el pedido lo da por perdido, como si se hubiera roto.
 
 ## 9. Mientras se hace
 
@@ -144,11 +144,12 @@ hubiera roto.
   sueltan al acabar. Si algo no llega (alguien lo sacó antes), devuelve lo reunido y lo dice. Una vez reunido, ya no depende de ningún cofre.
 - **Trabajar.** Sigue con la persona desconectada, mientras estén cargados el procesador y las máquinas que usa.
 - **Pararse.** Sin energía, con un líquido que no llega, un chunk sin cargar o la salida llena, espera, dice por qué y sigue solo.
-- **Algo se pierde.** Si una máquina se rompe o se suelta con piezas dentro, el pedido se detiene y ofrece **volver a pedir esa parte**, con su plan, o cancelar.
+- **Algo se pierde.** Si una máquina se rompe con piezas dentro, o se suelta con el procesador sin cargar, el pedido se detiene y ofrece **volver a pedir esa parte**, con su plan, o cancelar.
 - **Recetas cambiadas** (`/rpgu reload`): lo que está en una máquina acaba; si un paso que falta ya no existe, el pedido se detiene y ofrece lo mismo.
 - **Acabar.** Lo pedido, lo que sobra y lo de la suerte van al almacén por el mismo orden que al guardar en la terminal, o a tu inventario. Lo que no quepa
   se queda en el procesador, que lo intenta cada minuto y no acepta otro pedido hasta vaciarse.
-- **Cancelar.** Vuelve al almacén todo lo no gastado y lo ya hecho. Lo que está a medio procesar en una máquina termina antes.
+- **Cancelar.** Vuelve al almacén, en el momento, todo lo no gastado y lo ya hecho. También lo que está a medio procesar: una máquina gasta los ingredientes al
+  terminar, así que solo se pierde la energía. Lo de una máquina sin cargar vuelve cuando se cargue.
 
 ## 10. Que no se pierda ni se duplique
 
