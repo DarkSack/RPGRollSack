@@ -51,13 +51,18 @@ raw:
   "minecraft:melon_slice": {fruit: 2}
   "minecraft:carrot": {vegetable: 2}
   "minecraft:beetroot": {vegetable: 2}
+  "minecraft:golden_carrot": {vegetable: 2}
   "minecraft:pumpkin": {vegetable: 2}
+  "minecraft:kelp": {vegetable: 0.5}
   "minecraft:brown_mushroom": {vegetable: 2}
   "minecraft:red_mushroom": {vegetable: 2}
   "minecraft:ice": {}
   "minecraft:bone": {}
   "minecraft:calcite": {}
   "minecraft:dried_kelp": {}
+  "minecraft:redstone": {}
+  "rpgcooking:bran": {carbs: 1}
+  "rpgcooking:corn_husk": {}
   "rpgcooking:corn": {carbs: 2}
   "rpgcooking:bean": {protein: 1, carbs: 1}
   "rpgcooking:olive": {fat: 1}

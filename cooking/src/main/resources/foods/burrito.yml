@@ -1,0 +1,14 @@
+burrito:
+  name: {es: "Burritos", en: "Burritos", pt_BR: "Burritos"}
+  fallback: BREAD
+  effect: spicy
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:flour_tortilla", amount: 2}
+      - {item: "rpgcooking:ground_beef_cooked"}
+      - {item: "rpgcooking:refried_beans"}
+      - {item: "rpgcooking:mexican_rice"}
+      - {item: "rpgcooking:fresh_cheese"}
+    amount: 2
+    duration_ticks: 80

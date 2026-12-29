@@ -10,6 +10,16 @@ lime_powder:
     amount: 4
     duration_ticks: 100
 
+breadcrumbs:
+  name: {es: "Pan rallado", en: "Breadcrumbs", pt_BR: "Farinha de Rosca"}
+  fallback: GLOWSTONE_DUST
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:toast"}
+    amount: 2
+    duration_ticks: 100
+
 corn_dough:
   name: {es: "Masa de maíz", en: "Corn Dough", pt_BR: "Massa de Milho"}
   fallback: GLOWSTONE_DUST
@@ -41,6 +51,29 @@ ground_pepper:
     amount: 3
     duration_ticks: 100
 
+chili_powder:
+  name: {es: "Chile molido", en: "Chili Powder", pt_BR: "Pimenta em Pó"}
+  fallback: REDSTONE
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:dried_chili", amount: 2}
+    amount: 3
+    duration_ticks: 100
+
+curry_powder:
+  name: {es: "Polvo de curry", en: "Curry Powder", pt_BR: "Curry em Pó"}
+  fallback: GLOWSTONE_DUST
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:cumin", amount: 2}
+      - {item: "rpgcooking:ginger"}
+      - {item: "rpgcooking:ground_pepper"}
+      - {item: "rpgcooking:chili_powder"}
+    amount: 4
+    duration_ticks: 100
+
 red_salsa:
   name: {es: "Salsa roja", en: "Red Salsa", pt_BR: "Molho Vermelho"}
   fallback: HONEY_BOTTLE
@@ -53,4 +86,15 @@ red_salsa:
       - {item: "rpgcooking:minced_garlic"}
       - {item: "rpgcooking:salt"}
     amount: 3
+    duration_ticks: 100
+
+ember_paste:
+  name: {es: "Pasta de brasa", en: "Ember Paste", pt_BR: "Pasta de Brasa"}
+  fallback: MAGMA_CREAM
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:ember_root"}
+      - {item: "rpgcooking:chili_powder"}
+    amount: 2
     duration_ticks: 100

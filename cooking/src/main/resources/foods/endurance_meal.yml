@@ -1,0 +1,15 @@
+endurance_meal:
+  name: {es: "Comida de resistencia", en: "Endurance Meal", pt_BR: "Refeição de Resistência"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: enduring
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:cooked_rice", amount: 2}
+      - {item: "rpgcooking:grilled_fish"}
+      - {item: "minecraft:egg"}
+      - {item: "rpgcooking:avocado"}
+      - {item: "rpgcooking:soy_sauce"}
+    amount: 2
+    duration_ticks: 80

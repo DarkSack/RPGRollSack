@@ -1,0 +1,15 @@
+oatmeal:
+  name: {es: "Avena", en: "Oatmeal", pt_BR: "Mingau de Aveia"}
+  fallback: MUSHROOM_STEW
+  vessel: "minecraft:bowl"
+  effect: morning
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:oat_flakes", amount: 2}
+      - {item: "rpgcooking:cinnamon_powder"}
+      - {item: "rpgcooking:dried_fruit"}
+    milk: 1
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

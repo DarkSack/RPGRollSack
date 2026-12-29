@@ -1,5 +1,15 @@
 # Preparaciones de: secadero. Las claves, en recipes/_reference_full.yml
 
+dried_chili:
+  name: {es: "Chile seco", en: "Dried Chili", pt_BR: "Pimenta Seca"}
+  fallback: RED_DYE
+  recipe:
+    station: rack
+    ingredients:
+      - {item: "rpgcooking:chili", amount: 2}
+    amount: 2
+    duration_ticks: 2400
+
 dried_herbs:
   name: {es: "Hierbas secas", en: "Dried Herbs", pt_BR: "Ervas Secas"}
   fallback: DEAD_BUSH
@@ -11,6 +21,16 @@ dried_herbs:
     amount: 3
     duration_ticks: 2400
 
+nori:
+  name: {es: "Alga nori", en: "Nori", pt_BR: "Alga Nori"}
+  fallback: DRIED_KELP
+  recipe:
+    station: rack
+    ingredients:
+      - {item: "minecraft:kelp", amount: 2}
+    amount: 2
+    duration_ticks: 2400
+
 tomato_paste:
   name: {es: "Concentrado de tomate", en: "Tomato Paste", pt_BR: "Extrato de Tomate"}
   fallback: RED_DYE
@@ -20,4 +40,34 @@ tomato_paste:
       - {item: "rpgcooking:tomato", amount: 4}
       - {item: "rpgcooking:salt"}
     amount: 2
+    duration_ticks: 2400
+
+dried_fruit:
+  name: {es: "Fruta seca", en: "Dried Fruit", pt_BR: "Frutas Secas"}
+  fallback: SWEET_BERRIES
+  recipe:
+    station: rack
+    ingredients:
+      - {tag: fruit, amount: 3}
+    amount: 3
+    duration_ticks: 2400
+
+dried_coffee:
+  name: {es: "Café seco", en: "Dried Coffee", pt_BR: "Café Seco"}
+  fallback: COCOA_BEANS
+  recipe:
+    station: rack
+    ingredients:
+      - {item: "rpgcooking:coffee_cherry", amount: 3}
+    amount: 3
+    duration_ticks: 2400
+
+withered_tea:
+  name: {es: "Té marchito", en: "Withered Tea", pt_BR: "Chá Murcho"}
+  fallback: DEAD_BUSH
+  recipe:
+    station: rack
+    ingredients:
+      - {item: "rpgcooking:tea_leaf", amount: 3}
+    amount: 3
     duration_ticks: 2400

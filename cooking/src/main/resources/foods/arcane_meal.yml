@@ -1,0 +1,16 @@
+arcane_meal:
+  name: {es: "Alimento arcano", en: "Arcane Pie", pt_BR: "Torta Arcana"}
+  fallback: PUMPKIN_PIE
+  vessel: "rpgcooking:plate"
+  effect: arcane
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:pastry_dough"}
+      - {item: "rpgcooking:arcane_syrup"}
+      - {item: "rpgcooking:shiitake"}
+      - {item: "rpgcooking:fresh_cheese"}
+      - {item: "minecraft:glow_berries"}
+    amount: 1
+    duration_ticks: 800
+    utensil: mold

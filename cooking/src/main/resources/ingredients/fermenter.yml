@@ -33,6 +33,30 @@ proofed_enriched:
     amount: 2
     duration_ticks: 4800
 
+vinegar:
+  name: {es: "Vinagre", en: "Vinegar", pt_BR: "Vinagre"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: fermenter
+    ingredients:
+      - {item: "rpgcooking:grape", amount: 3}
+    water: 1
+    amount: 2
+    duration_ticks: 4800
+
+soy_mash:
+  name: {es: "Pasta de soja", en: "Soy Mash", pt_BR: "Pasta de Soja"}
+  fallback: BROWN_DYE
+  recipe:
+    station: fermenter
+    ingredients:
+      - {item: "rpgcooking:soybean", amount: 3}
+      - {item: "minecraft:wheat"}
+      - {item: "rpgcooking:salt"}
+    amount: 2
+    duration_ticks: 4800
+
 fermented_cocoa:
   name: {es: "Cacao fermentado", en: "Fermented Cocoa", pt_BR: "Cacau Fermentado"}
   fallback: COCOA_BEANS

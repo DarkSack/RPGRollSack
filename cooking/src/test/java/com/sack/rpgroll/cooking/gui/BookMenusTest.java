@@ -31,7 +31,8 @@ class BookMenusTest {
         s.open(() -> new HubMenu(s.player, s.services));
         s.click(HubMenu.ADMIN); // quien no administra tiene ahí los platos: sin nada quedaría un botón vacío
         assertInstanceOf(BookMenu.class, s.current());
-        assertTrue(s.between(0, 44).size() < 31, "solo la comida");
+        String page = s.between(0, 44).toString();
+        assertTrue(page.contains("beef_taco") && !page.contains("lemonade") && !page.contains("flour_dough"), "solo la comida");
         s.click(BookMenu.BACK);
         s.click(HubMenu.BOOK);
         assertInstanceOf(BookMenu.class, s.current());
@@ -49,7 +50,9 @@ class BookMenusTest {
         s.click(BookMenu.READY);
         assertEquals(45, s.between(0, 44).size());
         s.click(BookMenu.NEXT);
-        assertEquals(86 - 45, s.between(0, 44).size());
+        s.click(BookMenu.NEXT);
+        s.click(BookMenu.NEXT);
+        assertEquals(167 - 3 * 45, s.between(0, 44).size());
     }
 
     /** Lo que solo pide agua o leche también cuenta el cubo que lleva. */
@@ -67,10 +70,12 @@ class BookMenusTest {
         s.open(() -> new BookMenu(s.player, s.services, BookMenu.Section.ALL, false));
         s.click(BookMenu.SECTION);
         int foods = s.between(0, 44).size();
+        s.click(BookMenu.NEXT);
+        foods += s.between(0, 44).size();
         s.click(BookMenu.SECTION);
         int drinks = s.between(0, 44).size();
-        assertEquals(31, foods + drinks);
-        assertTrue(drinks >= 4 && drinks < 10, "bebidas: " + drinks);
+        assertEquals(69, foods + drinks);
+        assertTrue(drinks >= 4 && drinks < 12, "bebidas: " + drinks);
     }
 
     @Test

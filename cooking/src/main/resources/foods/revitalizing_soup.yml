@@ -1,0 +1,17 @@
+revitalizing_soup:
+  name: {es: "Sopa revitalizante", en: "Revitalizing Soup", pt_BR: "Sopa Revitalizante"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: revitalized
+  hydration: 15
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:chicken_stock"}
+      - {item: "rpgcooking:ginger"}
+      - {item: "rpgcooking:garlic"}
+      - {item: "minecraft:golden_carrot"}
+      - {item: "rpgcooking:spinach"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

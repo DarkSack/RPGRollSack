@@ -1,0 +1,16 @@
+mexican_rice:
+  name: {es: "Arroz mexicano", en: "Mexican Rice", pt_BR: "Arroz Mexicano"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: spicy
+  recipe:
+    station: pan
+    ingredients:
+      - {item: "rpgcooking:rice", amount: 2}
+      - {item: "rpgcooking:tomato_paste"}
+      - {item: "rpgcooking:chicken_stock"}
+      - {item: "rpgcooking:minced_garlic"}
+      - {item: "rpgcooking:oil"}
+    amount: 2
+    duration_ticks: 240
+    utensil: spatula

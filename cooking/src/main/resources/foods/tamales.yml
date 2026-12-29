@@ -1,0 +1,15 @@
+tamales:
+  name: {es: "Tamales", en: "Tamales", pt_BR: "Tamales"}
+  fallback: BAKED_POTATO
+  effect: spicy
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:corn_dough", amount: 3}
+      - {item: "rpgcooking:butter"}
+      - {item: "rpgcooking:adobo_chicken"}
+      - {item: "rpgcooking:corn_husk", amount: 2}
+      - {item: "rpgcooking:salt"}
+    amount: 4
+    duration_ticks: 600
+    utensil: ladle

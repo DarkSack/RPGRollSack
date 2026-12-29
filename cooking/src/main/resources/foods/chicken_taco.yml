@@ -1,0 +1,14 @@
+chicken_taco:
+  name: {es: "Tacos de pollo", en: "Chicken Tacos", pt_BR: "Tacos de Frango"}
+  fallback: BREAD
+  effect: spicy
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:corn_tortilla", amount: 2}
+      - {item: "rpgcooking:adobo_chicken"}
+      - {item: "rpgcooking:chopped_onion"}
+      - {item: "rpgcooking:cilantro"}
+      - {item: "rpgcooking:red_salsa"}
+    amount: 2
+    duration_ticks: 80

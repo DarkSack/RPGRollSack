@@ -44,7 +44,7 @@ class ServedArtTest {
     void everyDishHasAModel() throws IOException {
         Set<String> expected = new TreeSet<>(Set.of("plate", "cup", "glass", "bowl"));
         Bundled.get().items().stream().filter(i -> i.kind().edible()).forEach(i -> expected.add(i.id()));
-        assertEquals(35, expected.size());
+        assertEquals(73, expected.size());
         assertEquals(expected, ids("items/served"));
         assertEquals(expected, ids("models/served"));
         for (String id : expected) {

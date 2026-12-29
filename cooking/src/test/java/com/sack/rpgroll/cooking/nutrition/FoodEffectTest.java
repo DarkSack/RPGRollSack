@@ -25,10 +25,10 @@ class FoodEffectTest {
         ContentRegistry content = Bundled.get();
         assertEquals(List.of(), content.problems());
         List<CookItem> dishes = content.items().stream().filter(i -> i.kind().edible()).toList();
-        assertEquals(31, dishes.size());
+        assertEquals(69, dishes.size());
         assertEquals(content.effects().stream().map(FoodEffect::id).collect(Collectors.toSet()),
                 dishes.stream().map(CookItem::effect).collect(Collectors.toSet()));
-        assertEquals(8, content.effects().size());
+        assertEquals(18, content.effects().size());
         for (FoodEffect effect : content.effects()) {
             assertEquals(Set.of("es", "en", "pt_BR"), effect.names().keySet(), effect.id());
             assertEquals(Set.of("es", "en", "pt_BR"), effect.about().keySet(), effect.id());

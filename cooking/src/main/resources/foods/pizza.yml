@@ -1,0 +1,14 @@
+pizza:
+  name: {es: "Pizza", en: "Pizza", pt_BR: "Pizza"}
+  fallback: PUMPKIN_PIE
+  effect: brawny
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:pizza_base"}
+      - {item: "rpgcooking:tomato_sauce"}
+      - {item: "rpgcooking:cheese"}
+      - {item: "rpgcooking:basil"}
+    amount: 1
+    duration_ticks: 800
+    utensil: tray

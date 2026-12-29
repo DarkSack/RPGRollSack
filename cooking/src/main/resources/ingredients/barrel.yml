@@ -1,0 +1,48 @@
+# Preparaciones de: barril de conservación. Las claves, en recipes/_reference_full.yml
+
+cheese:
+  name: {es: "Queso curado", en: "Aged Cheese", pt_BR: "Queijo Curado"}
+  fallback: SPONGE
+  recipe:
+    station: barrel
+    ingredients:
+      - {item: "rpgcooking:fresh_cheese", amount: 2}
+      - {item: "rpgcooking:salt"}
+    amount: 3
+    duration_ticks: 12000
+
+vanilla_extract:
+  name: {es: "Extracto de vainilla", en: "Vanilla Extract", pt_BR: "Extrato de Baunilha"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: barrel
+    ingredients:
+      - {item: "rpgcooking:vanilla_pod", amount: 2}
+      - {item: "rpgcooking:refined_sugar"}
+    water: 1
+    amount: 3
+    duration_ticks: 12000
+
+cured_pork:
+  name: {es: "Cerdo curado", en: "Cured Pork", pt_BR: "Porco Curado"}
+  fallback: PORKCHOP
+  recipe:
+    station: barrel
+    ingredients:
+      - {item: "minecraft:porkchop", amount: 2}
+      - {item: "rpgcooking:salt", amount: 2}
+    amount: 2
+    duration_ticks: 12000
+
+soy_sauce:
+  name: {es: "Salsa de soja", en: "Soy Sauce", pt_BR: "Molho de Soja"}
+  fallback: HONEY_BOTTLE
+  vessel: "minecraft:glass_bottle"
+  recipe:
+    station: barrel
+    ingredients:
+      - {item: "rpgcooking:soy_mash", amount: 2}
+    water: 1
+    amount: 3
+    duration_ticks: 12000

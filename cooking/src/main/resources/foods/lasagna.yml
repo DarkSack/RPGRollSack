@@ -1,0 +1,15 @@
+lasagna:
+  name: {es: "Lasaña", en: "Lasagna", pt_BR: "Lasanha"}
+  fallback: PUMPKIN_PIE
+  vessel: "rpgcooking:plate"
+  effect: homely
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:lasagna_sheet", amount: 3}
+      - {item: "rpgcooking:meat_ragu"}
+      - {item: "rpgcooking:cream"}
+      - {item: "rpgcooking:cheese"}
+    amount: 3
+    duration_ticks: 800
+    utensil: tray

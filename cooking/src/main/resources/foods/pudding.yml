@@ -1,0 +1,12 @@
+pudding:
+  name: {es: "Pudín", en: "Pudding", pt_BR: "Pudim"}
+  fallback: MUSHROOM_STEW
+  vessel: "minecraft:bowl"
+  effect: sweet
+  recipe:
+    station: fridge
+    ingredients:
+      - {item: "rpgcooking:custard", amount: 2}
+      - {item: "rpgcooking:caramel"}
+    amount: 2
+    duration_ticks: 1200

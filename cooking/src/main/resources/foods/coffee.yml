@@ -1,0 +1,13 @@
+coffee:
+  name: {es: "Café", en: "Coffee", pt_BR: "Café"}
+  fallback: MUSHROOM_STEW
+  kind: drink
+  vessel: "rpgcooking:cup"
+  effect: awake
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:ground_coffee"}
+    water: 2
+    amount: 2
+    duration_ticks: 600

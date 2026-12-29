@@ -95,7 +95,7 @@ class NutritionMenusTest {
     /** Hoy hay 31 platos: pedir 45 sería una meta imposible. */
     @Test
     void doesNotPromiseUnreachableHearts() {
-        s.services.content().items().stream().filter(i -> i.kind().edible()).limit(25).forEach(i -> eat(i.id()));
+        s.services.content().items().stream().filter(i -> i.kind().edible()).limit(45).forEach(i -> eat(i.id()));
         s.open(() -> new CollectionMenu(s.player, s.services));
         assertTrue(s.at(CollectionMenu.HEARTS).contains("nutrition.all_hearts"), s.at(CollectionMenu.HEARTS));
     }

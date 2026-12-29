@@ -1,0 +1,14 @@
+tart:
+  name: {es: "Tarta", en: "Fruit Tart", pt_BR: "Torta de Frutas"}
+  fallback: PUMPKIN_PIE
+  vessel: "rpgcooking:plate"
+  effect: sweet
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:pastry_dough", amount: 2}
+      - {item: "rpgcooking:custard"}
+      - {tag: fruit, amount: 2}
+    amount: 2
+    duration_ticks: 800
+    utensil: mold

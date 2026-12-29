@@ -1,0 +1,17 @@
+seafood_broth:
+  name: {es: "Caldo de mariscos", en: "Seafood Broth", pt_BR: "Caldo de Frutos do Mar"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: tide
+  hydration: 15
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:seafood_stock", amount: 2}
+      - {item: "minecraft:kelp"}
+      - {item: "rpgcooking:fish_fillet"}
+      - {item: "rpgcooking:ginger"}
+      - {item: "rpgcooking:chili_powder"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

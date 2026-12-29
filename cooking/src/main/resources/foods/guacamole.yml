@@ -1,0 +1,16 @@
+guacamole:
+  name: {es: "Guacamole", en: "Guacamole", pt_BR: "Guacamole"}
+  fallback: MUSHROOM_STEW
+  vessel: "minecraft:bowl"
+  effect: spicy
+  recipe:
+    station: mortar
+    ingredients:
+      - {item: "rpgcooking:avocado", amount: 2}
+      - {item: "rpgcooking:tomato"}
+      - {item: "rpgcooking:chopped_onion"}
+      - {item: "rpgcooking:cilantro"}
+      - {item: "rpgcooking:lemon"}
+      - {item: "rpgcooking:salt"}
+    amount: 2
+    duration_ticks: 100

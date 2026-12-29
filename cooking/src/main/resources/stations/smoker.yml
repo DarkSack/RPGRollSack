@@ -1,0 +1,6 @@
+smoker:
+  name: {es: "Ahumador", en: "Smoker", pt_BR: "Defumador"}
+  fallback: SMOKER
+  craft:
+    shape: ["III", "WTW", "BKB"]
+    keys: {I: "minecraft:iron_ingot", W: "minecraft:dark_oak_planks", T: "minecraft:tripwire_hook", B: "minecraft:bricks", K: "minecraft:campfire"}

@@ -11,6 +11,17 @@ loaf:
     duration_ticks: 800
     utensil: mold
 
+bun:
+  name: {es: "Pan de hamburguesa", en: "Burger Bun", pt_BR: "Pão de Hambúrguer"}
+  fallback: BREAD
+  recipe:
+    station: oven
+    ingredients:
+      - {item: "rpgcooking:proofed_enriched"}
+    amount: 3
+    duration_ticks: 800
+    utensil: tray
+
 roasted_cocoa:
   name: {es: "Cacao tostado", en: "Roasted Cocoa", pt_BR: "Cacau Torrado"}
   fallback: COCOA_BEANS

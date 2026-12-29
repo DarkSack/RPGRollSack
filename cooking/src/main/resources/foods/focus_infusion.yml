@@ -1,0 +1,16 @@
+focus_infusion:
+  name: {es: "Infusión de concentración", en: "Focus Infusion", pt_BR: "Infusão de Concentração"}
+  fallback: MUSHROOM_STEW
+  kind: drink
+  vessel: "rpgcooking:cup"
+  effect: focused
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:roasted_tea"}
+      - {item: "rpgcooking:moon_lotus"}
+      - {item: "minecraft:honey_bottle"}
+    water: 2
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

@@ -1,0 +1,14 @@
+ice_cream:
+  name: {es: "Helado", en: "Ice Cream", pt_BR: "Sorvete"}
+  fallback: MUSHROOM_STEW
+  vessel: "minecraft:bowl"
+  effect: sweet
+  recipe:
+    station: fridge
+    ingredients:
+      - {item: "rpgcooking:cream", amount: 2}
+      - {item: "rpgcooking:custard"}
+      - {item: "rpgcooking:vanilla_extract"}
+      - {item: "minecraft:ice"}
+    amount: 2
+    duration_ticks: 1200

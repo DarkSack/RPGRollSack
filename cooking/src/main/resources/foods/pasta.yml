@@ -1,0 +1,15 @@
+pasta:
+  name: {es: "Pasta", en: "Pasta", pt_BR: "Macarronada"}
+  fallback: PUMPKIN_PIE
+  vessel: "rpgcooking:plate"
+  effect: homely
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:noodles", amount: 2}
+      - {item: "rpgcooking:tomato_sauce"}
+      - {item: "rpgcooking:cheese"}
+      - {item: "rpgcooking:basil"}
+    amount: 2
+    duration_ticks: 600
+    utensil: ladle

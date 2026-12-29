@@ -1,0 +1,14 @@
+breakfast_sandwich:
+  name: {es: "Sándwich de desayuno", en: "Breakfast Sandwich", pt_BR: "Sanduíche de Café da Manhã"}
+  fallback: BREAD
+  effect: morning
+  recipe:
+    station: prep
+    ingredients:
+      - {item: "rpgcooking:toast", amount: 2}
+      - {item: "rpgcooking:fried_eggs"}
+      - {item: "rpgcooking:bacon"}
+      - {item: "rpgcooking:cheese"}
+    amount: 2
+    duration_ticks: 80
+    utensil: knife

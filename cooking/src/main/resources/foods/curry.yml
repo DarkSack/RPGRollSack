@@ -1,0 +1,17 @@
+curry:
+  name: {es: "Curry", en: "Curry", pt_BR: "Curry"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: homely
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:curry_powder"}
+      - {item: "rpgcooking:chicken_cut"}
+      - {item: "rpgcooking:cooked_rice", amount: 2}
+      - {item: "minecraft:potato"}
+      - {item: "rpgcooking:vegetable_stock"}
+      - {item: "rpgcooking:cream"}
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle

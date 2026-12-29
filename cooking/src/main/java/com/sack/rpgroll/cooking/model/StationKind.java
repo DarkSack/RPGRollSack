@@ -9,7 +9,8 @@ public enum StationKind {
     BOARD(Group.HAND, Heat.NONE), MIXER(Group.HAND, Heat.NONE), PREP(Group.HAND, Heat.NONE),
     PRESS(Group.PRESS, Heat.NONE), PAN(Group.FIRE, Heat.MEDIUM), POT(Group.FIRE, Heat.LOW),
     OVEN(Group.OVEN, Heat.NONE), GRILL(Group.FIRE, Heat.LOW), FERMENTER(Group.TIME, Heat.NONE),
-    RACK(Group.TIME, Heat.NONE), FRIDGE(Group.TIME, Heat.NONE), SINK(Group.SINK, Heat.NONE);
+    RACK(Group.TIME, Heat.NONE), FRIDGE(Group.TIME, Heat.NONE), SINK(Group.SINK, Heat.NONE),
+    SMOKER(Group.OVEN, Heat.NONE), BARREL(Group.TIME, Heat.NONE);
 
     /** Las que comparten menú. */
     public enum Group { HAND, FIRE, OVEN, TIME, PRESS, SINK }

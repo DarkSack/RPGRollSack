@@ -9,9 +9,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from catalogo import BYN, CAT, CROPS, R, SEC, ST, TAG, closure, crops, foods  # noqa: E402
 
 RES = Path(__file__).resolve().parents[2] / 'cooking' / 'src' / 'main' / 'resources'
-# Los cultivos de la primera tanda de platos; los demás se siembran, y sus platos llegan con la segunda.
+# Los cultivos de la 0.2.0, que van primero en _raw.yml.
 C1 = set('tomato onion garlic corn chili lemon olive basil oregano peppercorn strawberry cilantro bean cinnamon_bark'.split())
-S1 = [s for s in ST if s not in ('smoker', 'barrel', 'banquet')]
+S1 = [s for s in ST if s != 'banquet']  # la mesa de banquetes llega con sus porciones
 VESSEL = {'bowl': 'minecraft:bowl', 'bottle': 'minecraft:glass_bottle'}
 
 # id|inglés|portugués|material de reserva
@@ -137,12 +137,94 @@ hot_chocolate|Hot Chocolate|Chocolate Quente|MUSHROOM_STEW
 lemonade|Lemonade|Limonada|HONEY_BOTTLE
 juice|Juice|Suco|HONEY_BOTTLE
 smoothie|Smoothie|Vitamina|DRAGON_BREATH
-fruit_water|Fruit Water|Água de Frutas|HONEY_BOTTLE"""
+fruit_water|Fruit Water|Água de Frutas|HONEY_BOTTLE
+breadcrumbs|Breadcrumbs|Farinha de Rosca|GLOWSTONE_DUST
+bun|Burger Bun|Pão de Hambúrguer|BREAD
+flour_tortilla|Flour Tortilla|Tortilha de Trigo|COOKIE
+lasagna_sheet|Lasagna Sheet|Folha de Lasanha|PAPER
+pastry_dough|Pastry Dough|Massa Podre|CLAY_BALL
+batter|Batter|Massa de Empanar|MUSHROOM_STEW
+oat_flakes|Rolled Oats|Flocos de Aveia|WHEAT_SEEDS
+cheese|Aged Cheese|Queijo Curado|SPONGE
+vinegar|Vinegar|Vinagre|HONEY_BOTTLE
+vanilla_extract|Vanilla Extract|Extrato de Baunilha|HONEY_BOTTLE
+dried_chili|Dried Chili|Pimenta Seca|RED_DYE
+chili_powder|Chili Powder|Pimenta em Pó|REDSTONE
+curry_powder|Curry Powder|Curry em Pó|GLOWSTONE_DUST
+ground_beef|Ground Beef|Carne Moída|BEEF
+cured_pork|Cured Pork|Porco Curado|PORKCHOP
+bacon|Smoked Bacon|Bacon Defumado|COOKED_PORKCHOP
+smoked_salmon|Smoked Salmon|Salmão Defumado|COOKED_SALMON
+smoke_brine|Brine|Salmoura|HONEY_BOTTLE
+cooked_rice|Cooked Rice|Arroz Cozido|BOWL
+sushi_rice|Sushi Rice|Arroz de Sushi|BOWL
+nori|Nori|Alga Nori|DRIED_KELP
+adobo|Adobo|Adobo|HONEY_BOTTLE
+soy_sauce|Soy Sauce|Molho de Soja|HONEY_BOTTLE
+soy_mash|Soy Mash|Pasta de Soja|BROWN_DYE
+mayonnaise|Mayonnaise|Maionese|HONEY_BOTTLE
+dressing|Dressing|Molho de Salada|HONEY_BOTTLE
+dried_fruit|Dried Fruit|Frutas Secas|SWEET_BERRIES
+custard|Custard|Creme de Confeiteiro|MUSHROOM_STEW
+dried_coffee|Dried Coffee|Café Seco|COCOA_BEANS
+roasted_coffee|Roasted Coffee|Café Torrado|COCOA_BEANS
+ground_coffee|Ground Coffee|Café Moído|BROWN_DYE
+withered_tea|Withered Tea|Chá Murcho|DEAD_BUSH
+roasted_tea|Roasted Tea|Chá Torrado|DRIED_KELP
+arcane_syrup|Arcane Syrup|Xarope Arcano|DRAGON_BREATH
+ember_paste|Ember Paste|Pasta de Brasa|MAGMA_CREAM
+raisin_bran|Seed Mix|Mistura de Sementes|MELON_SEEDS
+beef_patty|Burger Patty|Carne de Hambúrguer|COOKED_BEEF
+pizza_base|Pizza Base|Base de Pizza|CLAY_BALL
+meat_ragu|Meat Ragu|Ragu de Carne|HONEY_BOTTLE
+adobo_chicken|Adobo Chicken|Frango no Adobo|COOKED_CHICKEN
+fried_fish|Battered Fish|Peixe Empanado|COOKED_COD
+ground_beef_cooked|Seasoned Beef|Carne Refogada|COOKED_BEEF
+dumpling_wrapper|Dumpling Wrapper|Massa de Guioza|PAPER
+potato_hash|Golden Potatoes|Batatas Douradas|BAKED_POTATO
+oatmeal|Oatmeal|Mingau de Aveia|MUSHROOM_STEW
+breakfast_sandwich|Breakfast Sandwich|Sanduíche de Café da Manhã|BREAD
+seafood_broth|Seafood Broth|Caldo de Frutos do Mar|RABBIT_STEW
+ribs|Ribs|Costelas|COOKED_PORKCHOP
+burger|Burger|Hambúrguer|BREAD
+pizza|Pizza|Pizza|PUMPKIN_PIE
+pasta|Pasta|Macarronada|PUMPKIN_PIE
+lasagna|Lasagna|Lasanha|PUMPKIN_PIE
+chicken_taco|Chicken Tacos|Tacos de Frango|BREAD
+fish_taco|Fish Tacos|Tacos de Peixe|BREAD
+burrito|Burritos|Burritos|BREAD
+tamales|Tamales|Tamales|BAKED_POTATO
+enchiladas|Enchiladas|Enchiladas|PUMPKIN_PIE
+pozole|Pozole|Pozole|RABBIT_STEW
+guacamole|Guacamole|Guacamole|MUSHROOM_STEW
+mexican_rice|Mexican Rice|Arroz Mexicano|RABBIT_STEW
+sushi|Sushi|Sushi|COOKED_SALMON
+ramen|Ramen|Ramen|RABBIT_STEW
+fried_rice|Fried Rice|Arroz Frito|RABBIT_STEW
+dumplings|Dumplings|Guiozas|BAKED_POTATO
+stir_fried_noodles|Stir-Fried Noodles|Macarrão Salteado|RABBIT_STEW
+tempura|Tempura|Tempurá|COOKED_COD
+rice_balls|Rice Balls|Bolinhos de Arroz|BAKED_POTATO
+curry|Curry|Curry|RABBIT_STEW
+tart|Fruit Tart|Torta de Frutas|PUMPKIN_PIE
+ice_cream|Ice Cream|Sorvete|MUSHROOM_STEW
+pudding|Pudding|Pudim|MUSHROOM_STEW
+coffee|Coffee|Café|MUSHROOM_STEW
+tea|Tea|Chá|MUSHROOM_STEW
+spark_tonic|Spark Tonic|Tônico Faísca|HONEY_BOTTLE
+moon_infusion|Moon Infusion|Infusão Lunar|MUSHROOM_STEW
+explorer_ration|Explorer's Ration|Ração de Explorador|BREAD
+miner_ration|Miner's Ration|Ração de Minerador|BREAD
+warrior_meal|Warrior's Meal|Refeição do Guerreiro|COOKED_BEEF
+revitalizing_soup|Revitalizing Soup|Sopa Revitalizante|RABBIT_STEW
+focus_infusion|Focus Infusion|Infusão de Concentração|MUSHROOM_STEW
+endurance_meal|Endurance Meal|Refeição de Resistência|RABBIT_STEW
+arcane_meal|Arcane Pie|Torta Arcana|PUMPKIN_PIE"""
 NAMES = {l.split('|')[0]: l.split('|')[1:] for l in NAMES.strip().split('\n')}
 SPANISH = {'cilantro': 'Cilantro', 'basil': 'Albahaca', 'oregano': 'Orégano', 'peppercorn': 'Pimienta en grano', 'olive': 'Aceituna',
            'coffee_cherry': 'Cereza de café', 'tea_leaf': 'Hojas de té', 'golden_pippin': 'Reineta dorada', 'vanilla_pod': 'Vaina de vainilla',
            'cumin': 'Comino', 'ginger': 'Jengibre', 'shiitake': 'Shiitake', 'moon_lotus': 'Loto lunar', 'ember_root': 'Raíz de brasa',
-           'oat': 'Avena en grano', 'avocado': 'Aguacate', 'soybean': 'Soja'}
+           'oat': 'Avena en grano', 'avocado': 'Aguacate', 'soybean': 'Soja', 'spark_tonic': 'Tónico chispa', 'moon_infusion': 'Infusión lunar'}
 
 W, C_, S_ = 'minecraft:oak_planks', 'minecraft:copper_ingot', 'minecraft:stone'
 IRON, STICK, BRICK, SLAB = 'minecraft:iron_ingot', 'minecraft:stick', 'minecraft:brick', 'minecraft:oak_slab'
@@ -163,6 +245,8 @@ STATIONS = {
     'fermenter': ('Fermentador', 'Fermenter', 'Fermentador', 'BARREL', ('NNN', 'GBG', 'WWW'), dict(N='minecraft:white_carpet', G=GLASS, B=BARREL, W=W)),
     'rack': ('Secadero', 'Drying Rack', 'Secador', 'LADDER', ('TTT', 'SSS', 'W W'), dict(T=STICK, S='minecraft:string', W=W)),
     'fridge': ('Refrigerador', 'Refrigerator', 'Geladeira', 'IRON_BLOCK', ('III', 'IPI', 'IRI'), dict(I=IRON, P='minecraft:packed_ice', R='minecraft:redstone')),
+    'smoker': ('Ahumador', 'Smoker', 'Defumador', 'SMOKER', ('III', 'WTW', 'BKB'), dict(I=IRON, W='minecraft:dark_oak_planks', T='minecraft:tripwire_hook', B=BRICKS, K='minecraft:campfire')),
+    'barrel': ('Barril de conservación', 'Aging Barrel', 'Barril de Cura', 'BARREL', ('CWC', 'WBW', 'S S'), dict(C=C_, W=W, B=BARREL, S=SLAB)),
     'sink': ('Fregadero', 'Sink', 'Pia', 'CAULDRON', ('CC ', 'QBQ', 'WWW'), dict(C=C_, Q='minecraft:quartz', B='minecraft:bucket', W=W)),
 }
 KNIVES = [  # material, es, en, pt, usos, velocidad, ingrediente, reserva
@@ -186,15 +270,27 @@ VESSELS = {
 
 # efecto de effects.yml: los platos que lo dan
 EFFECTS = {
-    'morning': 'fried_eggs scrambled_eggs toast pancakes',
-    'homely': 'tomato_soup mushroom_soup chicken_soup fish_soup vegetable_soup beef_stew lamb_stew refried_beans',
-    'brawny': 'grilled_steak roast_chicken skewers',
-    'spicy': 'beef_taco quesadilla chilaquiles',
-    'tide': 'grilled_fish',
-    'sweet': 'cookies cake brownie sweet_bread churros caramel_fruit fruit_and_cream',
+    'morning': 'fried_eggs scrambled_eggs toast pancakes oatmeal breakfast_sandwich',
+    'homely': 'tomato_soup mushroom_soup chicken_soup fish_soup vegetable_soup beef_stew lamb_stew refried_beans curry pasta lasagna',
+    'brawny': 'grilled_steak roast_chicken skewers ribs burger pizza',
+    'spicy': 'beef_taco quesadilla chilaquiles chicken_taco burrito tamales enchiladas pozole guacamole mexican_rice',
+    'tide': 'grilled_fish seafood_broth fish_taco sushi',
+    'sweet': 'cookies cake brownie sweet_bread churros caramel_fruit fruit_and_cream tart ice_cream pudding',
     'refreshed': 'lemonade juice smoothie fruit_water',
-    'cozy': 'hot_chocolate',
+    'cozy': 'hot_chocolate tea',
+    'nimble': 'ramen fried_rice dumplings stir_fried_noodles tempura rice_balls',
+    'awake': 'coffee spark_tonic',
+    'moonlit': 'moon_infusion',
+    'explorer': 'explorer_ration',
+    'miner': 'miner_ration',
+    'warrior': 'warrior_meal',
+    'revitalized': 'revitalizing_soup',
+    'focused': 'focus_infusion',
+    'enduring': 'endurance_meal',
+    'arcane': 'arcane_meal',
 }
+DRINKS = {i for i in R if CAT[i] == 'Bebidas'} | {'focus_infusion'}
+BROTHS = {'seafood_broth', 'pozole', 'ramen'}
 EFFECT = {dish: e for e, dishes in EFFECTS.items() for dish in dishes.split()}
 
 
@@ -218,14 +314,14 @@ def craft(shape, keys, amount=1):
 
 def cooked(i):
     r = R[i]
-    out = [f'{i}:', *head(r['name'], *NAMES[i])]
-    if CAT[i] == 'Bebidas':
+    out = [f'{i}:', *head(SPANISH.get(i, r['name']), *NAMES[i])]
+    if i in DRINKS:
         out.append('  kind: drink')
     if r['ves']:
         out.append(f'  vessel: {q(VESSEL.get(r["ves"], "rpgcooking:" + r["ves"]))}')
     if i in EFFECT:
         out.append(f'  effect: {EFFECT[i]}')
-    if i.endswith(('_soup', '_stew')):
+    if i.endswith(('_soup', '_stew')) or i in BROTHS:
         out.append('  hydration: 15')
     out += ['  recipe:', f'    station: {r["st"]}']
     solid = [(a, n) for a, n in r['ing'] if a not in ('water', 'milk')]
@@ -344,7 +440,7 @@ def garden():
 
 def main():
     files = {}
-    dishes = [k for k in foods if crops(k) <= C1 and {R[i]['st'] for i in closure(k)} <= set(S1)]
+    dishes = [k for k in foods if {R[i]['st'] for i in closure(k)} <= set(S1)]
     need = set().union(*(closure(k) for k in dishes))
     for k in dishes:
         files[f'foods/{k}.yml'] = cooked(k)
@@ -369,7 +465,7 @@ def main():
         '# Calor que da el bloque de debajo de una estación. Si se puede apagar (fogata, horno), solo calienta encendido.', '',
         'low:', '  - campfire', 'medium:', '  - furnace', '  - smoker', '  - blast_furnace', '  - magma_block', 'high:', '  - lava', '  - soul_campfire']
     files['stations/_fuel.yml'] = [
-        '# Combustible del horno culinario: ticks de fuego por unidad (20 = 1 segundo). «#» es una lista de Minecraft.', '',
+        '# Combustible del horno culinario y del ahumador: ticks de fuego por unidad (20 = 1 segundo). «#» es una lista de Minecraft.', '',
         'coal: 1600', 'charcoal: 1600', 'coal_block: 16000', 'blaze_rod: 2400', q('#logs') + ': 300', q('#planks') + ': 300']
     tools = ['# speed divide el tiempo de la receta; durability son los usos. Una receta pide el tipo de «utensil», de cualquier material.', '']
     for m, es, en, pt, uses, speed, item, fb in KNIVES:

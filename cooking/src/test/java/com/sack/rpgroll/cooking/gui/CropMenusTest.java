@@ -43,7 +43,8 @@ class CropMenusTest {
         for (Crop crop : s.services.content().crops()) {
             s.open(() -> new CropMenu(s.player, s.services, crop, () -> { }));
             assertEquals(5, s.between(CropMenu.STAGES, CropMenu.STAGES + 4).size(), crop::id);
-            assertEquals(s.services.content().using(crop.item()).isEmpty(), s.between(CropMenu.USES, CropMenu.USES + 6).isEmpty(), crop::id);
+            boolean waiting = crop.id().equals("apple_tree"); // su sidra llega con los banquetes
+            assertEquals(waiting, s.between(CropMenu.USES, CropMenu.USES + 6).isEmpty(), crop::id);
         }
     }
 

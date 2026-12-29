@@ -1,0 +1,6 @@
+barrel:
+  name: {es: "Barril de conservación", en: "Aging Barrel", pt_BR: "Barril de Cura"}
+  fallback: BARREL
+  craft:
+    shape: ["CWC", "WBW", "S S"]
+    keys: {C: "minecraft:copper_ingot", W: "minecraft:oak_planks", B: "minecraft:barrel", S: "minecraft:oak_slab"}

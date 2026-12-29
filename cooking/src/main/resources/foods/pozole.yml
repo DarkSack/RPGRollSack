@@ -1,0 +1,18 @@
+pozole:
+  name: {es: "Pozole", en: "Pozole", pt_BR: "Pozole"}
+  fallback: RABBIT_STEW
+  vessel: "minecraft:bowl"
+  effect: spicy
+  hydration: 15
+  recipe:
+    station: pot
+    ingredients:
+      - {item: "rpgcooking:nixtamal", amount: 3}
+      - {item: "minecraft:porkchop"}
+      - {item: "rpgcooking:chicken_stock"}
+      - {item: "rpgcooking:dried_chili"}
+      - {item: "rpgcooking:cabbage"}
+      - {item: "rpgcooking:oregano"}
+    amount: 3
+    duration_ticks: 600
+    utensil: ladle

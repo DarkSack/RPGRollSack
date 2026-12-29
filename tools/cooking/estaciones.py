@@ -407,6 +407,13 @@ def models(on):
         'fridge': cube('fridge_side', 'fridge' + fire, 'enamel') + [
             box(0, 16, 0, 16, 28, 16, 'fridge_side', 'enamel', 'fridge_side'), box(12, 18, -1, 13, 25, 0, 'steel'),
             box(1, 28, 1, 15, 29, 15, 'red'), *([box(2, 24, -0.5, 5, 26, 0, 'water')] if on else [])],
+        'smoker': cube('brick', 'firebox' + fire, 'brick') + [
+            box(1, 16, 1, 15, 27, 15, 'dark', 'iron', 'smokehouse' + fire), box(0.5, 27, 0.5, 15.5, 28, 15.5, 'iron'),
+            box(9.5, 28, 9.5, 12.5, 32, 12.5, 'iron', 'ember' if on else 'coal')],
+        'barrel': [box(1, 0, 2, 15, 3, 4, 'dark'), box(1, 0, 12, 15, 3, 14, 'dark'),
+                   box(3, 2, 2, 13, 15, 16, 'cask', 'cask_top', 'cask_end'), box(1.5, 4, 2.2, 14.5, 13, 15.8, 'cask', 'cask_top', 'cask_end'),
+                   box(7, 4.5, 0, 9, 6, 2, 'copper'), box(7.5, 6, 0.3, 8.5, 7.5, 1.3, 'red'),
+                   *([box(7, 15, 7, 9, 17, 9, 'steel', 'water'), box(7.5, 17, 7.5, 8.5, 18.5, 8.5, 'copper')] if on else [box(6.8, 15, 6.8, 9.2, 16, 9.2, 'wood')])],
         'sink': cube('cabinet_side', 'cabinet', 'enamel') + vat(1, 1, 15, 11, 16, 18, 'enamel', 'water') + tap()
                 + ([box(7.5, 17, 7.25, 8.5, 19.5, 8.25, 'water')] if on else []),
     }
@@ -457,6 +464,65 @@ def model(boxes, sheet_name='station'):
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.375, 0.375, 0.375]},
         'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [0.4, 0.4, 0.4]},
         'firstperson_lefthand': {'rotation': [0, 225, 0], 'scale': [0.4, 0.4, 0.4]}}}
+
+
+def firebox(d, lit, n=0):
+    """La leñera del ahumador: boca baja con leños."""
+    bricks(d, (0, 0, 15, 15))
+    d.rectangle([2, 7, 13, 13], fill=(34, 22, 24), outline=IRON)
+    for x in (4, 7, 10):
+        d.rectangle([x, 11, x + 1, 12], fill=WOOD)
+    if lit:
+        flames(d, 12, flicker(((4, 3), (8, 4), (11, 3)), n))
+    d.line([(1, 5), (14, 5)], fill=STONE)
+
+
+tile('firebox')(lambda d: firebox(d, False))
+animated('firebox_on', 8, 3)(lambda d, n: firebox(d, True, n))
+
+
+def smokehouse(d, lit):
+    """Puerta del armario, de la fila 5 abajo: por la ventana se ven las piezas colgadas."""
+    flat(d, DARK, 'smokehouse', 0.12)
+    for x in (4, 8, 12):
+        d.line([(x, 0), (x, 15)], fill=mix(DARK, INK, 0.4))
+    d.rectangle([2, 6, 13, 13], fill=(150, 84, 44) if lit else (40, 28, 28), outline=IRON)
+    d.line([(3, 7), (12, 7)], fill=STONE)
+    for x, y, color in ((4, 11, (190, 70, 52)), (7, 10, (222, 140, 96)), (10, 11, (176, 60, 46))):
+        d.rectangle([x, 8, x + 1, y], fill=color)
+        d.point((x, 8), fill=mix(color, (255, 255, 255), 0.4))
+
+
+tile('smokehouse')(lambda d: smokehouse(d, False))
+tile('smokehouse_on')(lambda d: smokehouse(d, True))
+
+
+@tile('cask')
+def _(d):
+    """El costado de un barril tumbado: duelas a lo largo y aros de pie."""
+    for y in range(16):
+        d.line([(0, y), (15, y)], fill=mix(WOOD, INK, 0.12 if y % 4 else 0.4))
+    for x in (2, 12):
+        d.rectangle([x, 0, x + 1, 15], fill=COPPER)
+        d.line([(x, 0), (x, 15)], fill=mix(COPPER, (255, 255, 255), 0.3))
+
+
+@tile('cask_top')
+def _(d):
+    for x in range(16):
+        d.line([(x, 0), (x, 15)], fill=mix(WOOD, INK, 0.12 if x % 4 else 0.4))
+    for y in (2, 12):
+        d.rectangle([0, y, 15, y + 1], fill=COPPER)
+        d.line([(0, y), (15, y)], fill=mix(COPPER, (255, 255, 255), 0.3))
+
+
+@tile('cask_end')
+def _(d):
+    flat(d, mix(WOOD, (255, 255, 255), 0.12), 'cask_end', 0.08)
+    for x in range(3, 16, 3):
+        d.line([(x, 0), (x, 15)], fill=mix(WOOD, INK, 0.35))
+    d.rectangle([1, 0, 14, 12], outline=DARK)
+    d.rectangle([5, 3, 10, 5], fill=(252, 244, 230), outline=RED)
 
 
 def sheet():
@@ -530,7 +596,7 @@ def lamina():
     cells = [(sid + suffix, boxes) for sid in off for suffix, boxes in (('', off[sid]), ('_on', on[sid]))]
     images = [(n, render(b, 5)) for n, b in cells]
     w, h = images[0][1].size
-    out = Image.new('RGBA', (10 * (w + 4), 3 * (h + 16)), (139, 160, 139, 255))
+    out = Image.new('RGBA', (10 * (w + 4), 4 * (h + 16)), (139, 160, 139, 255))
     d = ImageDraw.Draw(out)
     for k, (n, im) in enumerate(images):
         x, y = k % 10 * (w + 4), k // 10 * (h + 16)
