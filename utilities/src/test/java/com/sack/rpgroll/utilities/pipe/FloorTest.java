@@ -709,6 +709,7 @@ class FloorTest extends OrdersFixture {
         assertEquals(Did.OFF, orders.again(ana, terminal, see(), processor, order(), p));
         enabled = true;
         assertEquals(Did.NO_PERMISSION, orders.again(ana, terminal, see(), processor, null, p), "ya es otro");
+        assertEquals(Did.NO_PROCESSOR, orders.again(ana, put(TERMINAL, at(40, 5, 0)), see(), processor, order(), p), "de otra red");
         machines.getFirst().data("orders", "NO");
         assertEquals(Did.NO_PROCESSOR, orders.again(ana, terminal, see(), processor, order(), p), "la máquina ya no quiere");
         machines.getFirst().data("orders", null);
