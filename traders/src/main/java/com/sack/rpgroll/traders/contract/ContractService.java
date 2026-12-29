@@ -100,6 +100,7 @@ public final class ContractService {
     /** Los conectados cuyas misiones ya se compararon con sus contratos. */
     private final Set<UUID> here = new HashSet<>();
     private ContractQuests quests = ContractQuests.NONE;
+    private boolean cooking;
 
     /** @param inventories el inventario de un jugador conectado */
     public ContractService(TradeStore store, Clock clock, ZoneId zone, Supplier<ContractSettings> settings,
@@ -125,6 +126,15 @@ public final class ContractService {
         rerolls.clear();
         store.allContracts().forEach(r -> of(r.player()).put(r.contract(), r));
         store.allRerolls().forEach(r -> rerolls.computeIfAbsent(r.player(), p -> new HashMap<>()).put(r.board(), r));
+    }
+
+    /** Si están los platos y cultivos de RPGRoll-Cooking: sin ellos, los encargos que los piden no salen. */
+    public void cooking(boolean on) {
+        cooking = on;
+    }
+
+    private boolean usable(ContractDef c) {
+        return (c.delivery() || quests.available()) && (cooking || !c.needsCooking());
     }
 
     /** Con Quests ya arrancado y los contratos ya publicados. */
@@ -164,7 +174,7 @@ public final class ContractService {
     public List<BoardOffer> board(UUID player, BoardDef board) {
         settle(player);
         return offers.offers(board, settings.get(), player, rerollsToday(player, board),
-                c -> c.delivery() || quests.available()).stream().map(o -> look(player, o)).toList();
+                this::usable).stream().map(o -> look(player, o)).toList();
     }
 
     private BoardOffer look(UUID player, Offer offer) {

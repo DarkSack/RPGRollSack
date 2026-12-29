@@ -149,4 +149,25 @@ class AdvancedFarmingTest {
         assertFalse(g.service.harvest(g.player, block));
         assertEquals(List.of("tomato " + g.bag("tomato")), told);
     }
+
+    /** Una máquina o un trabajador: cosecha y replanta, y no cuenta como hecho a mano. */
+    @Test
+    void aMachineCollects() {
+        List<String> byHand = new java.util.ArrayList<>();
+        g.service.onHarvest((player, spot, items) -> byHand.add(spot.crop().id()));
+        var others = new com.sack.rpgroll.cooking.integration.CookingCrops(g.service);
+        Block block = g.plant("tomato");
+        assertEquals(new com.sack.rpgroll.common.crop.CropAdapter.State("tomato", false), others.at(block).orElseThrow());
+        assertEquals(List.of(), others.harvest(block, null));
+        g.at(block).stage = Crop.RIPE;
+        g.protectedLand = true;
+        assertEquals(List.of(), others.harvest(block, g.player));
+        g.protectedLand = false;
+        assertTrue(others.at(block).orElseThrow().ripe());
+        assertTrue(others.harvest(block, g.player).stream().mapToInt(org.bukkit.inventory.ItemStack::getAmount).sum() >= 2);
+        assertEquals(List.of(), others.harvest(block, g.player));
+        assertFalse(others.at(block).orElseThrow().ripe());
+        assertEquals(List.of(), byHand);
+        assertTrue(others.at(g.world.block(9, 64, 9)).isEmpty());
+    }
 }

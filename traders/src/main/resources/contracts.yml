@@ -27,7 +27,7 @@ boards:
     daily: 2
     weekly: 1
     special-chance: 0.15
-    templates: [cosecha, saco, horno, gran_cosecha, banquete]
+    templates: [cosecha, saco, horno, gran_cosecha, banquete, huerto]
   mina:
     name: "&6Tablero de la mina"
     daily: 2
@@ -39,7 +39,7 @@ boards:
     daily: 2
     weekly: 1
     special-chance: 0.15
-    templates: [despensa, fogones, gran_guiso, encargo_dulce]
+    templates: [despensa, fogones, gran_guiso, encargo_dulce, carta, a_la_mesa]
   caza:
     name: "&6Tablero de la caza"
     daily: 2
@@ -53,14 +53,19 @@ boards:
 #     DELIVERY   entregar ítems en el tablero        item: minecraft:wheat (o de otro plugin: item:gema)
 #     HUNT       matar                               entity: ZOMBIE  (de Minecraft)  o  mob: rata  (de RPGRoll-Mobs)
 #     FARM       cosechar maduro                     crop: WHEAT     (el bloque: CARROTS, POTATOES, BEETROOTS, NETHER_WART...)
+#                                                    o  crop: rpgcooking:tomato  (de RPGRoll-Cooking, a mano)
 #     GATHER     recoger del suelo                   item: raw_iron  (solo de Minecraft). Cuenta también lo que suelta un
 #                                                    cofre roto: que pague poco.
 #     CRAFT      fabricar                            item: bread
 #     COOK       sacar del horno, ahumador...        item: baked_potato
+#                                                    o  item: rpgcooking:tomato_soup  (de RPGRoll-Cooking: cuenta al acabar
+#                                                    la tanda, si quien la encargó sigue conectado)
 #     EXPLORE    llegar a un sitio (sin amount)      region: ruinas  (de RPGRoll-Quests)
 #                                                    o  world: world, x: 100, y: 70, z: -300, radius: 12
 #     DUNGEON    completar una mazmorra              dungeon: cripta  (de RPGRoll-Dungeons), o any para cualquiera. Cuenta
 #                                                    para los del grupo que estén conectados al completarla.
+#              Los que piden algo de rpgcooking: solo salen con RPGRoll-Cooking instalado. Al entregar, un plato vale con
+#              cualquier calidad, pero no pasado ni empezado.
 #   slot       daily, weekly o special
 #   duration   plazo desde que se acepta: 30m, 24h, 7d. Corre también con el jugador desconectado.
 #   cooldown   opcional: cuánto esperar para aceptar otro de esta plantilla. cooldown: 3d
@@ -135,6 +140,18 @@ templates:
     variants:
       filete_48: { name: "48 filetes", item: cooked_beef, amount: 48 }
       cerdo_48: { name: "48 chuletas de cerdo", item: cooked_porkchop, amount: 48 }
+
+  huerto:
+    type: FARM
+    title: "&aDel huerto"
+    icon: MELON_SEEDS
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      tomate_16: { name: "16 plantas de tomate", crop: "rpgcooking:tomato", amount: 16, reward: { money: 40, reputation: { farmer: 10 } } }
+      maiz_16: { name: "16 plantas de maíz", crop: "rpgcooking:corn", amount: 16, reward: { money: 40, reputation: { farmer: 10 } } }
+      cebolla_16: { name: "16 plantas de cebolla", crop: "rpgcooking:onion", amount: 16, reward: { money: 40, reputation: { farmer: 10 } } }
 
   # --- mina ---
   veta:
@@ -245,6 +262,29 @@ templates:
     duration: 24h
     variants:
       tartas_4: { name: "4 tartas", item: cake, amount: 4, reward: { money: 46, items: [{ item: "traders:cupon", amount: 1 }], reputation: { cook: 30 } } }
+
+  carta:
+    type: COOK
+    title: "&ePlatos de la carta"
+    icon: MUSHROOM_STEW
+    slot: daily
+    rarity: common
+    duration: 24h
+    variants:
+      sopa_tomate_4: { name: "4 sopas de tomate", item: "rpgcooking:tomato_soup", amount: 4, reward: { money: 50, reputation: { cook: 12 } } }
+      guacamole_4: { name: "4 guacamoles", item: "rpgcooking:guacamole", amount: 4, reward: { money: 45, reputation: { cook: 12 } } }
+      pasta_4: { name: "4 platos de pasta", item: "rpgcooking:pasta", amount: 4, reward: { money: 50, reputation: { cook: 12 } } }
+  a_la_mesa:
+    type: DELIVERY
+    title: "&aA la mesa"
+    icon: BOWL
+    slot: daily
+    rarity: uncommon
+    duration: 24h
+    variants:
+      guiso_4: { name: "4 guisos de carne", item: "rpgcooking:beef_stew", amount: 4, reward: { money: 75, reputation: { cook: 14 } } }
+      sopa_verduras_4: { name: "4 sopas de verduras", item: "rpgcooking:vegetable_soup", amount: 4, reward: { money: 65, reputation: { cook: 14 } } }
+      galletas_16: { name: "16 galletas", item: "rpgcooking:cookies", amount: 16, reward: { money: 55, reputation: { cook: 12 } } }
 
   # --- caza ---
   rastro:

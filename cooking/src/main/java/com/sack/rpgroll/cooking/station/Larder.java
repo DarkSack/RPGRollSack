@@ -1,5 +1,6 @@
 package com.sack.rpgroll.cooking.station;
 
+import com.sack.rpgroll.common.block.ItemContainer;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.StationKind;
@@ -22,8 +23,11 @@ final class Larder {
     private final Kitchen kitchen;
     private final List<Shelf> shelves = new ArrayList<>();
 
-    /** @param stored lo que hacer con un almacén del que se sacó algo */
-    Larder(Kitchen kitchen, PlayerInventory inventory, List<Station> stores, Consumer<Station> stored) {
+    /**
+     * @param stored     lo que hacer con un almacén del que se sacó algo
+     * @param containers los de otros plugins, como los muebles; van los últimos
+     */
+    Larder(Kitchen kitchen, PlayerInventory inventory, List<Station> stores, Consumer<Station> stored, List<ItemContainer> containers) {
         this.kitchen = kitchen;
         shelves.add(new Shelf(inventory.getStorageContents(), inventory::setStorageContents, false));
         for (Station store : stores) {
@@ -41,6 +45,24 @@ final class Larder {
                 }
             }, state.kind() == StationKind.FRIDGE));
         }
+        containers.forEach(this::add);
+    }
+
+    private void add(ItemContainer container) {
+        int[] had = new int[container.slots()];
+        ItemStack[] slots = new ItemStack[had.length];
+        for (int i = 0; i < had.length; i++) {
+            had[i] = (int) Math.min(container.amount(i), Integer.MAX_VALUE / had.length); // un cajón guarda más de una pila
+            slots[i] = had[i] <= 0 ? null : copy(container.item(i), had[i]);
+        }
+        shelves.add(new Shelf(slots, now -> {
+            for (int i = 0; i < now.length; i++) {
+                int out = had[i] - (now[i] == null ? 0 : now[i].getAmount());
+                if (out > 0) {
+                    container.take(i, out);
+                }
+            }
+        }, false));
     }
 
     Map<ItemRef, Integer> count() {
@@ -58,14 +80,13 @@ final class Larder {
                 for (Shelf shelf : shelves) {
                     ItemStack[] slots = shelf.slots();
                     for (int i = 0; i < slots.length && left > 0; i++) {
-                        if (slots[i] == null || !kitchen.matcher().matches(slots[i], ref)) {
-                            continue;
+                        while (left > 0 && slots[i] != null && kitchen.matcher().matches(slots[i], ref)) {
+                            int n = Math.min(Math.min(left, slots[i].getAmount()), slots[i].getMaxStackSize());
+                            ItemStack some = copy(slots[i], n);
+                            taken.add(shelf.cold() ? kitchen.items().chilled(some) : some);
+                            slots[i] = n == slots[i].getAmount() ? null : copy(slots[i], slots[i].getAmount() - n);
+                            left -= n;
                         }
-                        int n = Math.min(left, slots[i].getAmount());
-                        ItemStack some = copy(slots[i], n);
-                        taken.add(shelf.cold() ? kitchen.items().chilled(some) : some);
-                        slots[i] = n == slots[i].getAmount() ? null : copy(slots[i], slots[i].getAmount() - n);
-                        left -= n;
                     }
                 }
             });

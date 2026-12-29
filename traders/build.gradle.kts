@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "1.0.2"
+version = "1.0.3"
 
 base.archivesName.set("RPGRoll-Traders")
 
@@ -38,6 +38,10 @@ dependencies {
     // Comerciantes en lo que construyen los jugadores (softdepend); solo la toca integration/StructuresLink.
     compileOnly(project(":structures"))
     testImplementation(project(":structures"))
+
+    // Platos y cultivos en los contratos (softdepend); solo la tocan item/CookingBridge y listener/CookingGoalListener.
+    compileOnly(project(":cooking"))
+    testImplementation(project(":cooking"))
 
     // La estación (softdepend); solo la toca integration/SeasonsLink.
     compileOnly(project(":seasons"))

@@ -9,10 +9,12 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -84,6 +86,10 @@ public class WorkerStore {
 
         for (var entry : worker.carriedItems().entrySet()) {
             config.set("carried-items." + entry.getKey(), entry.getValue());
+        }
+
+        if (!worker.carriedStacks().isEmpty()) {
+            config.set("carried-stacks", Base64.getEncoder().encodeToString(ItemStack.serializeItemsAsBytes(worker.carriedStacks())));
         }
 
         setLocation(config, "home", worker.homeLocation());
@@ -159,6 +165,17 @@ public class WorkerStore {
         if (carriedSection != null) {
             for (String materialName : carriedSection.getKeys(false)) {
                 worker.addCarried(materialName, carriedSection.getInt(materialName));
+            }
+        }
+
+        String stacks = config.getString("carried-stacks");
+        if (stacks != null) {
+            try {
+                for (ItemStack stack : ItemStack.deserializeItemsFromBytes(Base64.getDecoder().decode(stacks))) {
+                    worker.addCarried(stack);
+                }
+            } catch (RuntimeException e) {
+                plugin.getLogger().warning("✘ No se entiende lo que cargaba el worker " + id + ", y se pierde: " + e.getMessage());
             }
         }
 

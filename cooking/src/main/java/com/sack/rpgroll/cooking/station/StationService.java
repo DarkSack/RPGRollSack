@@ -1,5 +1,6 @@
 package com.sack.rpgroll.cooking.station;
 
+import com.sack.rpgroll.common.block.ItemContainer;
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.Heat;
@@ -26,6 +27,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,6 +37,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -86,6 +89,7 @@ public final class StationService {
     private final Cooks cooks;
     private final Map<Station, Map<UUID, Viewer>> viewers = new HashMap<>();
     private StationEnv.Deliveries deliveries = StationEnv.Deliveries.NONE;
+    private Function<Block, Optional<ItemContainer>> containers = block -> Optional.empty();
     private Consumer<Station> removed = station -> { };
     /** Las que ya se avisó que fallan. */
     private final Set<Station> failed = Collections.newSetFromMap(new WeakHashMap<>());
@@ -97,6 +101,11 @@ public final class StationService {
         this.displays = displays;
         this.canBreak = canBreak;
         this.cooks = cooks;
+    }
+
+    /** Dónde buscar los almacenes de otros plugins: el que ocupa un bloque. */
+    public void containers(Function<Block, Optional<ItemContainer>> source) {
+        containers = source;
     }
 
     void deliveries(StationEnv.Deliveries deliveries) {
@@ -427,8 +436,22 @@ public final class StationService {
                 .filter(s -> opens(player, s) && canBreak.test(player, s.block())).toList();
     }
 
+    /** Los de otros plugins que tocan una estación de esa cocina, como los muebles con almacén. No la alargan: solo se saca de ellos. */
+    private List<ItemContainer> containers(Player player, Station from) {
+        Map<Block, ItemContainer> out = new LinkedHashMap<>();
+        for (Station station : kitchen(player, from)) {
+            for (BlockFace side : SIDES) {
+                Block next = station.block().getRelative(side);
+                if (repository.get(next).isEmpty()) {
+                    containers.apply(next).ifPresent(c -> out.putIfAbsent(c.anchor(), c));
+                }
+            }
+        }
+        return out.values().stream().filter(c -> c.may(player)).toList();
+    }
+
     Larder larder(Player player, Station at) {
-        return new Larder(kitchen(), player.getInventory(), stores(player, at), this::touched);
+        return new Larder(kitchen(), player.getInventory(), stores(player, at), this::touched, containers(player, at));
     }
 
     /** Lo que lleva encima y lo que hay en esa cocina, por ingrediente. */
@@ -471,7 +494,7 @@ public final class StationService {
                 || kitchen().content().recipe(recipe.id()).filter(recipe::equals).isEmpty()) {
             return false;
         }
-        Larder larder = new Larder(kitchen(), inventory, List.of(), station -> { });
+        Larder larder = new Larder(kitchen(), inventory, List.of(), station -> { }, List.of());
         List<Map<ItemRef, Integer>> chosen = CookPlan.selections(recipe, larder.count(), 1);
         if (chosen.isEmpty()) {
             return false;

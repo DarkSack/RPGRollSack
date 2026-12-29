@@ -45,6 +45,7 @@ import com.sack.rpgroll.cooking.gui.RecipeMenu;
 import com.sack.rpgroll.cooking.gui.RestaurantMenu;
 import com.sack.rpgroll.cooking.gui.StationMenu;
 import com.sack.rpgroll.cooking.gui.Stations;
+import com.sack.rpgroll.cooking.integration.CookingCrops;
 import com.sack.rpgroll.cooking.integration.CookingRecipeSource;
 import com.sack.rpgroll.cooking.integration.SeasonsBridge;
 import com.sack.rpgroll.cooking.item.Bags;
@@ -100,7 +101,10 @@ import com.sack.rpgroll.cooking.station.StationService;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
+import com.sack.rpgroll.common.block.ItemContainers;
+import com.sack.rpgroll.common.crop.CropAdapter;
 import com.sack.rpgroll.common.recipe.RecipeSource;
+import com.sack.rpgroll.cooking.api.CookingAPI;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.storage.Database;
@@ -182,7 +186,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
-                LicenseIdentity.VERIFY_TOKEN) || !LibVersion.atLeast(this, "1.1.21")) {
+                LicenseIdentity.VERIFY_TOKEN) || !LibVersion.atLeast(this, "1.1.22")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -210,6 +214,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         StationRepository repository = new StationRepository(new StationCodec<>(bags.write(), bags.read()));
         stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak,
                 cooks);
+        stations.containers(ItemContainers::find);
         ChainService chains = new ChainService(stations, repository, cooks, (chain, end) -> tellChain(chain, end));
         restaurants = new RestaurantService(new SqlRestaurantStore(database), stations, Money.VAULT, () -> restaurantRules, System::currentTimeMillis,
                 this::onMain, new RestaurantNews(lang, this::dishName));
@@ -235,6 +240,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
                 id -> kitchen.get().items().fresh(ItemRef.own(id), 1));
         RecipeSource.register(this, new CookingRecipeSource(services));
+        CropAdapter.register(this, new CookingCrops(crops));
+        CookingAPI.init(kitchen);
         CookingCommand command = new CookingCommand(services, getServer()::getPlayerExact,
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
         BrigadierCommands.register(this, "rpgcooking", "Cocina de RPGRoll", List.of(), command, command, "rpgcooking.use");

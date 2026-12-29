@@ -585,4 +585,20 @@ class ContractServiceTest {
         assertEquals(Status.DONE, offer("saco_v").status());
         assertEquals(ContractOutcome.ALREADY, accept("saco_v"));
     }
+
+    @Test
+    void whatNeedsCookingIsOnlyOfferedWithIt() {
+        settings = Settings.contracts("""
+                boards:
+                  campo: { daily: 7, weekly: 0, templates: [sopa, sirve, huerto, saco] }
+                templates:
+                  sopa: { type: COOK, duration: 24h, variants: { v: { name: S, item: 'rpgcooking:tomato_soup', amount: 1, reward: { money: 1 } } } }
+                  sirve: { type: DELIVERY, duration: 24h, variants: { v: { name: D, item: 'rpgcooking:pasta', amount: 1, reward: { money: 1 } } } }
+                  huerto: { type: FARM, duration: 24h, variants: { v: { name: H, crop: 'rpgcooking:tomato', amount: 1, reward: { money: 1 } } } }
+                  saco: { type: DELIVERY, duration: 24h, variants: { v: { name: T, item: wheat, amount: 1, reward: { money: 1 } } } }
+                """);
+        assertEquals(1, service.board(ANA, campo()).size());
+        service.cooking(true);
+        assertEquals(4, service.board(ANA, campo()).size());
+    }
 }

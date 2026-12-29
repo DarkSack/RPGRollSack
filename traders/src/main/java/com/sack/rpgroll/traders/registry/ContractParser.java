@@ -125,8 +125,7 @@ final class ContractParser {
                 case DELIVERY -> new Goal(null, Map.of(), item(v, path), amount);
                 case CRAFT -> new Goal("CRAFT_ITEM", Map.of("item", item(v, path).toString()), null, amount);
                 case COOK -> new Goal("COOK_ITEM", Map.of("item", item(v, path).toString()), null, amount);
-                case FARM -> new Goal("HARVEST_CROP",
-                        Map.of("crop", material(text(v, "crop", path), path + ".crop").name()), null, amount);
+                case FARM -> new Goal("HARVEST_CROP", Map.of("crop", crop(text(v, "crop", path), path + ".crop")), null, amount);
                 case GATHER -> {
                     ItemRef item = item(v, path);
                     if (!item.type().equals("minecraft")) {
@@ -185,6 +184,12 @@ final class ContractParser {
             material(item.id(), path + ".item");
         }
         return item;
+    }
+
+    /** El bloque de Minecraft, o {@code rpgcooking:tomato}. */
+    private static String crop(String raw, String path) {
+        String id = raw.toLowerCase(Locale.ROOT);
+        return id.matches("rpgcooking:[a-z0-9_]+") ? id : material(raw, path).name();
     }
 
     private static Material material(String raw, String path) {

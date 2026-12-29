@@ -358,16 +358,32 @@ public final class CropService {
             return false;
         }
         Optional<ItemStack> crossed = cross(spot);
-        List<ItemStack> items = reap(spot, true, farmer.applyAsDouble(player));
+        List<ItemStack> items = gather(spot, farmer.applyAsDouble(player));
         crossed.ifPresent(items::add);
         harvested.accept(player, spot, List.copyOf(items));
-        dress(spot.block(), spot.plant(), spot.crop());
-        repository.save(spot.block().getChunk());
         for (ItemStack item : items) {
             player.getInventory().addItem(item).values()
                     .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
         }
         return true;
+    }
+
+    /**
+     * Lo recoge una máquina o un trabajador: sin los puntos de quien cosecha a mano, sin cruces y sin contar como cosecha suya.
+     *
+     * @param owner en nombre de quién; null si quien llama ya miró si se puede tocar
+     * @return nada si no estaba maduro o no se puede
+     */
+    public List<ItemStack> collect(Player owner, Block at) {
+        Spot spot = at(at).filter(Spot::ready).orElse(null);
+        return spot == null || owner != null && !allowed(owner, spot.block()) ? List.of() : gather(spot, 0);
+    }
+
+    private List<ItemStack> gather(Spot spot, double extra) {
+        List<ItemStack> items = reap(spot, true, extra);
+        dress(spot.block(), spot.plant(), spot.crop());
+        repository.save(spot.block().getChunk());
+        return items;
     }
 
     /** A veces, con otra madura al lado, sale la semilla de un tercer cultivo. */

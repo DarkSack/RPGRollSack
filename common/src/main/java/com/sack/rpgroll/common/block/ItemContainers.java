@@ -1,5 +1,6 @@
 package com.sack.rpgroll.common.block;
 
+import com.sack.rpgroll.common.integration.ProviderFailures;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.plugin.Plugin;
@@ -33,7 +34,7 @@ public interface ItemContainers {
                     return found;
                 }
             } catch (RuntimeException | LinkageError failure) {
-                ItemContainerFailures.log(p.getPlugin(), failure);
+                ProviderFailures.log(p.getPlugin(), "contenedores", failure);
             }
         }
         return Optional.empty();
