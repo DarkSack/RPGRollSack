@@ -17,6 +17,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -40,6 +41,12 @@ public final class StoreContainers implements ItemContainers, Listener {
         this.index = index;
         this.mayUse = mayUse;
         this.events = events;
+    }
+
+    /** Aquí y no en el plugin: si él nombrara {@link ItemContainers}, no cargaría con una Lib anterior. */
+    public void register(Plugin plugin) {
+        ItemContainers.register(plugin, this);
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
     @Override public Optional<ItemContainer> at(Block cell) {

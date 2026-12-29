@@ -1471,8 +1471,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         if (BukkitChestWorld.CUSTOM_CHESTS) {
             stores = new StoreContainers(index, (p, d) -> DeviceListener.allowed(p, d, trust, true, "rpgutilities.machine.use"),
                     getServer().getPluginManager()::callEvent);
-            com.sack.rpgroll.common.block.ItemContainers.register(this, stores);
-            getServer().getPluginManager().registerEvents(stores, this);
+            stores.register(this);
             getServer().getPluginManager().registerEvents(new com.sack.rpgroll.utilities.chest.CustomChestListener(chests, arms), this);
         }
         for (var w : Bukkit.getWorlds()) for (var c : w.getLoadedChunks()) chests.onChunk(ChestListener.key(c), false);

@@ -163,6 +163,36 @@ class IndexerMenuTest extends MachineMenuFixture {
         verify(fetch).fetch(eq(player), eq(device), eq(far), any(), eq(Integer.MAX_VALUE), any());
     }
 
+    /** Su chunk se estaba yendo justo entonces: se repite solo, y sale de los lejanos en cuanto se sabe que lo es. */
+    @Test void aClickWhileItsChunkLeavesIsRepeated() {
+        stock.put(at(1), List.of(stacks.of("STONE", 640)), false);
+        IndexerMenu m = show();
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.WAITING));
+        click(m, 0, ClickType.LEFT);
+        assertEquals("menu.indexer.fetching", names.get(top[CHESTS]));
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.GONE));
+        menus.tick(10, 1_000);
+        List<Far> far = List.of(new Far(at(1), List.of(at(1).chunk()), 5));
+        when(session.far(any())).thenReturn(far);
+        menus.tick(10, 1_000);
+        menus.tick(10, 1_000);
+        verify(fetch, times(1)).fetch(eq(player), eq(device), eq(far), any(), eq(64), any());
+        verify(lang, never()).send(any(), any());
+    }
+
+    @Test void itStopsRepeatingAndSaysIt() {
+        stock.put(at(1), List.of(stacks.of("STONE", 640)), false);
+        IndexerMenu m = show();
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(0, Why.WAITING));
+        click(m, 0, ClickType.LEFT);
+        for (int i = 0; i < 30; i++) menus.tick(10, 1_000);
+        verify(lang, times(1)).send(player, "menu.indexer.why.waiting");
+        when(withdraw.take(any(), any(), any(), any(), anyInt())).thenReturn(new Result(64, Why.OK));
+        menus.tick(10, 1_000);
+        verify(withdraw, atMost(22)).take(any(), any(), any(), any(), anyInt());
+        assertEquals("menu.indexer.chests count 2", names.get(top[CHESTS]));
+    }
+
     @Test void everyReasonHasItsText() {
         for (String l : List.of("es", "en", "pt_BR")) {
             var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/lang/" + l + ".yml"));
