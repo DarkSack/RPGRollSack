@@ -113,6 +113,7 @@ class ContractSettingsTest {
             "CRAFT   | item: bread                                | CRAFT_ITEM      | {item=minecraft:bread}",
             "COOK    | item: 'item:guiso'                         | COOK_ITEM       | {item=item:guiso}",
             "FARM    | crop: carrots                              | HARVEST_CROP    | {crop=CARROTS}",
+            "FARM    | crop: 'rpgcooking:Tomato'                  | HARVEST_CROP    | {crop=rpgcooking:tomato}",
             "GATHER  | item: raw_iron                             | COLLECT_ITEM    | {material=RAW_IRON}",
             "DUNGEON | dungeon: Cripta                            | CLEAR_DUNGEON   | {dungeon=cripta}",
             "DUNGEON | dungeon: any                               | CLEAR_DUNGEON   | {}",

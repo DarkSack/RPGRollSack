@@ -55,6 +55,16 @@ class KitchenMenusTest {
         assertEquals(8, Live.count(s.bag.getStorageContents()).get(own("mc:wheat")));
     }
 
+    /** Es de lo que se avisa a los demás plugins. */
+    @Test
+    void tellsWhatWasCooked() {
+        for (String dish : List.of("flour", "tomato_soup")) {
+            s.cooks.finished(s.player.getUniqueId(), s.world.content.recipe(dish).orElseThrow(), Live.stack(own(dish), 2),
+                    new com.sack.rpgroll.cooking.station.Hand(0, 1, 1));
+        }
+        assertEquals(List.of("flour 2 false", "tomato_soup 2 true"), s.told);
+    }
+
     @Test
     void theOwnerChoosesWhoEnters() {
         Player leo = s.player(Live.inventory(new ItemStack[36]));

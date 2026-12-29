@@ -102,7 +102,7 @@ public class WorkersPlugin extends JavaPlugin {
         ProfessionBehaviorRegistry behaviorRegistry = new ProfessionBehaviorRegistry();
         double workSearchRadius = getConfig().getDouble("work-search-radius", 16);
         behaviorRegistry.register("miner", new MinerBehavior(workSearchRadius));
-        behaviorRegistry.register("farmer", new FarmerBehavior(workSearchRadius));
+        behaviorRegistry.register("farmer", new FarmerBehavior(workSearchRadius, LibVersion.has(this, "1.1.22")));
         behaviorRegistry.register("lumberjack", new LumberjackBehavior(workSearchRadius));
         behaviorRegistry.register("rancher", new RanchingBehavior(workSearchRadius, "hay"));
         behaviorRegistry.register("fisherman", new FishingBehavior(workSearchRadius));

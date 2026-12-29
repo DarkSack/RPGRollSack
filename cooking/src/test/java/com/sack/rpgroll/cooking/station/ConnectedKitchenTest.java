@@ -94,6 +94,7 @@ class ConnectedKitchenTest {
         Station mill = put(StationKind.MILL, 1, 64, 0);
         put(StationKind.OVEN, 2, 65, 0); // en diagonal
         put(StationKind.TABLE, 0, 65, 0); // del comedor
+        put(StationKind.PLANTER, 0, 64, 1); // y del huerto
         assertEquals(List.of(pantry, mill), world.service.connected(pantry));
         put(StationKind.COUNTER, 1, 65, 0);
         assertEquals(4, world.service.connected(pantry).size());
@@ -339,5 +340,69 @@ class ConnectedKitchenTest {
         assertEquals(1, world.service.enqueue(cook, mill, recipe("flour"), 1));
         assertTrue(world.service.cancel(cook, mill, mill.state().queue().size() - 1));
         assertEquals(2, bag.getItem(0).getAmount());
+    }
+
+    /** Un almacén de otro plugin con más de una pila en un hueco. */
+    private static final class Cupboard implements com.sack.rpgroll.common.block.ItemContainer {
+        private final org.bukkit.block.Block at;
+        private long wheat;
+        private boolean open = true;
+
+        private Cupboard(org.bukkit.block.Block at, long wheat) {
+            this.at = at;
+            this.wheat = wheat;
+        }
+
+        public org.bukkit.block.Block anchor() {
+            return at;
+        }
+
+        public List<org.bukkit.block.Block> cells() {
+            return List.of(at);
+        }
+
+        public int slots() {
+            return 1;
+        }
+
+        public ItemStack item(int slot) {
+            return Live.stack(WHEAT, 1);
+        }
+
+        public long amount(int slot) {
+            return wheat;
+        }
+
+        public boolean may(Player player) {
+            return open;
+        }
+
+        public int insert(ItemStack stack, boolean simulate) {
+            return 0;
+        }
+
+        public int take(int slot, int amount) {
+            wheat -= amount;
+            return amount;
+        }
+    }
+
+    /** Un mueble con almacén pegado a la cocina: se saca de él lo justo, si puede abrirlo. */
+    @Test
+    void takesFromTheFurnitureThatTouchesIt() {
+        Station mill = put(StationKind.MILL, 1, 64, 0);
+        Cupboard cupboard = new Cupboard(world.block(2, 64, 0), 300);
+        world.service.containers(b -> b.equals(cupboard.at) ? java.util.Optional.of(cupboard) : java.util.Optional.empty());
+        cupboard.open = false;
+        assertEquals(0, world.service.enqueue(cook, mill, recipe("flour"), 2));
+        cupboard.open = true;
+        assertEquals(300, world.service.stock(cook, pantry).get(WHEAT));
+        bag.setItem(0, Live.stack(WHEAT, 1));
+        assertEquals(2, world.service.enqueue(cook, mill, recipe("flour"), 2));
+        assertEquals(300 - 3, cupboard.wheat, "dos por tanda, y la mochila va primero");
+        assertEquals(null, bag.getItem(0));
+        Larder larder = world.service.larder(cook, pantry);
+        List<ItemStack> many = larder.take(List.of(Map.of(WHEAT, 150))).getFirst();
+        assertEquals(List.of(64, 64, 22), many.stream().map(ItemStack::getAmount).toList());
     }
 }

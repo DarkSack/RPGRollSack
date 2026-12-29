@@ -22,9 +22,12 @@ import com.sack.rpgroll.cooking.crop.CropListener;
 import com.sack.rpgroll.cooking.crop.CropRepository;
 import com.sack.rpgroll.cooking.crop.CropService;
 import com.sack.rpgroll.cooking.crop.CropSkin;
+import com.sack.rpgroll.cooking.crop.Greenhouses;
 import com.sack.rpgroll.cooking.crop.SeedChests;
 import com.sack.rpgroll.cooking.crop.StateSkin;
 import com.sack.rpgroll.cooking.crop.WorldGround;
+import com.sack.rpgroll.cooking.event.CropHarvestedEvent;
+import com.sack.rpgroll.cooking.event.DishCookedEvent;
 import com.sack.rpgroll.cooking.gui.AmountMenu;
 import com.sack.rpgroll.cooking.gui.BookListener;
 import com.sack.rpgroll.cooking.gui.CardMenu;
@@ -33,6 +36,7 @@ import com.sack.rpgroll.cooking.gui.ContestMenu;
 import com.sack.rpgroll.cooking.gui.CookingMenu;
 import com.sack.rpgroll.cooking.gui.CookingMenus;
 import com.sack.rpgroll.cooking.gui.CookingServices;
+import com.sack.rpgroll.cooking.gui.GreenhouseMenu;
 import com.sack.rpgroll.cooking.gui.KitchenMenu;
 import com.sack.rpgroll.cooking.gui.NutritionMenu;
 import com.sack.rpgroll.cooking.gui.PickMenu;
@@ -41,7 +45,9 @@ import com.sack.rpgroll.cooking.gui.RecipeMenu;
 import com.sack.rpgroll.cooking.gui.RestaurantMenu;
 import com.sack.rpgroll.cooking.gui.StationMenu;
 import com.sack.rpgroll.cooking.gui.Stations;
+import com.sack.rpgroll.cooking.integration.CookingCrops;
 import com.sack.rpgroll.cooking.integration.CookingRecipeSource;
+import com.sack.rpgroll.cooking.integration.SeasonsBridge;
 import com.sack.rpgroll.cooking.item.Bags;
 import com.sack.rpgroll.cooking.item.CookingItems;
 import com.sack.rpgroll.cooking.item.CraftRecipes;
@@ -52,12 +58,14 @@ import com.sack.rpgroll.cooking.item.Freshness;
 import com.sack.rpgroll.cooking.item.FreshnessListener;
 import com.sack.rpgroll.cooking.item.ItemMatcher;
 import com.sack.rpgroll.cooking.item.Look;
+import com.sack.rpgroll.cooking.item.Qualities;
 import com.sack.rpgroll.cooking.item.VanillaFoods;
 import com.sack.rpgroll.cooking.item.VanillaGuard;
 import com.sack.rpgroll.cooking.model.Challenge;
 import com.sack.rpgroll.cooking.model.CookItem;
 import com.sack.rpgroll.cooking.model.ItemRef;
 import com.sack.rpgroll.cooking.model.Quality;
+import com.sack.rpgroll.cooking.model.StationKind;
 import com.sack.rpgroll.cooking.nutrition.EffectsBridge;
 import com.sack.rpgroll.cooking.nutrition.ExtrasNeeds;
 import com.sack.rpgroll.cooking.nutrition.NutrientTable;
@@ -84,6 +92,7 @@ import com.sack.rpgroll.cooking.station.ChainService;
 import com.sack.rpgroll.cooking.station.HeatSource;
 import com.sack.rpgroll.cooking.station.Kitchen;
 import com.sack.rpgroll.cooking.station.KitchenHolder;
+import com.sack.rpgroll.cooking.station.Station;
 import com.sack.rpgroll.cooking.station.StationCodec;
 import com.sack.rpgroll.cooking.station.StationDisplays;
 import com.sack.rpgroll.cooking.station.StationListener;
@@ -92,7 +101,10 @@ import com.sack.rpgroll.cooking.station.StationService;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LibVersion;
 import com.sack.rpgroll.licensing.LicenseGate;
+import com.sack.rpgroll.common.block.ItemContainers;
+import com.sack.rpgroll.common.crop.CropAdapter;
 import com.sack.rpgroll.common.recipe.RecipeSource;
+import com.sack.rpgroll.cooking.api.CookingAPI;
 import com.sack.rpgroll.common.resource.ResourceCopier;
 import com.sack.rpgroll.common.resource.ResourceFile;
 import com.sack.rpgroll.common.storage.Database;
@@ -135,6 +147,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
@@ -173,7 +186,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         if (!LicenseGate.verify(this, LicenseIdentity.RESOURCE_ID, LicenseIdentity.PRODUCT_SLUG,
-                LicenseIdentity.VERIFY_TOKEN) || !LibVersion.atLeast(this, "1.1.21")) {
+                LicenseIdentity.VERIFY_TOKEN) || !LibVersion.atLeast(this, "1.1.22")) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -192,7 +205,8 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         ChefCooks cooks = new ChefCooks(() -> kitchen.get(), chefs, (player, dish) -> {
             NutritionService.View view = nutrition == null ? null : nutrition.view(player);
             return view != null && view.profile().tried.contains(dish);
-        }, ThreadLocalRandom.current());
+        }, ThreadLocalRandom.current(), (by, recipe, made, edible) ->
+                new DishCookedEvent(by, recipe.id(), made, Qualities.of(made).ordinal(), edible).callEvent());
 
         Bags bags = new Bags(items -> ItemStack.serializeItemsAsBytes(items.stream().map(i -> i == null ? ItemStack.empty() : i).toList()),
                 bytes -> Arrays.stream(ItemStack.deserializeItemsFromBytes(bytes)).map(i -> i.isEmpty() ? null : i)
@@ -200,6 +214,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         StationRepository repository = new StationRepository(new StationCodec<>(bags.write(), bags.read()));
         stations = new StationService(kitchen, repository, new StationDisplays(this::look, this::partLook, this::servedLook), Protection::canBreak,
                 cooks);
+        stations.containers(ItemContainers::find);
         ChainService chains = new ChainService(stations, repository, cooks, (chain, end) -> tellChain(chain, end));
         restaurants = new RestaurantService(new SqlRestaurantStore(database), stations, Money.VAULT, () -> restaurantRules, System::currentTimeMillis,
                 this::onMain, new RestaurantNews(lang, this::dishName));
@@ -207,15 +222,26 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 new ContestNews(lang, this::dishName));
         StationListener.PlaceCheck canPlace = (player, block, item) -> Protection.canPlace(player, List.of(block), item);
         CropSkin skin = states() ? new StateSkin() : new CropDisplays(look -> cropLook("crop/", look));
-        crops = new CropService(kitchen, new CropRepository(), skin, new WorldGround(), Protection::canBreak, canPlace,
+        // Sin at(), que retiraría lo que ya no está: se pregunta desde el barrido de las plantas.
+        Function<Block, StationKind> stationAt = block -> repository.get(block).filter(s -> !s.locked() && block.getType() == StationService.CARRIER)
+                .map(s -> s.state().kind()).orElse(null);
+        Greenhouses greenhouses = new Greenhouses(() -> repository.loaded().stream().map(Station::block)
+                .filter(block -> stationAt.apply(block) == StationKind.GREENHOUSE).toList(), block -> WorldGround.cell(block, b -> stationAt.apply(b) != null), Bukkit::getCurrentTick);
+        boolean seasons = getServer().getPluginManager().isPluginEnabled("RPGRoll-Seasons");
+        WorldGround ground = new WorldGround(stationAt, greenhouses::covers,
+                block -> seasons ? SeasonsBridge.at(block.getLocation()).orElse(null) : null);
+        crops = new CropService(kitchen, new CropRepository(), skin, ground, Protection::canBreak, canPlace,
                 WorldGround::grow, ThreadLocalRandom.current(), () -> farming, cooks::harvest);
+        crops.onHarvest((player, spot, items) -> new CropHarvestedEvent(player, spot.block(), spot.crop().id(), items).callEvent());
         CookingServices services = new CookingServices(stations, crops, cooks, look -> cropLook("crop/icon/", look), () -> nutrition,
                 () -> served.enabled(), lang,
-                () -> language, this::reload, bags, chains, restaurants, contests);
+                () -> language, this::reload, bags, chains, restaurants, contests, greenhouses);
 
         Things.give(this, ItemRef.OWN, () -> kitchen.get().content().items().stream().map(CookItem::id).toList(),
                 id -> kitchen.get().items().fresh(ItemRef.own(id), 1));
         RecipeSource.register(this, new CookingRecipeSource(services));
+        CropAdapter.register(this, new CookingCrops(crops));
+        CookingAPI.init(kitchen);
         CookingCommand command = new CookingCommand(services, getServer()::getPlayerExact,
                 () -> getServer().getOnlinePlayers().stream().map(Player::getName).toList());
         BrigadierCommands.register(this, "rpgcooking", "Cocina de RPGRoll", List.of(), command, command, "rpgcooking.use");
@@ -303,7 +329,10 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
         cropLook = config.getString("crops.look", "auto").toLowerCase(Locale.ROOT);
         int perChunk = Math.clamp(config.getInt("crops.per-chunk", 256), 1, 4096);
         farming = new CropService.Settings((int) (Math.clamp(config.getDouble("crops.offline-hours", 2), 0, 240) * 72_000),
-                states() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK));
+                states() ? perChunk : Math.min(perChunk, CropDisplays.MAX_PER_CHUNK),
+                new CropService.Advanced(config.getBoolean("crops.advanced.planters", true), config.getBoolean("crops.advanced.trellises", true),
+                        config.getBoolean("crops.advanced.greenhouse", true), config.getBoolean("crops.advanced.crosses", false),
+                        config.getBoolean("crops.advanced.seasons", false)));
         served = ServedRules.read(config);
         preservation = Freshness.Rules.read(config);
         restaurantRules = RestaurantRules.read(config);
@@ -565,6 +594,7 @@ public final class CookingPlugin extends JavaPlugin implements Listener {
                 case RestaurantMenu menu -> menu.tick();
                 case ContestMenu menu -> menu.tick();
                 case PlantMenu menu -> menu.tick();
+                case GreenhouseMenu menu -> menu.tick();
                 case NutritionMenu menu -> menu.tick();
                 case null, default -> { }
             }

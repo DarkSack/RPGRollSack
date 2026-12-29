@@ -59,6 +59,26 @@ class BundledContentTest {
         }
     }
 
+    /** Una trepadora o un cruce mal escritos se avisan, y los demás valen. */
+    @Test
+    void badCrossesAreSkipped(@org.junit.jupiter.api.io.TempDir Path folder) throws Exception {
+        assertEquals(6, content.climbers().size());
+        assertEquals(9, content.crosses().size());
+        Fixture.write(folder, "ingredients/_seeds.yml", "a_seeds: {kind: seed, name: {es: A}, fallback: STICK}\n");
+        Fixture.write(folder, "crops/a.yml", "a: {item: \"minecraft:wheat\", seed: \"rpgcooking:a_seeds\", climate: {heat: []}, seed_from: {chance: 0}, stage_ticks: 1200, harvest: {min: 1, max: 2}}\n");
+        ContentRegistry bad = Fixture.load(folder, "crops/_garden.yml", """
+                climbers: [a, ghost]
+                crosses:
+                  - {parents: [a, a], gives: a, chance: 0.5}
+                  - {parents: [a], gives: a, chance: 0.5}
+                  - {parents: [a, a], gives: ghost, chance: 0.5}
+                  - {parents: [a, a], gives: a, chance: 2}
+                """);
+        assertEquals(Set.of("a"), bad.climbers(), () -> bad.problems().toString());
+        assertEquals(1, bad.crosses().size());
+        assertEquals(4, bad.problems().stream().filter(p -> p.key().equals("cross")).count(), () -> bad.problems().toString());
+    }
+
     @Test
     void itemsHaveNamesAndAFallback() {
         for (CookItem item : content.items()) {

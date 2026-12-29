@@ -5,8 +5,11 @@ import com.sack.rpgroll.workers.core.economy.WageType;
 import com.sack.rpgroll.workers.core.skin.SkinTexture;
 
 import org.bukkit.Location;
+import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -47,6 +50,7 @@ public class Worker {
     private double happiness = 80;
 
     private final Map<String, Integer> carriedItems = new HashMap<>();
+    private final List<ItemStack> carriedStacks = new ArrayList<>();
 
     private Location homeLocation;
 
@@ -215,7 +219,8 @@ public class Worker {
     }
 
     public int carriedTotal() {
-        return carriedItems.values().stream().mapToInt(Integer::intValue).sum();
+        return carriedItems.values().stream().mapToInt(Integer::intValue).sum()
+                + carriedStacks.stream().mapToInt(ItemStack::getAmount).sum();
     }
 
     public boolean isInventoryFull() {
@@ -226,8 +231,24 @@ public class Worker {
         carriedItems.merge(materialName, amount, Integer::sum);
     }
 
+    /** Lo que no es un material sin más, como un tomate de RPGRoll-Cooking con su calidad. */
+    public List<ItemStack> carriedStacks() {
+        return carriedStacks;
+    }
+
+    public void addCarried(ItemStack stack) {
+        for (ItemStack there : carriedStacks) {
+            if (there.isSimilar(stack) && there.getAmount() + stack.getAmount() <= there.getMaxStackSize()) {
+                there.setAmount(there.getAmount() + stack.getAmount());
+                return;
+            }
+        }
+        carriedStacks.add(stack.clone());
+    }
+
     public void clearCarried() {
         carriedItems.clear();
+        carriedStacks.clear();
     }
 
     public Location homeLocation() {

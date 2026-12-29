@@ -79,7 +79,7 @@ public final class StationListener implements Listener {
             return; // ese clic es para la planta
         }
         // Agachado se coloca contra lo que sea; de pie, un cofre o una estación se abren antes.
-        if (held.isPresent() && (e.getPlayer().isSneaking() || clicked.isEmpty() && !opens.test(e.getClickedBlock()))) {
+        if (held.isPresent() && (e.getPlayer().isSneaking() || (clicked.isEmpty() || passive(clicked.get())) && !opens.test(e.getClickedBlock()))) {
             place(e, held.get());
         } else {
             clicked.ifPresent(station -> use(e, station));
@@ -95,8 +95,11 @@ public final class StationListener implements Listener {
                 && (player.isSneaking() || Feasts.of(e.getItem()).isPresent())) {
             return; // se sirve encima
         }
+        if (passive(station) && !spoils(e.getItem())) {
+            return;
+        }
         e.setCancelled(true); // también con la otra mano: un hacha le quitaría la cera a la rejilla
-        if (e.getHand() != EquipmentSlot.HAND) {
+        if (e.getHand() != EquipmentSlot.HAND || passive(station)) {
             return;
         }
         if (station.locked()) {
@@ -113,6 +116,15 @@ public final class StationListener implements Listener {
         } else {
             open.accept(player, station);
         }
+    }
+
+    private static boolean passive(Station station) {
+        return !station.locked() && station.state().kind().passive();
+    }
+
+    /** Un hacha le quita la cera a la rejilla, y un cubo la anega. */
+    private static boolean spoils(ItemStack item) {
+        return item != null && (item.getType().name().endsWith("_AXE") || item.getType().name().endsWith("BUCKET"));
     }
 
     private String refusal(Player player, Station station) {

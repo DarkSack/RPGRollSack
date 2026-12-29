@@ -89,4 +89,34 @@ class LogisticsEngineTest {
         verify(charge, times(2)).getAsBoolean();
         verify(inventory).setStorageContents(new ItemStack[]{snapshot});
     }
+
+    private static ItemStack stack(int amount) {
+        ItemStack stack = mock(ItemStack.class);
+        int[] now = {amount};
+        when(stack.getAmount()).thenAnswer(i -> now[0]);
+        doAnswer(i -> now[0] = i.getArgument(0)).when(stack).setAmount(anyInt());
+        when(stack.getType()).thenReturn(org.bukkit.Material.TRIAL_KEY);
+        when(stack.clone()).thenAnswer(i -> stack(now[0]));
+        return stack;
+    }
+
+    /** Lo de otros módulos, como un tomate con su calidad, se deja entero; lo que no cabe sigue con el trabajador. */
+    @Test
+    void customItemsAreDepositedToo() {
+        worker.carriedItems().clear();
+        worker.addCarried(stack(5));
+        assertEquals(5, worker.carriedTotal());
+        ItemStack two = stack(2);
+        when(inventory.addItem(any(ItemStack.class))).thenReturn(new HashMap<>(Map.of(0, two)));
+        logistics.deposit(worker, warehouse, null);
+        assertEquals(2, worker.carriedTotal());
+        when(inventory.addItem(any(ItemStack.class))).thenReturn(new HashMap<>());
+        logistics.deposit(worker, new Warehouse(warehouse.location(), "wheat"), null);
+        assertEquals(2, worker.carriedTotal(), "el filtro del almacén no lo admite");
+        when(charge.getAsBoolean()).thenReturn(false, true);
+        logistics.deposit(worker, warehouse, charge);
+        assertEquals(2, worker.carriedTotal(), "sin pagar, sigue con él");
+        logistics.deposit(worker, warehouse, charge);
+        assertEquals(0, worker.carriedTotal());
+    }
 }

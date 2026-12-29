@@ -96,6 +96,52 @@ class CropMenusTest {
     }
 
     @Test
+    void plantShowsItsGreenhouseTrellisAndSeason() {
+        Block block = s.garden.plant("tomato");
+        s.garden.climate = new Climate(Climate.Heat.COLD, Climate.Damp.NORMAL);
+        s.garden.season = com.sack.rpgroll.cooking.crop.Season.WINTER;
+        s.garden.trellis = true;
+        s.open(() -> new PlantMenu(s.player, s.services, block));
+        assertTrue(s.at(PlantMenu.CLIMATE).contains("plant.season"), s.at(PlantMenu.CLIMATE));
+        assertTrue(s.at(PlantMenu.PLANT).contains("plant.climbing"), s.at(PlantMenu.PLANT));
+        s.garden.sheltered = true;
+        s.withServer(() -> ((PlantMenu) s.current()).tick());
+        assertTrue(s.at(PlantMenu.CLIMATE).contains("plant.sheltered"), s.at(PlantMenu.CLIMATE));
+    }
+
+    @Test
+    void cropTellsHowToClimbAndCross() {
+        s.open(() -> new CropMenu(s.player, s.services, Garden.crop("tomato"), () -> { }));
+        assertTrue(s.at(CropMenu.YIELD).contains("crop.climbs"), s.at(CropMenu.YIELD));
+        s.open(() -> new CropMenu(s.player, s.services, Garden.crop("bell_pepper"), () -> { }));
+        assertTrue(s.at(CropMenu.SOURCE).contains("crop.crossed"), s.at(CropMenu.SOURCE));
+        assertTrue(!s.at(CropMenu.YIELD).contains("crop.climbs"));
+    }
+
+    @Test
+    void greenhouseSaysWhatIsWrong() {
+        com.sack.rpgroll.cooking.station.Station house = s.world.service.place(s.player, s.world.block(8, 64, 8),
+                com.sack.rpgroll.cooking.model.StationKind.GREENHOUSE);
+        s.open(() -> new GreenhouseMenu(s.player, s.services, house));
+        assertTrue(s.at(GreenhouseMenu.STATE).contains("greenhouse.large"), s.at(GreenhouseMenu.STATE));
+        for (int x = 6; x <= 10; x++) {
+            for (int y = 63; y <= 66; y++) {
+                for (int z = 6; z <= 10; z++) {
+                    if (x == 6 || x == 10 || z == 6 || z == 10 || y == 63 || y == 66) {
+                        s.world.block(x, y, z).setType(org.bukkit.Material.GLASS);
+                    }
+                }
+            }
+        }
+        s.withServer(() -> ((GreenhouseMenu) s.current()).tick());
+        assertTrue(s.at(GreenhouseMenu.STATE).contains("greenhouse.closed"), s.at(GreenhouseMenu.STATE));
+        assertTrue(s.at(GreenhouseMenu.SIZE).contains("width, 3"), s.at(GreenhouseMenu.SIZE));
+        s.world.service.breakAt(house, false);
+        s.withServer(() -> ((GreenhouseMenu) s.current()).tick());
+        assertNull(s.current());
+    }
+
+    @Test
     void closesWhenThePlantIsGone() {
         Block block = s.garden.plant("tomato");
         s.open(() -> new PlantMenu(s.player, s.services, block));

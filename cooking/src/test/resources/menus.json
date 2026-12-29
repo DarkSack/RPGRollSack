@@ -674,6 +674,20 @@
    16
   ]
  },
+ "greenhouse": {
+  "rows": 3,
+  "content": [],
+  "buttons": [
+   22
+  ],
+  "sockets": [
+   4,
+   10,
+   12,
+   14,
+   16
+  ]
+ },
  "nutrition": {
   "rows": 6,
   "content": [

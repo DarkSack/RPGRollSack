@@ -6,6 +6,7 @@ import com.sack.rpgroll.cooking.crop.CropLogic;
 import com.sack.rpgroll.cooking.crop.CropLook;
 import com.sack.rpgroll.cooking.crop.CropService;
 import com.sack.rpgroll.cooking.crop.Plant;
+import com.sack.rpgroll.cooking.crop.Season;
 import com.sack.rpgroll.cooking.crop.Soil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -51,7 +52,7 @@ public final class PlantMenu extends CookingMenu {
 
         Climate here = s.crops().ground().climate(spot.block());
         setItem(CLIMATE, MenuIcons.icon(Material.SUNFLOWER, text("plant.climate", "heat", here.heat(), "damp", here.damp()),
-                List.of(factor(CropLogic.climate(crop, here)))));
+                climate(spot, here)));
 
         if (!crop.bed().dries()) {
             setItem(WATER, MenuIcons.icon(Material.WATER_BUCKET, text("plant.no_water"), List.of(text("plant.no_water_about"))));
@@ -75,10 +76,14 @@ public final class PlantMenu extends CookingMenu {
 
     private List<Component> state(CropService.Spot spot) {
         Plant plant = spot.plant();
-        if (spot.ready()) {
-            return List.of(text("crop.ripe"));
-        }
         List<Component> lore = new ArrayList<>();
+        if (s.crops().climbs(spot)) {
+            lore.add(text("plant.climbing", "factor", String.valueOf(CropLogic.CLIMBING)));
+        }
+        if (spot.ready()) {
+            lore.add(text("crop.ripe"));
+            return lore;
+        }
         lore.add(text("crop.stage", "number", plant.stage + 1, "total", Crop.STAGES));
         double speed = s.crops().speed(spot);
         if (s.crops().cramped(spot)) {
@@ -93,6 +98,19 @@ public final class PlantMenu extends CookingMenu {
             boolean sapling = spot.crop().form() == Crop.Form.TREE && !plant.fruit;
             double left = (Crop.RIPE - plant.stage) * (double) CropLogic.ticks(spot.crop(), plant) - plant.progress;
             lore.add(text(sapling ? "plant.grows_up" : "plant.left", "minutes", CropMenu.minutes(left / speed)));
+        }
+        return lore;
+    }
+
+    private List<Component> climate(CropService.Spot spot, Climate here) {
+        if (s.crops().sheltered(spot)) {
+            return List.of(text("plant.sheltered"));
+        }
+        List<Component> lore = new ArrayList<>(List.of(factor(CropLogic.climate(spot.crop().likes(here)))));
+        Season season = s.crops().season(spot);
+        if (season != null) {
+            lore.add(text("plant.season", "season", season));
+            lore.add(factor(CropLogic.season(spot.crop(), season)));
         }
         return lore;
     }

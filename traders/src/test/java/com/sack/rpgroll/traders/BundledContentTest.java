@@ -1,5 +1,6 @@
 package com.sack.rpgroll.traders;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -487,5 +488,19 @@ class BundledContentTest {
     void everyoneHasSomethingToSay() {
         new Shop().registry.traders().stream().filter(t -> t.spawn().type() != SpawnType.PLAYER_RUN)
                 .forEach(t -> assertTrue(t.talk().size() >= 2, t.id()));
+    }
+
+    /** Un plato o un cultivo mal escrito no se podría completar nunca. */
+    @Test
+    void theCookingOfTheContractsExists() throws Exception {
+        Path cooking = Path.of("../cooking/src/main/resources");
+        Matcher m = Pattern.compile("(item|crop): \"rpgcooking:([^\"]+)\"").matcher(Files.readString(RESOURCES.resolve("contracts.yml")));
+        int found = 0;
+        for (; m.find(); found++) {
+            Path file = cooking.resolve(m.group(1).equals("crop") ? "crops" : "foods").resolve(m.group(2) + ".yml");
+            assertTrue(Files.exists(file), file.toString());
+            assertFalse(Files.readString(file).contains("unlock"), file + ": lo podría pedir a quien no lo sabe hacer");
+        }
+        assertEquals(9, found);
     }
 }

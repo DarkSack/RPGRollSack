@@ -1,5 +1,6 @@
 package com.sack.rpgroll.workers.core.behavior;
 
+import com.sack.rpgroll.common.crop.CropAdapter;
 import com.sack.rpgroll.workers.core.profession.Profession;
 import com.sack.rpgroll.workers.core.worker.Worker;
 
@@ -22,9 +23,12 @@ public class FarmerBehavior implements ProfessionBehavior {
             Material.BEETROOTS, Material.BEETROOT);
 
     private final double searchRadius;
+    private final boolean others;
 
-    public FarmerBehavior(double searchRadius) {
+    /** @param others si la Lib conoce los cultivos de otros plugins (1.1.22), como los de RPGRoll-Cooking */
+    public FarmerBehavior(double searchRadius, boolean others) {
         this.searchRadius = searchRadius;
+        this.others = others;
     }
 
     @Override
@@ -46,6 +50,14 @@ public class FarmerBehavior implements ProfessionBehavior {
             return;
         }
 
+        if (!HARVEST_YIELD.containsKey(crop.getType())) {
+            // El permiso se pide aquí, con el trabajador: quien lo contrató puede no estar conectado.
+            if (WorkSite.mayChange(worker, entity, crop, crop.getBlockData())) {
+                CropAdapter.reap(crop, null).forEach(worker::addCarried);
+            }
+            return;
+        }
+
         Material yield = HARVEST_YIELD.get(crop.getType());
 
         if (yield == null || !(crop.getBlockData() instanceof Ageable ageable)) {
@@ -60,6 +72,18 @@ public class FarmerBehavior implements ProfessionBehavior {
 
         crop.setBlockData(ageable);
         worker.addCarried(yield.name(), 1 + (int) (Math.random() * 2));
+    }
+
+    private boolean isMature(Block block) {
+
+        Material type = block.getType();
+
+        if (HARVEST_YIELD.containsKey(type)) {
+            return block.getBlockData() instanceof Ageable ageable && ageable.getAge() >= ageable.getMaximumAge();
+        }
+
+        return others && type != Material.AIR && type != Material.CAVE_AIR
+                && CropAdapter.find(block).filter(CropAdapter.State::ripe).isPresent();
     }
 
     private Block findMatureCrop(Worker worker, Location origin) {
@@ -89,11 +113,7 @@ public class FarmerBehavior implements ProfessionBehavior {
 
                     Block block = world.getBlockAt(baseX + x, baseY + y, baseZ + z);
 
-                    if (!HARVEST_YIELD.containsKey(block.getType()) || !WorkSite.mayWorkAt(worker, block)) {
-                        continue;
-                    }
-
-                    if (!(block.getBlockData() instanceof Ageable ageable) || ageable.getAge() < ageable.getMaximumAge()) {
+                    if (!isMature(block) || !WorkSite.mayWorkAt(worker, block)) {
                         continue;
                     }
 

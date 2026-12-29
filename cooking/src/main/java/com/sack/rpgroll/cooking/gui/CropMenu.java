@@ -57,9 +57,12 @@ public final class CropMenu extends CookingMenu {
                 text("crop.damp", "list", crop.damp().isEmpty() ? text("crop.any") : list(crop.damp(), this::constant)),
                 text("crop.outside"))));
         setItem(SOURCE, MenuIcons.named(s.item(crop.seed(), 1), text("crop.source"), source()));
-        setItem(YIELD, MenuIcons.icon(Material.CHEST, text("crop.yield", "min", crop.min(), "max", crop.max()), List.of(
-                text("crop.yield_more"), tree ? text("crop.fruit", "minutes", minutes(crop.fruitTicks()))
-                        : text(crop.regrow() == Crop.REPLANT ? "crop.replants" : "crop.regrows"))));
+        List<Component> yield = new ArrayList<>(List.of(text("crop.yield_more"), tree ? text("crop.fruit", "minutes", minutes(crop.fruitTicks()))
+                : text(crop.regrow() == Crop.REPLANT ? "crop.replants" : "crop.regrows")));
+        if (s.crops().advanced().trellises() && s.content().climbers().contains(crop.id())) {
+            yield.add(text("crop.climbs"));
+        }
+        setItem(YIELD, MenuIcons.icon(Material.CHEST, text("crop.yield", "min", crop.min(), "max", crop.max()), yield));
         List<Component> soil = new ArrayList<>(List.of(text(switch (crop.bed()) {
             case FARMLAND -> "crop.on_farmland";
             case DIRT -> "crop.on_dirt";
@@ -67,6 +70,9 @@ public final class CropMenu extends CookingMenu {
             case LOG -> "crop.on_log";
             case SOUL -> "crop.on_soul";
         })));
+        if (s.crops().advanced().planters() && !tree && (crop.bed() == Crop.Bed.FARMLAND || crop.bed() == Crop.Bed.DIRT)) {
+            soil.add(text("crop.on_planter"));
+        }
         if (crop.light() == Crop.Light.DARK || crop.light() == Crop.Light.NIGHT) {
             soil.add(text(crop.light() == Crop.Light.DARK ? "crop.in_the_dark" : "crop.at_night"));
         }
@@ -131,7 +137,12 @@ public final class CropMenu extends CookingMenu {
                     c -> c)));
         }
         lore.add(text("crop.source_more"));
+        s.crops().crosses(crop).forEach(c -> lore.add(text("crop.crossed", "a", grown(c.a()), "b", grown(c.b()), "percent", Math.round(c.chance() * 100))));
         return lore;
+    }
+
+    private Component grown(String id) {
+        return s.content().crop(id).map(c -> s.name(c.item())).orElseGet(() -> Component.text(id));
     }
 
     private static String lower(Enum<?> value) {

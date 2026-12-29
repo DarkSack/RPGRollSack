@@ -1,0 +1,6 @@
+planter:
+  name: {es: "Maceta", en: "Planter", pt_BR: "Vaso de Plantio"}
+  fallback: FLOWER_POT
+  craft:
+    shape: ["B B", "BDB", "BBB"]
+    keys: {B: "minecraft:brick", D: "minecraft:dirt"}

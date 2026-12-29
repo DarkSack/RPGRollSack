@@ -31,4 +31,10 @@ public record ContractDef(String template, String variant, ContractType type, St
     public boolean delivery() {
         return type == ContractType.DELIVERY;
     }
+
+    /** Si pide algo de RPGRoll-Cooking. */
+    public boolean needsCooking() {
+        return goal.item() != null ? goal.item().type().equals("rpgcooking")
+                : goal.params().values().stream().anyMatch(v -> v.startsWith("rpgcooking:"));
+    }
 }

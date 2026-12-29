@@ -6,9 +6,12 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
@@ -18,7 +21,7 @@ public class LogisticsEngine {
     /** Si hay salario por entrega, los objetos se quedan en el almacén solo si se cobra con éxito. */
     public void deposit(Worker worker, Warehouse warehouse, BooleanSupplier charge) {
 
-        if (worker.carriedItems().isEmpty()) {
+        if (worker.carriedTotal() == 0) {
             return;
         }
 
@@ -59,7 +62,24 @@ public class LogisticsEngine {
             }
         }
 
-        if (remaining.isEmpty()) {
+        List<ItemStack> kept = new ArrayList<>();
+        boolean moved = !remaining.isEmpty();
+
+        for (ItemStack stack : worker.carriedStacks()) {
+
+            int left = accepts(warehouse, stack)
+                    ? inventory.addItem(stack.clone()).values().stream().mapToInt(ItemStack::getAmount).sum() : stack.getAmount();
+
+            moved |= left < stack.getAmount();
+
+            if (left > 0) {
+                ItemStack rest = stack.clone();
+                rest.setAmount(left);
+                kept.add(rest);
+            }
+        }
+
+        if (!moved) {
             return;
         }
 
@@ -84,6 +104,15 @@ public class LogisticsEngine {
                 worker.carriedItems().put(materialName, leftoverAmount);
             }
         });
+        worker.carriedStacks().clear();
+        worker.carriedStacks().addAll(kept);
+    }
+
+    /** El filtro vale por el material o por el modelo, que en los ítems de otros módulos lleva su id: {@code rpgroll_cooking:tomato}. */
+    private static boolean accepts(Warehouse warehouse, ItemStack stack) {
+        ItemMeta meta = stack.getItemMeta();
+        return warehouse.accepts(stack.getType().name())
+                || meta != null && meta.hasItemModel() && warehouse.accepts(meta.getItemModel().toString());
     }
 
     private Material parseMaterial(String raw) {

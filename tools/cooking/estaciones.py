@@ -424,6 +424,11 @@ def models(on):
             box(0, 16, 1, 16, 27, 16, 'cabinet_side', 'wood', 'jars'), box(0, 27, 0, 16, 28.5, 16, 'dark', 'wood')],
         'counter': cube('cabinet_side', 'drawers', 'stone'),
         'table': cube('skirt', 'skirt', 'linen'),
+        'planter': cube('planter', 'planter', 'earth'),
+        'trellis': cube('vine', 'vine', 'green') + [box(x, 16, z, x + 2, 20, z + 2, 'wood') for x in (0, 14) for z in (0, 14)] + [
+            box(0, 18, 0.5, 16, 19, 1.5, 'wood'), box(0, 18, 14.5, 16, 19, 15.5, 'wood')],
+        'greenhouse': cube('cabinet_side', 'climate', 'steel') + [
+            box(2, 16, 2, 14, 23, 14, 'pane'), box(1.5, 23, 1.5, 14.5, 24, 14.5, 'enamel'), box(4, 24, 4, 12, 26, 12, 'pane', 'enamel')],
         'sink': cube('cabinet_side', 'cabinet', 'enamel') + vat(1, 1, 15, 11, 16, 18, 'enamel', 'water') + tap()
                 + ([box(7.5, 17, 7.25, 8.5, 19.5, 8.25, 'water')] if on else []),
     }
@@ -583,6 +588,67 @@ def _(d):
     flat(d, (252, 244, 230), 'linen', 0.03)
     rim(d, (0, 0, 15, 15), RED, RED)
     d.rectangle([2, 2, 13, 13], outline=(240, 214, 190))
+
+
+@tile('planter')
+def _(d):
+    """Jardinera de barro con su cenefa."""
+    clay = (196, 106, 66)
+    flat(d, clay, 'planter', 0.1)
+    d.rectangle([0, 0, 15, 3], fill=mix(clay, (255, 255, 255), 0.18))
+    d.line([(0, 4), (15, 4)], fill=mix(clay, INK, 0.45))
+    for x in range(0, 16, 4):
+        d.line([(x, 10), (x + 2, 8)], fill=CREAM)
+        d.line([(x + 2, 8), (x + 4, 10)], fill=CREAM)
+    d.line([(0, 15), (15, 15)], fill=mix(clay, INK, 0.45))
+
+
+@tile('earth')
+def _(d):
+    clay = (196, 106, 66)
+    flat(d, (92, 62, 42), 'earth', 0.22)
+    d.rectangle([0, 0, 15, 15], outline=mix(clay, (255, 255, 255), 0.18))
+    d.rectangle([1, 1, 14, 14], outline=clay)
+    for y in (4, 8, 12):
+        d.line([(3, y), (12, y)], fill=(64, 42, 30))
+
+
+@tile('vine')
+def _(d):
+    """El enrejado, con una enredadera que sube."""
+    flat(d, (52, 66, 44), 'vine')
+    for k in range(-16, 16, 5):
+        d.line([(k, 0), (k + 16, 16)], fill=(226, 206, 160))
+        d.line([(k, 15), (k + 16, -1)], fill=(190, 166, 118))
+    for x, y in ((3, 13), (4, 10), (6, 8), (9, 9), (11, 6), (9, 3), (5, 4), (12, 12)):
+        d.rectangle([x, y, x + 2, y + 1], fill=(98, 168, 72))
+        d.point((x, y), fill=(160, 214, 110))
+    d.rectangle([0, 0, 15, 15], outline=(226, 206, 160))
+
+
+@tile('climate')
+def _(d):
+    """El mando del invernadero: un brote tras su cristal y el termómetro."""
+    flat(d, SAGE, 'climate', 0.06)
+    rim(d, (0, 0, 15, 15), mix(SAGE, (255, 255, 255), 0.5), mix(SAGE, INK, 0.5))
+    d.rectangle([2, 3, 9, 12], fill=(164, 212, 236), outline=IRON)
+    d.line([(5, 11), (5, 6)], fill=(70, 136, 58))
+    d.rectangle([3, 6, 4, 7], fill=(98, 168, 72))
+    d.rectangle([6, 5, 8, 6], fill=(98, 168, 72))
+    d.line([(3, 11), (8, 11)], fill=DARK)
+    d.rectangle([11, 3, 13, 12], fill=(250, 246, 236), outline=IRON)
+    d.line([(12, 6), (12, 11)], fill=RED)
+
+
+@tile('pane')
+def _(d):
+    flat(d, (172, 220, 232), 'pane', 0.05)
+    for x in (0, 8, 15):
+        d.line([(x, 0), (x, 15)], fill=(244, 250, 250))
+    d.line([(0, 0), (15, 0)], fill=(244, 250, 250))
+    d.line([(0, 15), (15, 15)], fill=(120, 160, 170))
+    for x in (3, 11):
+        d.line([(x, 6), (x + 3, 3)], fill=(255, 255, 255))
 
 
 def sheet():

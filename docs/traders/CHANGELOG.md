@@ -2,6 +2,15 @@
 
 Una sección por versión, desde la 1.0.1. Cada una dice qué cambia para quien ya tiene contenido montado.
 
+## 1.0.3 (sin publicar)
+
+- Con RPGRoll-Cooking (0.8.1 o posterior), los encargos pueden pedir sus platos y cultivos: `item: rpgcooking:tomato_soup` en `COOK` y
+  `DELIVERY`, `crop: rpgcooking:tomato` en `FARM`. Hay tres plantillas nuevas, `huerto` en el tablero del campo y `carta` y `a_la_mesa`
+  en el de la cocina. Sin Cooking no salen.
+- Un plato de Cooking vale con cualquier calidad, también al venderlo a un comerciante, pero no pasado ni empezado.
+- Si editaste `contracts.yml`, el tuyo no se toca y el nuevo queda en `plugins/RPGRoll-Traders/.rpgroll/actualizaciones/`.
+- `integrations.yml`: `RPGRoll-Cooking`, para apagarlo.
+
 ## 1.0.2 (2026-12-23)
 
 - El mercader del vacío pide más por sus dos rarezas: la pluma de fénix pasa de 25 a 60 monedas del vacío y el orbe antiguo, de

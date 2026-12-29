@@ -23,8 +23,15 @@ import java.util.random.RandomGenerator;
  * Lo que un cocinero pone en un pedido y lo que aprende de él.
  *
  * @param tried si ese jugador ya probó ese plato, por su id
+ * @param told  a quién contarle cada tanda acabada
  */
-public record ChefCooks(Supplier<Kitchen> kitchen, ChefService chefs, BiPredicate<Player, String> tried, RandomGenerator random) implements Cooks {
+public record ChefCooks(Supplier<Kitchen> kitchen, ChefService chefs, BiPredicate<Player, String> tried, RandomGenerator random,
+        Told told) implements Cooks {
+
+    /** Una tanda acabada. */
+    public interface Told {
+        void accept(UUID by, Recipe recipe, ItemStack made, boolean edible);
+    }
 
     /** Puntos de calidad en lo de su especialidad. */
     public static final int SPECIALTY_POINTS = 5;
@@ -77,5 +84,6 @@ public record ChefCooks(Supplier<Kitchen> kitchen, ChefService chefs, BiPredicat
     public void finished(UUID by, Recipe recipe, ItemStack made, Hand hand) {
         boolean edible = kitchen.get().content().item(recipe.output()).map(CookItem::kind).filter(k -> k.edible()).isPresent();
         chefs.cooked(by, recipe.output().id(), edible, kitchen.get().effort().steps(recipe.output()), Qualities.of(made).ordinal(), hand.xp());
+        told.accept(by, recipe, made, edible);
     }
 }

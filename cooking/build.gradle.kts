@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.sack"
-version = "0.7.0"
+version = "0.8.1"
 
 base.archivesName.set("RPGRoll-Cooking")
 
@@ -11,6 +11,8 @@ dependencies {
     // Sed, stamina y efectos, si están instalados (softdepend). Cada uno se toca desde una sola clase puente.
     compileOnly(project(":extras"))
     compileOnly(project(":effects"))
+    // La estación del año, para los cultivos.
+    compileOnly(project(":seasons"))
     // Cambiar de especialidad se cobra por Vault, si lo hay.
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1") {
         exclude(group = "org.bukkit", module = "bukkit")

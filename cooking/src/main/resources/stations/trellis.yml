@@ -1,0 +1,6 @@
+trellis:
+  name: {es: "Enrejado", en: "Trellis", pt_BR: "Treliça"}
+  fallback: LADDER
+  craft:
+    shape: ["T T", "TST", "T T"]
+    keys: {T: "minecraft:stick", S: "minecraft:string"}

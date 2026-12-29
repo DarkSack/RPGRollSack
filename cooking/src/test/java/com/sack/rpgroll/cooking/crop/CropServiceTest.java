@@ -160,7 +160,7 @@ class CropServiceTest {
 
     @Test
     void limitPerChunk() {
-        g.settings = new CropService.Settings(144_000, 2);
+        g.settings = new CropService.Settings(144_000, 2, Garden.ALL);
         assertEquals(Result.OK, g.sow("tomato", 0, 0));
         assertEquals(Result.OK, g.sow("tomato", 1, 0));
         assertEquals(Result.FULL, g.sow("tomato", 2, 0));
@@ -179,7 +179,7 @@ class CropServiceTest {
 
     @Test
     void offlineGrowthIsCapped() {
-        g.settings = new CropService.Settings(5000, 256);
+        g.settings = new CropService.Settings(5000, 256, Garden.ALL);
         Block block = g.plant("tomato");
         g.service.unload(g.world.chunk);
         g.world.time += 720_000;

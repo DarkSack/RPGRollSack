@@ -102,7 +102,7 @@ public class MachinesPlugin extends JavaPlugin {
         quarries = new QuarryService(this, lang, displays, store, new Claims(getLogger()),
                 QuarrySettings.from(load("quarries.yml"), this::warn));
         worker = new QuarryWorker(quarries);
-        List<AreaKind> kinds = List.of(new FisherKind(), new FarmKind(), new LumberKind());
+        List<AreaKind> kinds = List.of(new FisherKind(), new FarmKind(LibVersion.has(this, "1.1.22")), new LumberKind());
         kinds.forEach(kind -> kind.load(load(kind.file()), this::warn));
         areaStore = new AreaStore(new File(getDataFolder(), "data/machines.yml"), getLogger());
         areaStore.load();

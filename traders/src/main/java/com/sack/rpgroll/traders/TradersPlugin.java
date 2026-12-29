@@ -53,6 +53,7 @@ import com.sack.rpgroll.traders.integration.Moments;
 import com.sack.rpgroll.traders.integration.SeasonsLink;
 import com.sack.rpgroll.traders.integration.StructuresLink;
 import com.sack.rpgroll.traders.integration.TradersPlaceholders;
+import com.sack.rpgroll.traders.item.CookingBridge;
 import com.sack.rpgroll.traders.item.ExternalItems;
 import com.sack.rpgroll.traders.item.ItemCodec;
 import com.sack.rpgroll.traders.item.ItemFactory;
@@ -65,6 +66,7 @@ import com.sack.rpgroll.traders.item.PlayerTradeInventory;
 import com.sack.rpgroll.traders.item.VanillaVariants;
 import com.sack.rpgroll.traders.listener.BlockListener;
 import com.sack.rpgroll.traders.listener.ContractQuestListener;
+import com.sack.rpgroll.traders.listener.CookingGoalListener;
 import com.sack.rpgroll.traders.listener.CraftingGoalListener;
 import com.sack.rpgroll.traders.listener.GoalListener;
 import com.sack.rpgroll.traders.listener.MobsGoalListener;
@@ -264,6 +266,7 @@ public final class TradersPlugin extends JavaPlugin {
         contractors = new ContractService(store, clock, ZoneId.systemDefault(), () -> contracts, standing, permitted,
                 transactions.exchange(), items, () -> currency,
                 id -> new PlayerTradeInventory(getServer().getPlayer(id), matcher), this::contractClosed);
+        contractors.cooking(integrations.on("RPGRoll-Cooking"));
         contractors.load();
 
         SpawnSettings settings = spawnSettings();
@@ -434,8 +437,11 @@ public final class TradersPlugin extends JavaPlugin {
         if (integrations.on("Nexo")) {
             found.add(NexoBridge.open());
         }
-        ExternalItems.install(found);
         found.forEach(e -> Things.register(this, e));
+        if (integrations.on("RPGRoll-Cooking")) {
+            found.add(CookingBridge.open()); // sin registrarlo, que ya lo hace Cooking
+        }
+        ExternalItems.install(found);
     }
 
     private void levelChanged(ReputationService.Change change) {
@@ -463,6 +469,9 @@ public final class TradersPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GoalListener(progress), this);
         if (integrations.on("RPGRoll-Crafting")) {
             getServer().getPluginManager().registerEvents(new CraftingGoalListener(progress), this);
+        }
+        if (integrations.on("RPGRoll-Cooking")) {
+            getServer().getPluginManager().registerEvents(new CookingGoalListener(progress), this);
         }
         if (integrations.on("RPGRoll-Mobs")) {
             getServer().getPluginManager().registerEvents(new MobsGoalListener(progress), this);

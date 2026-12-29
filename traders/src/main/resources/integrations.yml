@@ -10,6 +10,8 @@ RPGRoll-Ascension: true
 RPGRoll-Mobs: true
 # Lo hecho en sus estaciones cuenta para los contratos.
 RPGRoll-Crafting: true
+# Contratos que piden sus platos o cosechar sus cultivos: rpgcooking:<id>. Con false, esos contratos no salen.
+RPGRoll-Cooking: true
 # Contratos DUNGEON y la acción TRADER de sus salas, que trae un comerciante a la partida.
 RPGRoll-Dungeons: true
 # El módulo traders de sus estructuras: las que lo llevan atraen comerciantes. Con false, una estructura con

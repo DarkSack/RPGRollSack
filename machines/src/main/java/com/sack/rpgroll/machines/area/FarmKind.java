@@ -1,5 +1,6 @@
 package com.sack.rpgroll.machines.area;
 
+import com.sack.rpgroll.common.crop.CropAdapter;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.machines.quarry.Quarry;
 
@@ -17,15 +18,25 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * Granja: recorre un cuadrado centrado en ella, a su altura, cosecha lo maduro y lo vuelve a plantar
- * con una semilla de lo cosechado; lo demás va al cofre. Con abono, hace crecer lo que aún no está.
+ * con una semilla de lo cosechado; lo demás va al cofre. Con abono, hace crecer lo que aún no está, si es del juego.
  */
 public class FarmKind extends AreaKind {
 
+    private static final Set<Material> AIR = Set.of(Material.AIR, Material.CAVE_AIR, Material.VOID_AIR);
+
     /** Por máquina: {maduros, cultivos} de la vuelta en curso y de la última entera. */
     private final Map<String, int[]> laps = new HashMap<>();
+    private final boolean others;
+
+    /** @param others si la Lib conoce los cultivos de otros plugins (1.1.22), como los de RPGRoll-Cooking */
+    public FarmKind(boolean others) {
+        this.others = others;
+    }
 
     @Override
     public String id() {
@@ -69,17 +80,18 @@ public class FarmKind extends AreaKind {
                 break;
             }
             Block target = world.getBlockAt(column[0], machine.y(), column[1]);
-            if (Crops.ripe(target)) {
+            Optional<CropAdapter.State> other = others && !AIR.contains(target.getType()) ? CropAdapter.find(target) : Optional.empty();
+            if (other.map(CropAdapter.State::ripe).orElseGet(() -> Crops.ripe(target))) {
                 if (machine.credit() < 1.0 || used >= budget) {
                     break; // se cosecha en cuanto haya crédito: el cursor se queda aquí
                 }
-                if (harvest(machine, target, owner, context)) {
+                if (other.isPresent() ? collect(machine, target, owner) : harvest(machine, target, owner, context)) {
                     machine.credit(machine.credit() - 1.0);
                     used++;
                 }
                 lap[0]++;
                 lap[1]++;
-            } else if (Crops.growing(target)) {
+            } else if (other.isPresent() || Crops.growing(target)) {
                 lap[1]++;
             }
             machine.cursor(index + 1);
@@ -109,6 +121,12 @@ public class FarmKind extends AreaKind {
         if (Crops.growing(target)) {
             target.applyBoneMeal(BlockFace.UP);
         }
+    }
+
+    private static boolean collect(AreaMachine machine, Block target, Player owner) {
+        List<ItemStack> items = CropAdapter.reap(target, owner);
+        machine.buffer().addAll(items);
+        return !items.isEmpty();
     }
 
     private boolean harvest(AreaMachine machine, Block target, Player owner, AreaContext context) {

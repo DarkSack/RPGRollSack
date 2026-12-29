@@ -123,6 +123,23 @@ class StationListenerTest {
         assertEquals(List.of(mill), opened);
     }
 
+    /** La maceta deja el clic a la semilla o a la planta; solo se guarda de lo que la estropea. */
+    @Test
+    void thePlanterLetsTheClickThrough() {
+        Station planter = world.place(StationKind.PLANTER);
+        for (ItemStack hand : new ItemStack[]{null, Live.stack(own("tomato_seeds"), 1), Live.stack(own("mc:bone_meal"), 1)}) {
+            verify(click(player(), planter.block(), BlockFace.UP, hand), never()).setCancelled(true);
+        }
+        for (String hand : List.of("mc:iron_axe", "mc:water_bucket")) {
+            verify(click(player(), planter.block(), BlockFace.UP, Live.stack(own(hand), 1))).setCancelled(true);
+        }
+        assertTrue(opened.isEmpty());
+        Block next = planter.block().getRelative(BlockFace.NORTH);
+        when(next.isReplaceable()).thenReturn(true);
+        click(player(), planter.block(), BlockFace.NORTH, Live.stack(own("planter"), 1));
+        assertEquals(StationKind.PLANTER, world.service.at(next).orElseThrow().state().kind());
+    }
+
     /** Con un cubo en la mano se llena sin abrir nada. */
     @Test
     void bucketGoesStraightIn() {

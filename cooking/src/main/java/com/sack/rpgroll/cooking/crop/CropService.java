@@ -56,6 +56,10 @@ public final class CropService {
     private static final Set<Material> DIRT = EnumSet.of(Material.FARMLAND, Material.DIRT, Material.GRASS_BLOCK, Material.COARSE_DIRT,
             Material.PODZOL, Material.ROOTED_DIRT, Material.MOSS_BLOCK, Material.MUD, Material.MYCELIUM);
 
+    private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST);
+    /** Con más tiempo sin mirarla que este, es que su chunk no estaba. */
+    private static final int AWAY = PERIOD * 4;
+
     private static final Logger LOG = Logger.getLogger("RPGRoll-Cooking");
 
     public enum Result { OK, NO_SOIL, NO_ROOM, FULL, DENIED }
@@ -64,7 +68,16 @@ public final class CropService {
      * @param offlineTicks lo más que crece de golpe al volver a cargarse
      * @param perChunk     plantas que caben en un chunk
      */
-    public record Settings(int offlineTicks, int perChunk) {
+    public record Settings(int offlineTicks, int perChunk, Advanced advanced) {
+    }
+
+    /** Lo de la agricultura avanzada que está encendido. */
+    public record Advanced(boolean planters, boolean trellises, boolean greenhouse, boolean crosses, boolean seasons) {
+    }
+
+    /** Lo que se recogió a mano. */
+    public interface Harvested {
+        void accept(Player player, Spot spot, List<ItemStack> items);
     }
 
     /** Lo que una planta mira a su alrededor. */
@@ -78,6 +91,18 @@ public final class CropService {
 
         /** Si es agua quieta, con aire encima y un bloque firme debajo. */
         boolean shallow(Block water);
+
+        /** Si ese bloque es una maceta. */
+        boolean planter(Block soil);
+
+        /** Si la planta tiene un enrejado al lado. */
+        boolean trellis(Block plant);
+
+        /** Si está dentro de un invernadero. */
+        boolean sheltered(Block plant);
+
+        /** Null donde no hay estaciones. */
+        Season season(Block plant);
 
         /** El nombre del bioma, como {@code birch_forest}. */
         String biome(Block block);
@@ -120,6 +145,7 @@ public final class CropService {
     private final Set<Block> touched = new HashSet<>();
     /** Los que ya se avisó que fallan. */
     private final Set<Block> failed = new HashSet<>();
+    private Harvested harvested = (player, spot, items) -> { };
     private long clock;
 
     /** @param farmer los puntos de calidad que pone quien cosecha a mano */
@@ -136,6 +162,11 @@ public final class CropService {
         this.random = random;
         this.settings = settings;
         this.farmer = farmer;
+    }
+
+    /** Lo que hacer después de cada cosecha a mano. */
+    public void onHarvest(Harvested action) {
+        harvested = action;
     }
 
     public Kitchen kitchen() {
@@ -217,6 +248,9 @@ public final class CropService {
 
     private boolean isBed(Crop crop, Block soil) {
         Material type = soil.getType();
+        if ((crop.bed() == Crop.Bed.FARMLAND || crop.bed() == Crop.Bed.DIRT) && crop.form() != Crop.Form.TREE && ground.planter(soil)) {
+            return true;
+        }
         return switch (crop.bed()) {
             case FARMLAND -> type == Material.FARMLAND;
             case DIRT -> DIRT.contains(type);
@@ -238,9 +272,42 @@ public final class CropService {
     }
 
     public double speed(Spot spot) {
+        return speed(spot, sheltered(spot));
+    }
+
+    private double speed(Spot spot, boolean sheltered) {
         Block block = spot.block();
-        return !ground.lit(block, spot.crop().light()) ? 0 : CropLogic.speed(spot.crop(), ground.climate(block),
-                ground.wet(block.getRelative(BlockFace.DOWN)), spot.soil(), spot.plant());
+        return !ground.lit(block, spot.crop().light()) ? 0 : CropLogic.speed(spot.crop(), sheltered || spot.crop().likes(ground.climate(block)),
+                ground.wet(block.getRelative(BlockFace.DOWN)), spot.soil(), spot.plant())
+                * (climbs(spot) ? CropLogic.CLIMBING : 1) * (sheltered ? 1 : CropLogic.season(spot.crop(), season(spot)));
+    }
+
+    /** Si el invernadero en que está le quita el clima y las estaciones del año. */
+    public boolean sheltered(Spot spot) {
+        return advanced().greenhouse() && ground.sheltered(spot.block());
+    }
+
+    /** Si es una trepadora con su enrejado. */
+    public boolean climbs(Spot spot) {
+        return advanced().trellises() && kitchen().content().climbers().contains(spot.crop().id()) && ground.trellis(spot.block());
+    }
+
+    /** La estación del año que le cuenta, o null. */
+    public Season season(Spot spot) {
+        return advanced().seasons() ? ground.season(spot.block()) : null;
+    }
+
+    /** Los cruces que pueden dar la semilla de ese cultivo; ninguno, si están apagados. */
+    public List<Cross> crosses(Crop crop) {
+        return advanced().crosses() ? kitchen().content().crosses().stream().filter(c -> c.gives().equals(crop.id())).toList() : List.of();
+    }
+
+    public Advanced advanced() {
+        return settings.get().advanced();
+    }
+
+    static boolean isSoil(Material type) {
+        return DIRT.contains(type) || SOUL.contains(type);
     }
 
     public boolean allowed(Player player, Block block) {
@@ -252,7 +319,7 @@ public final class CropService {
     /** @param soil la tierra; la planta va encima. Quien llama gasta la semilla. */
     public Result plant(Player player, Block soil, Crop crop, ItemStack seed) {
         Block block = soil.getRelative(BlockFace.UP);
-        if (!isBed(crop, soil)) {
+        if (!isBed(crop, soil) || ground.planter(soil) && !advanced().planters()) {
             return Result.NO_SOIL;
         }
         if (!free(block) || at(block).isPresent()) {
@@ -290,14 +357,49 @@ public final class CropService {
         if (spot == null || !allowed(player, spot.block())) {
             return false;
         }
-        List<ItemStack> items = reap(spot, true, farmer.applyAsDouble(player));
-        dress(spot.block(), spot.plant(), spot.crop());
-        repository.save(spot.block().getChunk());
+        Optional<ItemStack> crossed = cross(spot);
+        List<ItemStack> items = gather(spot, farmer.applyAsDouble(player));
+        crossed.ifPresent(items::add);
+        harvested.accept(player, spot, List.copyOf(items));
         for (ItemStack item : items) {
             player.getInventory().addItem(item).values()
                     .forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
         }
         return true;
+    }
+
+    /**
+     * Lo recoge una máquina o un trabajador: sin los puntos de quien cosecha a mano, sin cruces y sin contar como cosecha suya.
+     *
+     * @param owner en nombre de quién; null si quien llama ya miró si se puede tocar
+     * @return nada si no estaba maduro o no se puede
+     */
+    public List<ItemStack> collect(Player owner, Block at) {
+        Spot spot = at(at).filter(Spot::ready).orElse(null);
+        return spot == null || owner != null && !allowed(owner, spot.block()) ? List.of() : gather(spot, 0);
+    }
+
+    private List<ItemStack> gather(Spot spot, double extra) {
+        List<ItemStack> items = reap(spot, true, extra);
+        dress(spot.block(), spot.plant(), spot.crop());
+        repository.save(spot.block().getChunk());
+        return items;
+    }
+
+    /** A veces, con otra madura al lado, sale la semilla de un tercer cultivo. */
+    private Optional<ItemStack> cross(Spot spot) {
+        if (!advanced().crosses() || spot.plant().fruit) {
+            return Optional.empty();
+        }
+        for (BlockFace side : SIDES) {
+            Spot other = at(spot.block().getRelative(side)).filter(s -> s.ready() && !s.plant().fruit).orElse(null);
+            for (Cross cross : other == null ? List.<Cross>of() : kitchen().content().crosses()) {
+                if (cross.of(spot.crop().id(), other.crop().id()) && random.nextDouble() < cross.chance()) {
+                    return kitchen().content().crop(cross.gives()).flatMap(crop -> kitchen().items().create(crop.seed(), 1));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /**
@@ -308,9 +410,10 @@ public final class CropService {
     private List<ItemStack> reap(Spot spot, boolean replant, double extra) {
         Crop crop = spot.crop();
         Block block = spot.block();
-        Quality quality = CropLogic.quality(spot.plant(), crop, ground.climate(block), ground.wet(block.getRelative(BlockFace.DOWN)), spot.soil(),
+        Quality quality = CropLogic.quality(spot.plant(), crop, sheltered(spot) || crop.likes(ground.climate(block)), ground.wet(block.getRelative(BlockFace.DOWN)), spot.soil(),
                 extra, random);
-        int amount = CropLogic.harvest(spot.plant(), crop, spot.soil(), random) + CropLogic.bonus(extra, random);
+        int amount = CropLogic.harvest(spot.plant(), crop, spot.soil(), random) + CropLogic.bonus(extra, random)
+                + (climbs(spot) ? 1 : 0);
         spot.plant().lastTick = now(spot.block());
         int seeds = 0;
         if (!spot.plant().fruit) {
@@ -550,20 +653,27 @@ public final class CropService {
     /** @return si hay que escribir el chunk; por el tiempo que pasa no hace falta, que la hora ya guardada lo cuenta */
     private boolean grow(Spot spot) {
         long now = now(spot.block());
+        boolean away = now - spot.plant().lastTick > AWAY;
         long elapsed = Math.clamp(now - spot.plant().lastTick, 0, settings.get().offlineTicks());
         spot.plant().lastTick = now;
         if (spot.crop() == null || !repair(spot)) {
             return false;
         }
         Plant plant = spot.plant();
-        boolean changed = !plant.ripe() && CropLogic.advance(plant, spot.crop(), elapsed, speed(spot), maxStage(spot));
+        if (plant.ripe() && (plant.fruit || spot.crop().form() != Crop.Form.TREE)) {
+            return false; // solo espera a que la cosechen
+        }
+        boolean sheltered = sheltered(spot);
+        boolean changed = CropLogic.advance(plant, spot.crop(), elapsed, speed(spot, away ? plant.sheltered : sheltered), maxStage(spot));
         if (plant.ripe() && spot.crop().form() == Crop.Form.TREE && !plant.fruit && raise(spot)) {
             return true;
         }
         if (changed) {
             dress(spot.block(), plant, spot.crop());
         }
-        return changed;
+        boolean moved = plant.sheltered != sheltered;
+        plant.sheltered = sheltered;
+        return changed || moved;
     }
 
     private int maxStage(Spot spot) {

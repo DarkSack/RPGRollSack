@@ -20,6 +20,7 @@ class CropCodecTest {
             plant.rich = i % 5 == 0;
             plant.fine = i % 6 == 0;
             plant.fruit = i % 7 == 0;
+            plant.sheltered = i % 3 == 0;
             Cell cell = new Cell(i & 15, i % 2 == 0 ? -60 : 310, i >> 4);
             field.plants.put(cell, plant);
             field.soils.put(cell, new Soil(i % 101, i % 4 == 0 ? null : "corn"));
