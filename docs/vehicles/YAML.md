@@ -47,6 +47,7 @@ Ranuras: `front`, `rear`, `tool` (cabezal del brazo), `engine`, `battery`, `moti
 | `speed`, `acceleration`, `turn`, `drive-energy` | Conducir |
 | `work-speed` | Velocidad con la herramienta encendida, o tirando de otro vehículo |
 | `dig-rate`, `dig-energy`, `heat` | Rapidez, gasto y calor al trabajar |
+| `offroad` | Velocidad fuera de la carretera. Solo cuenta en los coches |
 
 `turns: {OAK_LOG: OAK_PLANKS 4}` convierte lo que entra en la bodega: cada tronco, en cuatro tablones (de 1 a 16).
 
@@ -65,7 +66,8 @@ un módulo de `boost` solo cuentan mientras se mantiene Ctrl. `effects: {night_v
 | `convert` | `front`, `rear` | Cambia el suelo que pisa | `width`, `convert: {DIRT: DIRT_PATH}` |
 | `dump` | `front`, `rear` | Suelta la bodega, `rate` pilas por segundo, en la máquina, el cofre o el suelo que tenga a ese lado | `only`: lo único que suelta |
 | `place` | `front`, `rear` | Pone bloques de la bodega, `rate` por segundo | `width`, `height` (hasta 32), `from` (hasta -32), `only`, `devices`, `swap`, `once` |
-| `mix` | `front`, `rear` | Amasa bloques con lo de la bodega y el agua del depósito; `rate` bloques por segundo y `drain` RE por tick | `convert`, `with`, `water`, `amount` |
+| `mix` | `front`, `rear` | Amasa bloques con lo de la bodega y el líquido del depósito; `rate` bloques por segundo y `drain` RE por tick | `convert`, `with`, `fluid`, `water`, `amount` |
+| `line` | `rear` | Pinta rayas en la carretera al avanzar, con tinte de la bodega; `rate` son los bloques de raya por tinte y `drain`, las RE de cada medio bloque | |
 | `process` | `front` | Hace las recetas de las máquinas fijas de Utilities con lo que hay en la bodega | `recipes`: los ids de esas máquinas; `batch`: cuántas a la vez (1 a 64) |
 | `sort` | `front` | Lleva cada cosa de la bodega al cofre cercano que ya tenga de lo mismo; `rate` piezas por segundo y `drain` RE por tick | `reach`: a cuántos bloques busca (1 a 16) |
 | `pump` | `front`, `rear` | Llena o vacía el depósito, `rate` cubos por segundo. El sentido se elige en el panel | |
@@ -105,6 +107,8 @@ usa los cubos de la bodega. El depósito lo pone la `stats: {tank: …}` de cual
 work: {type: mix, with: {SAND: 4, GRAVEL: 4}, water: 1000, amount: 8, convert: {RED_DYE: RED_CONCRETE}}
 ```
 
+Con `fluid` gasta otro líquido en vez de agua, por ejemplo `fluid: crude_oil`; entonces `water` son los mB de ese. Los cubos de la bodega solo valen para el agua.
+
 **Procesar** (`process`): las recetas son las de RPGRoll-Utilities-Machines; sin esa expansión la máquina lo dice y no trabaja. El tiempo, la energía y los
 líquidos salen de cada receta: `dig-rate` acorta el tiempo y `dig-energy` cambia el gasto. Si cambias una receta allí, cambia también aquí.
 
@@ -118,6 +122,20 @@ stats: {dig-rate: 1.5, tank: 32000}
   salida, no se hacen.
 - Una planta y una clasificadora siguen trabajando sin nadie dentro mientras su chunk esté cargado. Tras reiniciar el servidor quedan apagadas.
 - Las cintas (`feed` y `outlet`) usan los cofres y máquinas que pueda abrir quien la encendió. Con él desconectado, solo los que ya usaba.
+
+## Carreteras
+
+En `config.yml`, `roads`:
+
+- `floors` — qué bloques son carretera y cuánto agarran. El asfalto es `PETRIFIED_OAK_SLAB`: una losa que no sale en supervivencia y que el paquete de
+  recursos dibuja como asfalto. Una losa sola sirve de rampa entre dos alturas.
+- `speed` y `energy` — cuánto más corren y cuánto gastan sobre carretera las demás máquinas de ruedas. Las de orugas van igual.
+- `marks-per-chunk` — cuánta pintura cabe en cada chunk. Una raya recta es una pieza por cada 16 bloques.
+
+El asfalto sale de la mesa del juego (grava, arena y carbón) o, en más cantidad, de la mezcladora con el tambor de asfalto y crudo. `asphalt.craft` es
+cuánto da la mesa. La pavimentadora lo pone entero y gasta dos losas por bloque; en un escalón de medio bloque deja la rampa.
+
+Lo pintado, con la pintalíneas o con el rodillo de mano, se va al romper su suelo. No se vuelve ítem: el tinte se gasta.
 
 ## Los maquinistas de RPGRoll-Workers
 
@@ -202,6 +220,12 @@ Copia la que más se parezca. Las medidas van en bloques, la velocidad en bloque
 - `turret: true` — la cabina gira con el brazo, menos el tren de rodaje y las piezas con `fixed: true`.
 - `arm: bite` — cómo se maneja su brazo hasta que el piloto elija otra forma: `bite`, `hold`, `levers` o `haul`.
 - `rails: true` — solo anda por las vías del juego.
+- `size.seat-x` — cuánto queda el asiento de quien conduce a la izquierda del centro (negativo = a la derecha).
+- `seats: [[x, y, z], …]` — los asientos de los acompañantes, hasta siete. Quién puede subir se elige en el panel.
+- `drive.offroad` — la velocidad fuera de la carretera; con él, la máquina es un coche: `forward` es la de carretera, con un tope de 20, y admite los
+  módulos con `kind: road`. Sin él va igual por todas partes.
+- `paint: "#rrggbb"` — el color de fábrica. Con él, un clic con un tinte en la mano la pinta. El modelo tiene que llevar piezas que se tiñan.
+- `horn` — el tono de la bocina (1 = normal, más bajo = más grave). La toca quien conduce con Q y aparta a los animales.
 - `fixed: true` — no anda: es un puesto de mando. Con `size.legs`, además, es un pórtico: solo choca con sus cuatro patas, de ese grueso, y con el puente.
 - `slots` — cada ranura con `size`, `at: [x, y, z]`, `scale`, `yaw`, y `accepts` si solo admite ciertos `kind`. En `motion`, `axles` son los ejes.
   Una ranura que no pongas no existe en esa máquina. `motion` es obligatoria.
