@@ -139,7 +139,7 @@ en la caja de texto.
 
 ## 10. Cambios en la base
 
-- Tipos de `blocks/`: `disk_drive`, `terminal`, `range` y `monitor`. Los discos, en `items/`, con sus bytes en el archivo.
+- Tipos de `blocks/`: `disk_drive`, `terminal`, `range` y `monitor`. Los bytes de cada disco, en un archivo de Storage que se puede cambiar.
 - Una migración que solo añade: `u_disk` (número, tipo, vuelta, unidad donde está, último jugador, perdido el) y `u_disk_item` (disco, objeto, cantidad).
 - La unidad cumple `StoreType`, así que tuberías, indexador y lejanos la tratan como un cajón. Solo se vuelve a leer si cambió.
 - La sesión del indexador, compartida con la terminal; el menú abierto a distancia mira el alcance y no los bloques al jugador.
