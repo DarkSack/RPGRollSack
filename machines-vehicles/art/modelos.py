@@ -117,6 +117,8 @@ for _id, _m in MODULES.items():
         _bench = {'body': [], 'default-modules': {_m['slot']: _id}, 'slots': {_m['slot']: {'at': (0, 0, 0)}}}
         MODELS.append(fitted(_id, assemble(_bench, MODULES), 30))
 
+MODELS = [m for m in MODELS if m.id != 'road_roller'] + [fitted('road_roller', RAW['road_roller'][0])]
+
 # En el inventario se ven por detrás: a los que tienen la cara delante se les da media vuelta
 for _m in MODELS:
     if MODULES.get(_m.id, {}).get('slot') in ('lights_front', 'lights_rear', 'cooling', 'battery', 'engine', 'accessory'):

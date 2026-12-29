@@ -15,7 +15,7 @@ public final class PanelMenu extends VehicleMenu {
     static final int ENERGY = 10, LIGHTS = 11, CARGO = 12, MODULES = 13, SCAN = 14, LOOK = 15, DRILL = 16, MINE = 21, ARM = 22, VIEW = 23;
 
     public PanelMenu(Player player, Vehicle v, Menus menus) {
-        super(player, v, menus, "panel", 27);
+        super(player, v, menus, v.def.offroad() > 0 ? "car" : "panel", 27);
     }
 
     @Override void paint() {
@@ -35,6 +35,9 @@ public final class PanelMenu extends VehicleMenu {
         if (tank()) {
             String way = v.option(Vehicle.PUMP_OUT) ? "pump_out" : "pump_in";
             setItem(ARM, icon(Material.BUCKET, way, way, "fluid", v.fluid == null ? lang.raw("tank.empty") : menus.fluidName(v.fluid), "stored", buckets(v.mB), "capacity", buckets(v.tank())));
+        } else if (v.paints()) {
+            String line = "line_" + v.line().name().toLowerCase(java.util.Locale.ROOT) + (v.linePaint() == com.sack.rpgroll.vehicles.vehicle.Marks.Paint.WHITE ? "" : "_yellow");
+            setItem(ARM, icon(v.linePaint().dye, line, line));
         } else setItem(ARM, v.armSlot() == null || v.lifts() ? icon(Material.GRAY_DYE, "closed", "arm_none") : icon(Material.LEVER, "arm_" + mode, "arm_" + mode));
         String who = "riders_" + v.riders().name().toLowerCase(java.util.Locale.ROOT);
         if (!mines() && !v.def.seats().isEmpty()) setItem(MINE, icon(Material.PLAYER_HEAD, who, who, "seats", v.def.seats().size()));
@@ -71,6 +74,13 @@ public final class PanelMenu extends VehicleMenu {
             case ARM -> { // izquierdo, el siguiente; derecho, el anterior
                 if (tank()) {
                     v.options ^= Vehicle.PUMP_OUT;
+                    menus.service().changed(v);
+                    player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
+                    paint();
+                    return;
+                }
+                if (v.paints()) { // izquierdo, el tipo; derecho, el color
+                    v.nextLine(event.isRightClick());
                     menus.service().changed(v);
                     player.playSound(player, Sound.UI_BUTTON_CLICK, .4f, 1.3f);
                     paint();

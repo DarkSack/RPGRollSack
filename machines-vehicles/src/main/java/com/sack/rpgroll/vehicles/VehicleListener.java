@@ -179,9 +179,10 @@ final class VehicleListener implements Listener {
         if (v == null) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
-        if (e.getHand() != EquipmentSlot.HAND || v.auto || service.ridden(p) == v) return;
+        if (e.getHand() != EquipmentSlot.HAND || service.ridden(p) == v) return;
         boolean mine = p.hasPermission("rpgvehicles.use") && menus.access().test(p, v);
-        if (!p.isSneaking() && !v.def.seats().isEmpty() && (!mine || v.body.pilot() != null) && rides(p, v, mine)) return;
+        if (!p.isSneaking() && !v.def.seats().isEmpty() && (v.auto || !mine || v.body.pilot() != null) && rides(p, v, mine)) return;
+        if (v.auto) return;
         if (!allowed(p, v)) return;
         if (mine && dye(p, v)) return;
         if (p.isSneaking()) {
@@ -326,10 +327,20 @@ final class VehicleListener implements Listener {
         if (e.getEntity() instanceof Player p && service.of(e.getMount()) != null) mounted.put(p.getUniqueId(), Bukkit.getCurrentTick());
         Vehicle v = e.getEntity() instanceof Player ? service.of(e.getMount()) : null;
         if (v != null && v.platform()) hands((Player) e.getEntity()).addTransientModifier(STEADY);
+        if (v != null) eyes((Player) e.getEntity()).addTransientModifier(new AttributeModifier(AWAY, v.def.length() * .7, AttributeModifier.Operation.ADD_NUMBER));
     }
 
     /** Sin los pies en el suelo se pica cinco veces más lento: en la plataforma, no. */
     private static final AttributeModifier STEADY = new AttributeModifier(new NamespacedKey("rpgroll_vehicles", "platform"), 4, AttributeModifier.Operation.ADD_SCALAR);
+
+    /** En tercera persona, la cámara se aleja con el tamaño de la máquina: si no, queda dentro. */
+    private static final NamespacedKey AWAY = new NamespacedKey("rpgroll_vehicles", "camera");
+
+    private static AttributeInstance eyes(Player p) {
+        AttributeInstance camera = p.getAttribute(Attribute.CAMERA_DISTANCE);
+        camera.removeModifier(AWAY);
+        return camera;
+    }
 
     private static AttributeInstance hands(Player p) {
         AttributeInstance speed = p.getAttribute(Attribute.BLOCK_BREAK_SPEED);
@@ -351,7 +362,10 @@ final class VehicleListener implements Listener {
     /** De lo alto se baja a pie firme. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDismount(org.bukkit.event.entity.EntityDismountEvent e) {
-        if (e.getEntity() instanceof Player p) hands(p);
+        if (e.getEntity() instanceof Player p) {
+            hands(p);
+            eyes(p);
+        }
         Vehicle v = e.getEntity() instanceof Player ? service.of(e.getDismounted()) : null;
         if (v == null || !plugin.isEnabled()) return;
         Player p = (Player) e.getEntity();

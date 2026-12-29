@@ -31,6 +31,8 @@ MENUS = {
     'dig': ('forja', 3, [], {18: 'volver'}, [10, 11, 12, 13, 14, 16]),
     'cargo': ('forja', 6, list(range(45)), {45: 'volver'}, [49]),
     'plant': ('forja', 6, [s for s in range(45) if s % 9 != 4], {45: 'volver'}, [4, 22, 31, 40, 49]),
+    'car': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16, 21, 22, 23]),
+    'roller': ('forja', 3, [], {}, [10, 11, 12, 13, 14, 15, 16, 21, 23]),
     'modules': ('forja', 5, [s for row in SLOTS for s in row[1]], {36: 'volver'}, [40]),
 }
 
@@ -69,6 +71,39 @@ def strip(m, im):
 
 def panel(m, im):
     digger(m, strip(m, im), 58, 18)
+
+
+def road(m, d):
+    """La calzada de los menús de carretera, con su raya discontinua."""
+    d.rectangle([43, 25, 128, 33], fill=(54, 55, 59), outline=m.OUT)
+    for x in range(48, 124, 12):
+        d.rectangle([x, 29, x + 5, 29], fill=(240, 240, 236))
+
+
+def car(m, im):
+    """El utilitario por la carretera."""
+    d = strip(m, im)
+    road(m, d)
+    blue, light = (47, 106, 160), (120, 190, 215)
+    d.polygon([(76, 24), (80, 18), (96, 18), (101, 24)], fill=light, outline=m.OUT)
+    d.line([(88, 18), (88, 24)], fill=m.OUT)
+    d.rectangle([64, 23, 110, 28], fill=blue, outline=m.OUT)
+    d.line([(65, 24), (109, 24)], fill=m.mix(blue, (255, 255, 255), .4))
+    d.rectangle([64, 25, 65, 26], fill=YELLOW)
+    d.rectangle([109, 25, 110, 26], fill=(200, 40, 30))
+    for x in (73, 101):
+        d.ellipse([x - 4, 24, x + 4, 32], fill=BLACK, outline=m.OUT)
+        d.ellipse([x - 1, 27, x + 1, 29], fill=(205, 211, 218))
+
+
+def roller(m, im):
+    """El rodillo sobre la calzada, dejando su raya."""
+    d = strip(m, im)
+    road(m, d)
+    d.rectangle([44, 28, 84, 30], fill=(240, 240, 236))
+    d.rectangle([80, 24, 92, 31], fill=(240, 240, 236), outline=m.OUT)
+    d.line([(94, 27), (99, 27), (99, 22), (106, 22)], fill=(205, 211, 218), width=2)
+    d.rectangle([106, 20, 118, 24], fill=YELLOW, outline=m.OUT)
 
 
 def mine(m, im):
@@ -340,6 +375,28 @@ def icons():
         d = new(name)
         d.rectangle([0, 0, 15, 15], outline=(242, 178, 26), fill=(24, 28, 34))
         d.polygon(points, fill=(255, 255, 255), outline=ink)
+    # Las rayas de la pintalíneas y las marcas del rodillo, sobre asfalto
+    white, yellow, tar = (240, 240, 236), (242, 185, 28), (54, 55, 59)
+    for tail, color in (('', white), ('_yellow', yellow)):
+        for kind, bars in (('solid', [(7, 1, 8, 14)]), ('dash', [(7, 1, 8, 4), (7, 7, 8, 10), (7, 13, 8, 14)]), ('double', [(5, 1, 6, 14), (9, 1, 10, 14)])):
+            d = new(f'line_{kind}{tail}')
+            d.rectangle([0, 0, 15, 15], fill=tar, outline=ink)
+            for bar in bars:
+                d.rectangle(bar, fill=color)
+    for name, color in (('white', white), ('yellow', yellow), ('blue', (47, 127, 214))):
+        d = new(f'paint_{name}')
+        d.rectangle([3, 5, 12, 14], fill=(150, 158, 168), outline=ink)
+        d.rectangle([4, 7, 11, 11], fill=color)
+        d.ellipse([3, 2, 12, 7], fill=color, outline=ink)
+    for name, image in stamps().items():
+        d = new(f'mark_{name}')
+        d.rectangle([0, 0, 15, 15], fill=tar, outline=ink)
+        small = image.copy()
+        small.thumbnail((12, 14), Image.LANCZOS)
+        out[f'mark_{name}'].alpha_composite(small, ((16 - small.width) // 2, (16 - small.height) // 2))
+    d = new('mark_erase')
+    d.polygon([(2, 10), (9, 3), (14, 8), (7, 14), (5, 14)], fill=(236, 150, 160), outline=ink)
+    d.polygon([(2, 10), (5, 7), (10, 12), (7, 14), (5, 14)], fill=(240, 240, 236), outline=ink)
     # Quién sube de acompañante: uno con su visto bueno, tres, o uno tachado
     for name, heads in (('trusted', [6]), ('all', [2, 11, 6]), ('nobody', [6])):
         d = new(f'riders_{name}')
@@ -416,6 +473,78 @@ def tinted():
         item.unlink()
 
 
+def stamps():
+    """Las marcas de rodillo, en blanco, a 16 por bloque y con el frente arriba. Los tamaños son los de Marks.Stamp."""
+    from PIL import Image, ImageDraw
+    out, w = {}, (255, 255, 255, 255)
+
+    def new(name, width, length):
+        out[name] = Image.new('RGBA', (width * 16, length * 16))
+        return ImageDraw.Draw(out[name])
+    d = new('arrow', 1, 3)
+    d.rectangle([6, 14, 9, 45], fill=w)
+    d.polygon([(7, 1), (8, 1), (14, 15), (1, 15)], fill=w)
+    for name, flip in (('left', False), ('right', True)):
+        d = new(name, 1, 3)
+        d.rectangle([9, 12, 12, 45], fill=w)
+        d.rectangle([6, 9, 12, 12], fill=w)
+        d.polygon([(0, 10), (0, 11), (7, 17), (7, 4)], fill=w)
+        if flip:
+            out[name] = out[name].transpose(Image.FLIP_LEFT_RIGHT)
+    d = new('split', 1, 3)
+    d.rectangle([3, 12, 6, 45], fill=w)
+    d.polygon([(4, 1), (5, 1), (9, 13), (0, 13)], fill=w)
+    d.rectangle([6, 24, 10, 27], fill=w)
+    d.polygon([(15, 25), (15, 26), (10, 31), (10, 20)], fill=w)
+    d = new('crossing', 3, 3)
+    for x in (4, 20, 36):
+        d.rectangle([x, 0, x + 7, 47], fill=w)
+    new('stop', 3, 1).rectangle([0, 4, 47, 11], fill=w)
+    d = new('parking', 3, 5)
+    d.rectangle([0, 0, 47, 1], fill=w)
+    d.rectangle([0, 0, 1, 79], fill=w)
+    d.rectangle([46, 0, 47, 79], fill=w)
+    d.rectangle([17, 26, 21, 53], fill=w)
+    d.rectangle([17, 26, 28, 30], fill=w)
+    d.rectangle([17, 38, 28, 42], fill=w)
+    d.rectangle([27, 28, 31, 40], fill=w)
+    return out
+
+
+def marks():
+    """Lo pintado en la carretera: piezas planas de un bloque de lado que el servidor estira y tiñe."""
+    import random
+    from PIL import Image
+    rnd = random.Random(3)
+
+    def worn(image):  # la pintura no es lisa: unos puntos más grises
+        for x in range(image.width):
+            for y in range(image.height):
+                if image.getpixel((x, y))[3]:
+                    k = rnd.choice((255, 255, 255, 246, 236))
+                    image.putpixel((x, y), (k, k, k, 255))
+        return image
+
+    def write(name, texture, elements):
+        write_json(OUT / 'models' / 'mark' / f'{name}.json', {'textures': {'0': f'{NS}:item/mark/{texture}', 'particle': f'{NS}:item/mark/{texture}'}, 'elements': elements})
+        write_json(OUT / 'items' / 'mark' / f'{name}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:mark/{name}', 'tints': [{'type': 'minecraft:custom_model_data', 'index': 0, 'default': 0xF0F0EC}]}})
+
+    def flat(x0, x1, z0, z1, uv):  # el suelo de la pieza está en el centro del modelo, a 8 de alto; se queda a dos centésimas de bloque
+        return {'from': [x0, 8, z0], 'to': [x1, 8.3, z1], 'shade': False, 'faces': {'up': {'uv': uv, 'texture': '#0', 'tintindex': 0}}}
+    folder = OUT / 'textures' / 'item' / 'mark'
+    folder.mkdir(parents=True, exist_ok=True)
+    worn(Image.new('RGBA', (16, 16), (255, 255, 255, 255))).save(folder / 'line.png')
+    strip = lambda x, z0, z1: flat(x - 1.2, x + 1.2, z0, z1, [6, 0, 8, 16])
+    write('solid', 'line', [strip(8, 0, 16)])
+    write('double', 'line', [strip(5.8, 0, 16), strip(10.2, 0, 16)])
+    for n in range(1, 5):
+        each = 16 / n
+        write(f'dash_{n}', 'line', [strip(8, i * each + each / 4, i * each + each * 3 / 4) for i in range(n)])
+    for name, image in stamps().items():
+        worn(image).save(folder / f'{name}.png')
+        write(name, name, [flat(0, 16, 0, 16, [16, 16, 0, 0])])
+
+
 def asphalt():
     """El asfalto: la losa de roble petrificada, con otra cara y otro nombre."""
     import random
@@ -451,8 +580,8 @@ def menus(maquinas, preview):
     import menus_jugador as mj
     from PIL import Image
     mj.MENUS_JUGADOR.update(MENUS)
-    sheet = Image.new('RGBA', (7 * (m.W * 2 + 12), 460), (40, 40, 44, 255))
-    for n, (menu_id, finish) in enumerate({'panel': panel, 'cargo': cargo, 'modules': modules, 'plant': plant, 'mine': mine, 'fell': fell, 'dig': dig}.items()):
+    sheet = Image.new('RGBA', (9 * (m.W * 2 + 12), 460), (40, 40, 44, 255))
+    for n, (menu_id, finish) in enumerate({'panel': panel, 'cargo': cargo, 'modules': modules, 'plant': plant, 'mine': mine, 'fell': fell, 'dig': dig, 'roller': roller, 'car': car}.items()):
         im = mj.build_jugador(menu_id)
         finish(m, im)
         tex = OUT / 'textures' / 'menus' / f'{menu_id}.png'
@@ -468,6 +597,7 @@ def menus(maquinas, preview):
     shown = [(0, 10, 'energy'), (0, 11, 'lights_auto'), (0, 12, 'cargo'), (0, 13, 'modules'), (0, 14, 'scan'), (0, 15, 'look_on'), (0, 16, 'drill_on'), (0, 22, 'arm_bite'), (0, 23, 'view_cab'), (0, 18, 'riders_trusted'), (0, 19, 'riders_all'), (0, 20, 'riders_nobody'), (1, 49, 'help'), (2, 40, 'help')]
     names = ('front', 'tool', 'rear', 'motion', 'chassis', 'engine', 'battery', 'boost', 'cooling', 'storage', 'lights_front', 'lights_rear', 'top', 'side', 'accessory')
     shown += [(2, slot, 'empty_' + name) for slot, name in zip([s for row in SLOTS for s in row[1]], names)] + [(1, i, 'closed') for i in range(27, 45)] + [(3, 4, 'pump_in'), (3, 22, 'plant_4'), (3, 31, 'energy'), (3, 40, 'pump_out'), (3, 49, 'help'), (3, 53, 'staff')]
+    shown += [(7, 10 + i, 'mark_' + k) for i, k in enumerate(stamps())] + [(7, 21, 'mark_erase'), (7, 23, 'paint_white'), (8, 10, 'line_solid'), (8, 11, 'line_dash'), (8, 12, 'line_double'), (8, 13, 'line_dash_yellow'), (8, 14, 'paint_yellow'), (8, 15, 'paint_blue')]
     shown += [(0, 21, 'mine'), (4, 10, 'mine_length'), (4, 11, 'mine_lanes'), (4, 12, 'mine_zone'), (4, 14, 'cargo'), (4, 16, 'drill_off')]
     shown += [(5, 10, 'mine_length'), (5, 11, 'fell_lanes'), (5, 12, 'mine_zone'), (5, 14, 'cargo'), (5, 16, 'drill_off')]
     shown += [(6, 10, 'mine_length'), (6, 11, 'dig_lanes'), (6, 12, 'mine_zone'), (6, 13, 'dig_depth'), (6, 14, 'cargo'), (6, 16, 'drill_off')]
@@ -488,4 +618,5 @@ if __name__ == '__main__':
     preview.mkdir(parents=True, exist_ok=True)
     models(skill, preview)
     asphalt()
+    marks()
     menus(maquinas, preview)

@@ -70,6 +70,9 @@ recipes:
   pickup: {tier: 2, ingredients: {casing_industrial: 1, motor: 2, plate_industrial: 8, circuit_advanced: 1, LEATHER: 4, CHEST: 2}}
   van: {tier: 2, ingredients: {casing_industrial: 1, motor: 2, plate_industrial: 10, circuit_advanced: 1, LEATHER: 4, CHEST: 4}}
   sports_car: {tier: 3, ingredients: {casing_advanced: 1, motor: 4, alloy_reinforced: 6, processor: 1, LEATHER: 6, GLASS_PANE: 6}}
+  line_painter: {tier: 2, ingredients: {casing_industrial: 1, motor: 1, plate_industrial: 4, circuit_advanced: 1, WHITE_DYE: 8, YELLOW_DYE: 8}}
+  line_sprayer: {tier: 2, ingredients: {plate_industrial: 2, ingot_steel: 2, screw: 4, BUCKET: 1}}
+  road_roller: {tier: 1, ingredients: {rod: 2, plate_metal: 1, WHITE_WOOL: 1}}
   wheels_street: {tier: 1, ingredients: {plate_metal: 2, gear: 2, rod: 2, LEATHER: 6}}
   wheels_rally: {tier: 2, ingredients: {plate_industrial: 2, ingot_steel: 4, screw: 8, LEATHER: 8}}
   wheels_sport: {tier: 3, ingredients: {alloy_reinforced: 4, ingot_steel: 4, screw: 8, LEATHER: 8}}

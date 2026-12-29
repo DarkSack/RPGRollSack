@@ -41,9 +41,10 @@ public record Work(Type type, int width, int height, int from, Materials only, b
      * {@code CONVERT}: cambia el suelo que pisa. {@code DUMP}: suelta la bodega por detrás. {@code PUMP}: llena y vacía el depósito.
      * {@code HITCH}: engancha otro vehículo. {@code WINCH}: tira de otro, o de sí mismo, con un cable. {@code PLATFORM}: sube al piloto.
      * {@code PLACE}: pone bloques de la bodega. {@code MIX}: los amasa con lo que lleve.
+     * {@code LINE}: pinta rayas en la carretera, con tinte de la bodega.
      * {@code PROCESS}: hace recetas de Utilities con lo de su bodega. {@code SORT}: reparte la bodega por los cofres de alrededor.
      */
-    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM, PLACE, MIX, PROCESS, SORT;
+    public enum Type { DIG, ARM, HEAD, CONVERT, DUMP, PUMP, HITCH, WINCH, PLATFORM, PLACE, MIX, PROCESS, SORT, LINE;
 
         /** Si sigue sola cuando el piloto se baja. */
         public boolean alone() { return this == PROCESS || this == SORT; }

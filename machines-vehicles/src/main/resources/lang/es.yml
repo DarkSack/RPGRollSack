@@ -1,6 +1,15 @@
 plugin:
   prefix: "&8[&6Vehículos&8] &r"
 device:
+  line_painter:
+    name: "Pintalíneas"
+    lore: "&7Pinta rayas en la carretera mientras avanza."
+  line_sprayer:
+    name: "Boquilla de pintura"
+    lore: "&7Pinta con el tinte de la bodega. El panel elige la raya."
+  road_roller:
+    name: "Rodillo de pintar"
+    lore: "&7Pinta flechas, pasos, líneas de pare y plazas."
   sedan:
     name: "Utilitario"
     lore: "&7Cuatro plazas. Corre mucho más por carretera que por el campo."
@@ -727,6 +736,7 @@ pickup:
   owner: "&cSolo su dueño puede recogerlo."
 drive:
   hint: "&7W A S D conduce · F abre el panel · Mayús baja"
+  hint_line: "&7&fEspacio &7pinta al avanzar. Sin tocar A ni D, va derecha. En el panel eliges la raya."
   hint_horn: "&7&fQ &7toca la bocina."
   riding: "&7Vas de acompañante. Mayús baja."
   full: "&cNo quedan asientos libres."
@@ -773,6 +783,11 @@ status:
   pouring: "&avertiendo"
   mixing: "&amezclando"
   no_mix: "&efaltan arena, grava o tinte"
+  painting: "&apintando"
+  no_road: "&eno es carretera"
+  no_dye: "&efalta tinte de ese color"
+  painted: "&eya está pintado"
+  too_many: "&edemasiada pintura en esta zona"
   no_liquid: "&efalta el líquido de la mezcla"
   no_water: "&efalta agua"
   no_material: "&eno queda material que poner"
@@ -878,7 +893,37 @@ dig:
   hard: "&eTu excavador encontró bloques que su cabezal no puede quitar cerca de {x} {y} {z}. Los deja y sigue."
   far: "&eTu excavador no llega a una parte del hoyo de {x} {y} {z}. La deja y sigue: con un hoyo más ancho o un brazo más largo llega a más."
   moved: "&eAlguien movió la excavadora ({x} {y} {z}). Encarga el hoyo otra vez."
+roller:
+  title: "&8Rodillo"
+  now: "&7Pinta: &f{mark}&7, &f{color}"
+  how: "&7Clic derecho en la carretera: pintar. Agachado: elegir."
+  dye: "&cTe falta tinte de ese color."
+  floor: "&cAhí no cabe: hace falta carretera plana y despejada."
+  nothing: "&cAhí no hay nada pintado."
+  too_many: "&cEn esta zona ya hay demasiada pintura."
+  mark_arrow: "flecha recta"
+  mark_left: "flecha a la izquierda"
+  mark_right: "flecha a la derecha"
+  mark_split: "recto o derecha"
+  mark_crossing: "paso de peatones"
+  mark_stop: "línea de pare"
+  mark_parking: "plaza de aparcamiento"
+  mark_erase: "borrar"
+  color_white: "blanco"
+  color_yellow: "amarillo"
+  color_blue: "azul"
+  mark:
+    name: "&e{mark}"
+    lore: "&7{width} × {length} bloques. Gasta {dye} de tinte."
+  erase:
+    name: "&eBorrar"
+    lore: "&7Quita lo pintado en el bloque que tocas."
+  color:
+    name: "&eColor: &f{color}"
+    lore: "&7Clic: otro color."
 menu:
+  car:
+    title: "&8{vehicle}"
   mine:
     title: "&8Zona del perforista"
     name: "&ePerforista"
@@ -1015,6 +1060,24 @@ menu:
     none: "ninguno"
     how: "&7Clic: de dónde toma. Derecho: dónde deja. Mayús: ninguno."
     how_sorter: "&7Clic: de dónde toma. Mayús: ninguno."
+  line_solid:
+    name: "&eRaya: &fcontinua blanca"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_solid_yellow:
+    name: "&eRaya: &fcontinua amarilla"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_dash:
+    name: "&eRaya: &fdiscontinua blanca"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_dash_yellow:
+    name: "&eRaya: &fdiscontinua amarilla"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_double:
+    name: "&eRaya: &fdoble blanca"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
+  line_double_yellow:
+    name: "&eRaya: &fdoble amarilla"
+    lore: "&7Clic: otra raya. Clic derecho: otro color."
   riders_trusted:
     name: "&eAcompañantes: &flos de confianza"
     lore: "&7Suben los de tu lista de confianza. &7Clic: cambiar."

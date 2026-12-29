@@ -73,7 +73,9 @@ public final class VehicleService {
     private final Map<UUID, VehicleRow> unknown = new HashMap<>();
     private final Set<ChunkKey> settled = new HashSet<>();
     private List<Vehicle> out = new ArrayList<>();
-    private Roads roads = Roads.read(null, s -> { });
+    private Roads roads;
+    private Marks marks;
+    private Painter painter;
     private int age, turn;
     private boolean urgent;
 
@@ -99,6 +101,7 @@ public final class VehicleService {
         this.processor = new Processor(this, api);
         this.autopilot = new Autopilot(this, api, digger, lang);
         this.store = new VehicleStore(api.storage(), dugLog, putLog, this::snapshot);
+        roads(Roads.read(null, s -> { }), 0);
         read(loaded.vehicles(), catalog);
     }
 
@@ -127,7 +130,13 @@ public final class VehicleService {
         read(rows, catalog);
     }
 
-    public void roads(Roads roads) { this.roads = roads; }
+    public void roads(Roads roads, int perChunk) {
+        this.roads = roads;
+        marks = new Marks(roads, perChunk);
+        painter = new Painter(marks);
+    }
+
+    public Marks marks() { return marks; }
 
     public Digger digger() { return digger; }
     public Scanner scanner() { return scanner; }
@@ -402,6 +411,7 @@ public final class VehicleService {
         v.braking = pilot != null && (v.speed < 0 || Math.abs(v.speed) < was - .02);
         lights(w, v, pilot != null, phase);
         int broken = 0;
+        if (!on) Painter.lift(v);
         // Marcha atrás no pica por delante, ni levanta un muro contra el que iría a chocar
         if (!on || throttle < 0 && (work.type() == Work.Type.DIG && v.def.slots().get(tool).yaw() == 0 || work.type() == Work.Type.PLACE && !work.swap())) {
             digger.stop(v);
@@ -428,6 +438,8 @@ public final class VehicleService {
                 Player who = pilot != null ? pilot : v.operator == null ? null : Bukkit.getPlayer(v.operator);
                 if (work.type() == Work.Type.SORT) processor.sort(w, v, who, tool, phase);
                 else processor.process(w, v, who, tool, phase);
+            } else if (work.type() == Work.Type.LINE) {
+                painter.paint(w, v, pilot, tool, phase, steer);
             } else if (work.type() == Work.Type.MIX) {
                 layer.mix(w, v, tool, phase);
             } else if (arm && v.pours()) {
@@ -498,7 +510,7 @@ public final class VehicleService {
         return broken;
     }
 
-    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing", "processing", "sorting");
+    private static final Set<String> WORKING = Set.of("digging", "on", "filling", "compacting", "dumping", "pumping_in", "pumping_out", "raising", "winching", "laying", "pouring", "mixing", "processing", "sorting", "painting");
 
     /** Se enfría siempre, también aparcado. */
     private static void cool(World w, Vehicle v, int phase) {

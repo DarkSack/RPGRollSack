@@ -1,0 +1,9 @@
+# type: line = pinta rayas en los suelos de roads.floors (config.yml); rate = bloques de raya que da cada tinte; drain = RE cada medio bloque
+slot: rear
+size: small
+tier: 2
+kind: painter
+work: {type: line}
+stats: {rate: 8, drain: 40, work-speed: 0.8}
+parts:
+  - {model: "rpgroll_vehicles:line_sprayer", at: [0, 0, 0]}

@@ -47,6 +47,10 @@ class ResourcesTest {
                 "menus/look_off", "menus/drill_on"));
         models.addAll(List.of("cab_rim", "menus/riders_trusted", "menus/riders_all", "menus/riders_nobody", "menus/staff", "menus/mine", "menus/fell", "menus/fell_lanes", "menus/dig", "menus/dig_lanes", "menus/dig_depth", "menus/mine_length", "menus/mine_lanes", "menus/mine_zone", "menus/help", "menus/closed", "menus/drill_off", "menus/lights_on", "menus/lights_off", "menus/lights_auto", "menus/scan", "menus/scan_none", "menus/arm_bite", "menus/arm_hold", "menus/arm_levers", "menus/arm_haul", "menus/pump_in", "menus/pump_out", "menus/previous", "menus/next", "menus/plant_0", "menus/plant_1", "menus/plant_2", "menus/plant_3", "menus/plant_4", "menus/plant_5", "menus/plant_6"));
         for (SlotType t : SlotType.values()) models.add("menus/empty_" + t.key());
+        models.addAll(List.of("road_roller", "menus/mark_erase", "mark/solid", "mark/double", "mark/dash_1", "mark/dash_2", "mark/dash_3", "mark/dash_4"));
+        for (var m : com.sack.rpgroll.vehicles.vehicle.Marks.Stamp.values()) models.addAll(List.of("mark/" + low(m), "menus/mark_" + low(m)));
+        for (var m : com.sack.rpgroll.vehicles.vehicle.Marks.Line.values()) models.addAll(List.of("menus/line_" + low(m), "menus/line_" + low(m) + "_yellow"));
+        for (var m : com.sack.rpgroll.vehicles.vehicle.Marks.Paint.values()) models.add("menus/paint_" + low(m));
         for (com.sack.rpgroll.vehicles.vehicle.ViewMode m : com.sack.rpgroll.vehicles.vehicle.ViewMode.values()) models.add("menus/view_" + m.key());
         c.vehicles().values().forEach(v -> models.add(v.item().split(":")[1]));
         c.modules().values().forEach(m -> models.add(m.item().split(":")[1]));
@@ -65,7 +69,7 @@ class ResourcesTest {
                 textures.asMap().values().forEach(t -> assertTrue(Files.exists(PACK.resolve("textures/" + t.getAsString().split(":")[1] + ".png")), id + ": " + t));
             }
         }
-        for (String menu : List.of("panel", "cargo", "modules", "plant", "mine", "fell", "dig")) {
+        for (String menu : List.of("panel", "cargo", "modules", "plant", "mine", "fell", "dig", "car", "roller")) {
             assertTrue(Files.exists(PACK.resolve("font/menus/" + menu + ".json")) && Files.exists(PACK.resolve("textures/menus/" + menu + ".png")), menu);
         }
     }
@@ -112,6 +116,12 @@ class ResourcesTest {
         for (String s : List.of("levers", "loaded", "dumped", "no_room", "locked", "stuck", "aim", "processing", "no_input", "no_fluid", "no_recipes", "sorting", "sorted", "no_home")) assertTrue(es.contains("status." + s), s);
         for (String s : List.of("plant_on", "plant_off", "plant_tank", "plant_made", "plant_help")) assertTrue(es.contains("menu." + s + ".name") && es.contains("menu." + s + ".lore"), s);
         for (String s : List.of("done", "full", "no_energy", "stranded", "blocked", "protected", "lava", "moved", "working", "parked", "room")) assertTrue(es.contains("mine." + s), s);
+        for (var m : com.sack.rpgroll.vehicles.vehicle.Marks.Stamp.values()) assertTrue(es.contains("roller.mark_" + low(m)), low(m));
+        for (var m : com.sack.rpgroll.vehicles.vehicle.Marks.Paint.values()) assertTrue(es.contains("roller.color_" + low(m)), low(m));
+        for (var m : com.sack.rpgroll.vehicles.vehicle.Marks.Line.values()) assertTrue(es.contains("menu.line_" + low(m) + ".name") && es.contains("menu.line_" + low(m) + "_yellow.lore"), low(m));
+        for (String s : List.of("title", "now", "how", "dye", "floor", "nothing", "too_many", "mark_erase", "mark.name", "mark.lore", "erase.name", "erase.lore", "color.name", "color.lore")) assertTrue(es.contains("roller." + s), s);
+        for (String s : List.of("painting", "no_road", "no_dye", "painted", "too_many")) assertTrue(es.contains("status." + s), s);
+        assertTrue(es.contains("menu.car.title") && es.contains("drive.hint_line"));
         for (String s : List.of("trusted", "all", "nobody")) assertTrue(es.contains("menu.riders_" + s + ".name") && es.contains("menu.riders_" + s + ".lore"), s);
         for (String s : List.of("riding", "full", "hint_horn")) assertTrue(es.contains("drive." + s), s);
         for (String s : List.of("no_liquid", "returning", "unloading")) assertTrue(es.contains("status." + s), s);
@@ -124,9 +134,11 @@ class ResourcesTest {
         Catalog c = catalog();
         Set<String> want = new TreeSet<>(c.vehicles().keySet());
         want.addAll(c.modules().keySet());
-        want.add(DockType.ID);
+        want.addAll(List.of(DockType.ID, com.sack.rpgroll.vehicles.vehicle.Roller.ID));
         assertEquals(want, new TreeSet<>(made));
     }
+
+    private static String low(Enum<?> e) { return e.name().toLowerCase(java.util.Locale.ROOT); }
 
     @Test void itNeedsABaseThatSavesForExpansions() {
         assertTrue(VehiclesPlugin.enough("1.2.0") && VehiclesPlugin.enough("2.0"));

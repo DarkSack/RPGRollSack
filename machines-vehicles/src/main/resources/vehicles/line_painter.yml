@@ -1,0 +1,23 @@
+# La pintalíneas: pequeña, y se endereza sola si no se toca el volante
+tier: 2
+drive: {forward: 6.0, reverse: 3.0, acceleration: 3.0, turn: 80, energy: 6}
+size: {width: 1.5, height: 2.5, length: 2.6, seat: 0.51}
+tunnel: {width: 1, height: 3}
+battery: 300000
+storage: 18
+cooling: 13
+slots:
+  rear: {size: small, at: [0, 0.2, -1.45], scale: 1, yaw: 180, accepts: [painter]}
+  motion: {size: medium, at: [0, 0, 0], scale: 1.15, axles: [0.75, -0.7]}
+  engine: {size: small, at: [0, 1.4, 0.95], scale: 1}
+  battery: {size: small, at: [0, 1.4, 0.6], scale: 0.9}
+  boost: {size: small, at: [0, 0.95, -0.6], scale: 1.1}
+  cooling: {size: small, at: [0, 1.1, 1.24], scale: 0.9}
+  lights_front: {size: small, at: [0, 0.72, 1.24], scale: 1.1}
+  lights_rear: {size: small, at: [0, 1.0, -1.24], scale: 1.1, yaw: 180}
+  top: {size: small, at: [0, 2.47, -0.05], scale: 1.1}
+  chassis: {size: small, at: [0, 0.65, 0], scale: 1.30952}
+  accessory: {size: small, at: [0.38, 2.47, -0.1], scale: 0.88}
+default-modules: {rear: line_sprayer, motion: wheels_light, lights_front: headlights_halogen, lights_rear: taillights, top: beacon}
+body:
+  - {model: "rpgroll_vehicles:body_line_painter", at: [0, 1.25, 0], scale: 2}

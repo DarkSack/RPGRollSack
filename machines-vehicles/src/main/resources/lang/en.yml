@@ -1,6 +1,15 @@
 plugin:
   prefix: "&8[&6Vehicles&8] &r"
 device:
+  line_painter:
+    name: "Line Painter"
+    lore: "&7Paints lines on the road as it moves."
+  line_sprayer:
+    name: "Paint Nozzle"
+    lore: "&7Paints with the dye in the cargo. The panel chooses the line."
+  road_roller:
+    name: "Paint Roller"
+    lore: "&7Paints arrows, crossings, stop lines and parking bays."
   sedan:
     name: "Family Car"
     lore: "&7Seats four. Much faster on a road than across country."
@@ -727,6 +736,7 @@ pickup:
   owner: "&cOnly its owner can pick it up."
 drive:
   hint: "&7W A S D drives · F opens the panel · Shift gets out"
+  hint_line: "&7&fSpace &7paints as you move. Leave A and D alone and it runs straight. The panel chooses the line."
   hint_horn: "&7&fQ &7sounds the horn."
   riding: "&7You are a passenger. Shift gets off."
   full: "&cThere are no free seats."
@@ -773,6 +783,11 @@ status:
   pouring: "&apouring"
   mixing: "&amixing"
   no_mix: "&eneeds sand, gravel or dye"
+  painting: "&apainting"
+  no_road: "&enot a road"
+  no_dye: "&eneeds dye of that color"
+  painted: "&ealready painted"
+  too_many: "&etoo much paint in this area"
   no_liquid: "&eneeds the liquid for the mix"
   no_water: "&eneeds water"
   no_material: "&eno material left to place"
@@ -878,7 +893,37 @@ dig:
   hard: "&eYour excavator operator found blocks its tool cannot remove near {x} {y} {z}. It leaves them and goes on."
   far: "&eYour excavator operator cannot reach part of the pit at {x} {y} {z}. It leaves it and goes on: a wider pit or a longer arm reaches more."
   moved: "&eSomeone moved the excavator ({x} {y} {z}). Assign the pit again."
+roller:
+  title: "&8Roller"
+  now: "&7Paints: &f{mark}&7, &f{color}"
+  how: "&7Right click the road: paint. Sneaking: choose."
+  dye: "&cYou need dye of that color."
+  floor: "&cIt does not fit there: it needs flat, clear road."
+  nothing: "&cNothing is painted there."
+  too_many: "&cThere is already too much paint in this area."
+  mark_arrow: "straight arrow"
+  mark_left: "left arrow"
+  mark_right: "right arrow"
+  mark_split: "straight or right"
+  mark_crossing: "crosswalk"
+  mark_stop: "stop line"
+  mark_parking: "parking bay"
+  mark_erase: "erase"
+  color_white: "white"
+  color_yellow: "yellow"
+  color_blue: "blue"
+  mark:
+    name: "&e{mark}"
+    lore: "&7{width} × {length} blocks. Uses {dye} dye."
+  erase:
+    name: "&eErase"
+    lore: "&7Removes the paint on the block you click."
+  color:
+    name: "&eColor: &f{color}"
+    lore: "&7Click: another color."
 menu:
+  car:
+    title: "&8{vehicle}"
   mine:
     title: "&8Driller area"
     name: "&eDriller"
@@ -1015,6 +1060,24 @@ menu:
     none: "none"
     how: "&7Click: where to take from. Right: where to leave. Shift: none."
     how_sorter: "&7Click: where to take from. Shift: none."
+  line_solid:
+    name: "&eLine: &fsolid, white"
+    lore: "&7Click: another line. Right click: another color."
+  line_solid_yellow:
+    name: "&eLine: &fsolid, yellow"
+    lore: "&7Click: another line. Right click: another color."
+  line_dash:
+    name: "&eLine: &fdashed, white"
+    lore: "&7Click: another line. Right click: another color."
+  line_dash_yellow:
+    name: "&eLine: &fdashed, yellow"
+    lore: "&7Click: another line. Right click: another color."
+  line_double:
+    name: "&eLine: &fdouble, white"
+    lore: "&7Click: another line. Right click: another color."
+  line_double_yellow:
+    name: "&eLine: &fdouble, yellow"
+    lore: "&7Click: another line. Right click: another color."
   riders_trusted:
     name: "&ePassengers: &ftrusted"
     lore: "&7Players on your trust list can get in. &7Click: change."

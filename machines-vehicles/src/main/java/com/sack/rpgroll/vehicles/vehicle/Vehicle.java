@@ -31,7 +31,7 @@ public final class Vehicle {
     /** Opciones que se guardan: girar con la mirada, las luces siempre encendidas o siempre apagadas (ninguna = solas) y si la bomba vacía. El 8 y el 16 son del {@link ArmMode}. */
     public static final int LOOK = 1, LIGHTS_ON = 2, LIGHTS_OFF = 4, PUMP_OUT = 32;
     /** Quién sube de acompañante, y el color con el que se pintó más uno: en las mismas opciones. */
-    private static final int RIDERS = 9, PAINT = 11;
+    private static final int RIDERS = 9, PAINT = 11, LINE = 16;
     /** Por encima pica a la mitad; al llegar a 100 se para hasta bajar a {@link #COOLED}. */
     public static final double WARM = 80, COOLED = 60;
 
@@ -44,6 +44,9 @@ public final class Vehicle {
     public float yaw;
     public long energy;
     public int options;
+    /** La raya a medias y los bloques de pintura que quedan en la boquilla. */
+    Painter.Stroke stroke;
+    double dye;
     /** Cuánta carretera pisa, de 0 a 1, y lo que cambia por ella su velocidad y su gasto. */
     public double road, roadSpeed = 1, roadEnergy = 1;
     /** Lo que lleva el depósito, en mB; {@code fluid} null = vacío. */
@@ -260,7 +263,7 @@ public final class Vehicle {
     private boolean hauls(SlotType at) {
         Work.Type t = at == null || module(at) == null ? null : module(at).work().type();
         return t == Work.Type.DUMP || t == Work.Type.PUMP || t == Work.Type.HITCH || t == Work.Type.WINCH
-                || t == Work.Type.PLACE || t == Work.Type.MIX || t != null && t.alone();
+                || t == Work.Type.PLACE || t == Work.Type.MIX || t == Work.Type.LINE || t != null && t.alone();
     }
 
     private SlotType looked(float look) {
@@ -408,6 +411,7 @@ public final class Vehicle {
                 case WINCH -> "winch";
                 case PLATFORM -> "platform";
                 case MIX -> "mix";
+                case LINE -> "line";
                 case PROCESS -> "process";
                 case SORT -> "sort";
                 case PLACE -> m.work().once() ? "pile" : "place";
@@ -438,6 +442,20 @@ public final class Vehicle {
         options = now;
         return true;
     }
+
+    /** La raya que pinta y su color; van juntos en seis: primero los tipos y luego el otro color. */
+    public Marks.Line line() { return Marks.Line.values()[lineAt() % 3]; }
+    public Marks.Paint linePaint() { return Marks.Paint.values()[lineAt() / 3]; }
+    private int lineAt() { return Math.min(options >> LINE & 7, 5); }
+
+    /** Cambia el tipo o el color, y deja el otro. */
+    public void nextLine(boolean color) {
+        int now = lineAt(), next = color ? (now + 3) % 6 : now / 3 * 3 + (now + 1) % 3;
+        options = options & ~(7 << LINE) | next << LINE;
+    }
+
+    /** Si lleva puesta la máquina de pintar rayas. */
+    public boolean paints() { return module(SlotType.REAR) != null && module(SlotType.REAR).work().type() == Work.Type.LINE; }
 
     /** Con ruedas, y no sobre vías: le importa lo que pisa. */
     public boolean wheeled() {

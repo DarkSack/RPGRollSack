@@ -918,7 +918,9 @@ def car(front, back, axles, glass, roof, belt=17, hood=17, tail=17, top=30, w=37
         p += both([box('handle', (x + .2, belt - 2.4, z0 + 3.4), (.6, 1, 3.4), 'bright'), box('seam', (x + .05, (8 + belt) / 2, z0), (.3, belt - 8.6, .5), 'black')])
     p += both([box('belt', (x - 1, belt + .3, (g1 + g0) / 2), (2.2, .8, g1 - g0), 'black')] + bevel('mirror', (x + 1.8, belt + 2.4, g1 - 3.4), (3.4, 3, 2), 'body', edge=.5))
     p += [box('dash', (0, belt - 3.4, g1 - 3.2), (w - 5, 5.6, 5), 'frame'), box('screen', (0, belt - .2, g1 - 5.4), (7, 3.6, .6), 'cell'), box('tunnel', (0, 7.4, (seats[0][1] + g1) / 2 - 3), (3.4, 3.4, 14), 'frame')]
-    p += tube('wheel', (seats[0][0], belt - 1.4, g1 - 8.4), 1, 3.8, 'black', axis='z', round=True) + [box('column', (seats[0][0], belt - 2, g1 - 6.6), (1.4, 1.4, 4), 'frame')]
+    wx, wy, wz = seats[0][0], belt - 1.4, g1 - 8.4
+    p += [box('rim', (wx + 3.4 * math.cos(math.radians(a)), wy + 3.4 * math.sin(math.radians(a)), wz), (1.1, 3, 1), 'black', r=(0, 0, a)) for a in range(0, 360, 45)] + [box('spoke', (wx, wy, wz), (6, 1.2, .8), 'black')]
+    p += [box('column', (seats[0][0], belt - 2, g1 - 6.6), (1.4, 1.4, 4), 'frame')]
     for sx, sz in seats:
         p += both(car_seat(sx, sz))
     return p
@@ -935,6 +937,27 @@ def painted(ident, parts, pivot, k):
         q.mat = 'shell'
     raw(ident, [q for q in parts if q.mat != 'shell'], pivot, k)
     raw(ident + '_paint', skin, pivot, k)
+
+
+def line_painter():
+    """Una tolva de pintura sobre ruedas, con su asiento."""
+    p = bevel('chassis', (0, 11, 0), (17, 7, 38), 'frame', edge=.6) + bevel('hood', (0, 18, 12), (16, 9, 14), 'body', edge=1.2) + grille(0, 17.4, 19.2, 11, 6, 4)
+    p += [box('seat', (0, 15.5, -1), (9, 3, 8), 'black'), box('backrest', (0, 20.5, -4.6), (9, 9, 1.6), 'black'), box('dash', (0, 23, 5.4), (11, 5, 2), 'frame')]
+    for x, mat in ((-4.4, 'white_paint'), (4.4, 'yellow')):  # los dos bidones, uno de cada color
+        p += tube('can', (x, 20, -12), 11, 3.8, 'steel', axis='y', round=True) + tube('band', (x, 20, -12), 5, 4.1, mat, axis='y', round=True) + tube('lid', (x, 26, -12), 1.2, 4, 'frame', axis='y', round=True)
+    p += both([box('pillar', (8.4, 26, -6.4), (1.4, 24, 1.4), 'frame'), box('pillar', (8.4, 29, 6), (1.4, 18, 1.4), 'frame')])
+    return paint(p + bevel('roof', (0, 38.4, -.5), (20, 2.2, 18), 'body', edge=.6) + hazard(11, -19.4, 8, 2), 'orange')
+
+
+def line_sprayer():
+    """El carrito de la boquilla, que va rozando el suelo."""
+    p = [box('arm', (0, 4, -1), (2.4, 2, 7), 'frame'), box('cross', (0, 4, 2), (13, 2, 2), 'steel'), box('gun', (0, 2.2, 2), (3, 4.6, 3), 'copper'), box('tip', (0, -.6, 2), (1.4, 1.4, 1.4), 'black')]
+    return p + both([box('shield', (3.4, .2, 2), (.6, 5, 7), 'body2'), box('hose', (2, 5.4, -2), (1, 1, 7), 'black')] + tube('wheel', (6, -.6, 2), 1.6, 2.6, 'rubber', axis='x', round=True))
+
+
+def road_roller():
+    p = tube('roll', (0, 0, 7), 13, 3.6, 'white_paint', axis='x', round=True) + both(tube('cap', (6.8, 0, 7), .8, 2.4, 'frame', axis='x', round=True))
+    return p + [box('axle', (8, 0, 4), (1, 1, 7), 'steel'), box('bar', (4, 0, .6), (9, 1, 1), 'steel'), box('stem', (0, 0, -4), (1.2, 1.2, 9), 'steel'), box('grip', (0, 0, -13), (3, 3, 11), 'body'), box('ring', (0, 0, -7.6), (3.4, 3.4, 1), 'frame')]
 
 
 def road_wheels(x, w, spokes, rim, mat):
@@ -954,6 +977,9 @@ painted('body_sports', car(38, -35, (24, -22), (14, -19), (3, -9), belt=15, hood
 painted('body_pickup', car(39, -41, (26, -26), (19, -9), (11, -7), belt=20, hood=20, top=33, w=39, seats=((8, 4),), bed=True, windows=1), (0, 16, 0), 2)
 painted('body_van', car(36, -42, (25, -26), (26, -41), (17, -41), belt=20, hood=20, top=41, w=39, seats=((8, 9),), windows=3, blind=2), (0, 16, 0), 2)
 raw('wheels_street', road_wheels(15.6, 5, 5, 1.6, 'steel'), (0, R, 0), 1)
+raw('body_line_painter', line_painter(), (0, 20, 0), 2)
+raw('line_sprayer', line_sprayer())
+raw('road_roller', road_roller())
 raw('wheels_rally', road_wheels(15.6, 5.4, 6, 2.2, 'frame') + both([box('lug', (15.6, R + R * 1.04 * math.cos(math.radians(a)), R * 1.04 * math.sin(math.radians(a))), (5.8, 1, 1.5), 'black', r=(a, 0, 0)) for a in range(0, 360, 30)]), (0, R, 0), 1)
 raw('wheels_sport', road_wheels(15.4, 5.6, 10, .9, 'yellow'), (0, R, 0), 1)
 painted('spoiler', spoiler(), (0, 0, 0), 1)
