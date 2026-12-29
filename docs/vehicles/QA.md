@@ -13,7 +13,7 @@ Jars de venta compilados sin modo de desarrollo desde una copia limpia de `d73db
 | Prueba | Resultado |
 |---|---|
 | Suites de `vehicles`, `utilities` y `common` | PASS |
-| Bots en Paper 26.1.2 con la Lib 1.1.21, jars de desarrollo | PASS: aplanadora, taladora, camión minero, excavadora hidráulica, trituradora de mandíbula, pavimentadora, rodillo de pintar y cuesta. De los coches y las rayas, 22 comprobaciones bien y ninguna mal, pero la tanda se cortó por tiempo antes de acabar |
+| Bots en Paper 26.1.2 con la Lib 1.1.21, jars de desarrollo | PASS: aplanadora, taladora, camión minero, excavadora hidráulica, trituradora de mandíbula, pavimentadora, rodillo de pintar, cuesta, utilitario, acompañante, bocina, pintura y rayas. Con el equipo cargado el utilitario midió 16,1 b/s y la prueba del acompañante no encontró el coche; solas, las dos PASS (13,8 b/s) |
 | Jars de venta sin clave, Paper 26.3 | Se desactivan los dos y dicen dónde va la clave |
 | Jars de venta con una licencia de prueba, Paper 26.3 | Utilities 1.1.1 arranca; al cambiar a la 1.2.0 guarda una copia, migra a la versión 7 y Vehicles carga 64 vehículos y 166 módulos. La base no tenía dispositivos |
 | Descarga como comprador | Los dos jars, idénticos a los probados; un producto no cubierto, 403; con la licencia anulada, 403 |
