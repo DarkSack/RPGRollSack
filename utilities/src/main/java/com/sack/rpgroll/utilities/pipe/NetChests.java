@@ -136,6 +136,20 @@ public final class NetChests {
         return out;
     }
 
+    /** Lo que cuelga de sus redes por alguna cara sin cerrar, si una cosa puede ir y también volver. */
+    public Set<Device> around(Device from, Predicate<Device> what) {
+        Predicate<Hangers.Step> open = step -> crossings.lets(step.by(), step.to(), Carry.ITEM);
+        Set<Device> back = new HashSet<>();
+        Set<Device> out = new LinkedHashSet<>();
+        for (EnergyGraph.Network n : nets.networks(from, f -> true)) {
+            for (EnergyGraph.Network m : nets.sources(n, v -> true, open)) for (Hangers.Hanging h : nets.net(m)) if (h.open()) back.add(h.device());
+            for (Hangers.Leg l : nets.reach(new Hangers.Start(n, null), v -> true, open)) for (Hangers.Hanging h : l.all()) if (h.open()) out.add(h.device());
+        }
+        out.retainAll(back);
+        out.removeIf(d -> d == from || !what.test(d));
+        return out;
+    }
+
     /** La versión de lo que guarda ({@link StoreType#version}); -1 si no se sabe, o si el camino solo deja pasar algunas cosas. */
     public long version(Device indexer, Found f) {
         Device d = store(f);

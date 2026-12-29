@@ -11,9 +11,7 @@ import com.sack.rpgroll.utilities.store.PlayerSaves;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
 /** Pasa objetos de los cofres al inventario de quien los pide. Solo hilo principal. */
@@ -24,7 +22,7 @@ public final class Withdraw {
     /** @param why OK si salió algo, aunque fuera menos */
     public record Result(int moved, Why why) {}
 
-    private final NetChests nets;
+    private final NetMoves moves;
     private final ChestStore chests;
     private final TerminalAccess rights;
     private final Stacks stacks;
@@ -38,7 +36,7 @@ public final class Withdraw {
      */
     public Withdraw(NetChests nets, ChestStore chests, TerminalAccess rights, Stacks stacks, Function<ItemStack, String> name,
                     AuditLog audit, PlayerSaves saves) {
-        this.nets = nets;
+        this.moves = new NetMoves(nets, chests, stacks);
         this.chests = chests;
         this.rights = rights;
         this.stacks = stacks;
@@ -52,35 +50,13 @@ public final class Withdraw {
         if (!rights.may(p, indexer, TerminalAccess.Right.TAKE)) return new Result(0, Why.NO_PERMISSION);
         int want = Math.min(amount, room(p, what));
         if (want <= 0) return new Result(0, Why.FULL);
-        Map<BlockPos, NetChests.Found> joined = new HashMap<>();
-        for (NetChests.Found f : nets.of(indexer)) joined.put(f.chest(), f);
-        int moved = 0;
-        Why why = Why.GONE;
-        for (BlockPos chest : from) {
-            if (moved == want) break;
-            Why no = check(p, indexer, joined, chest, what);
-            if (no != Why.OK) {
-                why = no;
-                continue;
-            }
-            int out = chests.remove(chest, what, want - moved);
-            if (out == 0) continue;
-            moved += out;
-            audit.record(p.getName(), "indexer.take", chest.toString(), out + " " + name.apply(what));
-        }
-        if (moved == 0) return new Result(0, why);
+        Result out = moves.take(indexer, from, what, want, half -> rights.reaches(p, indexer, half),
+                (chest, n) -> audit.record(p.getName(), "indexer.take", chest.toString(), n + " " + name.apply(what)));
+        if (out.moved() == 0) return out;
         chests.endTick(); // un clic llega fuera de la vuelta de las tuberías: el cofre no puede guardarse sin su marca
-        Pockets.give(p, what, moved, stacks);
+        Pockets.give(p, what, out.moved(), stacks);
         saves.touch(p);
-        return new Result(moved, Why.OK);
-    }
-
-    private Why check(Player p, Device indexer, Map<BlockPos, NetChests.Found> joined, BlockPos chest, ItemStack what) {
-        NetChests.Found f = joined.get(chest);
-        ChestStore.Ready ready = chests.ready(chest);
-        if (ready == ChestStore.Ready.WAITING) return Why.WAITING;
-        if (f == null || ready != ChestStore.Ready.YES || !nets.arrives(indexer, f, what)) return Why.CUT;
-        return chests.halves(chest).stream().allMatch(half -> rights.reaches(p, indexer, half)) ? Why.OK : Why.NO_PERMISSION;
+        return out;
     }
 
     /** Cuánto cabe, sin contar la armadura ni la otra mano. */

@@ -142,4 +142,15 @@ class RecipeItemsTest {
         assertEquals(List.of(net.kyori.adventure.text.Component.text(" II")), PotionKeys.name("POTION/strong_healing").children());
         assertTrue(PotionKeys.create("STONE/healing").isEmpty() && PotionKeys.create("dust_iron").isEmpty());
     }
+
+    /** Un material con otro nombre lleva el mismo id: a mano vale, pero un pedido no puede gastarlo. */
+    @Test void aRenamedMaterialIsNotAnExactOne() {
+        ItemStack gear = tagged("PAPER#gear", UtilitiesItems.ID_KEY, "gear");
+        ItemStack renamed = tagged("PAPER#gear#renamed", UtilitiesItems.ID_KEY, "gear");
+        assertEquals("gear", items.keyOf(renamed));
+        assertEquals("gear", items.exactKey(gear));
+        assertNull(items.exactKey(renamed));
+        assertEquals("IRON_INGOT", items.exactKey(tagged("IRON_INGOT")));
+        assertNull(items.exactKey(tagged("IRON_INGOT#renamed")));
+    }
 }

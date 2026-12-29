@@ -66,6 +66,12 @@ public final class RecipeItems {
         return !stacks.empty(fresh) && stacks.similar(item, fresh);
     }
 
+    /** Lo que vale para un pedido, o null: como {@link #keyOf}, pero tampoco un material con otro nombre. */
+    public String exactKey(ItemStack item) {
+        String key = keyOf(item);
+        return key != null && clean(item, key) ? key : null;
+    }
+
     /** La pila que se enseña, con su cantidad; «nada» en un hueco o con una clave que no se puede crear. */
     public ItemStack icon(Part part) {
         ItemStack item = part.equals(Part.EMPTY) ? null : create(part.key());
