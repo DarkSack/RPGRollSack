@@ -381,6 +381,25 @@ El código está en la base (`…utilities.store`, `device/Bins`); RPGRoll-Utili
 - **Frentes:** `DrawerFronts` pone el objeto y la cifra solo con alguien a menos de 24 bloques, 20 cajones por tick, y los redibuja dos veces por
   segundo como mucho. No se guardan con el mundo.
 
+### Discos y terminal (fase 6B)
+
+Código en `…utilities.disk`, `index` y `store/MonitorType`; los bloques y el arte, en Storage.
+
+- **Un disco:** `Disk` es su contenido (hasta 63 líneas, bytes contados) y `DiskStore` los que hacen falta en memoria, que manda sobre la base. Se guardan
+  en `u_disk` y `u_disk_item` (v7) como acompañante (`Companion`) de los dispositivos, en su misma transacción y solo las líneas que cambiaron.
+- **Número y llave:** los lleva el ítem (`DiskItems`). La llave cambia cada vez que sale de una unidad, y solo entra el ítem con la llave de la base. Un
+  disco vacío no tiene número. Al arrancar, un disco que está en su hueco con su llave vuelve a su unidad aunque la base no lo diga.
+- **La unidad** (`DriveType`) cumple `StoreType`: tuberías, indexador y lejanos la tratan como un cajón. No da ni recibe hasta que `DiskStore.load`
+  responde, ni sin energía para la vuelta entera. `StoreType.version` evita releerla si no cambió, salvo por un paso con filtro.
+- **En el suelo** (`DiskGuard`): ítem invulnerable y sin caducidad. Si se ve desaparecer, `lost_at`; `DiskRescue` da otro con llave nueva y
+  `forgetLost` borra a los 30 días.
+- **Guardar** (`Deposit`): lo contrario de `Withdraw`, con el orden del diseño y sin cargar chunks. **Permisos** (`TerminalAccess`): la lista de
+  personas va en los datos de la terminal y manda sobre las piezas de su mismo dueño; lo demás se pregunta a las protecciones.
+- **La inalámbrica** (`WirelessItem`, `WirelessReach`) abre el mismo menú y mira el alcance cada segundo.
+- **El monitor:** `NetCounts` recuenta una vez por red y dueño cada 100 ticks, con 0,5 ms por tick como mucho entre todos. Si algo está a medio cargar, la
+  señal se queda como estaba.
+- **Frentes:** `BukkitFronts` dibuja cajones, monitores y unidades (`Fronted`). En la unidad se dibujan discos sin número, porque lo dibujado llega a todos.
+
 ### Contenedores de otros plugins
 
 `com.sack.rpgroll.common.block.ItemContainers`, en RPGRoll-Lib 1.1.19. Un plugin publica los suyos y avisa cuando aparecen y desaparecen:

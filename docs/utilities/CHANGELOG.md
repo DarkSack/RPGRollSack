@@ -16,7 +16,20 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - Las tuberías, el extractor y el indexador trabajan con todas las piezas sin insertador. Un cajón vacío no se estrena por tubería.
 - Límite propio en `config.yml`: `limits.storage-per-player` (500) y `limits.storage-per-chunk` (128).
 
+### Discos y terminal (fase 6B)
+
+- Unidad de discos: ocho discos en un bloque, unida a la red por tubería sin insertador. Gasta 8 RE por tick y 2 más por disco.
+- Ocho discos, de 1K a 16M: hasta 63 objetos distintos cada uno, con todos sus datos (encantamientos, nombres, libros). Lo de dentro vive en la base, y
+  el ítem solo lleva un número y una llave: de dos copias vale una.
+- Un disco con algo dentro no se quema, no explota ni desaparece en el suelo. Si cae al vacío se puede rescatar durante 30 días
+  (`disks.keep-lost-days`) con `/rpgu admin disk list` y `restore`.
+- Terminal de almacén: lo mismo que el indexador, y además guarda; con un clic, el inventario entero menos la barra.
+- Lista de personas en la terminal: mirar, guardar y sacar, cada cosa por separado.
+- Terminal inalámbrica y transmisor de alcance: la red en la mano, a 64 bloques de la terminal o de un transmisor.
+- Monitor: enseña cuánto hay de un objeto en la red y da señal por encima o por debajo de una cantidad.
+
 ### Cambios en la base
+
 
 - Un clic en el indexador justo cuando el chunk de lo pedido se descarga ya no dice «todavía se está cargando»: se repite solo.
 - Al guardar un inventario se escriben solo los huecos que cambiaron.
@@ -32,7 +45,7 @@ actualización (qué migra, qué hay que tocar en la configuración, si hace fal
 - `machineRecipes`, `recipeItems`, `chests`, `fluidOf`, `fluidIn` y `fluidName`: las recetas de las máquinas, los cofres sin duplicar y los fluidos.
 - La usa RPGRoll-Vehicles. Nada de lo que ya había cambia.
 
-Actualización: cambiar los jars de la Lib y la base y reiniciar. Crea sola la tabla `u_device_bin`; lo que ya había no cambia. Hacer copia antes. No hace
+Actualización: cambiar los jars de la Lib y la base y reiniciar. Crea solas las tablas `u_device_bin`, `u_disk` y `u_disk_item`; lo que ya había no cambia. Hacer copia antes. No hace
 falta tocar Transport ni Machines.
 
 ## 2026-12-27 — RPGRoll-Utilities 1.1.1
