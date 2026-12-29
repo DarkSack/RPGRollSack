@@ -14,11 +14,13 @@ import com.sack.rpgroll.utilities.disk.DiskStore.Ticket;
 import com.sack.rpgroll.utilities.energy.EnergyConfig;
 import com.sack.rpgroll.utilities.machine.Filter;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
+import com.sack.rpgroll.utilities.store.Fronted;
 import com.sack.rpgroll.utilities.store.StoreType;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -30,7 +32,7 @@ import java.util.function.Supplier;
  * Unidad de discos (tipo {@code drive}): ocho discos, en las ranuras 0 a 7 de su inventario, y la energía que piden. Para la red, sus
  * huecos son las líneas de sus discos. Sin energía, o sin sus discos leídos, está como vacía. Solo hilo principal.
  */
-public final class DriveType implements StoreType {
+public final class DriveType implements StoreType, Fronted {
     public static final int DISKS = 8;
     /** Un inventario va por filas de nueve; la novena no se usa. */
     private static final int SIZE = 9;
@@ -57,11 +59,15 @@ public final class DriveType implements StoreType {
     private final DiskItems items;
     private final Supplier<RecipeItems> recipes;
     private final Consumer<Device> touched;
+    private final Consumer<Device> seen;
     private final Map<Device, Slots> known = new WeakHashMap<>();
 
-    /** @param touched recibe la unidad después de cada cambio: hay que guardarla con el otro lado */
+    /**
+     * @param touched recibe la unidad después de cada cambio: hay que guardarla con el otro lado
+     * @param seen    la recibe cuando cambia qué discos se ven puestos
+     */
     public DriveType(BlockDef def, EnergyConfig energy, Supplier<BlockLook> look, Stacks stacks, DiskStore store, DiskItems items,
-                     Supplier<RecipeItems> recipes, Consumer<Device> touched) {
+                     Supplier<RecipeItems> recipes, Consumer<Device> touched, Consumer<Device> seen) {
         EnergyConfig.Tier t = energy.tier(def.tier());
         this.def = def;
         this.energy = new EnergySpec(t.capacity(), t.transfer(), 0, EnergyRole.CONSUMER, 0);
@@ -71,6 +77,7 @@ public final class DriveType implements StoreType {
         this.items = items;
         this.recipes = recipes;
         this.touched = touched;
+        this.seen = seen;
     }
 
     // --- Sus discos ---
@@ -119,8 +126,11 @@ public final class DriveType implements StoreType {
     }
 
     private void put(Device d, int slot, ItemStack disk) {
+        Slots all = slots0(d);
+        String was = all.types[slot];
         d.inventory.set(slot, disk);
-        read(d, slots0(d), slot);
+        read(d, all, slot);
+        if (!Objects.equals(was, all.types[slot])) seen.accept(d);
     }
 
     private void changed(Device d) {
@@ -260,6 +270,18 @@ public final class DriveType implements StoreType {
         }
         return all.filter.test(s);
     }
+
+    // --- Lo que se ve en su frente ---
+
+    @Override public int panels(Device d) { return DISKS; }
+
+    /** Uno sin número: lo que se dibuja llega a todos los clientes, y la llave no debe. */
+    @Override public ItemStack shown(Device d, int panel) {
+        String kind = kind(d, panel);
+        return kind == null ? stacks.air() : items.blank(kind);
+    }
+
+    @Override public long number(Device d, int panel) { return -1; }
 
     // --- Energía ---
 

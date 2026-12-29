@@ -87,4 +87,13 @@ class DiskItemsTest {
         data.put(UtilitiesItems.ID_KEY, "furnace_electric");
         assertTrue(items.fits(disk));
     }
+
+    /** Uno con número se gastaría en la mesa con lo que guarda. */
+    @Test void onlyABlankOneIsAnIngredient() {
+        items.blank("disk_1k");
+        assertEquals(Optional.of("disk_1k"), items.blankId(disk));
+        items.with("disk_1k", new Ticket(UUID.randomUUID(), "k"), new Disk(UUID.randomUUID(), "disk_1k", () -> 1, "k", stacks, stacks::kind));
+        assertEquals(Optional.empty(), items.blankId(disk));
+        assertTrue(new UtilitiesItems(lang).idOf(disk).isPresent(), "y sigue siendo nuestro: las mesas del juego no lo aceptan");
+    }
 }

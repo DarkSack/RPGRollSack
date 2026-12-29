@@ -32,6 +32,7 @@ import static org.mockito.Mockito.when;
 public final class DiskFixture {
     public final FakeStacks stacks;
     public final List<Device> touched = new ArrayList<>();
+    public final List<Device> seen = new ArrayList<>();
     public final DiskItems items = mock(DiskItems.class);
     public final Map<String, Long> bytes = new HashMap<>(Map.of("disk_64", 64L, "disk_1k", 1_024L, "disk_16k", 16_384L));
     public final DiskStore store;
@@ -54,7 +55,7 @@ public final class DiskFixture {
                 stacks, store, items, () -> recipes, d -> {
             touched.add(d);
             also.accept(d);
-        });
+        }, seen::add);
     }
 
     private static DiskRepository empty() {

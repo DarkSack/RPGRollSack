@@ -11,6 +11,7 @@ import com.sack.rpgroll.utilities.machine.Faces;
 import com.sack.rpgroll.utilities.network.DeviceGrid;
 import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.MonitorType;
+import com.sack.rpgroll.utilities.disk.DriveType;
 import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.store.StoreType;
 import com.sack.rpgroll.utilities.store.TrashType;
@@ -80,9 +81,11 @@ public final class Pipes {
     /**
      * Lo que cuelga de las redes de una pieza.
      *
-     * @param stores cajones, cofres mejorados, controladores y papeleras
+     * @param indexers lo que mira qué hay: indexadores, terminales y monitores
+     * @param ranges   transmisores de alcance
+     * @param stores   cajones, cofres mejorados, controladores y papeleras
      */
-    public record View(int pipes, List<Device> ends, List<Device> indexers, int stores, int machines) {}
+    public record View(int pipes, List<Device> ends, List<Device> indexers, List<Device> ranges, int drives, int stores, int machines) {}
 
     /** Las redes que tocan esa posición, juntas; null si no hay ninguna. */
     public static View view(DeviceGrid grid, BlockPos p) {
@@ -97,9 +100,12 @@ public final class Pipes {
         List<Device> ends = hanging.stream().filter(d -> d.type instanceof EndType)
                 .sorted(Comparator.comparing((Device d) -> d.type.id()).thenComparing(d -> d.pos.x()).thenComparing(d -> d.pos.z())
                         .thenComparing(d -> d.pos.y())).toList();
-        List<Device> indexers = hanging.stream().filter(d -> d.type instanceof IndexerType).toList();
-        int stores = (int) hanging.stream().filter(d -> d.type instanceof StoreType || d.type instanceof ControllerType || d.type instanceof TrashType).count();
-        return new View(pipes, ends, indexers, stores, hanging.size() - ends.size() - indexers.size() - stores);
+        List<Device> indexers = hanging.stream().filter(d -> sees(d.type)).toList();
+        List<Device> ranges = hanging.stream().filter(d -> d.type instanceof RangeType).toList();
+        int drives = (int) hanging.stream().filter(d -> d.type instanceof DriveType).count();
+        int stores = (int) hanging.stream().filter(d -> d.type instanceof StoreType && !(d.type instanceof DriveType) || d.type instanceof ControllerType || d.type instanceof TrashType).count();
+        return new View(pipes, ends, indexers, ranges, drives, stores,
+                hanging.size() - ends.size() - indexers.size() - ranges.size() - drives - stores);
     }
 
     /** Un bit por cara cerrada: el frente de un extremo es para su cofre, y un puente es de la red que tiene delante. */

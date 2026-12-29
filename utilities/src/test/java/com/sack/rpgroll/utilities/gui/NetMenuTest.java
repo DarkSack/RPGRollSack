@@ -115,4 +115,26 @@ class NetMenuTest extends CrossingFixture {
             for (String k : List.of("menu.pipe_network.crossings", "pipe.crossing", "menu.pipe_network.chests", "menu.pipe_network.far_chests", "pipe.indexer")) assertTrue(y.isString(k), l + " " + k);
         }
     }
+
+    /** Unidades, terminales, transmisores y monitores, cada uno por su nombre y no como máquinas. */
+    @Test void whatStorageHangsIsCountedApart() {
+        Device tube = at(TUBE, 10);
+        for (int x = 11; x < 14; x++) at(TUBE, x);
+        at(new com.sack.rpgroll.utilities.disk.DiskFixture(stacks, d -> { }).type, 9);
+        put(10, 1, new IndexerType(TestBlocks.def("terminal_storage", "{type: terminal, tier: 3}"), () -> BlockLook.of("terminal_storage")));
+        put(11, 1, new com.sack.rpgroll.utilities.store.RangeType(TestBlocks.def("range_transmitter", "{type: range, tier: 3, range: 48}"), () -> BlockLook.of("range_transmitter")));
+        put(12, 1, new com.sack.rpgroll.utilities.store.MonitorType(TestBlocks.def("storage_monitor", "{type: monitor, tier: 2}"), () -> BlockLook.of("storage_monitor"),
+                null, null, null, stacks, d -> { }));
+        assertEquals(3, see(tube).size());
+        List<String> info = lores.get(top[49]);
+        for (String k : List.of("drives", "terminals", "monitors", "ranges")) assertTrue(info.contains("menu.pipe_network." + k + " count 1"), info.toString());
+        assertTrue(info.contains("menu.pipe_network.machines count 0") && info.contains("menu.pipe_network.stores count 0"), info.toString());
+        assertTrue(Arrays.stream(top).limit(3).anyMatch(i -> lores.get(i).contains("menu.pipe_network.range blocks 48")));
+    }
+
+    private void put(int x, int up, DeviceType t) {
+        Device d = new Device(UUID.randomUUID(), t, new BlockPos("w", x, 70 + up, 7), device.owner, "TRUSTED", device.state, new HashMap<>(), new DeviceInventory(0, stacks));
+        index.put(d);
+        grids.values().forEach(g -> g.activate(d));
+    }
 }

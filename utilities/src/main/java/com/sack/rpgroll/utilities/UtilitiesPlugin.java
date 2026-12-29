@@ -630,7 +630,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "range" -> new RangeType(d, look);
             case "monitor" -> new MonitorType(d, look, counts::of, zone, () -> recipeItems, Stacks.BUKKIT, fronts::changed);
             case "chest" -> new ChestType(d, look, Stacks.BUKKIT, devices::moved);
-            case "drive" -> new DriveType(d, energyConfig, look, Stacks.BUKKIT, disks, diskItems, () -> recipeItems, devices::moved);
+            case "drive" -> new DriveType(d, energyConfig, look, Stacks.BUKKIT, disks, diskItems, () -> recipeItems, devices::moved, fronts::changed);
             case "trash" -> new TrashType(d, look, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, trashLog, devices::moved);
             case "drawer_controller" -> new ControllerType(d, look, wall, Stacks.BUKKIT);
             case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, compacting, x -> {

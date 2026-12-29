@@ -151,4 +151,19 @@ class DriveTypeTest {
         assertEquals(0, type.insert(d, of("STONE", 1), false));
         assertEquals(10, type.take(d, 0, 10));
     }
+
+    /** En su frente, cada disco sin su número ni su llave; y no se redibuja por lo que entra y sale. */
+    @Test void itsFrontShowsTheDisksAndNothingMore() {
+        Device d = drive("disk_1k", null, "disk_16k");
+        type.insert(d, of("STONE", 5), false);
+        assertTrue(f.items.ticket(d.inventory.get(0)).isPresent());
+        assertEquals("PAPER#disk_1k", stacks.kind(type.shown(d, 0)));
+        assertTrue(stacks.empty(type.shown(d, 1)));
+        assertEquals("PAPER#disk_16k", stacks.kind(type.shown(d, 2)));
+        assertEquals(DriveType.DISKS, type.panels(d));
+        assertEquals(-1, type.number(d, 0));
+        assertEquals(java.util.List.of(), f.seen);
+        type.set(d, 1, f.disk("disk_1k"));
+        assertEquals(java.util.List.of(d), f.seen);
+    }
 }
