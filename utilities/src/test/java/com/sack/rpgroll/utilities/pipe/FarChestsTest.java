@@ -259,4 +259,25 @@ class FarChestsTest extends FarFixture {
         look(indexer);
         assertEquals(Set.of(near, far), memory.known(indexer));
     }
+
+    /** Fase 6B: sus 504 líneas, también al descargarse, y olvidada al romperla. */
+    @Test void aFullDriveIsRememberedUntilItIsBroken() {
+        BlockPos p = at(20, 0, 1);
+        String[] eight = new String[8];
+        java.util.Arrays.fill(eight, "disk_1k");
+        Device d = drive(p, eight);
+        for (int i = 0; i < 504; i++) assertEquals(2, disks.type.insert(d, STACKS.of("BOOK#" + i, 2), false));
+        assertEquals(0, disks.type.insert(d, STACKS.of("BOOK#504", 1), false));
+        nets.forget();
+        look(indexer);
+        unload(far);
+        grid.deactivate(d);
+        stores.remove(p);
+        nets.forget();
+        assertEquals(504, String.join(" ", remembered(indexer)).split(" ?2 BOOK#", -1).length - 1);
+        load(far);
+        look(indexer);
+        look(indexer);
+        assertEquals(Set.of(near, far), memory.known(indexer));
+    }
 }

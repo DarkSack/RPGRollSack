@@ -26,7 +26,8 @@ public final class FakeStacks implements Stacks {
     /** Sin recordar las llamadas, para las pruebas con miles de vueltas: si no, se acaba la memoria. */
     public boolean light;
 
-    private final Map<ItemStack, String> kind = new IdentityHashMap<>();
+    /** Compartido entre hilos: el de la base también crea pilas al leer. */
+    private final Map<ItemStack, String> kind = java.util.Collections.synchronizedMap(new IdentityHashMap<>());
     /** Máximo de una pila según su «tipo». */
     public ToIntFunction<String> max = k -> 64;
     /** Lo que una prueba necesite de más en cada pila (su nombre, por ejemplo), según su «tipo». */
@@ -57,6 +58,7 @@ public final class FakeStacks implements Stacks {
                 .filter(x -> parts.stream().noneMatch(p -> x.startsWith(p.name().toLowerCase(Locale.ROOT)))).collect(Collectors.joining(","));
         return of(left.isEmpty() ? k[0] : k[0] + "#" + left, 1);
     }
+    @Override public boolean carries(ItemStack s) { return kind.get(s).endsWith("#full"); }
     @Override public ItemStack air() { return of("AIR", 0); }
     @Override public ItemStack fromBytes(byte[] b) {
         String[] p = new String(b, StandardCharsets.UTF_8).split(":");

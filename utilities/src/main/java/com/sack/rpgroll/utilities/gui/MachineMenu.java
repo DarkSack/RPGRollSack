@@ -337,7 +337,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         } else if (raw == SETTINGS && crafter() != null) {
             new PatternMenu(player, device, crafter(), lang, index, access, fluids.items(), fluids.stacks(), back).open();
         } else if (raw == SETTINGS && collector() != null) {
-            new FilterMenu(player, device, collector(), lang, index, access, fluids.items(), fluids.stacks(), back).open();
+            new FilterMenu(player, device, lang, index, access, fluids.items(), fluids.stacks(), back).open();
         } else if (raw == FACES) {
             new FacesMenu(player, device, lang, index, access, icon, back).open();
         } else if (raw == ACCESS && AccessMenu.canChange(player, device)) {

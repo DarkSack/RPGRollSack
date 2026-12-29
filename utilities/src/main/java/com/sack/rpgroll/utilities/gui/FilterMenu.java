@@ -9,6 +9,7 @@ import com.sack.rpgroll.utilities.device.Device;
 import com.sack.rpgroll.utilities.device.Stacks;
 import com.sack.rpgroll.utilities.machine.Samples;
 import com.sack.rpgroll.utilities.recipe.RecipeItems;
+import com.sack.rpgroll.utilities.machine.Filter;
 import com.sack.rpgroll.utilities.world.ItemCollector;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -28,7 +29,6 @@ public final class FilterMenu extends InventoryGUI implements DeviceGui {
     private static final int MODE = 22;
 
     private final Device device;
-    private final ItemCollector work;
     private final LangManager lang;
     private final ChunkIndex index;
     private final BiPredicate<Player, Device> access;
@@ -36,11 +36,10 @@ public final class FilterMenu extends InventoryGUI implements DeviceGui {
     private final Stacks stacks;
     private final Runnable back;
 
-    public FilterMenu(Player player, Device device, ItemCollector work, LangManager lang, ChunkIndex index,
+    public FilterMenu(Player player, Device device, LangManager lang, ChunkIndex index,
             BiPredicate<Player, Device> access, Supplier<RecipeItems> items, Stacks stacks, Runnable back) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(ID, lang.component("menu.filter.title")), 27);
         this.device = device;
-        this.work = work;
         this.lang = lang;
         this.index = index;
         this.access = access;
@@ -93,7 +92,7 @@ public final class FilterMenu extends InventoryGUI implements DeviceGui {
             ItemCollector.toggle(device);
         } else if (raw < FIRST || raw >= FIRST + ItemCollector.MARKS) {
             return;
-        } else if (!work.mark(device, raw - FIRST, event.getCursor())) {
+        } else if (!Filter.mark(device, raw - FIRST, event.getCursor(), items.get(), stacks)) {
             lang.send(player, "menu.filter.full");
         }
         build();

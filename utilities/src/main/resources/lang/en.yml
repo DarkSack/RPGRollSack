@@ -69,6 +69,32 @@ face_mode:
   out: "Output"
   "off": "Closed"
 menu:
+  drive:
+    filter: "&eFilter"
+    filter_hint: "&7If you mark anything, only that goes in. What is inside stays."
+    pick: "&ePick up"
+    pick_hint: "&7Removes it with its disks inside."
+    total: "&eTotal"
+    loading: "&eReading the disks…"
+    no_energy: "&cNo energy: nothing goes in or out"
+    on: "&aOn"
+    starting: "&eStarting…"
+    cost: "&7Uses &f{cost} RE/t"
+    empty: "&7Disk slot"
+    empty_hint: "&7Click a disk in your inventory to insert it."
+    take_hint: "&eClick: &7take it out"
+    pour_hint: "&eShift-click: &7move its contents to the other disks"
+    poured: "&aMoved to the other disks: &f{count}"
+    poured_nothing: "&eNothing moved: the other disks are full or the drive is not working."
+    why:
+      no_room: "&eThere is no slot left for another disk."
+      copy: "&cThat disk is a copy: the real one left a drive later. It is not valid."
+      inside: "&cThat disk is already in a drive: this one is a copy."
+      unknown: "&cThe database does not know that disk. Ask an admin to check it."
+      inventory_full: "&eIt does not fit in your inventory."
+      loading: "&eThe drive is still reading its disks. Wait a moment."
+      gone: "&eThe disk or the slot changed. Nothing was moved."
+      error: "&cThe database did not answer. Nothing was moved."
   back: "&eBack"
   main:
     title: "Utilities"
@@ -636,6 +662,11 @@ energy:
       head: "&6Network {id}: &f{nodes} &7devices, charge &f{stored} / {capacity} RE&7, moved &f{moved} RE&7, throughput &f{throughput} RE/t"
       node: "&7- {type} at &f{pos}&7: &f{stored} RE"
 item:
+  disk:
+    bytes: "&7{used} of {bytes} bytes"
+    lines: "&7{count} of {max} different items"
+    item: "&8- &f{item} &7x{count}"
+    more: "&8and {count} more"
   energy_meter:
     name: "Energy meter"
   flow_meter:

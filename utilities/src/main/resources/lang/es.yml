@@ -69,6 +69,32 @@ face_mode:
   out: "Salida"
   "off": "Cerrada"
 menu:
+  drive:
+    filter: "&eFiltro"
+    filter_hint: "&7Si marcas algo, solo entra eso. Lo de dentro se queda."
+    pick: "&eRecoger"
+    pick_hint: "&7La quita con sus discos dentro."
+    total: "&eEn total"
+    loading: "&eLeyendo los discos…"
+    no_energy: "&cSin energía: no guarda ni da nada"
+    on: "&aEncendida"
+    starting: "&eEncendiendo…"
+    cost: "&7Gasta &f{cost} RE/t"
+    empty: "&7Hueco para un disco"
+    empty_hint: "&7Clic en un disco de tu inventario para ponerlo."
+    take_hint: "&eClic: &7quitarlo"
+    pour_hint: "&eMayús y clic: &7pasar lo suyo a los otros discos"
+    poured: "&aPasados a los otros discos: &f{count}"
+    poured_nothing: "&eNo pasó nada: los otros discos están llenos o la unidad no funciona."
+    why:
+      no_room: "&eNo queda hueco para otro disco."
+      copy: "&cEse disco es una copia: el bueno salió de una unidad después. No vale."
+      inside: "&cEse disco ya está puesto en una unidad: este es una copia."
+      unknown: "&cLa base no conoce ese disco. Pide a un admin que lo mire."
+      inventory_full: "&eNo te cabe en el inventario."
+      loading: "&eLa unidad aún está leyendo sus discos. Espera un momento."
+      gone: "&eEl disco o el hueco cambiaron. No se movió nada."
+      error: "&cLa base no contestó. No se movió nada."
   back: "&eVolver"
   main:
     title: "Utilidades"
@@ -636,6 +662,11 @@ energy:
       head: "&6Red {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, paso &f{throughput} RE/t"
       node: "&7- {type} en &f{pos}&7: &f{stored} RE"
 item:
+  disk:
+    bytes: "&7{used} de {bytes} bytes"
+    lines: "&7{count} de {max} objetos distintos"
+    item: "&8- &f{item} &7x{count}"
+    more: "&8y {count} más"
   energy_meter:
     name: "Medidor de energía"
   flow_meter:

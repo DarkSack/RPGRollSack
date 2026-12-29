@@ -7,6 +7,7 @@ import com.sack.rpgroll.utilities.machine.WorkMachine;
 import com.sack.rpgroll.utilities.multiblock.Body;
 import com.sack.rpgroll.utilities.pipe.BridgeType;
 import com.sack.rpgroll.utilities.pipe.EndType;
+import com.sack.rpgroll.utilities.disk.DriveType;
 import com.sack.rpgroll.utilities.store.ChestType;
 import com.sack.rpgroll.utilities.store.DrawerType;
 import org.bukkit.block.BlockFace;
@@ -30,7 +31,7 @@ public final class Front {
 
     /** Si su frente es siempre una cara lateral, la que mira a quien la pone. */
     private static boolean side(DeviceType t) {
-        return Body.of(t) != null || t instanceof DrawerType || t instanceof ChestType;
+        return Body.of(t) != null || t instanceof DrawerType || t instanceof ChestType || t instanceof DriveType;
     }
 
     /** La cara hacia la que mira un jugador. */

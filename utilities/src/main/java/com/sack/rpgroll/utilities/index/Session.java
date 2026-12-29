@@ -41,6 +41,8 @@ public final class Session {
     /** Lo que dijeron las protecciones: preguntarles por cientos de cofres cada segundo se notaría. Al sacar se vuelve a preguntar. */
     private final Map<BlockPos, Boolean> allowed = new HashMap<>();
     private Map<BlockPos, Found> known = Map.of();
+    /** La versión con la que se leyó cada uno de los que la dicen: si no cambia, no se vuelve a leer. */
+    private final Map<BlockPos, Long> versions = new HashMap<>();
     private StockReader reader;
     private int read;
     private boolean complete;
@@ -109,15 +111,19 @@ public final class Session {
         away(true);
     }
 
-    /** Null, y fuera de la suma, si no se puede leer o no es para quien mira. */
+    /** Null si no hay que apuntar nada: no cambió, o no se puede leer o no es para quien mira, y entonces queda fuera de la suma. */
     private List<ItemStack> contents(BlockPos p) {
         read++;
         Found f = known.get(p);
         if (f == null || chests.ready(p) != ChestStore.Ready.YES
                 || !allowed.computeIfAbsent(p, k -> chests.halves(k).stream().allMatch(half -> mayUse.test(player, half)))) {
             stock.forget(p);
+            versions.remove(p);
             return null;
         }
+        long version = nets.version(indexer, f);
+        Long was = version < 0 ? versions.remove(p) : versions.put(p, version);
+        if (version >= 0 && was != null && was == version && stock.knows(p) && !stock.far(p)) return null;
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : chests.contents(p)) if (!stacks.empty(s) && nets.arrives(indexer, f, s)) out.add(s);
         return out;

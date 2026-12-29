@@ -99,6 +99,13 @@ public final class NetChests {
         return false;
     }
 
+    /** La versión de lo que guarda ({@link StoreType#version}); -1 si no se sabe, o si el camino solo deja pasar algunas cosas. */
+    public long version(Device indexer, Found f) {
+        Device d = grid.at(f.chest());
+        if (d == null || !(d.type instanceof StoreType t)) return -1;
+        return Collections.disjoint(nets.networks(indexer, x -> true), f.networks()) ? -1 : t.version(d);
+    }
+
     /** Lo de su pared; de un controlador no hay más. */
     private List<Found> pieces(Device controller) {
         return wall.pieces(controller).stream().filter(p -> chests.ready(p.device().pos) == ChestStore.Ready.YES)

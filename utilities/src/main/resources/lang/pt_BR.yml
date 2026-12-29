@@ -69,6 +69,32 @@ face_mode:
   out: "Saída"
   "off": "Fechada"
 menu:
+  drive:
+    filter: "&eFiltro"
+    filter_hint: "&7Se marcar algo, só isso entra. O que está dentro fica."
+    pick: "&eRecolher"
+    pick_hint: "&7Remove a unidade com os discos dentro."
+    total: "&eNo total"
+    loading: "&eLendo os discos…"
+    no_energy: "&cSem energia: nada entra nem sai"
+    on: "&aLigada"
+    starting: "&eLigando…"
+    cost: "&7Gasta &f{cost} RE/t"
+    empty: "&7Espaço para um disco"
+    empty_hint: "&7Clique em um disco do seu inventário para colocá-lo."
+    take_hint: "&eClique: &7retirar"
+    pour_hint: "&eShift e clique: &7passar o conteúdo para os outros discos"
+    poured: "&aPassados para os outros discos: &f{count}"
+    poured_nothing: "&eNada passou: os outros discos estão cheios ou a unidade não funciona."
+    why:
+      no_room: "&eNão há mais espaço para outro disco."
+      copy: "&cEsse disco é uma cópia: o verdadeiro saiu de uma unidade depois. Não vale."
+      inside: "&cEsse disco já está em uma unidade: este é uma cópia."
+      unknown: "&cO banco de dados não conhece esse disco. Peça a um admin para verificar."
+      inventory_full: "&eNão cabe no seu inventário."
+      loading: "&eA unidade ainda está lendo os discos. Espere um momento."
+      gone: "&eO disco ou o espaço mudou. Nada foi movido."
+      error: "&cO banco de dados não respondeu. Nada foi movido."
   back: "&eVoltar"
   main:
     title: "Utilidades"
@@ -636,6 +662,11 @@ energy:
       head: "&6Rede {id}: &f{nodes} &7dispositivos, carga &f{stored} / {capacity} RE&7, movido &f{moved} RE&7, passagem &f{throughput} RE/t"
       node: "&7- {type} em &f{pos}&7: &f{stored} RE"
 item:
+  disk:
+    bytes: "&7{used} de {bytes} bytes"
+    lines: "&7{count} de {max} itens diferentes"
+    item: "&8- &f{item} &7x{count}"
+    more: "&8e mais {count}"
   energy_meter:
     name: "Medidor de energia"
   flow_meter:

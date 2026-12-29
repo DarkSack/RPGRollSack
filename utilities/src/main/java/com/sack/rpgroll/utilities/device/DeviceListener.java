@@ -10,6 +10,9 @@ import com.sack.rpgroll.utilities.multiblock.FrameType;
 import com.sack.rpgroll.utilities.pipe.EndType;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.registry.UtilitiesRegistry;
+import com.sack.rpgroll.utilities.disk.DriveClicks;
+import com.sack.rpgroll.utilities.disk.DriveType;
+import com.sack.rpgroll.utilities.gui.DriveMenu;
 import com.sack.rpgroll.utilities.store.ChestType;
 import com.sack.rpgroll.utilities.store.ChestUpgrade;
 import com.sack.rpgroll.utilities.store.ControllerType;
@@ -56,6 +59,7 @@ public final class DeviceListener implements Listener {
     private final Consumer<Event> events;
     private BiPredicate<Player, Block> canBreak = Protection::canBreak;
     private DrawerClicks drawers; // null: sin cajones
+    private DriveClicks drives;
     private ChestUpgrade upgrades; // null: no se cambian
 
     public DeviceListener(DeviceService service, ChunkIndex index, UtilitiesItems items, UtilitiesRegistry registry,
@@ -78,6 +82,10 @@ public final class DeviceListener implements Listener {
 
     public void upgrades(ChestUpgrade upgrades) {
         this.upgrades = upgrades;
+    }
+
+    public void drives(DriveClicks clicks) {
+        this.drives = clicks;
     }
 
     public void drawers(DrawerClicks clicks) {
@@ -212,6 +220,10 @@ public final class DeviceListener implements Listener {
             p.sendActionBar(n > 0 ? lang.component("device.drawer.stowed", "count", UtilitiesItems.number(n)) : lang.component("device.drawer.nothing_stowed"));
             return;
         }
+        if (drives != null && d.get().type instanceof DriveType && drives.disk(p.getInventory().getItemInMainHand())) {
+            drives.put(p, d.get(), p.getInventory().getHeldItemSlot(), did -> DriveMenu.tell(lang, p, did));
+            return;
+        }
         if (menuOpener == null) {
             lang.send(p, "device.menu-unavailable");
         } else {
@@ -258,7 +270,8 @@ public final class DeviceListener implements Listener {
             return;
         }
         e.setCancelled(true);
-        if (Body.of(d.get().type) != null && !p.isSneaking()) { // de un golpe sin querer se desmontaría entera
+        // De un golpe sin querer se desmontaría entera, o se iría con todos sus discos
+        if ((Body.of(d.get().type) != null || d.get().type instanceof DriveType) && !p.isSneaking()) {
             lang.send(p, "device.sneak_to_break");
             return;
         }

@@ -75,6 +75,7 @@ public final class DeviceService {
     private Consumer<Device> activated = d -> { };
     private Consumer<Device> deactivated = d -> { };
     private ChestMoves chests = ChestMoves.NONE;
+    private java.util.function.Consumer<UUID> deleted = id -> { };
     private Runnable afterImmediateSave = () -> { };
     /** Lo que las expansiones guardan con los dispositivos, por su plugin. */
     private final Map<Object, Companion> companions = new java.util.LinkedHashMap<>();
@@ -197,6 +198,11 @@ public final class DeviceService {
         List<ChestLedger.Row> take();
         void saved(List<ChestLedger.Row> rows);
         void failed(List<ChestLedger.Row> rows);
+    }
+
+    /** Recibe el id de cada dispositivo borrado del todo, cuando la base ya no lo tiene. */
+    public void onDeleted(java.util.function.Consumer<UUID> deleted) {
+        this.deleted = deleted;
     }
 
     public void chests(ChestMoves moves) {
@@ -711,7 +717,7 @@ public final class DeviceService {
      */
     public CompletableFuture<Void> remove(UUID id, BlockPos pos, UUID owner, DeviceType type) {
         evict(id, pos, owner, type);
-        return repo.delete(id);
+        return repo.delete(id).thenRun(() -> main.execute(() -> deleted.accept(id)));
     }
 
     /** El dispositivo dejó de existir como tal (eliminado o roto): nada suyo queda pendiente de volcar. */

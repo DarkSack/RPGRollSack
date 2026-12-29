@@ -33,7 +33,10 @@ public final class BlockFile {
             "generator_lava", "generator_combustion", "battery", "charging_station", "table", "repairer", "enchanter",
             "disenchanter", "crafter", "sorter", "miner", "placer", "user", "fisher", "collector", "feeder", "detector",
             "frame", "multiblock", "pipe", "extractor", "inserter", "transfer_node", "switch", "conduit", "valve",
-            "link", "bridge", "signal", "indexer", "drawer", "drawer_controller", "chest", "trash");
+            "link", "bridge", "signal", "indexer", "drawer", "drawer_controller", "chest", "trash",
+            "disk", "drive");
+    /** Los que son un ítem y no se colocan. */
+    public static final java.util.Set<String> ITEMS = java.util.Set.of("disk");
     /** Las cuatro mesas, con su nivel: el tipo {@code table} no admite otras. No hay mesa T5. */
     public static final Map<String, Integer> TABLES = Map.of("station_tech_basic", 1, "station_industrial", 2,
             "station_advanced", 3, "station_quantum", 4);
@@ -151,6 +154,11 @@ public final class BlockFile {
                     check(slots % 45 == 0, "slots"); // páginas enteras
                     numbers.put("slots", slots);
                 }
+                case "drive" -> {
+                    numbers.put("energy", number(y, "energy", 8L, 0, buffer / 200, "energy"));
+                    numbers.put("energy-per-disk", number(y, "energy-per-disk", 2L, 0, buffer / 2_000, "energy-per-disk"));
+                }
+                case "disk" -> numbers.put("bytes", number(y, "bytes", null, 64, 1L << 40, "bytes"));
                 case "extractor", "transfer_node" -> numbers.put("rate", number(y, "rate", null, 1, 1_024, "rate"));
                 case "machine", "multiblock" -> {
                     ConfigurationSection slots = y.getConfigurationSection("slots");

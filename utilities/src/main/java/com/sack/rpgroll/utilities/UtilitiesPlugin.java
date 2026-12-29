@@ -101,6 +101,14 @@ import com.sack.rpgroll.utilities.store.BukkitFronts;
 import com.sack.rpgroll.utilities.store.ChestType;
 import com.sack.rpgroll.utilities.store.ChestUpgrade;
 import com.sack.rpgroll.utilities.store.Compacting;
+import com.sack.rpgroll.utilities.disk.DiskGuard;
+import com.sack.rpgroll.utilities.disk.DiskItems;
+import com.sack.rpgroll.utilities.disk.DiskRepository;
+import com.sack.rpgroll.utilities.disk.DiskStore;
+import com.sack.rpgroll.utilities.disk.DriveClicks;
+import com.sack.rpgroll.utilities.disk.DriveType;
+import com.sack.rpgroll.utilities.gui.DriveMenu;
+import com.sack.rpgroll.utilities.gui.FilterMenu;
 import com.sack.rpgroll.utilities.store.ControllerType;
 import com.sack.rpgroll.utilities.store.DrawerClicks;
 import com.sack.rpgroll.utilities.store.DrawerFronts;
@@ -271,6 +279,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private DrawerWall wall;
     private TrashLog trashLog;
     private PlayerSaves saves;
+    /** El tamaño de cada tipo de disco. */
+    private final Map<String, Long> diskBytes = new java.util.HashMap<>();
+    private DiskItems diskItems;
+    private DiskStore disks;
     private final Compacting compacting = new Compacting(this::compactingPairs, Stacks.BUKKIT);
     private StoreContainers stores; // null con una Lib anterior a la 1.1.19
     private final DrawerFronts fronts = new DrawerFronts(new BukkitFronts(() -> java.util.Locale.forLanguageTag(locale().replace('_', '-'))),
@@ -412,6 +424,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             networks.forEach(g -> g.activate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.arrived(d);
             if (d.type instanceof DrawerType) fronts.show(d);
+            if (d.type instanceof DriveType t) t.arrived(d);
             stored(d);
             if (stores != null) stores.arrived(d);
         }, d -> {
@@ -419,6 +432,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             networks.forEach(g -> g.deactivate(d));
             if (farChests != null && d.type instanceof IndexerType) farChests.left(d);
             fronts.hide(d);
+            if (d.type instanceof DriveType t) t.left(d);
             stored(d);
             if (stores != null) stores.left(d);
         });
@@ -461,6 +475,14 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 });
         flusher = new Flusher(index, devices, flushItems);
         saves = new PlayerSaves(devices::flushMoves, audit, this::itemKey);
+        disks = new DiskStore(new DiskRepository(database), Stacks.BUKKIT, ItemStack::asOne, t -> diskBytes.getOrDefault(t, 0L), main, System::currentTimeMillis);
+        diskItems = new DiskItems(items, lang, Stacks.BUKKIT, () -> ItemStack.of(Material.PAPER),
+                id -> blocks.look(id).orElseGet(() -> BlockLook.of(id)).model(), diskBytes::containsKey,
+                id -> registry.get(id).filter(DriveType.class::isInstance).isPresent());
+        devices.companion(disks, disks);
+        devices.onDeleted(disks::removedDrive);
+        DriveClicks driveClicks = new DriveClicks(disks, diskItems, Stacks.BUKKIT, saves, audit, d -> index.at(d.pos).orElse(null) == d);
+        getServer().getPluginManager().registerEvents(new DiskGuard(diskItems, items, disks, id -> registry.get(id).filter(DriveType.class::isInstance).isPresent()), this);
         devices.afterImmediateSave(() -> {
             flushItems.get();
             saves.players();
@@ -577,6 +599,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "signal" -> new SignalType(d, look);
             case "indexer" -> new IndexerType(d, look);
             case "chest" -> new ChestType(d, look, Stacks.BUKKIT, devices::moved);
+            case "drive" -> new DriveType(d, energyConfig, look, Stacks.BUKKIT, disks, diskItems, () -> recipeItems, devices::moved);
             case "trash" -> new TrashType(d, look, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, trashLog, devices::moved);
             case "drawer_controller" -> new ControllerType(d, look, wall, Stacks.BUKKIT);
             case "drawer" -> new DrawerType(d, look, Stacks.BUKKIT, compacting, x -> {
@@ -621,6 +644,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case TrashType t -> new TrashMenu(p, d, lang, index, trust, main, canUse, new TrashMenu.Tools(Stacks.BUKKIT, saves, () -> recipeItems,
                     fluidIcons, trashLog));
             case DrawerType t -> new DrawerMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, (who, x) -> deviceListener.pick(who, x));
+            case DriveType t -> new DriveMenu(p, d, lang, index, trust, main, canUse, new DriveMenu.Tools(driveClicks, diskItems,
+                    (menu, back) -> new FilterMenu(p, d, lang, index, canUse, () -> recipeItems, Stacks.BUKKIT, back).open(), (who, x) -> deviceListener.pick(who, x)));
             case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
             case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, canUse, indexerTools);
             case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
@@ -632,6 +657,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                 openDevice,
                 Bukkit.getPluginManager()::callEvent);
         deviceListener.drawers(new DrawerClicks(Stacks.BUKKIT, front::now, saves));
+        deviceListener.drives(driveClicks);
         deviceListener.upgrades(new ChestUpgrade(devices, items, registry, saves, audit));
         getServer().getPluginManager().registerEvents(deviceListener, this);
         guard = new DeviceGuardListener(index, devices, explosionPolicy());
@@ -667,7 +693,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         List<UtilRecipe> fixedRecipes = new java.util.ArrayList<>(List.of(FirstTableRecipe.recipe()));
         fixedRecipes.addAll(compression.recipes());
         var fixedIds = fixedRecipes.stream().map(UtilRecipe::id).collect(java.util.stream.Collectors.toSet());
-        recipeLoader = new RecipeLoader(new File(getDataFolder(), "recipes.yml"), s -> RecipesConfig.load(s, materials::has,
+        recipeLoader = new RecipeLoader(new File(getDataFolder(), "recipes.yml"), s -> RecipesConfig.load(s, id -> materials.has(id) || diskBytes.containsKey(id),
                 id -> !DebugBufferType.ID.equals(id) && !DebugChestType.ID.equals(id) && (registry.get(id).isPresent() || admin.extraItems().containsKey(id)),
                 fixedIds, this::tableCapacity, Material::isItem, this::recipeMachine, recipeImports(), fixedRecipes,
                 id -> fluidsConfig.get(id) != null),
@@ -687,7 +713,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         Function<String, Optional<ItemStack>> create = id -> extras.containsKey(id)
                 ? Optional.of(extras.get(id).get()) : registry.get(id).map(t -> items.create(t, 1));
         recipeItems = new RecipeItems(id -> id.startsWith(UtilRecipe.FLUID)
-                ? Optional.of(fluidIcons.item(id.substring(UtilRecipe.FLUID.length()))) : create.apply(id), materials::idOf, i -> items.idOf(i).isPresent(), ItemStack::new,
+                ? Optional.of(fluidIcons.item(id.substring(UtilRecipe.FLUID.length()))) : create.apply(id), i -> materials.idOf(i).or(() -> diskItems.blankId(i)), i -> items.idOf(i).isPresent(), ItemStack::new,
                 Stacks.BUKKIT, PotionKeys::of, PotionKeys::create);
         registry.registerSection(this, new MenuSection("recipes", 100,
                 new ItemBuilder(Material.KNOWLEDGE_BOOK).setName(lang.component("menu.main.recipes_name"))
@@ -1326,7 +1352,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             for (BlockDef d : blocks.register(owner, folder, JarResources.of(owner),
                     owner.getConfig().getConfigurationSection("blocks"), required)) {
                 try {
-                    registerDevice(owner, blockTypes.apply(d, () -> blocks.look(d.id()).orElseGet(() -> BlockLook.of(d.id()))));
+                    if (BlockFile.ITEMS.contains(d.type())) {
+                        newItem.accept(d.id(), () -> diskItems.blank(d.id()));
+                        diskBytes.put(d.id(), d.numbers().get("bytes"));
+                    } else registerDevice(owner, blockTypes.apply(d, () -> blocks.look(d.id()).orElseGet(() -> BlockLook.of(d.id()))));
                 } catch (IllegalArgumentException ex) { // otro tipo (de la base o de código) ya usa ese id
                     getLogger().severe(blocks.file(d.id()) + ": " + ex.getMessage() + "; el bloque se omite.");
                     continue;

@@ -1964,4 +1964,18 @@ class DeviceServiceTest {
         verify(ticks).register(d);
         verify(displays, never()).remove(any());
     }
+
+    /** Fase 6B: una unidad borrada por un admin deja sus discos fuera; una rota se los lleva. */
+    @Test void onlyADeletedDeviceIsAnnounced() {
+        List<UUID> gone = new java.util.ArrayList<>();
+        service.onDeleted(gone::add);
+        Device d = placed(DeviceState.OFF, stacks.of("iron", 5));
+        assertTrue(service.breakDevice(d, null));
+        settle();
+        assertEquals(List.of(), gone);
+        assertEquals(5, repo.loadById(d.id).join().orElseThrow().inventory().values().stream().map(stacks::fromBytes).findFirst().orElseThrow().getAmount());
+        service.remove(d.id, null, d.owner, type).join();
+        settle();
+        assertEquals(List.of(d.id), gone);
+    }
 }
