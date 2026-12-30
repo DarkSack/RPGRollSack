@@ -987,6 +987,23 @@ Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5
 
 La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
 
+## Jars de venta 1.3.0 y Storage 1.0.0 (2026-12-30)
+
+Compilados de `55aac088` en una copia limpia, sin `-Prpgroll.dev`. sha256: `30c10adad4f4…307092` (RPGRoll-Utilities 1.3.0) y `1e2ab864bedb…6d941e`
+(RPGRoll-Utilities-Storage 1.0.0). Están en `E:\Dev\scratchpad\utilities-venta\20261229`. Frente a los de desarrollo probados solo cambian `LicenseBuild`,
+`LicenseGate`, los saltos de línea de algunos archivos de datos y el `plugin.yml` de Storage: Transport pasa de opcional a obligatorio, porque sin él ya
+se desactivaba, y la ficha de la tienda saca de ahí lo que hay que comprar además.
+
+| Qué | Resultado |
+|---|---|
+| Los cuatro sin clave, Paper 26.3, con `-Drpgroll.devmode=true` puesto | PASS: no se activan, dicen por qué y en qué archivo va la clave |
+| Storage sin Transport | PASS: Paper no lo carga y dice que falta `RPGRoll-Utilities-Transport` |
+| Los cuatro con una licencia de prueba de la tienda real y la Lib 1.1.22 | PASS: arrancan sin errores; 100 tipos registrados y `/rpgu validate` en orden |
+| Actualizar la base 1.2.1 a la 1.3.0 con su base de datos | PASS: 286 dispositivos y 14 depósitos iguales, sin migración; de 87 huecos cambian 5, los de tres máquinas trabajando |
+| Descarga como comprador, con la licencia de prueba | PASS: los cuatro jars con su sha256; 403 en uno que no cubre (Seasons) y, al anularla, 403 en los cuatro |
+
+La licencia de prueba quedó anulada. Ficha en español, inglés y portugués, con precio y lo que hay que comprar además, y las 6 capturas, comprobadas en la web.
+
 ## Fase 6C: pedidos (2026-12-29)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-6c-20261229`: `utilities-qa-6c` y su copia `-b` (Paper 26.1.2). Pasos en `scripts/qa6c.js`, `qa6cb.js`,

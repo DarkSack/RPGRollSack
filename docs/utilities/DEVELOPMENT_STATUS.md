@@ -1,11 +1,11 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-29.
+Última actualización: 2026-12-30.
 
 ## Fase actual: 6C · Pedidos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-29-utilities-fase6c-pedidos.md` (spec `2026-12-29-utilities-fase6c-pedidos-design.md`, aprobada por Sack).
-Sin publicar ni desplegar: con ella Storage está completo para la venta. Detalle en `QA.md`, «Fase 6C».
+A la venta desde el 2026-12-30 con la base 1.3.0; sin desplegar en producción. Detalle en `QA.md`, «Fase 6C» y «Jars de venta 1.3.0».
 
 | Criterio | Estado |
 |---|---|

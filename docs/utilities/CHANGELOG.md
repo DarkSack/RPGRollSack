@@ -3,7 +3,7 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
-## Sin publicar — RPGRoll-Utilities 1.3.0
+## RPGRoll-Utilities 1.3.0 (2026-12-30)
 
 - Lo que hace falta para los pedidos de RPGRoll-Utilities-Storage: con ella, el menú de cada máquina de recetas tiene dos botones más, si da turno a los
   pedidos y para quién trabaja ahora. Sin Storage no salen y nada cambia.
@@ -18,11 +18,11 @@ Actualización: cambiar el jar y reiniciar. No migra nada de la base. Machines y
 - API: `UtilitiesApi.push` de una máquina de trabajo saca solo lo terminado, por sus caras de salida. De los demás dispositivos, todo, como antes.
 - La necesita RPGRoll-Cooking-Industrial.
 
-## Sin publicar — RPGRoll-Utilities-Storage 1.0.0
+## RPGRoll-Utilities-Storage 1.0.0 (2026-12-30)
 
 ### Almacenes (fase 6A)
 
-- Expansión nueva, RPGRoll-Utilities-Storage. Pide RPGRoll-Lib 1.1.20, la base 1.3.0 y, para unir los almacenes, Transport 1.0.0.
+- Expansión nueva, RPGRoll-Utilities-Storage. Pide RPGRoll-Lib 1.1.20, la base 1.3.0 y Transport 1.0.0.
 - Cajón, cajón de cuatro, cajón compactador y barril: de 1 024 a 65 536 de un mismo objeto. Se ven, se llenan y se vacían por el frente.
 - Controlador de cajones: una pared entera se ve, se busca y se llena desde un sitio.
 - Cofres de 90, 135, 180 y 270 huecos, con páginas, buscador, orden y guardado rápido. Uno mejor se pone encima del que hay, agachándose, y conserva lo

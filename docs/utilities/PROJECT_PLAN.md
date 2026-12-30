@@ -90,8 +90,8 @@ Diseño: `docs/superpowers/specs/2026-12-28-utilities-fase6-almacenamiento-desig
 | Tanda | Tras la fase | Productos | Estado en la tienda |
 |---|---|---|---|
 | 1 | 4 (al acabar 4E, con las 41 máquinas) | RPGRoll-Utilities (base) + RPGRoll-Utilities-Machines | Acceso anticipado |
-| 2 | 5 | Transport | — |
-| 3 | 6 | Storage | — |
+| 2 | 5 | Transport | Acceso anticipado (2026-12-27) |
+| 3 | 6 | Storage | Acceso anticipado (2026-12-30) |
 | 4 | 8 | Farming, Mobs | — |
 | 5 | 9 | Tools, World (+ versión de RPGRoll-Machines con el gancho de RE) | — |
 | 6 | 10 | Arcane | — |
