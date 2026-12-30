@@ -22,6 +22,9 @@ pilotos: va sola.
 
 Queda como está: la ficha de una máquina cuyo ítem se destruyó no se borra nunca. Ocupa una fila y no se ve.
 
+Jar de venta: RPGRoll-Vehicles-1.0.2, SHA-256 `abeff7c51ccc95a45a211004a87a9fd6fee7f1c5c6fede3b270321bdf49d3dba`. Sus clases son las mismas que se probaron con
+RPGRoll-Utilities 1.2.0, salvo las dos de la licencia. Sin clave se niega a arrancar.
+
 Sin probar: el cliente (no cambia nada que se vea), el jar de venta con una licencia y el servidor main.
 
 ## 1.0.1 en la tienda (2026-12-29)
