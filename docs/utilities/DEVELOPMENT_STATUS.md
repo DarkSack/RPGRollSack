@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-29.
 
-## Fase actual: 6C · Pedidos — probada en el banco, falta el cliente
+## Fase actual: 6C · Pedidos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-29-utilities-fase6c-pedidos.md` (spec `2026-12-29-utilities-fase6c-pedidos-design.md`, aprobada por Sack).
 Sin publicar ni desplegar: con ella Storage está completo para la venta. Detalle en `QA.md`, «Fase 6C».
@@ -17,7 +17,7 @@ Sin publicar ni desplegar: con ella Storage está completo para la venta. Detall
 | Quien no tiene permiso no puede pedir | Hecho: banco `personas` |
 | Actualizar no cambia nada | Hecho: desde los mundos de la 5D y la 6B |
 | Tiempos de los pedidos y del cálculo | Hecho: dentro de los topes |
-| Modelos y menús dibujados | Dibujados; falta verlos en el cliente |
+| Modelos y menús dibujados | Hecho: vistos en 26.3 |
 
 ## Fase 6B · Discos y terminal — probada en el banco y vista en el cliente
 

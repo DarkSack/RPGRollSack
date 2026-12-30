@@ -457,7 +457,7 @@ def people(m, color, im):
     d.rectangle([5, 5, 6, 14], fill=color)
     for slot in (0, 2, 8):  # la primera fila, lisa como las demás
         x, y = m.slot_xy(slot)
-        left, right = x - (4 if slot == 0 else 1), x + (20 if slot == 8 else 17)
+        left, right = x - (4 if slot == 0 else 1), x + (21 if slot == 8 else 17)
         im.paste(im.crop((left, y + 17, right, y + 35)), (left, y - 1))
     for row in range(5):
         tank(m, d, row * 9 + 1, color)

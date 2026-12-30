@@ -1012,18 +1012,21 @@ materia prima.
 | Repetido de la 6B (`terminal`, `personas`, `dos`), la 6A (`red`), la 5D (`lejos`) y la fábrica de la 5A con su horno de varios bloques | PASS |
 | Ocho pedidos de 10 000 en una red con 64 trituradoras (tope +1 ms por tick) | PASS: 3,72 ms de media contra 3,81 las mismas 64 trabajando solas |
 | Calcular 60 procesadores cuánticos, fuera del hilo principal (tope 1 s) | PASS: 10 ms medido aparte; desde el menú no se distingue del tiempo de los clics, y el primero tras arrancar suma 0,2 s |
-| Cliente 26.3 | PENDIENTE |
+| Cliente 26.3: el procesador libre, trabajando y parado (libre y parado también de noche), un pedido de 16 procesadores avanzados hecho a mano, los menús de pedir, plan, otras maneras, pedidos, procesador y personas, y los dos botones de las máquinas | PASS |
 
 - Encontrado y arreglado: al recoger lo hecho sin dar más trabajo en la misma vuelta no se guardaba la cuenta del pedido, y un reinicio ahí lo dejaba
   parado por «una parte perdida» que ya estaba hecha. Ahora todas las pruebas comprueban, en cada vuelta, que lo guardado es lo que hay.
 - Encontrado y arreglado: una máquina que recibe sin parar nunca cedía el turno, porque el pedido se cansaba al minuto. El minuto cuenta solo si no trabaja.
 - Encontrado y arreglado: un arranque sin Machines daba por perdidas las máquinas que trabajaban.
+- Encontrado y arreglado en el cliente: un rastro amarillo de un píxel en el borde de la lista de personas.
+- Menor, sin tocar: cuando falta mineral, el plan puede pedir el bloque (280 bloques de hierro en bruto) en vez del mineral suelto; con cualquiera de los dos sirve.
 - Sin probar: un cofre en terreno de GriefPrevention, que este banco no tiene. Los permisos son los mismos de la terminal, vistos en la 6B.
 
 ### Trampas nuevas
 
 - `execute if loaded` da falso en el chunk vecino de uno forzado, que sigue activo: para descargar de verdad hay que alejarse tres.
 - Lo guardado va hasta `flush-seconds` por detrás; el banco lo tiene en 3 y los guiones esperan 4,5 s.
+- Sembrar dos veces en el mismo mundo deja dos dibujos por máquina: al romperla parece que sigue ahí. Los ítems de la siembra son papel, no los de verdad.
 - La carpeta de datos de una expansión se llama como su jar: al quitarla, filtrar por `.jar`.
 
 ## Fase 6B: discos y terminal (2026-12-29)
