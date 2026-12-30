@@ -119,8 +119,8 @@ class StorageYmlTest {
         YamlConfiguration y = yaml(RES.resolve("plugin.yml"));
         assertEquals("RPGRoll-Utilities-Storage", y.getString("name"));
         assertEquals(StoragePlugin.class.getName(), y.getString("main"));
-        assertEquals(List.of("RPGRoll-Lib", "RPGRoll-Utilities"), y.getStringList("depend"));
-        assertEquals(List.of("RPGRoll-Utilities-Transport", "SackResourcePack"), y.getStringList("softdepend"));
+        assertEquals(List.of("RPGRoll-Lib", "RPGRoll-Utilities", "RPGRoll-Utilities-Transport"), y.getStringList("depend"));
+        assertEquals(List.of("SackResourcePack"), y.getStringList("softdepend"));
         assertEquals("26.1.1", y.getString("api-version"));
         String license = Files.readString(RES.resolve("license/license.yml"));
         assertTrue(license.contains("RPGRoll-Utilities-Storage.") && license.contains("key: '%%__LICENSE__%%'"));
