@@ -77,7 +77,7 @@ class ItemPusherTest {
 
     @Test void pushesIntoTheMachineNextDoor() {
         made(DUST, 2);
-        pusher.push(crusher);
+        assertEquals(2, pusher.push(crusher));
         assertEquals(0, made());
         assertEquals(2, fed());
         assertEquals(List.of(List.of(crusher, furnace)), moved);
@@ -296,5 +296,31 @@ class ItemPusherTest {
         assertEquals(70, drawer.bins.amount(0));
         assertEquals(4, made());
         assertEquals(List.of(List.of(crusher, drawer)), moved);
+    }
+
+    /** Fase 6C. */
+    @Test void withAnOrdersTurnNothingComesFromNextDoor() {
+        for (Turn.Phase phase : Turn.Phase.values()) {
+            made(DUST, 2);
+            Turn.set(furnace, new Turn.Held(owner, owner, phase, "", 0, 0, 0));
+            pusher.push(crusher);
+            assertEquals(2, made(), phase.name());
+            Turn.set(furnace, null);
+            pusher.push(crusher);
+            assertEquals(2, fed());
+            furnace.inventory.extract(MachineType.INPUT, 64, false);
+            Faces.cycle(crusher, EAST);
+            Faces.cycle(crusher, EAST);
+        }
+    }
+
+    @Test void whatItMakesForAnOrderStaysInsideAndItsOwnGoesOut() {
+        made(DUST, 2);
+        Turn.set(crusher, new Turn.Held(owner, owner, Turn.Phase.HELD, "", 0, 0, 0));
+        pusher.push(crusher);
+        assertEquals(2, made());
+        Turn.set(crusher, new Turn.Held(owner, owner, Turn.Phase.ASKED, "", 0, 0, 0));
+        pusher.push(crusher);
+        assertEquals(0, made());
     }
 }

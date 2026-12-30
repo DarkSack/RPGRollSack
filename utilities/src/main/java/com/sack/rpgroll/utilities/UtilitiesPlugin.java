@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities;
 
+import com.sack.rpgroll.utilities.order.OrderAdmin;
 import com.sack.rpgroll.utilities.store.TrashLog;
 import com.sack.rpgroll.utilities.store.TrashType;
 import com.sack.rpgroll.utilities.gui.TrashMenu;
@@ -15,6 +16,8 @@ import com.sack.rpgroll.utilities.recipe.Brewing;
 import com.sack.rpgroll.utilities.recipe.PotionKeys;
 import com.sack.rpgroll.utilities.machine.SorterType;
 import com.sack.rpgroll.utilities.machine.Crafting;
+import com.sack.rpgroll.utilities.order.Ways;
+import com.sack.rpgroll.utilities.recipe.VanillaCrafting;
 import com.sack.rpgroll.utilities.machine.CraftWork;
 import com.sack.rpgroll.utilities.machine.DisenchantWork;
 import com.sack.rpgroll.utilities.machine.EnchantWork;
@@ -105,6 +108,11 @@ import com.sack.rpgroll.utilities.store.RangeType;
 import com.sack.rpgroll.utilities.index.Withdraw;
 import com.sack.rpgroll.utilities.gui.IndexerMenu;
 import com.sack.rpgroll.utilities.gui.IndexerMenus;
+import com.sack.rpgroll.utilities.order.ProcessorType;
+import com.sack.rpgroll.utilities.order.Orders;
+import com.sack.rpgroll.utilities.order.Asks;
+import com.sack.rpgroll.utilities.gui.ProcessorMenu;
+import com.sack.rpgroll.utilities.gui.OrderGui;
 import com.sack.rpgroll.utilities.gui.DrawerMenu;
 import com.sack.rpgroll.utilities.store.BukkitFronts;
 import com.sack.rpgroll.utilities.store.ChestType;
@@ -292,6 +300,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     private static final long MONITOR_NANOS = 500_000;
     private NetCounts counts;
     private int indexerMax;
+    private Orders orders;
+    private TerminalAccess terminalRights;
+    private Orders.Rules orderRules = new Orders.Rules(true, ORDER_CRAFTS, ORDER_ENERGY);
+    private Asks.Limits orderLimits = new Asks.Limits(ORDER_STEPS, ORDER_MS * 1_000_000L);
+    private int orderMost = ORDER_MOST;
     /** Los días que se guarda un disco perdido. */
     private int keepLost = 30;
     private NetChests netChests;
@@ -345,6 +358,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     /** Los fluidos de la última lectura buena de fluids.yml; las máquinas y las recetas lo leen cada vez. */
     private FluidsConfig fluidsConfig = FluidsConfig.NONE;
     private RecipeLoader recipeLoader;
+    /** Null: hay que rehacerlo. */
+    private Ways ways;
     private RecipeItems recipeItems;
     private UtilitiesRecipeSource recipeSource;
     private boolean debug;
@@ -447,6 +462,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (d.type instanceof MonitorType && counts != null) counts.arrived(d);
             if (d.type instanceof Fronted) fronts.show(d);
             if (d.type instanceof DriveType t) t.arrived(d);
+            if (orders != null) orders.arrived(d);
             stored(d);
             if (stores != null) stores.arrived(d);
         }, d -> {
@@ -456,6 +472,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             if (d.type instanceof MonitorType && counts != null) counts.left(d);
             fronts.hide(d);
             if (d.type instanceof DriveType t) t.left(d);
+            if (orders != null) orders.left(d);
             stored(d);
             if (stores != null) stores.left(d);
         });
@@ -560,7 +577,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         farChests();
         counts = new NetCounts(netChests, chests, mutual, front, () -> recipeItems, Stacks.BUKKIT, ItemStack::asOne, System::nanoTime, farChests);
         IndexerMenus indexerMenus = new IndexerMenus();
-        TerminalAccess rights = new TerminalAccess(canUse, BukkitChestWorld::mayUse, index);
+        TerminalAccess rights = terminalRights = new TerminalAccess(canUse, BukkitChestWorld::mayUse, index);
         WirelessReach reach = new WirelessReach(index, netChests, rights, p -> activeChunks == null ? index.at(p).isPresent() : activeChunks.test(p.chunk()));
         Withdraw withdraw = new Withdraw(netChests, chests, rights, Stacks.BUKKIT, this::itemKey, audit, saves);
         if (farChests != null) {
@@ -569,11 +586,22 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
                             || p.isConnected() && reach.of(p, d.id, d.pos) == WirelessReach.Why.OK, System::currentTimeMillis);
             scheduler.addSystemTask("indexer-far", 5, now -> farFetch.tick());
         }
+        scheduler.addSystemTask("orders", 100, now -> orders.sweep());
+        TextDialog.Ask textAsk = TextDialog.ask(lang, main);
+        IndexerMenu.Ask searchAsk = (p, d, current, then) -> SearchDialog.show(p, lang, items.create(d.type, 1), current, main, then);
+        Function<ItemStack, String> orderKey = s -> orderKey(recipeItems, s, x -> items.idOf(x).orElse(null));
+        orders = new Orders(new Orders.Tools(() -> orderRules, this::ways, () -> recipeItems, orderKey, ItemStack::asOne, crafting, Stacks.BUKKIT, netChests, chests,
+                () -> farFetch, rights, front, mutual, index::at, Bukkit::getPlayer, this::terminalOf, saves, devices::moved, audit, this::orderNote,
+                index::byId, at -> activeChunks == null ? index.at(at).isPresent() : activeChunks.test(at.chunk()), devices::dormant, System::currentTimeMillis,
+                () -> !processors().isEmpty()));
+        OrderGui.Kit orderKit = new OrderGui.Kit(orders, new Asks(this::ways, orders, s -> recipeItems.exactKey(s), () -> orderLimits,
+                task -> getServer().getScheduler().runTaskAsynchronously(this, task), main), this::ways, () -> recipeItems, Stacks.BUKKIT, indexerMenus, rights, textAsk, searchAsk,
+                (p, k) -> gameNames.text(recipeItems.icon(new UtilRecipe.Part(k, 1)), p.locale()) + " " + k, this::stationIcon, canUse, () -> orderMost, () -> orderRules.perSecond(), f -> fluidIcons.name(f));
         IndexerMenu.Tools indexerTools = new IndexerMenu.Tools((p, d) -> new Session(p.getUniqueId().equals(d.owner), d, new Stock(Stacks.BUKKIT, ItemStack::asOne,
                 s -> gameNames.text(s, p.locale()) + " " + itemKey(s)), netChests, chests, at -> rights.reaches(p, d, at), Stacks.BUKKIT, System::nanoTime, farChests),
                 withdraw, new Deposit(netChests, chests, rights, Stacks.BUKKIT, saves), farFetch, Stacks.BUKKIT,
-                (p, d, current, then) -> SearchDialog.show(p, lang, items.create(d.type, 1), current, main, then), indexerMenus, rights,
-                new PeopleMenu.Tools(TextDialog.ask(lang, main), name -> Optional.ofNullable(Players.find(name)).map(org.bukkit.OfflinePlayer::getUniqueId).orElse(null)));
+                searchAsk, indexerMenus, rights,
+                new PeopleMenu.Tools(textAsk, name -> Optional.ofNullable(Players.find(name)).map(org.bukkit.OfflinePlayer::getUniqueId).orElse(null)), orderKit);
         scheduler.addSystemTask("indexer", 1, elapsed -> {
             indexerMenus.tick(elapsed, INDEXER_NANOS);
             if (farChests != null) farChests.turn();
@@ -629,6 +657,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case "indexer", "terminal" -> new IndexerType(d, look);
             case "range" -> new RangeType(d, look);
             case "monitor" -> new MonitorType(d, look, counts::of, zone, () -> recipeItems, Stacks.BUKKIT, fronts::changed);
+            case "crafting_processor" -> new ProcessorType(d, energyConfig, look, Stacks.BUKKIT, orderKey,
+                    s -> items.idOf(s).flatMap(registry::get).filter(TableType.class::isInstance).map(DeviceType::tier).orElse(0), orders::tick);
             case "chest" -> new ChestType(d, look, Stacks.BUKKIT, devices::moved);
             case "drive" -> new DriveType(d, energyConfig, look, Stacks.BUKKIT, disks, diskItems, () -> recipeItems, devices::moved, fronts::changed);
             case "trash" -> new TrashType(d, look, () -> fluidsConfig, () -> recipeItems, Stacks.BUKKIT, trashLog, devices::moved);
@@ -664,7 +694,8 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             (switch (d.type) {
             case TableType t -> new TableMenu(p, d, lang, index, trust, main, canUse, () -> recipeLoader.current(),
                     recipeItems, Stacks.BUKKIT, prompts, s -> gameNames.text(s, p.locale()), "");
-            case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint);
+            case WorkMachine t -> new MachineMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons, blueprint,
+                    registry.get("crafting_processor").isPresent() ? orders : null);
             case EndType t -> new EndMenu(p, d, lang, index, trust, main, canUse,
                     new EndMenu.Tools(ends, pipeStats, () -> recipeItems, Stacks.BUKKIT));
             case ValveType t -> new ValveMenu(p, d, lang, index, trust, main, canUse, fluidIcons, valves);
@@ -680,6 +711,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             case IndexerType t -> new IndexerMenu(p, d, lang, index, trust, main, indexerTools);
             case ControllerType t -> new IndexerMenu(p, d, lang, index, trust, main, indexerTools);
             case MonitorType t -> new MonitorMenu(p, d, lang, index, trust, main, canUse, Stacks.BUKKIT, indexerTools.people().ask());
+            case ProcessorType t -> new ProcessorMenu(p, d, lang, index, trust, main, orderKit);
             case DetectorType t -> new DetectorMenu(p, d, lang, index, trust, main, canUse);
             case OneTankType t -> new FluidDeviceMenu(p, d, lang, index, trust, main, canUse, this::stationIcon, fluidIcons);
             default -> new DeviceMenu(p, d, lang, index, trust, main, canUse, fluidIcons);
@@ -706,6 +738,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         var admin = new RpguAdminCommands(lang, getDataFolder().toPath(), database, repo, index, devices, audit, items,
                 registry, scheduler, main, adminHost());
         admin.disks(new DiskRescue(lang, disks, diskItems, Stacks.BUKKIT, saves, audit, Players::find, Bukkit::getPlayer, () -> keepLost, System::currentTimeMillis));
+        admin.orders(new OrderAdmin(lang, repo, orders, () -> {
+            java.util.Set<String> all = new java.util.HashSet<>(processors());
+            all.add("crafting_processor"); // los de un Storage apagado siguen en la base
+            return all;
+        }, index::byId, com.sack.rpgroll.utilities.gui.DeviceMenu::nameOf, k -> com.sack.rpgroll.utilities.gui.OrderGui.name(recipeItems, Stacks.BUKKIT, k), main));
         scheduler.addSystemTask("disks-lost", 12_000, now -> disks.forgetLost(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(keepLost)).exceptionally(ex -> {
             getLogger().log(Level.WARNING, "No se pudieron borrar los discos perdidos hace tiempo; se reintenta en diez minutos.", ex);
             return 0;
@@ -823,7 +860,10 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
             @Override public void changed(Device c) { ghost[0].changed(c); }
 
-            @Override public void placed(Player p, Device c) { ghost[0].show(p, c); }
+            @Override public void placed(Player p, Device c) {
+                orders.placed(c);
+                ghost[0].show(p, c);
+            }
         });
         ghost[0] = new Ghost(all::missing, all::piece, d -> index.byId(d.id).orElse(null) == d, new BukkitGhost(this, this::stationIcon));
         this.ghost = ghost[0];
@@ -959,6 +999,21 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
             c.setComments("indexer.max-chests", java.util.List.of("Cuántos cofres ve cada indexador; pasado el máximo, los más cercanos."));
             added = true;
         }
+        if (!c.contains("orders", true)) {
+            c.set("orders.enabled", true);
+            c.set("orders.max-amount", ORDER_MOST);
+            c.set("orders.crafts-per-second", ORDER_CRAFTS);
+            c.set("orders.craft-energy", ORDER_ENERGY);
+            c.set("orders.recipe-plugins", List.of());
+            c.set("orders.plan-ms", ORDER_MS);
+            c.set("orders.plan-steps", ORDER_STEPS);
+            c.setComments("orders", java.util.Arrays.asList(null, "Los pedidos de RPGRoll-Utilities-Storage: fabricar desde una terminal. Se aplica con /rpgu reload."));
+            c.setComments("orders.max-amount", java.util.List.of("Unidades de un pedido, como mucho."));
+            c.setComments("orders.crafts-per-second", java.util.List.of("Lo que fabrica cada procesador por segundo, y lo que gasta en cada receta del juego (RE)."));
+            c.setComments("orders.recipe-plugins", java.util.List.of("Plugins cuyas recetas de mesa también se pueden pedir, por su namespace: [miplugin]. Las del juego y las de Utilities ya valen."));
+            c.setComments("orders.plan-ms", java.util.List.of("Lo que puede tardar en calcular un plan, fuera del hilo principal; pasado, dice que es demasiado."));
+            added = true;
+        }
         if (!c.contains("indexer.download-names", true)) {
             c.set("indexer.download-names", true);
             c.setComments("indexer.download-names", java.util.List.of(
@@ -971,6 +1026,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
 
     private static final long WIRELESS_RANGE = 512;
     private static final int INDEXER_CHESTS = 512;
+    private static final int ORDER_MOST = 10_000;
+    private static final int ORDER_CRAFTS = 10;
+    private static final int ORDER_ENERGY = 50;
+    private static final int ORDER_MS = 2_000;
+    private static final int ORDER_STEPS = 200_000;
 
     /** Los tipos que pueden recibir de ese. */
     private java.util.Set<String> receiverTypes(LinkType from) {
@@ -1074,8 +1134,46 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
      * montado) y lo rehace al abrirse. Solo el nuestro: el de otros plugins no se toca.
      */
     private void publishRecipes() {
+        ways = null;
         Bukkit.getServicesManager().unregister(RecipeSource.class, recipeSource);
         RecipeSource.register(this, recipeSource);
+    }
+
+    /** Lo que vale para un pedido: un objeto normal por su clave, y una pieza, que nunca es ingrediente, por su id; si no, null. */
+    static String orderKey(RecipeItems items, ItemStack s, Function<ItemStack, String> id) {
+        String key = items.keyOf(s);
+        if (key == null) return id.apply(s);
+        return items.clean(s, key) ? key : null;
+    }
+
+    /** Esa persona, si tiene abierta una terminal de la red de ese procesador y puede sacar de ella. */
+    private Player terminalOf(java.util.UUID who, Device processor) {
+        Player p = Bukkit.getPlayer(who);
+        return p != null && !p.isDead() && GUIListener.getActiveGUI(p) instanceof com.sack.rpgroll.utilities.gui.DeviceGui g
+                && TerminalAccess.terminal(g.device()) && terminalRights.may(p, g.device(), TerminalAccess.Right.TAKE)
+                && orders.processors(g.device()).contains(processor) ? p : null;
+    }
+
+    /** Los tipos que son un procesador; ninguno si Storage no está. */
+    private List<String> processors() {
+        return registry.ids().stream().filter(id -> registry.get(id).filter(ProcessorType.class::isInstance).isPresent()).toList();
+    }
+
+    private void orderNote(Orders.Note n) {
+        Player p = Bukkit.getPlayer(n.who());
+        if (p == null) return;
+        lang.send(p, "menu.orders." + n.event().name().toLowerCase(java.util.Locale.ROOT), "count", UtilitiesItems.number(n.amount()),
+                "item", com.sack.rpgroll.utilities.gui.OrderGui.name(recipeItems, Stacks.BUKKIT, n.key()));
+        if (n.event() == Orders.Event.DONE) p.playSound(p, "minecraft:block.note_block.chime", 0.6f, 1.2f);
+    }
+
+    /** Lo que se puede pedir con las recetas de ahora; se rehace la primera vez que hace falta tras cada recarga. */
+    private Ways ways() {
+        if (ways == null) {
+            ways = Ways.of(recipeLoader.current(), recipeLoader.machines(), VanillaCrafting.read(Bukkit.recipeIterator(),
+                    java.util.Set.copyOf(getConfig().getStringList("orders.recipe-plugins")), recipeItems::keyOf, Material::getCraftingRemainingItem));
+        }
+        return ways;
     }
 
     /** Una pieza de almacén llegó o se fue: las paredes y lo que ve cada indexador se miran otra vez. */
@@ -1289,6 +1387,11 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
     public void registerMenuSkin() {
         pipeFx = getConfig().getBoolean("effects.pipes", true);
         keepLost = Math.clamp(getConfig().getInt("disks.keep-lost-days", 30), 1, 3_650);
+        orderRules = new Orders.Rules(getConfig().getBoolean("orders.enabled", true), Math.clamp(getConfig().getInt("orders.crafts-per-second", ORDER_CRAFTS), 1, 1_000),
+                Math.clamp(getConfig().getInt("orders.craft-energy", ORDER_ENERGY), 0, 100_000));
+        orderLimits = new Asks.Limits(Math.clamp(getConfig().getInt("orders.plan-steps", ORDER_STEPS), 100, 10_000_000),
+                Math.clamp(getConfig().getInt("orders.plan-ms", ORDER_MS), 50, 30_000) * 1_000_000L);
+        orderMost = Math.clamp(getConfig().getInt("orders.max-amount", ORDER_MOST), 1, 1_000_000);
         indexerMax = Math.clamp(getConfig().getInt("indexer.max-chests", INDEXER_CHESTS), 1, 4_096);
         MenuSkin.register(com.sack.rpgroll.utilities.gui.MainMenu.MODULE,
                 MenuSkin.of(getConfig().getString("menus.pack", ""), JAR_MENUS, embeddedPack));
@@ -1429,7 +1532,7 @@ public class UtilitiesPlugin extends JavaPlugin implements Listener {
         @Override public UtilitiesStorage storage() { return storage; }
         @Override public void registerItem(Plugin owner, String id, Supplier<ItemStack> factory) { newItem.accept(id, factory); }
         @Override public boolean trusts(UUID owner, UUID who) { return trust.isTrusted(owner, who); }
-        @Override public int push(DeviceView device) { return pusher.pushAll(device); }
+        @Override public int push(DeviceView device) { return device.type() instanceof WorkMachine ? pusher.push(device) : pusher.pushAll(device); }
         @Override public Optional<String> fluidOf(Material block) {
             return fluidsConfig.fluids().values().stream().filter(f -> f.block() == block).map(com.sack.rpgroll.utilities.fluid.FluidDef::id).findFirst();
         }

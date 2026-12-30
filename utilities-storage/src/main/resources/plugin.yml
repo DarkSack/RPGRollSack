@@ -3,6 +3,6 @@ version: 1.0.0
 main: com.sack.rpgroll.utilities.storage.StoragePlugin
 api-version: "26.1.1"
 author: Sack
-description: Cajones, barriles y cofres grandes en red para RPGRoll-Utilities
-depend: [RPGRoll-Lib, RPGRoll-Utilities]
-softdepend: [RPGRoll-Utilities-Transport, SackResourcePack]
+description: Almacenes, discos, terminal y pedidos en red para RPGRoll-Utilities
+depend: [RPGRoll-Lib, RPGRoll-Utilities, RPGRoll-Utilities-Transport]
+softdepend: [SackResourcePack]

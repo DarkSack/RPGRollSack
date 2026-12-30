@@ -26,6 +26,9 @@ class TransportLimitsTest {
         assertTrue(saved.contains("  # Mundos entre los que"), saved);
         assertEquals(512, y.getInt("indexer.max-chests"));
         assertTrue(y.getBoolean("indexer.download-names"));
+        YamlConfiguration jar = YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/config.yml"));
+        assertEquals(jar.getConfigurationSection("orders").getValues(true), y.getConfigurationSection("orders").getValues(true));
+        assertTrue(saved.contains("# Los pedidos de RPGRoll") && saved.contains("  # Unidades de un pedido"), saved);
         assertTrue(saved.contains("  # Cuántos cofres ve") && saved.contains("  # Baja de Mojang"), saved);
     }
 
@@ -57,7 +60,7 @@ class TransportLimitsTest {
     @Test void oneThatWasChangedStaysAsItIs() throws Exception {
         YamlConfiguration y = new YamlConfiguration();
         y.loadFromString("limits:\n  transport-per-chunk: -1\n  storage-per-chunk: 9\neffects:\n  pipes: false\nlinks:\n  wireless-range: 9\n  dimensional-worlds: [a]\n"
-                + "indexer:\n  max-chests: 40\n  download-names: false\n");
+                + "indexer:\n  max-chests: 40\n  download-names: false\norders:\n  enabled: false\n");
         assertFalse(UtilitiesPlugin.addTransportLimits(y));
         assertEquals(-1, y.getInt("limits.transport-per-chunk"));
         assertFalse(y.getBoolean("effects.pipes"));

@@ -25,6 +25,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import com.sack.rpgroll.utilities.order.ProcessorType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -104,6 +105,10 @@ public final class NetMenu extends InventoryGUI implements DeviceGui {
             some(info, "terminals", terminals);
             some(info, "monitors", monitors);
             some(info, "ranges", net.ranges().size());
+            if (!net.processors().isEmpty()) {
+                info.add(lang.component("menu.pipe_network.processors", "count", net.processors().size(),
+                        "working", net.processors().stream().filter(ProcessorType::hasOrder).count()));
+            }
         }
         Set<Device> valves = new LinkedHashSet<>();
         for (FluidRoutes r : tools.liquids()) {

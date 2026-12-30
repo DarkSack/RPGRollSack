@@ -3,6 +3,7 @@ ice_cream:
   fallback: MUSHROOM_STEW
   vessel: "minecraft:bowl"
   effect: sweet
+  hunger: 9
   recipe:
     station: fridge
     ingredients:

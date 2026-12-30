@@ -3,6 +3,7 @@ grilled_steak:
   fallback: COOKED_BEEF
   vessel: "rpgcooking:plate"
   effect: brawny
+  hunger: 10
   recipe:
     station: grill
     ingredients:

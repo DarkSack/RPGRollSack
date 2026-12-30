@@ -200,4 +200,23 @@ class ChefServiceTest {
         assertEquals(java.util.Set.of("ramen"), disk.get(ANA).learned);
         assertEquals(com.sack.rpgroll.cooking.model.Specialty.STEWS, disk.get(ANA).specialty);
     }
+
+    /** Lo de sus máquinas enseña menos, y ni sube la maestría ni cuenta para los desafíos. */
+    @Test
+    void aMachineTeachesLessAndMastersNothing() {
+        service.join(ANA);
+        for (int i = 0; i < 300; i++) {
+            service.automated(ANA, "tomato_soup", 1, 0.25);
+        }
+        Chef ana = service.chef(ANA).orElseThrow();
+        assertTrue(ana.xp >= 300);
+        assertEquals(0, ana.dish("tomato_soup").cooked());
+        assertTrue(told.stream().allMatch(s -> s.startsWith("nivel ")), told.toString());
+        long before = ana.xp;
+        service.cooked(ANA, "burger", true, 6, 0, 1);
+        long byHand = ana.xp - before;
+        before = ana.xp;
+        service.automated(ANA, "pizza", 6, 0.25);
+        assertTrue(byHand > 3 * (ana.xp - before));
+    }
 }

@@ -90,8 +90,13 @@ record StationEnv(Kitchen kitchen, Block block, Cooks cooks, Deliveries deliveri
 
     @Override
     public List<ItemStack> outputsOf(Recipe r, List<ItemStack> batch, ItemStack utensil, Hand hand) {
+        return outputs(r, batch, tool(r, utensil), hand.points());
+    }
+
+    /** @param tool lo bueno que es el utensilio, de 0 a 1 */
+    List<ItemStack> outputs(Recipe r, List<ItemStack> batch, double tool, double hand) {
         List<ItemStack> out = new ArrayList<>();
-        Quality quality = QualityMath.quality(ingredients(r, batch), tool(r, utensil), hand.points());
+        Quality quality = QualityMath.quality(ingredients(r, batch), tool, hand);
         kitchen.items().fresh(r.output(), r.amount()).map(item -> kitchen.items().graded(item, quality)).ifPresent(out::add);
         if (r.byproduct() != null) {
             kitchen.items().fresh(r.byproduct(), r.byproductAmount()).ifPresent(out::add);

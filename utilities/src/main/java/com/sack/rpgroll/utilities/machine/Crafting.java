@@ -45,7 +45,7 @@ public interface Crafting {
 
         public Cached(Crafting crafting) { this.crafting = crafting; }
 
-        Optional<Result> craft(List<String> pattern, java.util.function.Supplier<List<ItemStack>> grid) {
+        public Optional<Result> craft(List<String> pattern, java.util.function.Supplier<List<ItemStack>> grid) {
             return known.computeIfAbsent(new ArrayList<>(pattern), k -> crafting.craft(grid.get()));
         }
 

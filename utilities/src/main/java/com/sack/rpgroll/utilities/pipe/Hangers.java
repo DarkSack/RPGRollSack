@@ -27,6 +27,9 @@ final class Hangers {
             return false;
         }
 
+        /** Si la toca por alguna cara sin cerrar. */
+        boolean open() { return !Faces.has(device.type) || touches(Faces.Mode.IN) || touches(Faces.Mode.OUT); }
+
         /** Si la red puede meterle algo: por una cara en entrada, o por cualquiera si no tiene caras. */
         boolean admits() { return !Faces.has(device.type) || touches(Faces.Mode.IN); }
     }

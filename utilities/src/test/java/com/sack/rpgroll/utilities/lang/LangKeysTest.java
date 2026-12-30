@@ -175,6 +175,12 @@ class LangKeysTest {
                 "face_mode.in", "face_mode.out", "face_mode.off")) {
             keys.put(k, List.of());
         }
+        for (String r : List.of("machine_none", "machine_busy", "machine_order", "machine_released", "machine_tank", "machine_input", "machine_output", "machine_energy",
+                "machine_incomplete", "energy_machine", "space_machine", "liquid")) keys.put("menu.orders.why." + r, List.of("{what}"));
+        for (String r : List.of("energy", "unloaded", "space", "lost", "recipe", "machine", "machine_many")) keys.put("menu.orders.why." + r, List.of());
+        for (String r : List.of("share", "free_only", "no")) keys.put("menu.machine.orders_" + r, List.of());
+        keys.put("menu.orders.where", List.of("{x}", "{y}", "{z}"));
+        keys.put("menu.machine.working_on", List.of("{count}", "{item}"));
         for (String locale : new String[] {"es", "en", "pt_BR"}) {
             YamlConfiguration y = load(locale);
             keys.forEach((key, placeholders) -> {

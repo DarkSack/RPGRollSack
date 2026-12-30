@@ -73,6 +73,9 @@ public final class NetChests {
         return all.size() <= max.getAsInt() ? all : all.subList(0, max.getAsInt());
     }
 
+    /** Cambia cuando cambia alguna red. */
+    public long version() { return grid.version(); }
+
     /** Cuántos ve un indexador. */
     public int max() {
         return max.getAsInt();
@@ -133,6 +136,20 @@ public final class NetChests {
                 for (Device d : grid.at(m.consumers())) if (what.test(d)) out.add(d);
             }
         }
+        return out;
+    }
+
+    /** Lo que cuelga de sus redes por alguna cara sin cerrar, si una cosa puede ir y también volver. */
+    public Set<Device> around(Device from, Predicate<Device> what) {
+        Predicate<Hangers.Step> open = step -> crossings.lets(step.by(), step.to(), Carry.ITEM);
+        Set<Device> back = new HashSet<>();
+        Set<Device> out = new LinkedHashSet<>();
+        for (EnergyGraph.Network n : nets.networks(from, f -> true)) {
+            for (EnergyGraph.Network m : nets.sources(n, v -> true, open)) for (Hangers.Hanging h : nets.net(m)) if (h.open()) back.add(h.device());
+            for (Hangers.Leg l : nets.reach(new Hangers.Start(n, null), v -> true, open)) for (Hangers.Hanging h : l.all()) if (h.open()) out.add(h.device());
+        }
+        out.retainAll(back);
+        out.removeIf(d -> d == from || !what.test(d));
         return out;
     }
 

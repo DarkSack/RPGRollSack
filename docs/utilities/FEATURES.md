@@ -283,8 +283,8 @@ Plugin: RPGRoll-Utilities-Storage · 30 elementos
 | `terminal_wireless` | Terminal inalámbrica | T3 | core | En pruebas | Mesa T3 | Sí | Sí | Sí | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | A 64 bloques de la terminal o de un transmisor |
 | `range_transmitter` | Transmisor de alcance | T3 | core | En pruebas | Mesa T3 | Sí | Sí | No lleva | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | 64 bloques; no gasta energía |
 | `storage_monitor` | Monitor de almacenamiento | T2 | core | En pruebas | Mesa T2 | Sí | Sí | Sí | Fase 6B | Unitarias + banco 6B (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Cantidad en la red y señal de redstone |
-| `crafting_processor` | Procesador de fabricación | T4 | disk_drive | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
-| `autocrafting` | Autocrafteo (patrones, árbol, reservas, colas, cancelación, ciclos, faltantes) | T4 | crafting_processor | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | — |
+| `crafting_processor` | Procesador de fabricación | T4 | energy | En pruebas | Mesa T4 | Sí | Sí | Sí | Fase 6C | Unitarias + banco 6C (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Un pedido a la vez; con una mesa dentro hace también sus recetas |
+| `autocrafting` | Autocrafteo (árbol, reservas, cancelación, ciclos, faltantes) | T4 | crafting_processor | En pruebas | No lleva | Sí | Sí | Sí | Fase 6C | Unitarias + banco 6C (`QA.md`) | 26.1.2: banco con bots; 26.3: cliente | Pospuesto | Sin patrones: la red ya sabe las recetas. Reparte entre las máquinas |
 | `storage_gui` | GUI de almacenamiento (buscador, filtros, orden, páginas, depósito rápido, retiro, pedidos) | T3 | core_gui | Pendiente | — | — | — | — | — | — | Sin verificar | Pospuesto | Búsqueda por chat o yunque |
 
 ## Agricultura

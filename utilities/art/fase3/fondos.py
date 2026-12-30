@@ -27,7 +27,7 @@ Desde la raíz del repo y siempre después de fase2/construir.py, que borra todo
 
     python -I utilities/art/fase3/fondos.py [ruta a sackito-network/infra/maquinas] [carpeta de las vistas previas]
 
-Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b, el de fase5c, el de fase5d, el de fase6a y el de fase6b.
+Las vistas previas son menus.png de fase4, el de fase4b2 (con los de fluidos), el de fase4c2, el de fase4d1, el de fase4d2, el de fase4e, el de fase5a, el de fase5b, el de fase5c, el de fase5d, el de fase6a, el de fase6b y el de fase6c.
 """
 import json
 import sys
@@ -77,7 +77,7 @@ MENUS = {
 }
 
 # Tres entradas, seis salidas y cuatro mejoras; progreso, estado, dueño, info, caras y acceso.
-MACHINE = ('forja', 6, [10, 11, 12] + [14, 15, 16, 23, 24, 25] + rng(37, 40), {}, [22, 45, 47, 49, 51, 53])
+MACHINE = ('forja', 6, [10, 11, 12] + [14, 15, 16, 23, 24, 25] + rng(37, 40), {}, [22, 45, 46, 47, 49, 51, 52, 53])  # 46 y 52, los pedidos
 # El color de cada una es el de su modelo (utilities-machines/art/maquinas.py).
 MACHINES = {'furnace_electric': (206, 92, 56), 'crusher': (74, 158, 88), 'alloy_smelter': (240, 158, 46),
             'compactor': (64, 130, 204), 'press_industrial': (134, 96, 190)}
@@ -136,11 +136,14 @@ INDEXER = (60, 192, 104)
 DISKS, IN = (60, 146, 224), (240, 168, 48)  # los de la 6B, y lo que entra
 # Los de Storage (ChestMenu, DrawerMenu, IndexerMenu con un controlador, TrashMenu y FluidDeviceMenu con el tanque de experiencia).
 CHEST, DRAWER, CONTROLLER, TRASH, XP = (176, 124, 60), (156, 108, 60), (204, 116, 72), (196, 60, 48), (112, 196, 60)
+# los de pedir, el verde y el oro de la placa del procesador
+ORDERS = (72, 176, 104)
+GOLD = (206, 164, 60)
 
 
-def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False):
+def fluid_machine(inputs, outputs, tanks, buckets=True, marks=False, orders=True):
     return ('forja', 6, INPUTS[:inputs] + OUTPUTS[:outputs] + UPGRADES + tanks + (BUCKETS if tanks and buckets else []), {},
-            [22, 45, 47, 49, 51, 53] + ([31] if marks else []))
+            [22, 45, 47, 49, 51, 53] + ([31] if marks else []) + ([46, 52] if orders else []))
 
 
 def band(m, color, im):
@@ -433,15 +436,18 @@ def drive(m, color, im):
             d.rectangle([x - 6, y + k, x + 5, y + k + 1], fill=m.mix(color, m.INK, 0.5), outline=m.OUT)
 
 
-def terminal(m, color, im):
-    """La lupa del indexador y, junto al botón de guardar, una flecha que entra."""
+def circuit(m, color, slots, im):
+    """El filo del título y, en los huecos libres de los botones, una pista de la placa del procesador con su chip."""
     from PIL import ImageDraw
-    indexer(m, color, im)
     d = ImageDraw.Draw(im)
-    x, y = m.center(46)
-    d.rectangle([x - 1, y - 6, x, y], fill=IN, outline=None)
-    d.polygon([(x - 5, y), (x + 4, y), (x, y + 5), (x - 1, y + 5)], fill=IN, outline=m.OUT)
-    d.line([(x - 6, y + 7), (x + 5, y + 7)], fill=m.OUT)
+    d.rectangle([5, 5, 6, 14], fill=color)
+    for slot in slots:
+        x, y = m.center(slot)
+        d.line([(x - 8, y), (x + 7, y)], fill=GOLD)
+        for k in (-3, 2):
+            d.line([(x + k, y - 7), (x + k, y + 6)], fill=GOLD)
+        d.rectangle([x - 5, y - 5, x + 4, y + 4], fill=m.mix(color, m.INK, 0.6), outline=m.OUT)
+        d.rectangle([x - 2, y - 2, x + 1, y + 1], fill=color)
 
 
 def people(m, color, im):
@@ -449,9 +455,9 @@ def people(m, color, im):
     from PIL import ImageDraw
     d = ImageDraw.Draw(im)
     d.rectangle([5, 5, 6, 14], fill=color)
-    for slot in (0, 2, 6, 8):  # la primera fila, lisa como las demás
+    for slot in (0, 2, 8):  # la primera fila, lisa como las demás
         x, y = m.slot_xy(slot)
-        left, right = x - (4 if slot == 0 else 1), x + (20 if slot == 8 else 17)
+        left, right = x - (4 if slot == 0 else 1), x + (21 if slot == 8 else 17)
         im.paste(im.crop((left, y + 17, right, y + 35)), (left, y - 1))
     for row in range(5):
         tank(m, d, row * 9 + 1, color)
@@ -497,14 +503,14 @@ def main(maquinas, preview_dir):
     fluids['tank_generic'] = (TANK, OUT, partial(fixed_tank, m, TANK_COLOR))
     menus.update(fluids)
     menus.update(late)
-    inside = {f'machine_{k}': (fluid_machine(i, o, tanks, k not in XP_MACHINES, marks), OUT_MACHINES,
+    inside = {f'machine_{k}': (fluid_machine(i, o, tanks, k not in XP_MACHINES, marks, k in ('brewery_auto', 'block_generator')), OUT_MACHINES,
                                partial(wet, m, color, tanks, buckets=k not in XP_MACHINES) if tanks else partial(machine, m, color))
               for k, (color, i, o, tanks, marks) in INSIDE_MACHINES.items()}
     inside.update({k: menus[k] for k in ('pattern', 'sorter')})
     menus.update(inside)
     world = {}
     for k, (color, i, o, tanks, marks, front) in WORLD_MACHINES.items():
-        kind, rows, content, icons, slots = fluid_machine(i, o, tanks, False, marks)
+        kind, rows, content, icons, slots = fluid_machine(i, o, tanks, False, marks, False)
         world[f'machine_{k}'] = ((kind, rows, content, icons, slots + ([48] if front else []) + [50]), OUT_MACHINES,
                                  partial(wet, m, color, tanks, buckets=False) if tanks else partial(machine, m, color))
     world['detector'] = (MENUS['detector'], OUT, partial(detector, m, GENERIC))
@@ -540,10 +546,13 @@ def main(maquinas, preview_dir):
               'machine_tank_xp': (('forja', 3, [13], {}, [18, 20, 22, 24, 26]), OUT_STORAGE, partial(xp_tank, m, XP))}
     menus.update(stores)
     disks = {'drive': (('forja', 3, [1, 2, 3, 4, 10, 11, 12, 13], {}, [6, 15, 18, 19, 20, 22, 23, 26]), OUT_STORAGE, partial(drive, m, DISKS)),
-             'terminal': (('forja', 6, rng(0, 44), {}, [45, 47, 48, 49, 50, 51, 53]), OUT_STORAGE, partial(terminal, m, DISKS)),
-             'people': (('forja', 6, [], {}, [r * 9 + c for r in range(5) for c in (1, 3, 4, 5, 7)] + [45, 46, 49, 53]), OUT_STORAGE, partial(people, m, DISKS)),
+             'terminal': (('forja', 6, rng(0, 44), {}, rng(45, 53)), OUT_STORAGE, partial(indexer, m, DISKS)),
+             'people': (('forja', 6, [], {}, [r * 9 + c for r in range(5) for c in (1, 3, 4, 5, 6, 7)] + [45, 46, 49, 53]), OUT_STORAGE, partial(people, m, DISKS)),
              'monitor': (('forja', 3, [10], {}, [12, 14, 16, 20, 22, 26]), OUT_STORAGE, partial(monitor, m, DISKS))}
     menus.update(disks)
+    orders = {k: (('forja', 6, rng(0, 44), {}, own), OUT_STORAGE, partial(circuit, m, ORDERS, [x for x in rng(45, 53) if x not in own]))
+              for k, own in {'craftables': [45, 46, 49, 52, 53], 'plan': rng(45, 53), 'ways': [46, 49], 'orders': [46], 'processor': rng(45, 53)}.items()}
+    menus.update(orders)
     mj.MENUS_JUGADOR.update({k: v[0] for k, v in menus.items()})
     images = []
     for menu_id, ((_, rows, *_rest), out, finish) in menus.items():
@@ -567,9 +576,9 @@ def main(maquinas, preview_dir):
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/menus/invisible'}})
     write_json(OUT / 'items' / 'menus' / 'invisible.json',
                {'model': {'type': 'minecraft:model', 'model': f'{NS}:menus/invisible'}})
-    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - index.keys() - stores.keys() - disks.keys() - {'valve'}), ('fase4b2', fluids.keys()),
+    for phase, own in (('fase4', menus.keys() - fluids.keys() - late.keys() - inside.keys() - world.keys() - big.keys() - pipes.keys() - links.keys() - index.keys() - stores.keys() - disks.keys() - orders.keys() - {'valve'}), ('fase4b2', fluids.keys()),
                        ('fase4c2', late.keys()), ('fase4d1', inside.keys()), ('fase4d2', world.keys()), ('fase4e', big.keys()),
-                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys()), ('fase5d', index.keys()), ('fase6a', stores.keys()), ('fase6b', disks.keys())):
+                       ('fase5a', pipes.keys()), ('fase5b', conduits.keys()), ('fase5c', links.keys()), ('fase5d', index.keys()), ('fase6a', stores.keys()), ('fase6b', disks.keys()), ('fase6c', orders.keys() | {'terminal', 'people'})):
         preview([x for x in images if x[0] in own], Path(preview_dir) / phase / 'menus.png')
     print(f'fondos: {len(images)} menús e invisible en {OUT}, {OUT_MACHINES}, {OUT_TRANSPORT} y {OUT_STORAGE}')
 

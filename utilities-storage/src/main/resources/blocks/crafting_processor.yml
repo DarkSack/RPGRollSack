@@ -1,0 +1,39 @@
+# Procesador de fabricación (crafting_processor) de RPGRoll-Utilities-Storage. Un archivo por bloque: el id es el nombre del archivo.
+#
+# Qué se aplica y cuándo
+#   Con /rpgu reload: name, model, model_on y craft.
+#   Al reiniciar: crear o borrar archivos, enabled, type y tier. /rpgu reload avisa si hay algo pendiente.
+#   Un model nuevo tiene que estar en tu paquete de recursos (con SackResourcePack, /srp publish).
+#
+# Quitar un bloque
+#   Borra este archivo o pon enabled: false. Los ya colocados se quedan quietos con lo que guardan y un administrador los saca con
+#   /rpgu machine recover <id>. Si el bloque vuelve, vuelven a funcionar.
+#   Un archivo borrado no vuelve con las actualizaciones: su id queda en blocks/.copied. Para recuperarlo, quita su
+#   línea de .copied y reinicia.
+#
+# Qué hace
+#   Hace los pedidos de una terminal de su red: junta los materiales, fabrica lo de la mesa de crafteo y guarda el resultado.
+#   Lleva un pedido a la vez; con varios procesadores, varios a la vez. Con una mesa de Utilities dentro hace también sus recetas y las
+#   de los niveles de debajo. Necesita una tubería de objetos y energía. Clic abre su menú.
+#   Al romperlo (agachado) el pedido se va dentro y sigue al volver a ponerlo. Cuenta en limits.storage-* de config.yml de RPGRoll-Utilities.
+#   Cuánto fabrica por segundo y cuánto gasta está en la sección orders de ese mismo archivo.
+#
+# Campos
+#   type        crafting_processor
+#   enabled     false lo apaga sin borrar el archivo
+#   disable-with   lista de plugins; si alguno está instalado, queda apagado como con enabled: false
+#   tier        1 a 5: quién puede colocarlo (permiso rpgutilities.tier.N), el nivel que se enseña y su batería (energy.yml)
+#   name        nombre en es, en y pt_BR
+#   model, model_on   opcionales: modelo parado y trabajando (item_model, "pack:modelo")
+#   craft       su receta en las mesas, con el formato de recipes.yml de RPGRoll-Utilities. Sin craft, solo /rpgu give
+#
+# Minúsculas = un id de Utilities (material o comprimido); MAYÚSCULAS = un material de Minecraft.
+# Un archivo o un campo no válido omite el bloque entero y queda en el log con su motivo (/rpgu blocks validate).
+type: crafting_processor
+enabled: true
+tier: 4
+name:
+  es: "Procesador de fabricación"
+  en: "Crafting Processor"
+  pt_BR: "Processador de fabricação"
+craft: {tier: 4, ingredients: {casing_advanced: 2, core_advanced: 1, processor_quantum: 1, CRAFTER: 4}}

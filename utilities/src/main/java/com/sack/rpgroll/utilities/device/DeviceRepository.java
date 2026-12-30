@@ -394,6 +394,15 @@ public final class DeviceRepository {
                 .thenComparingInt(BlockPos::x).thenComparingInt(BlockPos::z).thenComparingInt(BlockPos::y)))).toList());
     }
 
+    /** Los colocados de esos tipos, de quien sean. */
+    public CompletableFuture<List<DeviceRow>> placed(Set<String> types) {
+        if (types.isEmpty()) return CompletableFuture.completedFuture(List.of());
+        List<String> all = List.copyOf(types);
+        return db.submit(c -> query(c, "world IS NOT NULL AND type IN (" + marks(all.size()) + ")", ps -> {
+            for (int i = 0; i < all.size(); i++) ps.setString(i + 1, all.get(i));
+        }));
+    }
+
     private static String marks(int n) { return String.join(",", Collections.nCopies(n, "?")); }
 
     public CompletableFuture<Integer> countByOwner(UUID owner) {

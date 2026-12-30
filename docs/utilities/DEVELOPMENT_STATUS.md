@@ -1,8 +1,25 @@
 # RPGRoll Utilities — Estado del desarrollo
 
-Última actualización: 2026-12-29.
+Última actualización: 2026-12-30.
 
-## Fase actual: 6B · Discos y terminal — probada en el banco y vista en el cliente
+## Fase actual: 6C · Pedidos — probada en el banco y vista en el cliente
+
+Plan `docs/superpowers/plans/2026-12-29-utilities-fase6c-pedidos.md` (spec `2026-12-29-utilities-fase6c-pedidos-design.md`, aprobada por Sack).
+A la venta desde el 2026-12-30 con la base 1.3.0; sin desplegar en producción. Detalle en `QA.md`, «Fase 6C» y «Jars de venta 1.3.0».
+
+| Criterio | Estado |
+|---|---|
+| 64 procesadores avanzados desde mineral, con un clic y sin plantillas | Hecho: banco `criterio`, 20 pasos, exacto |
+| Un corte en cualquier momento no pierde ni duplica | Hecho: 32 cortes, 32 exactos |
+| Cancelar devuelve lo no gastado y lo ya hecho | Hecho: banco `cancelar`, en seis momentos |
+| Las máquinas dan turno y vuelven a lo suyo | Hecho: banco `mina` |
+| Una máquina rota solo cuesta su parte, y se vuelve a pedir | Hecho: banco `romper` |
+| Quien no tiene permiso no puede pedir | Hecho: banco `personas` |
+| Actualizar no cambia nada | Hecho: desde los mundos de la 5D y la 6B |
+| Tiempos de los pedidos y del cálculo | Hecho: dentro de los topes |
+| Modelos y menús dibujados | Hecho: vistos en 26.3 |
+
+## Fase 6B · Discos y terminal — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-28-utilities-fase6b-discos-terminal.md` (spec `2026-12-28-utilities-fase6b-discos-terminal-design.md`, aprobada por Sack).
 Sin publicar ni desplegar: Storage sale a la venta con la 6C. Detalle en `QA.md`, «Fase 6B».

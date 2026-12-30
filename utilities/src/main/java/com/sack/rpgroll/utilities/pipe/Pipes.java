@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.pipe;
 
 import com.sack.rpgroll.utilities.api.DeviceType;
+import com.sack.rpgroll.utilities.order.ProcessorType;
 import java.util.function.Supplier;
 import com.sack.rpgroll.utilities.fluid.FluidsConfig;
 import com.sack.rpgroll.utilities.fluid.Experience;
@@ -83,9 +84,10 @@ public final class Pipes {
      *
      * @param indexers lo que mira qué hay: indexadores, terminales y monitores
      * @param ranges   transmisores de alcance
+     * @param processors los que hacen pedidos
      * @param stores   cajones, cofres mejorados, controladores y papeleras
      */
-    public record View(int pipes, List<Device> ends, List<Device> indexers, List<Device> ranges, int drives, int stores, int machines) {}
+    public record View(int pipes, List<Device> ends, List<Device> indexers, List<Device> ranges, List<Device> processors, int drives, int stores, int machines) {}
 
     /** Las redes que tocan esa posición, juntas; null si no hay ninguna. */
     public static View view(DeviceGrid grid, BlockPos p) {
@@ -102,10 +104,11 @@ public final class Pipes {
                         .thenComparing(d -> d.pos.y())).toList();
         List<Device> indexers = hanging.stream().filter(d -> sees(d.type)).toList();
         List<Device> ranges = hanging.stream().filter(d -> d.type instanceof RangeType).toList();
+        List<Device> processors = hanging.stream().filter(d -> d.type instanceof ProcessorType).toList();
         int drives = (int) hanging.stream().filter(d -> d.type instanceof DriveType).count();
         int stores = (int) hanging.stream().filter(d -> d.type instanceof StoreType && !(d.type instanceof DriveType) || d.type instanceof ControllerType || d.type instanceof TrashType).count();
-        return new View(pipes, ends, indexers, ranges, drives, stores,
-                hanging.size() - ends.size() - indexers.size() - ranges.size() - drives - stores);
+        return new View(pipes, ends, indexers, ranges, processors, drives, stores,
+                hanging.size() - ends.size() - indexers.size() - ranges.size() - processors.size() - drives - stores);
     }
 
     /** Un bit por cara cerrada: el frente de un extremo es para su cofre, y un puente es de la red que tiene delante. */

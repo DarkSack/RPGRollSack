@@ -36,6 +36,7 @@ public record ChefCooks(Supplier<Kitchen> kitchen, ChefService chefs, BiPredicat
     /** Puntos de calidad en lo de su especialidad. */
     public static final int SPECIALTY_POINTS = 5;
     private static final double SPECIALTY_XP = 0.25;
+    private static final double MACHINE_XP = 0.25;
     private static final double APRON_XP = 0.15;
     /** Un quinto menos de tiempo. */
     private static final double GLOVES_SPEED = 1.25;
@@ -80,9 +81,20 @@ public record ChefCooks(Supplier<Kitchen> kitchen, ChefService chefs, BiPredicat
         return of(player).specialty == Specialty.FIELD ? SPECIALTY_POINTS : 0;
     }
 
+    /** Lo que aprende el dueño de una máquina que acabó una tanda: la cuarta parte, y nada de maestría. Una preparación no enseña: un molino solo subiría a cualquiera de nivel. */
+    public void automated(UUID owner, Recipe recipe) {
+        if (edible(recipe)) {
+            chefs.automated(owner, recipe.output().id(), kitchen.get().effort().steps(recipe.output()), MACHINE_XP);
+        }
+    }
+
+    private boolean edible(Recipe recipe) {
+        return kitchen.get().content().item(recipe.output()).map(CookItem::kind).filter(k -> k.edible()).isPresent();
+    }
+
     @Override
     public void finished(UUID by, Recipe recipe, ItemStack made, Hand hand) {
-        boolean edible = kitchen.get().content().item(recipe.output()).map(CookItem::kind).filter(k -> k.edible()).isPresent();
+        boolean edible = edible(recipe);
         chefs.cooked(by, recipe.output().id(), edible, kitchen.get().effort().steps(recipe.output()), Qualities.of(made).ordinal(), hand.xp());
         told.accept(by, recipe, made, edible);
     }

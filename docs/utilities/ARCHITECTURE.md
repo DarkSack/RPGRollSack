@@ -400,6 +400,21 @@ Código en `…utilities.disk`, `index` y `store/MonitorType`; los bloques y el 
   señal se queda como estaba.
 - **Frentes:** `BukkitFronts` dibuja cajones, monitores y unidades (`Fronted`). En la unidad se dibujan discos sin número, porque lo dibujado llega a todos.
 
+### Pedidos (fase 6C)
+
+Código en `…utilities.order`, `machine/Turn` y `gui/` (`CraftablesMenu`, `PlanMenu`, `WaysMenu`, `OrdersMenu`, `ProcessorMenu`); el bloque y el arte, en Storage.
+
+- **Maneras** (`Ways`, `Way`): un solo catálogo con las recetas del juego, las de mesa y las de máquina. Se rehace la primera vez que hace falta tras una recarga.
+- **El plan** (`Planner`): puro, fuera del hilo principal y con tope de pasos y de tiempo. Primero el camino barato; si falta algo, reparte entre maneras. `Asks`
+  le da una copia de lo que hay y guarda en la terminal lo preferido y lo apartado.
+- **El pedido** (`Order`) va entero en los datos de su procesador (`order`) y lo reunido, en sus cantidades (`Bins`): se guardan en la misma fila y viaja con el
+  ítem. `Orders` lo lleva por tres estados: reunir, trabajar y guardar. Uno que reunía al caerse el servidor devuelve lo reunido.
+- **Las máquinas** (`Floor`): pide turno, da dos tandas por delante, recoge y suelta. La reserva (`Turn`) va en los datos de la máquina, que cuenta ella misma lo hecho
+  y lo que le falta. Procesador y máquina se marcan juntos y se guardan en la misma transacción: tras una caída, o están los dos cambios o ninguno.
+- **Con reserva,** `MachineType` solo hace la receta del pedido, y `ItemPusher`, `PipeRoutes` y el menú no tocan sus casillas. Sin reserva, el camino de siempre.
+- **Huérfanas:** `Floor.sweep` suelta cada 100 ticks las máquinas cuyo pedido ya no existe, y todas si Storage no está.
+- **Volver a pedir** (`Orders.again`): el mismo pedido con un plan nuevo para el resto, que gasta antes lo que el procesador ya lleva.
+
 ### Contenedores de otros plugins
 
 `com.sack.rpgroll.common.block.ItemContainers`, en RPGRoll-Lib 1.1.19. Un plugin publica los suyos y avisa cuando aparecen y desaparecen:

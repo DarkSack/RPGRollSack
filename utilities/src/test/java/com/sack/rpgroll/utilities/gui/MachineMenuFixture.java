@@ -208,9 +208,11 @@ abstract class MachineMenuFixture {
         return device = d;
     }
 
-    MachineMenu machineMenu() {
+    MachineMenu machineMenu() { return machineMenu(null); }
+
+    MachineMenu machineMenu(com.sack.rpgroll.utilities.order.Orders orders) {
         MachineMenu m = new MachineMenu(player, device, lang, index, trust, Runnable::run, (p, d) -> allowed,
-                id -> stacks.of("PAPER#" + id, 1), fluidIcons, blueprint);
+                id -> stacks.of("PAPER#" + id, 1), fluidIcons, blueprint, orders);
         m.open();
         return m;
     }

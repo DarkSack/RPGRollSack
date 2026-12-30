@@ -987,6 +987,67 @@ Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5
 
 La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
 
+## Jars de venta 1.3.0 y Storage 1.0.0 (2026-12-30)
+
+Compilados de `55aac088` en una copia limpia, sin `-Prpgroll.dev`. sha256: `30c10adad4f4…307092` (RPGRoll-Utilities 1.3.0) y `1e2ab864bedb…6d941e`
+(RPGRoll-Utilities-Storage 1.0.0). Están en `E:\Dev\scratchpad\utilities-venta\20261229`. Frente a los de desarrollo probados solo cambian `LicenseBuild`,
+`LicenseGate`, los saltos de línea de algunos archivos de datos y el `plugin.yml` de Storage: Transport pasa de opcional a obligatorio, porque sin él ya
+se desactivaba, y la ficha de la tienda saca de ahí lo que hay que comprar además.
+
+| Qué | Resultado |
+|---|---|
+| Los cuatro sin clave, Paper 26.3, con `-Drpgroll.devmode=true` puesto | PASS: no se activan, dicen por qué y en qué archivo va la clave |
+| Storage sin Transport | PASS: Paper no lo carga y dice que falta `RPGRoll-Utilities-Transport` |
+| Los cuatro con una licencia de prueba de la tienda real y la Lib 1.1.22 | PASS: arrancan sin errores; 100 tipos registrados y `/rpgu validate` en orden |
+| Actualizar la base 1.2.1 a la 1.3.0 con su base de datos | PASS: 286 dispositivos y 14 depósitos iguales, sin migración; de 87 huecos cambian 5, los de tres máquinas trabajando |
+| Descarga como comprador, con la licencia de prueba | PASS: los cuatro jars con su sha256; 403 en uno que no cubre (Seasons) y, al anularla, 403 en los cuatro |
+
+La licencia de prueba quedó anulada. Ficha en español, inglés y portugués, con precio y lo que hay que comprar además, y las 6 capturas, comprobadas en la web.
+
+## Fase 6C: pedidos (2026-12-29)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-6c-20261229`: `utilities-qa-6c` y su copia `-b` (Paper 26.1.2). Pasos en `scripts/qa6c.js`, `qa6cb.js`,
+`cortes6c.js`, `cortesmaq6c.js`, `carga6c.js` y `mundos6c.sh`. La escena entera (`escena6c.js`) son doce máquinas, un procesador y diez cajones de
+materia prima.
+
+| Paso | Resultado |
+|---|---|
+| `criterio`: 64 procesadores avanzados desde mineral, 20 pasos | PASS: exacto, en 239 s |
+| 32 `docker kill` a mitad de un pedido: 10 de mesa y 22 con seis máquinas | PASS: 32 exactos |
+| `dos` y `tres`: al segundo le falta lo que el primero ya dio por suyo; tres pedidos con tres procesadores | PASS: exactos |
+| `cancelar`: a los 0, 0,3, 4, 9, 16 y 24 s | PASS: todo vuelve |
+| `romper`: una máquina con ocho piezas dentro, en supervivencia | PASS: se para, dice que se perdió una parte y con «Volver a pedir esto» acaba |
+| `mudar`: el procesador roto a medias y vuelto a poner | PASS: exacto, con las máquinas esperándole |
+| `paradas` y `lleno`: sin energía en el procesador o en una máquina, sin agua destilada, sin sitio | PASS: dice qué falta y dónde, y al arreglarlo sigue solo, también tras reiniciar |
+| `mina`: una trituradora que no para de recibir cobre | PASS: cede el turno, hace los 40 y vuelve al cobre |
+| `chunks`: sin nadie, la máquina sin cargar y luego todo | PASS: espera y acaba; exacto |
+| `lejanos`: materiales en un cofre sin cargar, a 12 chunks | PASS: exacto |
+| `personas` y `raros`: sin permiso no hay botón ni efecto; lingotes con nombre y espada encantada no cuentan | PASS |
+| `ordenes`: `/rpgu admin orders` y cancelar con `confirm` | PASS |
+| `sinstorage` y `sinmachines`: un arranque sin el plugin a mitad de un pedido | PASS: sin errores ni pérdidas. Sin Machines, al volver sigue; sin Storage, las máquinas se sueltan con lo que tenían y hay que vaciarlas o cancelar |
+| Actualizar el mundo de la 5D y el de la 6B | PASS: 4 104 y 2 146 dispositivos, idénticos |
+| Repetido de la 6B (`terminal`, `personas`, `dos`), la 6A (`red`), la 5D (`lejos`) y la fábrica de la 5A con su horno de varios bloques | PASS |
+| Ocho pedidos de 10 000 en una red con 64 trituradoras (tope +1 ms por tick) | PASS: 3,72 ms de media contra 3,81 las mismas 64 trabajando solas |
+| Calcular 60 procesadores cuánticos, fuera del hilo principal (tope 1 s) | PASS: 10 ms medido aparte; desde el menú no se distingue del tiempo de los clics, y el primero tras arrancar suma 0,2 s |
+| Cliente 26.3: el procesador libre, trabajando y parado (libre y parado también de noche), un pedido de 16 procesadores avanzados hecho a mano, los menús de pedir, plan, otras maneras, pedidos, procesador y personas, y los dos botones de las máquinas | PASS |
+
+- Encontrado y arreglado: al recoger lo hecho sin dar más trabajo en la misma vuelta no se guardaba la cuenta del pedido, y un reinicio ahí lo dejaba
+  parado por «una parte perdida» que ya estaba hecha. Ahora todas las pruebas comprueban, en cada vuelta, que lo guardado es lo que hay.
+- Encontrado y arreglado: una máquina que recibe sin parar nunca cedía el turno, porque el pedido se cansaba al minuto. El minuto cuenta solo si no trabaja.
+- Encontrado y arreglado: un arranque sin Machines daba por perdidas las máquinas que trabajaban.
+- Encontrado y arreglado en el cliente: un rastro amarillo de un píxel en el borde de la lista de personas.
+- Menor, sin tocar: cuando falta mineral, el plan puede pedir el bloque (280 bloques de hierro en bruto) en vez del mineral suelto; con cualquiera de los dos sirve.
+- Repetido con la base 1.3.0 unida a main (Lib 1.1.22 y el cambio de Cooking en `push`): `dos`, `cancelar`, `romper`, `mina`, `ordenes` y 7 de los cortes. Lo demás de la tabla es de antes de unir.
+- Sin probar: un cofre en terreno de GriefPrevention, que este banco no tiene. Los permisos son los mismos de la terminal, vistos en la 6B.
+
+### Trampas nuevas
+
+- `execute if loaded` da falso en el chunk vecino de uno forzado, que sigue activo: para descargar de verdad hay que alejarse tres.
+- Lo guardado va hasta `flush-seconds` por detrás; el banco lo tiene en 3 y los guiones esperan 4,5 s.
+- Sembrar dos veces en el mismo mundo deja dos dibujos por máquina: al romperla parece que sigue ahí. Los ítems de la siembra son papel, no los de verdad.
+- Tras `carga6c.js`, sembrar solo la zona pequeña deja 64 trituradoras reservadas para un pedido que ya no existe y «exacto» falla sin motivo. `qa6c.js siembra` limpia ya toda la zona.
+- La carpeta de datos de una expansión se llama como su jar: al quitarla, filtrar por `.jar`.
+
 ## Fase 6B: discos y terminal (2026-12-29)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-6b-20261228`: `utilities-qa-6b` (Paper 26.1.2), `-v` (copia del mundo de la 6A), `-5` (copia del de la 5D) y `-cliente`

@@ -83,15 +83,15 @@ Diseño: `docs/superpowers/specs/2026-12-28-utilities-fase6-almacenamiento-desig
 |---|---|
 | 6A | Almacenes: cofres, cajones, barril, controlador, tanque de experiencia y papeleras. Plan: `docs/superpowers/plans/2026-12-28-utilities-fase6a-almacenes.md` |
 | 6B | Discos: unidad, ocho discos, terminal, terminal inalámbrica, transmisor de alcance y monitor. Plan: `docs/superpowers/plans/2026-12-28-utilities-fase6b-discos-terminal.md` |
-| 6C | Pedidos: la red fabrica sola, también con las máquinas |
+| 6C | Pedidos: la red fabrica sola, también con las máquinas. Diseño: `docs/superpowers/specs/2026-12-29-utilities-fase6c-pedidos-design.md`. Plan: `docs/superpowers/plans/2026-12-29-utilities-fase6c-pedidos.md` |
 
 ## Publicación por tandas (Sack, 2026-11-25)
 
 | Tanda | Tras la fase | Productos | Estado en la tienda |
 |---|---|---|---|
 | 1 | 4 (al acabar 4E, con las 41 máquinas) | RPGRoll-Utilities (base) + RPGRoll-Utilities-Machines | Acceso anticipado |
-| 2 | 5 | Transport | — |
-| 3 | 6 | Storage | — |
+| 2 | 5 | Transport | Acceso anticipado (2026-12-27) |
+| 3 | 6 | Storage | Acceso anticipado (2026-12-30) |
 | 4 | 8 | Farming, Mobs | — |
 | 5 | 9 | Tools, World (+ versión de RPGRoll-Machines con el gancho de RE) | — |
 | 6 | 10 | Arcane | — |

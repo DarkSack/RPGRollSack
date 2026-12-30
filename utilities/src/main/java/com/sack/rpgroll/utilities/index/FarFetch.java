@@ -39,7 +39,7 @@ public final class FarFetch {
     private record Taken(BlockPos chest, List<ChunkKey> chunks) {}
 
     private static final class Request {
-        final Player player;
+        final FarTaker to;
         final Device indexer;
         final ItemStack what;
         final int amount;
@@ -53,8 +53,8 @@ public final class FarFetch {
         Far now;
         long missing;
 
-        Request(Player player, Device indexer, List<Far> from, ItemStack what, int amount, Consumer<Result> done, long until) {
-            this.player = player;
+        Request(FarTaker to, Device indexer, List<Far> from, ItemStack what, int amount, Consumer<Result> done, long until) {
+            this.to = to;
             this.indexer = indexer;
             this.from = new ArrayDeque<>(from);
             this.what = what;
@@ -98,13 +98,24 @@ public final class FarFetch {
         this.clock = clock;
     }
 
-    /** Saca hasta {@code amount} de esos cofres, por orden, y llama a {@code done} una vez: quizá antes de volver de aquí. */
+    /** Para el inventario de ese jugador. */
     public void fetch(Player p, Device indexer, List<Far> from, ItemStack what, int amount, Consumer<Result> done) {
-        if (requests.size() >= AT_ONCE || requests.stream().anyMatch(r -> r.player == p)) {
+        fetch(new FarTaker() {
+            @Override public Object who() { return p; }
+            @Override public boolean valid() { return valid.test(p, indexer); }
+            @Override public int room(ItemStack s) { return withdraw.room(p, s); }
+            @Override public Withdraw.Result take(BlockPos chest, ItemStack s, int n) { return withdraw.take(p, indexer, List.of(chest), s, n); }
+            @Override public boolean saved() { return withdraw.saved(p); }
+        }, indexer, from, what, amount, done);
+    }
+
+    /** Saca hasta {@code amount} de esos cofres, por orden, y llama a {@code done} una vez: quizá antes de volver de aquí. */
+    public void fetch(FarTaker to, Device indexer, List<Far> from, ItemStack what, int amount, Consumer<Result> done) {
+        if (requests.size() >= AT_ONCE || requests.stream().anyMatch(r -> r.to.who() == to.who())) {
             done.accept(new Result(0, Why.BUSY));
             return;
         }
-        Request r = new Request(p, indexer, from, what, amount, done, clock.getAsLong() + LONGEST);
+        Request r = new Request(to, indexer, from, what, amount, done, clock.getAsLong() + LONGEST);
         requests.add(r);
         next(r);
     }
@@ -114,7 +125,7 @@ public final class FarFetch {
         for (Request r : List.copyOf(requests)) {
             if (!r.over) step(r);
             r.taken.removeIf(t -> {
-                if (!chests.settled(t.chest()) || !withdraw.saved(r.player)) return false;
+                if (!chests.settled(t.chest()) || !r.to.saved()) return false;
                 t.chunks().forEach(this::release);
                 return true;
             });
@@ -123,7 +134,7 @@ public final class FarFetch {
     }
 
     private void step(Request r) {
-        if (!valid.test(r.player, r.indexer)) {
+        if (!r.to.valid()) {
             end(r, Why.LEFT);
         } else if (clock.getAsLong() >= r.until) {
             end(r, Why.LATE);
@@ -142,7 +153,7 @@ public final class FarFetch {
             leave(r, Why.CUT);
             return;
         }
-        Withdraw.Result out = withdraw.take(r.player, r.indexer, List.of(chest), r.what, r.amount - r.moved);
+        Withdraw.Result out = r.to.take(chest, r.what, r.amount - r.moved);
         if (out.why() == Withdraw.Why.WAITING) return;
         memory.photo(List.of(chest));
         if (out.moved() == 0) {
@@ -165,7 +176,7 @@ public final class FarFetch {
 
     private void next(Request r) {
         r.missing = 0;
-        if (withdraw.room(r.player, r.what) == 0) {
+        if (r.to.room(r.what) == 0) {
             end(r, Why.FULL); // no se carga nada para eso
             return;
         }

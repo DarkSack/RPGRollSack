@@ -22,7 +22,8 @@ class StoragePackTest {
     private static final List<String> MODELS = List.of("chest_iron", "chest_gold", "chest_diamond", "chest_advanced", "drawer_single", "drawer_multi", "drawer_compacting",
             "barrel_mass", "drawer_controller", "tank_xp", "tank_xp_on", "trash_item", "trash_item_on", "trash_fluid", "trash_fluid_on", "trash_energy", "trash_energy_on",
             "disk_1k", "disk_4k", "disk_16k", "disk_64k", "disk_256k", "disk_1m", "disk_4m", "disk_16m", "disk_drive", "disk_drive_on", "terminal_storage", "terminal_storage_on",
-            "terminal_wireless", "range_transmitter", "storage_monitor", "storage_monitor_on");
+            "terminal_wireless", "range_transmitter", "storage_monitor", "storage_monitor_on",
+            "crafting_processor", "crafting_processor_on", "crafting_processor_stop");
 
     private static JsonObject read(Path p) throws IOException {
         assertTrue(Files.isRegularFile(p), "falta " + p);
@@ -40,7 +41,7 @@ class StoragePackTest {
 
     /** Ninguno sin su modelo, ni un modelo de más. */
     @Test void everyBlockHasItsModel() {
-        assertEquals(StorageYmlTest.ids(), MODELS.stream().filter(m -> !m.endsWith("_on")).sorted().toList());
+        assertEquals(StorageYmlTest.ids(), MODELS.stream().filter(m -> !m.endsWith("_on") && !m.endsWith("_stop")).sorted().toList());
     }
 
     @Test void everyPieceHasItsModelsWhole() throws IOException {
@@ -67,14 +68,14 @@ class StoragePackTest {
     }
 
     @Test void theTwoStatesLookDifferent() throws IOException {
-        for (String id : List.of("tank_xp", "trash_item", "trash_fluid", "trash_energy", "disk_drive", "terminal_storage", "storage_monitor")) {
+        for (String id : List.of("tank_xp", "trash_item", "trash_fluid", "trash_energy", "disk_drive", "terminal_storage", "storage_monitor", "crafting_processor")) {
             assertNotEquals(-1, Files.mismatch(ASSETS.resolve("textures/item/" + id + ".png"), ASSETS.resolve("textures/item/" + id + "_on.png")), id);
         }
     }
 
     /** Los fondos de sus menús, que son de la base. */
     @Test void everyMenuHasItsBackground() throws IOException {
-        for (String id : List.of("chest", "drawer", "drawer_controller", "trash_item", "trash", "machine_tank_xp", "drive", "terminal", "people", "monitor")) {
+        for (String id : List.of("chest", "drawer", "drawer_controller", "trash_item", "trash", "machine_tank_xp", "drive", "terminal", "people", "monitor", "craftables", "plan", "ways", "orders", "processor")) {
             String file = read(ASSETS.resolve("font/menus/" + id + ".json")).getAsJsonArray("providers").get(0).getAsJsonObject().get("file").getAsString();
             assertEquals(NS + ":menus/" + id + ".png", file);
             assertTrue(Files.isRegularFile(ASSETS.resolve("textures/menus/" + id + ".png")), id);

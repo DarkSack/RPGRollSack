@@ -72,6 +72,20 @@ class TerminalAccessTest {
         assertNull(terminal.data("people"));
     }
 
+    /** Una lista de antes de que se pudiera pedir: nadie en ella puede; quien tiene confianza y no está, sí. */
+    @Test void anOldListLetsNobodyOrder() {
+        Player ana = player(UUID.randomUUID(), true);
+        terminal.data("people", ana.getUniqueId() + ":spt");
+        assertEquals(EnumSet.of(Right.SEE, Right.PUT, Right.TAKE), all(ana, terminal));
+        Player leo = player(UUID.randomUUID(), true);
+        users.add(leo.getUniqueId());
+        assertTrue(access.may(leo, terminal, Right.ORDER));
+        TerminalAccess.set(terminal, ana.getUniqueId(), EnumSet.of(Right.SEE, Right.ORDER));
+        assertTrue(access.may(ana, terminal, Right.ORDER));
+        assertFalse(access.may(ana, terminal, Right.TAKE));
+        assertEquals(ana.getUniqueId() + ":so", terminal.data("people"));
+    }
+
     @Test void theOwnerIgnoresTheListAndNobodySkipsThePermission() {
         users.add(owner);
         TerminalAccess.set(terminal, owner, EnumSet.noneOf(Right.class));

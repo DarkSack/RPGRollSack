@@ -20,9 +20,11 @@ import java.util.function.BiPredicate;
  * indexador o un controlador no hay lista. Solo hilo principal.
  */
 public final class TerminalAccess {
-    /** SEE: abrirla y ver lo que hay. Sin él, los otros dos no sirven. */
+    /** SEE: abrirla y ver lo que hay. Sin él, los otros no sirven. */
     public enum Right {
-        SEE, PUT, TAKE;
+        SEE, PUT, TAKE,
+        /** Pedir que se fabrique algo. */
+        ORDER;
 
         private String letter() { return name().substring(0, 1).toLowerCase(Locale.ROOT); }
     }

@@ -15,6 +15,10 @@ fluids:
     color: "#3F76E4"
     bucket: WATER_BUCKET
     block: WATER
+  milk:
+    name: {es: Leche, en: Milk, pt_BR: Leite}
+    color: "#F4F1E8"
+    bucket: MILK_BUCKET
   lava:
     name: {es: Lava, en: Lava, pt_BR: Lava}
     color: "#E85A12"

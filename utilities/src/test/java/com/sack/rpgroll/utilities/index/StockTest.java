@@ -79,4 +79,11 @@ class StockTest {
         assertEquals(List.of(at(3), at(1), at(2)), stock.holding(of("STONE", 5)));
         assertEquals(List.of(), stock.holding(of("DIRT", 1)));
     }
+
+    /** Lo que un pedido puede gastar: solo lo que da clave, junto entre todos. */
+    @Test void byKey() {
+        put(1, false, of("IRON_INGOT", 64), of("IRON_INGOT#name", 5), of("IRON_SWORD", 1));
+        put(2, true, of("IRON_INGOT", 6));
+        assertEquals(java.util.Map.of("IRON_INGOT", 70L, "IRON_SWORD", 1L), stock.keys(s -> STACKS.kind(s).contains("#") ? null : STACKS.kind(s)));
+    }
 }

@@ -112,6 +112,16 @@ public final class Stock {
         return entries.values().stream().filter(e -> what.test(e.item)).mapToLong(e -> e.total).sum();
     }
 
+    /** Cuánto hay de cada clave; lo que no da ninguna no cuenta. */
+    public Map<String, Long> keys(Function<ItemStack, String> keyOf) {
+        Map<String, Long> out = new HashMap<>();
+        for (Entry e : entries.values()) {
+            String k = keyOf.apply(e.item);
+            if (k != null) out.merge(k, e.total, Long::sum);
+        }
+        return out;
+    }
+
     /** Si ese cofre está en la suma. */
     public boolean knows(BlockPos chest) {
         return chests.containsKey(chest);

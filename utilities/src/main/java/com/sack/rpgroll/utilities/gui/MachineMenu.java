@@ -1,6 +1,7 @@
 package com.sack.rpgroll.utilities.gui;
 
 import com.sack.rpgroll.utilities.machine.SorterType;
+import com.sack.rpgroll.utilities.machine.Turn;
 import com.sack.rpgroll.utilities.machine.ItemMachineType;
 import com.sack.rpgroll.utilities.machine.CraftWork;
 import com.sack.rpgroll.common.lang.LangManager;
@@ -15,6 +16,9 @@ import com.sack.rpgroll.utilities.device.TrustRepository;
 import com.sack.rpgroll.utilities.machine.MachineJob;
 import com.sack.rpgroll.utilities.machine.MachineType;
 import com.sack.rpgroll.utilities.machine.WorkMachine;
+import com.sack.rpgroll.utilities.order.Order;
+import com.sack.rpgroll.utilities.order.Orders;
+import com.sack.rpgroll.utilities.recipe.UtilRecipe;
 import com.sack.rpgroll.utilities.registry.UtilitiesItems;
 import com.sack.rpgroll.utilities.world.Front;
 import com.sack.rpgroll.utilities.world.ItemCollector;
@@ -33,6 +37,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.Executor;
@@ -54,6 +59,9 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     /** Lo que se marca en un fabricador, un clasificador o un recolector. */
     private static final int SETTINGS = 31;
     private static final int STATE = 45;
+    /** Lo que se deja hacer a los pedidos con ella y, si trabaja para uno, soltarla. */
+    private static final int ORDERS = 46;
+    private static final int RELEASE = 52;
     private static final int OWNER = 47;
     private static final int FRONT = 48;
     private static final int INFO = 49;
@@ -71,6 +79,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
     private final Function<String, ItemStack> icon;
     private final FluidIcons fluids;
     private final Blueprint blueprint;
+    private final Orders orders;
 
     /** Lo que le falta a una máquina de varios bloques. */
     public interface Blueprint {
@@ -85,10 +94,11 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
      * @param device uno de tipo {@link WorkMachine}
      * @param icon   un ítem nuevo de un tipo de dispositivo, o null si ya no existe; para las caras
      * @param blueprint el plano de las de varios bloques; null, sin botón
+     * @param orders null si no hay pedidos
      */
     public MachineMenu(Player player, Device device, LangManager lang, ChunkIndex index, TrustRepository trust,
             Executor main, BiPredicate<Player, Device> access, Function<String, ItemStack> icon, FluidIcons fluids,
-            Blueprint blueprint) {
+            Blueprint blueprint, Orders orders) {
         super(player, MenuSkin.get(MainMenu.MODULE).title(((WorkMachine) device.type).menu(), lang.component("menu.machine.title",
                 "type", UtilitiesItems.typeName(lang, device.type.id()))), 54);
         this.device = device;
@@ -101,6 +111,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         this.icon = icon;
         this.fluids = fluids;
         this.blueprint = blueprint;
+        this.orders = type instanceof MachineType ? orders : null;
     }
 
     @Override
@@ -191,8 +202,39 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         if (type.redstone()) {
             setItem(REDSTONE, redstoneItem(lang, device));
         }
+        if (orders != null) {
+            Turn.Mode mode = Turn.mode(device);
+            setItem(ORDERS, new ItemBuilder(switch (mode) {
+                case SHARE -> Material.LIME_DYE;
+                case FREE_ONLY -> Material.YELLOW_DYE;
+                case NO -> Material.GRAY_DYE;
+            }).setName(lang.component("menu.machine.orders", "mode", lang.raw("menu.machine.orders_" + mode.name().toLowerCase(Locale.ROOT))))
+                    .setLore(AccessMenu.canChange(player, device) ? List.of(lang.component("menu.machine.orders_hint")) : List.of()).build());
+            setItem(RELEASE, Turn.of(device).map(this::working).orElseGet(() -> MenuSkin.get(MainMenu.MODULE).filler(ItemBuilder.createFiller())));
+        }
         setItem(STATE, DeviceMenu.stateItem(lang, device));
         setItem(INFO, DeviceMenu.infoItem(lang, device));
+    }
+
+    /** Para quién trabaja, o trabajará cuando acabe lo suyo. */
+    private ItemStack working(Turn.Held h) {
+        Order o = orders.workingFor(device).orElse(null);
+        List<Component> lore = new ArrayList<>();
+        if (o == null) {
+            lore.add(lang.component("menu.machine.working_away"));
+        } else {
+            lore.add(lang.component("menu.orders.who", "name", DeviceMenu.nameOf(o.requester())));
+            lore.add(lang.component("menu.machine.working_on", "count", UtilitiesItems.number(o.amount()), "item",
+                    TableMenu.name(fluids.stacks(), fluids.items().get().icon(new UtilRecipe.Part(o.key(), 1)), o.key())));
+        }
+        if (AccessMenu.canChange(player, device)) lore.add(lang.component(o == null ? "menu.machine.release_away_hint" : "menu.machine.release_hint"));
+        return new ItemBuilder(Material.CHEST_MINECART).setName(lang.component(h.phase() == Turn.Phase.HELD ? "menu.machine.working" : "menu.machine.asked"))
+                .setLore(lore).build();
+    }
+
+    /** Si sus ranuras son de un pedido: lo de dentro no se toca a mano. */
+    private boolean held() {
+        return type instanceof MachineType && Turn.held(device) != null;
     }
 
     /** Si es de varios bloques: su frente es fijo, y en esa casilla va el plano. */
@@ -291,6 +333,10 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         int raw = event.getRawSlot();
         int slot = deviceSlot(raw);
         if (slot >= 0) {
+            if (held() && (slot < MachineType.UPGRADE || slot >= MachineType.BUCKET_IN)) {
+                lang.send(player, "menu.machine.held");
+                return;
+            }
             ItemStack cursor = event.getCursor();
             boolean output = slot >= MachineType.OUTPUT && slot < MachineType.UPGRADE || slot == MachineType.BUCKET_OUT;
             if (!output || cursor == null || cursor.isEmpty()) { // de la salida solo se retira
@@ -301,12 +347,23 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
         }
         int tank = tank(raw);
         if (tank >= 0) {
+            if (held()) {
+                lang.send(player, "menu.machine.held");
+                return;
+            }
             if (fluids.click(event, player, device, tank)) {
                 repaint();
             }
             return;
         }
         if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) { // isLeftClick incluye el doble clic
+            return;
+        }
+        if (orders != null && (raw == ORDERS || raw == RELEASE)) {
+            if (!AccessMenu.canChange(player, device)) return;
+            if (raw == ORDERS) Turn.cycle(device, event.getClick() == ClickType.LEFT ? 1 : -1);
+            else if (!Turn.open(device) && !orders.release(device, player.getName())) lang.send(player, "menu.machine.release_full");
+            repaint();
             return;
         }
         if (raw == PROGRESS) {
@@ -331,7 +388,7 @@ public final class MachineMenu extends InventoryGUI implements DeviceGui {
             repaint();
             return;
         }
-        Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon, fluids, blueprint).open();
+        Runnable back = () -> new MachineMenu(player, device, lang, index, trust, main, access, icon, fluids, blueprint, orders).open();
         if (raw == SETTINGS && type instanceof SorterType) {
             new SorterMenu(player, device, lang, index, access, icon, fluids.items(), fluids.stacks()).open();
         } else if (raw == SETTINGS && crafter() != null) {

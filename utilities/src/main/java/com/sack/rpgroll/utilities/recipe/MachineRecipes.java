@@ -3,10 +3,12 @@ package com.sack.rpgroll.utilities.recipe;
 import com.sack.rpgroll.utilities.recipe.UtilRecipe.Part;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,7 +20,7 @@ public final class MachineRecipes {
     private final Map<String, List<UtilRecipe>> free = new HashMap<>();
     private final Map<String, Set<String>> fluids = new HashMap<>();
     private final Map<String, Set<String>> ingredients = new HashMap<>();
-    private final Map<String, UtilRecipe> byId = new HashMap<>();
+    private final Map<String, UtilRecipe> byId = new LinkedHashMap<>();
     private final Map<String, Map<Set<String>, List<UtilRecipe>>> variants = new HashMap<>();
 
     /** Las de mesa ({@code ticks} 0) se ignoran. */
@@ -38,6 +40,9 @@ public final class MachineRecipes {
         // Estable: entre iguales manda el orden de carga
         byMachine.values().forEach(l -> l.sort(Comparator.comparingInt(r -> -r.inputs().size())));
     }
+
+    /** Todas, en el orden de carga. */
+    public Collection<UtilRecipe> all() { return Collections.unmodifiableCollection(byId.values()); }
 
     /** Las que piden ítems; primero las que piden más ingredientes: con A y A + B, si hay B se hace la segunda. */
     public List<UtilRecipe> of(String machine) {

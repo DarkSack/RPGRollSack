@@ -30,8 +30,6 @@ estaciones nuevas y `crops/_garden.yml`, sin errores. Los cruces y las estacione
 
 ## Sin comprobar
 
-- MySQL/MariaDB: solo SQLite.
-- Los textos al pasar el ratón por los menús nuevos: los del invernadero se leyeron con un bot, no en el cliente.
 - Maceta con hacha o cubo en la mano, en un servidor: solo en las pruebas automáticas.
 - Rendimiento con muchos invernaderos a la vez.
 
@@ -53,5 +51,14 @@ Lo que recogen una máquina o un trabajador no lleva los puntos de quien cosecha
 de la Granja sigue siendo solo para los cultivos del juego. De los muebles se saca, pero no se guarda en ellos, y solo cuentan los que tocan
 una estación. Una tanda que acaba con quien la encargó desconectado no cuenta para su encargo.
 
-Sin comprobar: un vecino con el mueble de otro (solo en las pruebas automáticas) y los cajones de RPGRoll-Utilities, que entran por el mismo
-camino.
+Comprobado después, el mismo día:
+
+| Caso | Resultado |
+|---|---|
+| Un vecino pone su molino pegado al mueble de otro | PASS, no gasta el trigo; la dueña sí |
+| MariaDB 11.8: niveles, especialidad y recetas aprendidas, tras reiniciar | PASS |
+| Cliente 26.3: tableros con encargos de cocina y de campo, aceptar y entregar una sopa | PASS |
+| Cliente 26.3: textos del invernadero y de la planta al pasar el ratón | PASS |
+
+Sin comprobar: los cajones de RPGRoll-Utilities, que entran por el mismo camino que los muebles, y los restaurantes y concursos sobre MariaDB,
+de los que solo se vio que crean sus tablas.

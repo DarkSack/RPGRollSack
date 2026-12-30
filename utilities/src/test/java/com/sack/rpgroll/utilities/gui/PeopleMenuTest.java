@@ -72,7 +72,7 @@ class PeopleMenuTest extends MachineMenuFixture {
         assertEquals(1, TerminalAccess.people(device).size());
     }
 
-    @Test void threeButtonsAndOneToRemove() {
+    @Test void fourButtonsAndOneToRemove() {
         UUID ana = UUID.randomUUID(), leo = UUID.randomUUID();
         TerminalAccess.set(device, ana, EnumSet.allOf(Right.class));
         TerminalAccess.set(device, leo, EnumSet.of(Right.SEE));
@@ -81,6 +81,9 @@ class PeopleMenuTest extends MachineMenuFixture {
         assertEquals(List.of(), lores.get(top[PeopleMenu.HEAD]));
         assertEquals(List.of("menu.people.trusted", "menu.people.trusted_more"), lores.get(top[9 + PeopleMenu.HEAD]));
         assertEquals("menu.people.allowed", lores.get(top[PeopleMenu.RIGHTS + 2]).getFirst());
+        assertEquals("menu.people.order", names.get(top[PeopleMenu.RIGHTS + 3]));
+        assertEquals("menu.people.denied", lores.get(top[9 + PeopleMenu.RIGHTS + 3]).getFirst());
+        click(m, PeopleMenu.RIGHTS + 3);
         click(m, PeopleMenu.RIGHTS + 2);
         assertEquals("menu.people.denied", lores.get(top[PeopleMenu.RIGHTS + 2]).getFirst());
         click(m, 9 + PeopleMenu.RIGHTS + 1);

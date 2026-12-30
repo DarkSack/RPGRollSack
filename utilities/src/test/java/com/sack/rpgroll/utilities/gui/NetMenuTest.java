@@ -125,16 +125,23 @@ class NetMenuTest extends CrossingFixture {
         put(11, 1, new com.sack.rpgroll.utilities.store.RangeType(TestBlocks.def("range_transmitter", "{type: range, tier: 3, range: 48}"), () -> BlockLook.of("range_transmitter")));
         put(12, 1, new com.sack.rpgroll.utilities.store.MonitorType(TestBlocks.def("storage_monitor", "{type: monitor, tier: 2}"), () -> BlockLook.of("storage_monitor"),
                 null, null, null, stacks, d -> { }));
+        var processor = new com.sack.rpgroll.utilities.order.ProcessorType(TestBlocks.def("crafting_processor", "{type: crafting_processor, tier: 4}"), com.sack.rpgroll.utilities.energy.EnergyConfig.DEFAULTS,
+                () -> BlockLook.of("crafting_processor"), stacks, stacks::kind, x -> 0, (d, n) -> { });
+        put(13, 1, processor);
+        put(13, -1, processor).data("order", "{}");
         assertEquals(3, see(tube).size());
         List<String> info = lores.get(top[49]);
+        assertTrue(info.contains("menu.pipe_network.processors count 2 working 1"), info.toString());
+        assertTrue(info.contains("menu.pipe_network.machines count 0"), info.toString());
         for (String k : List.of("drives", "terminals", "monitors", "ranges")) assertTrue(info.contains("menu.pipe_network." + k + " count 1"), info.toString());
         assertTrue(info.contains("menu.pipe_network.machines count 0") && info.contains("menu.pipe_network.stores count 0"), info.toString());
         assertTrue(Arrays.stream(top).limit(3).anyMatch(i -> lores.get(i).contains("menu.pipe_network.range blocks 48")));
     }
 
-    private void put(int x, int up, DeviceType t) {
+    private Device put(int x, int up, DeviceType t) {
         Device d = new Device(UUID.randomUUID(), t, new BlockPos("w", x, 70 + up, 7), device.owner, "TRUSTED", device.state, new HashMap<>(), new DeviceInventory(0, stacks));
         index.put(d);
         grids.values().forEach(g -> g.activate(d));
+        return d;
     }
 }

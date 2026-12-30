@@ -30,6 +30,7 @@ class StorageYmlTest {
     private static final Path BASE = Path.of("../utilities/src/main/resources");
     /** id → tipo, nivel y sus números. */
     private static final Map<String, String> BLOCKS = Map.ofEntries(
+            Map.entry("crafting_processor", "crafting_processor 4 {}"),
             Map.entry("disk_drive", "drive 2 {energy=8, energy-per-disk=2}"),
             Map.entry("terminal_storage", "terminal 3 {range=64}"),
             Map.entry("terminal_wireless", "wireless 3 {}"),
@@ -108,19 +109,18 @@ class StorageYmlTest {
         assertEquals(2, yaml(RES.resolve("blocks/drawer_single.yml")).getInt("craft.amount"));
     }
 
-    private enum Old { MACHINE, CABLE, TRANSPORT }
-
-    @Test void itNeedsTheBaseThatStores() {
-        assertTrue(StoragePlugin.enough(com.sack.rpgroll.utilities.api.LimitGroup.values()));
-        assertFalse(StoragePlugin.enough(Old.values()));
+    /** La 1.2.0 a la venta ya guarda, pero no sabe de pedidos. */
+    @Test void itNeedsTheBaseThatTakesOrders() {
+        assertTrue(StoragePlugin.enough(getClass().getClassLoader()));
+        assertFalse(StoragePlugin.enough(ClassLoader.getPlatformClassLoader()));
     }
 
     @Test void pluginYmlDependsOnTheBase() throws IOException {
         YamlConfiguration y = yaml(RES.resolve("plugin.yml"));
         assertEquals("RPGRoll-Utilities-Storage", y.getString("name"));
         assertEquals(StoragePlugin.class.getName(), y.getString("main"));
-        assertEquals(List.of("RPGRoll-Lib", "RPGRoll-Utilities"), y.getStringList("depend"));
-        assertEquals(List.of("RPGRoll-Utilities-Transport", "SackResourcePack"), y.getStringList("softdepend"));
+        assertEquals(List.of("RPGRoll-Lib", "RPGRoll-Utilities", "RPGRoll-Utilities-Transport"), y.getStringList("depend"));
+        assertEquals(List.of("SackResourcePack"), y.getStringList("softdepend"));
         assertEquals("26.1.1", y.getString("api-version"));
         String license = Files.readString(RES.resolve("license/license.yml"));
         assertTrue(license.contains("RPGRoll-Utilities-Storage.") && license.contains("key: '%%__LICENSE__%%'"));

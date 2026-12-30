@@ -383,6 +383,10 @@ def craft(shape, keys, amount=1):
     return out + ([f'    amount: {amount}'] if amount > 1 else [])
 
 
+# Los que por la cuenta de Effort darían menos que lo mismo asado en un horno de Minecraft. El helado, para no quedar por debajo de la fruta con crema
+HUNGER = {'ribs': 12, 'ice_cream': 9, 'grilled_steak': 10, 'roast_chicken': 8, 'fruit_and_cream': 8}
+
+
 def cooked(i):
     r = R[i]
     out = [f'{i}:', *head(SPANISH.get(i, r['name']), *NAMES[i])]
@@ -398,6 +402,8 @@ def cooked(i):
         out.append(f'  effect: {EFFECT[i]}')
     if i.endswith(('_soup', '_stew')) or i in BROTHS:
         out.append('  hydration: 15')
+    if i in HUNGER:
+        out.append(f'  hunger: {HUNGER[i]}')
     out += ['  recipe:', f'    station: {r["st"]}']
     solid = [(a, n) for a, n in r['ing'] if a not in ('water', 'milk')]
     if solid:

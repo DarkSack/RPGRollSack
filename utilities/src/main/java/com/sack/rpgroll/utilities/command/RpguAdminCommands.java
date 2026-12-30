@@ -1,5 +1,6 @@
 package com.sack.rpgroll.utilities.command;
 
+import com.sack.rpgroll.utilities.order.OrderAdmin;
 import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.utilities.api.DeviceType;
 import com.sack.rpgroll.utilities.api.EnergySpec;
@@ -195,6 +196,10 @@ public final class RpguAdminCommands {
                 if (args.length == 2) {
                     out.addAll(List.of("energy", "network"));
                     if (rescue != null) out.add("disk");
+                    if (orders != null) out.add("orders");
+                } else if (args[1].equalsIgnoreCase("orders")) {
+                    if (args.length == 3) out.add("cancel");
+                    else if (args.length == 5) out.add("confirm");
                 } else if (args[1].equalsIgnoreCase("disk")) {
                     if (args.length == 3) out.addAll(List.of("list", "restore"));
                     else if (args.length == 4 && args[2].equalsIgnoreCase("list")) Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
@@ -242,6 +247,13 @@ public final class RpguAdminCommands {
         this.rescue = rescue;
     }
 
+    private OrderAdmin orders;
+
+    /** Para {@code admin orders}; hasta entonces no hace nada. */
+    public void orders(OrderAdmin orders) {
+        this.orders = orders;
+    }
+
     private List<FluidRoutes> liquids = List.of();
     private Collection<DeviceGrid> grids = List.of();
     private Crossings crossings;
@@ -266,6 +278,8 @@ public final class RpguAdminCommands {
             networkCmd(s, Arrays.copyOfRange(a, 1, a.length));
         } else if (rescue != null && what.equals("disk")) {
             rescue.handle(s, Arrays.copyOfRange(a, 1, a.length));
+        } else if (orders != null && what.equals("orders")) {
+            orders.handle(s, Arrays.copyOfRange(a, 1, a.length));
         } else if (s instanceof Player p) {
             host.openAdminMenu(p);
         } else {
