@@ -987,6 +987,31 @@ Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5
 
 La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
 
+## Storage 1.0.0 y la base 1.3.0 en producción (2026-12-30)
+
+En main (Paper 26.1.2, cliente 26.3 con ViaVersion), con una plataforma temporal ya retirada y el jugador en supervivencia.
+
+| Qué | Resultado |
+|---|---|
+| Arranque, `/rpgu validate`, paquete y errores nuevos | PASS: 40 módulos, 104 tipos en orden, paquete 200, ninguno |
+| Colocar a mano conductos, generador, unidad, terminal, procesador y cajón | PASS: modelos y uniones |
+| Meter y sacar un disco; el modelo lo enseña; conserva lo suyo sin energía | PASS |
+| Terminal: guardar 64 troncos, sacar uno y buscar | PASS: 63 |
+| Pedido de 40 tablones | PASS: plan de 10 troncos; quedan 53 troncos y 40 tablones |
+| Cajón: llenar y vaciar por el frente, contador, visto desde la terminal | PASS |
+| Romper a mano cajón (por arriba) y trituradora | PASS: sueltan su pieza |
+| Avisos de Grim, TPS | Ninguno; 19,9 |
+| Inventario del jugador antes y después | Idéntico |
+| Menú de la trituradora con Machines 1.0.0 | El botón de pedidos sale sin marco: arreglado en Machines 1.0.1 |
+
+Sin probar allí: romper una unidad de discos agachándose, los demás almacenes, los pedidos con máquinas y la terminal inalámbrica.
+
+## Jar de venta Machines 1.0.1 (2026-12-30)
+
+Solo cambian los 28 fondos de menú, la versión y `LibVersion` (compartida, ya publicada en otros módulos). sha256 `a291949be01d…9e03cb`, en
+`E:\Dev\scratchpad\utilities-venta\20261230`. 2 069 pruebas. El de desarrollo arranca en `utilities-qa-6b-cliente` y cambia los fondos ya instalados
+(28 de 28, partiendo de los de la 1.0.0). El de venta no se arrancó con licencia. Sin desplegar en producción.
+
 ## Jars de venta 1.3.0 y Storage 1.0.0 (2026-12-30)
 
 Compilados de `55aac088` en una copia limpia, sin `-Prpgroll.dev`. sha256: `30c10adad4f4…307092` (RPGRoll-Utilities 1.3.0) y `1e2ab864bedb…6d941e`

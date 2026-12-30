@@ -5,7 +5,7 @@
 ## Fase actual: 6C · Pedidos — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-29-utilities-fase6c-pedidos.md` (spec `2026-12-29-utilities-fase6c-pedidos-design.md`, aprobada por Sack).
-A la venta desde el 2026-12-30 con la base 1.3.0; sin desplegar en producción. Detalle en `QA.md`, «Fase 6C» y «Jars de venta 1.3.0».
+A la venta desde el 2026-12-30 con la base 1.3.0; en producción desde ese día, probada allí con el cliente. Detalle en `QA.md`, «Fase 6C» y «Jars de venta 1.3.0».
 
 | Criterio | Estado |
 |---|---|
