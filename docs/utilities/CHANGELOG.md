@@ -3,6 +3,13 @@
 Formato: una sección por versión publicada de cada plugin. Cada versión incluye una nota de
 actualización (qué migra, qué hay que tocar en la configuración, si hace falta copia antes de actualizar).
 
+## RPGRoll-Utilities-Machines 1.0.1 (2026-12-30)
+
+- El fondo del menú de las 28 máquinas marca las casillas de los dos botones de pedidos que añadió la base 1.3.0. Con la 1.0.0 esos botones salen sin
+  marco; todo lo demás funciona igual.
+
+Actualización: cambiar el jar, reiniciar y publicar el paquete con `/srp publish`. No migra nada.
+
 ## RPGRoll-Utilities 1.3.0 (2026-12-30)
 
 - Lo que hace falta para los pedidos de RPGRoll-Utilities-Storage: con ella, el menú de cada máquina de recetas tiene dos botones más, si da turno a los
