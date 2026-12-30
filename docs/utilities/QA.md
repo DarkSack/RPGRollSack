@@ -996,7 +996,7 @@ materia prima.
 | Paso | Resultado |
 |---|---|
 | `criterio`: 64 procesadores avanzados desde mineral, 20 pasos | PASS: exacto, en 239 s |
-| 25 `docker kill` a mitad de un pedido: 10 de mesa y 15 con seis máquinas | PASS: 25 exactos |
+| 32 `docker kill` a mitad de un pedido: 10 de mesa y 22 con seis máquinas | PASS: 32 exactos |
 | `dos` y `tres`: al segundo le falta lo que el primero ya dio por suyo; tres pedidos con tres procesadores | PASS: exactos |
 | `cancelar`: a los 0, 0,3, 4, 9, 16 y 24 s | PASS: todo vuelve |
 | `romper`: una máquina con ocho piezas dentro, en supervivencia | PASS: se para, dice que se perdió una parte y con «Volver a pedir esto» acaba |
@@ -1020,6 +1020,7 @@ materia prima.
 - Encontrado y arreglado: un arranque sin Machines daba por perdidas las máquinas que trabajaban.
 - Encontrado y arreglado en el cliente: un rastro amarillo de un píxel en el borde de la lista de personas.
 - Menor, sin tocar: cuando falta mineral, el plan puede pedir el bloque (280 bloques de hierro en bruto) en vez del mineral suelto; con cualquiera de los dos sirve.
+- Repetido con la base 1.3.0 unida a main (Lib 1.1.22 y el cambio de Cooking en `push`): `dos`, `cancelar`, `romper`, `mina`, `ordenes` y 7 de los cortes. Lo demás de la tabla es de antes de unir.
 - Sin probar: un cofre en terreno de GriefPrevention, que este banco no tiene. Los permisos son los mismos de la terminal, vistos en la 6B.
 
 ### Trampas nuevas
@@ -1027,6 +1028,7 @@ materia prima.
 - `execute if loaded` da falso en el chunk vecino de uno forzado, que sigue activo: para descargar de verdad hay que alejarse tres.
 - Lo guardado va hasta `flush-seconds` por detrás; el banco lo tiene en 3 y los guiones esperan 4,5 s.
 - Sembrar dos veces en el mismo mundo deja dos dibujos por máquina: al romperla parece que sigue ahí. Los ítems de la siembra son papel, no los de verdad.
+- Tras `carga6c.js`, sembrar solo la zona pequeña deja 64 trituradoras reservadas para un pedido que ya no existe y «exacto» falla sin motivo. `qa6c.js siembra` limpia ya toda la zona.
 - La carpeta de datos de una expansión se llama como su jar: al quitarla, filtrar por `.jar`.
 
 ## Fase 6B: discos y terminal (2026-12-29)

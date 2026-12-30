@@ -10,7 +10,7 @@ Sin publicar ni desplegar: con ella Storage está completo para la venta. Detall
 | Criterio | Estado |
 |---|---|
 | 64 procesadores avanzados desde mineral, con un clic y sin plantillas | Hecho: banco `criterio`, 20 pasos, exacto |
-| Un corte en cualquier momento no pierde ni duplica | Hecho: 25 cortes, 25 exactos |
+| Un corte en cualquier momento no pierde ni duplica | Hecho: 32 cortes, 32 exactos |
 | Cancelar devuelve lo no gastado y lo ya hecho | Hecho: banco `cancelar`, en seis momentos |
 | Las máquinas dan turno y vuelven a lo suyo | Hecho: banco `mina` |
 | Una máquina rota solo cuesta su parte, y se vuelve a pedir | Hecho: banco `romper` |
