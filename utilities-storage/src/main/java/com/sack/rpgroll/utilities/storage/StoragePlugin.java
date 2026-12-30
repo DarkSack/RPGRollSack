@@ -6,7 +6,6 @@ import com.sack.rpgroll.common.lang.LangManager;
 import com.sack.rpgroll.license.identity.LicenseIdentity;
 import com.sack.rpgroll.licensing.LicenseGate;
 import com.sack.rpgroll.utilities.api.ExpansionTexts;
-import com.sack.rpgroll.utilities.api.LimitGroup;
 import com.sack.rpgroll.utilities.api.UtilitiesApi;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -42,7 +41,7 @@ public final class StoragePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        if (!enough(LimitGroup.values())) {
+        if (!enough(getClass().getClassLoader())) {
             getLogger().severe(getName() + " necesita una versión más nueva de " + BASE + " y aquí hay "
                     + base.getPluginMeta().getVersion() + "; se desactiva.");
             getServer().getPluginManager().disablePlugin(this);
@@ -65,9 +64,14 @@ public final class StoragePlugin extends JavaPlugin {
         api.registerBlocks(this);
     }
 
-    /** Si esta base ya sabe guardar: por lo que trae y no por su número. */
-    static boolean enough(Enum<?>[] groups) {
-        return Arrays.stream(groups).anyMatch(g -> g.name().equals("STORAGE"));
+    /** Si esta base ya sabe de pedidos (1.3.0): por lo que trae y no por su número. */
+    static boolean enough(ClassLoader base) {
+        try {
+            Class.forName("com.sack.rpgroll.utilities.order.ProcessorType", false, base);
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
     }
 
     /** Si esta Lib deja arrastrar dentro de un menú (1.1.20). */

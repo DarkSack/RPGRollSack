@@ -109,11 +109,10 @@ class StorageYmlTest {
         assertEquals(2, yaml(RES.resolve("blocks/drawer_single.yml")).getInt("craft.amount"));
     }
 
-    private enum Old { MACHINE, CABLE, TRANSPORT }
-
-    @Test void itNeedsTheBaseThatStores() {
-        assertTrue(StoragePlugin.enough(com.sack.rpgroll.utilities.api.LimitGroup.values()));
-        assertFalse(StoragePlugin.enough(Old.values()));
+    /** La 1.2.0 a la venta ya guarda, pero no sabe de pedidos. */
+    @Test void itNeedsTheBaseThatTakesOrders() {
+        assertTrue(StoragePlugin.enough(getClass().getClassLoader()));
+        assertFalse(StoragePlugin.enough(ClassLoader.getPlatformClassLoader()));
     }
 
     @Test void pluginYmlDependsOnTheBase() throws IOException {
