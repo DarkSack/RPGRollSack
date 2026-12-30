@@ -30,7 +30,7 @@ public final class TrustMenu extends PagedMenu<Map.Entry<UUID, String>> {
     List<Map.Entry<UUID, String>> entries() {
         List<Map.Entry<UUID, String>> out = new ArrayList<>(pantry.state().trusted().entrySet());
         for (Player other : player.getWorld().getPlayers()) {
-            if (!trusted(other.getUniqueId()) && !other.getUniqueId().equals(pantry.state().owner())) {
+            if (player.canSee(other) && !trusted(other.getUniqueId()) && !other.getUniqueId().equals(pantry.state().owner())) {
                 out.add(Map.entry(other.getUniqueId(), other.getName()));
             }
         }

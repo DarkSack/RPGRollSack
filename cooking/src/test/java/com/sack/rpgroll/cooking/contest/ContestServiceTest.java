@@ -190,4 +190,17 @@ class ContestServiceTest {
         config.set("contests.rewards.cero", List.of("c"));
         assertEquals(Map.of(1, List.of("a", "b")), ContestNews.rewards(config));
     }
+
+    /** Lo que se entregara entonces no tendría puesto. */
+    @Test
+    void nobodyEntersWhileItCloses() {
+        service.start("beef_taco", HOUR);
+        Player ana = with(taco(1, Quality.at(2)));
+        board.slow = new java.util.concurrent.CompletableFuture<>();
+        assertTrue(service.finish());
+        assertEquals(ContestService.Result.NONE, service.enter(ana));
+        assertEquals(1, Live.count(ana.getInventory().getStorageContents()).get(ItemRef.own("beef_taco")));
+        board.slow.complete(true);
+        assertTrue(service.last().orElseThrow().ranking().isEmpty());
+    }
 }

@@ -72,7 +72,7 @@ public final class RestaurantMenu extends CookingMenu {
         }
         setItem(OPEN, MenuIcons.icon(restaurant.serving() ? Material.LIME_DYE : Material.RED_DYE,
                 text(restaurant.serving() ? "restaurant.open" : "restaurant.closed"), List.of(text("general.change"))));
-        setItem(NAME, MenuIcons.icon(Material.NAME_TAG, text("general.value", "value", restaurant.name()), List.of(text("restaurant.name_about"))));
+        setItem(NAME, MenuIcons.icon(Material.NAME_TAG, text("general.value", "value", Component.text(restaurant.name())), List.of(text("restaurant.name_about"))));
         setItem(REMOVE, MenuIcons.icon(Material.TNT, text("restaurant.remove"), sure ? List.of(text("restaurant.remove_about"), text("chef.confirm"))
                 : List.of(text("restaurant.remove_about"))));
     }

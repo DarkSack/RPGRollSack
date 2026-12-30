@@ -128,6 +128,10 @@ public final class ChainService implements StationEnv.Deliveries {
 
     /** Aparta los ingredientes de su mochila y de la cocina, y empieza. */
     public Result start(Player player, Station at, Recipe dish, int batches) {
+        return start(player, at, dish, batches, new Larder.Held());
+    }
+
+    private Result start(Player player, Station at, Recipe dish, int batches, Larder.Held held) {
         if (!service.allowed(player, at) || service.kitchen().content().recipe(dish.id()).filter(dish::equals).isEmpty()) {
             return Result.NO_PANTRY;
         }
@@ -137,19 +141,23 @@ public final class ChainService implements StationEnv.Deliveries {
             return Result.NO_PANTRY;
         }
         Station pantry = pantries.stream().filter(s -> s.state().chains().size() < MAX_CHAINS).findFirst().orElse(null);
-        Larder larder = service.larder(player, at);
+        Larder larder = service.larder(player, at, held);
         Plan plan = plan(player, kitchen, larder.count(), dish, batches);
         Result result = pantry == null ? Result.FULL : !plan.plan().missing().isEmpty() ? Result.NOT_ENOUGH
                 : !plan.absent().isEmpty() ? Result.NO_STATION : !plan.unknown().isEmpty() ? Result.NOT_KNOWN
                 : plan.plan().steps().stream().mapToInt(CookPlan.Step::batches).sum() > MAX_STEPS ? Result.TOO_LONG : Result.OK;
         if (result != Result.OK) {
+            held.giveBack(player);
             return result;
         }
         List<Chain.Step> steps = plan.plan().steps().stream().map(step -> new Chain.Step(step.recipe().id(),
                 cooks.hand(player, step.recipe()), step.batches(), step.uses())).toList();
         List<Chain.Spot> spots = kitchen.stream().map(s -> new Chain.Spot(s.block().getX(), s.block().getY(), s.block().getZ())).toList();
         List<ItemStack> pool = larder.take(List.of(plan.plan().taken())).getFirst();
-        larder.commit();
+        if (!larder.commit()) {
+            return start(player, at, dish, batches, held);
+        }
+        held.giveBack(player);
         Chain<ItemStack> chain = new Chain<>(UUID.randomUUID(), player.getUniqueId(), dish.id(), batches, steps, spots, pool, false);
         pantry.state().add(chain);
         advance(pantry, chain);

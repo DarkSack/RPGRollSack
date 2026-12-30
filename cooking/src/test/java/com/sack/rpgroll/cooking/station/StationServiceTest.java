@@ -117,6 +117,15 @@ class StationServiceTest {
         assertTrue(world.service.at(mill.block()).orElseThrow().state().running().done() >= 40);
     }
 
+    /** Un chunk sin estaciones tampoco se queda apuntado: dejaría el mundo en memoria. */
+    @Test
+    void worldUnloadedWithoutStations() {
+        world.service.breakAt(world.place(StationKind.MILL), false);
+        assertTrue(world.repository.knows(world.world, 0, 0));
+        world.service.unload(world.world);
+        assertFalse(world.repository.knows(world.world, 0, 0));
+    }
+
     /** El resultado se enseña al acabar la tanda y al recogerlo, no en cada vuelta. */
     @Test
     void theResultIsShownWhenItChanges() {

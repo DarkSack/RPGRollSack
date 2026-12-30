@@ -54,7 +54,7 @@ public final class CardMenu extends CookingMenu {
                     text("restaurant.expires", "time", span(order.made() + s.restaurants().rules().expire() - System.currentTimeMillis())),
                     text("restaurant.cancel"))));
         }
-        setItem(ABOUT, MenuIcons.icon(Material.BELL, text("general.value", "value", restaurant.name()),
+        setItem(ABOUT, MenuIcons.icon(Material.BELL, text("general.value", "value", Component.text(restaurant.name())),
                 List.of(text("restaurant.how"), text("restaurant.how_paid"))));
         button(CLOSE, Material.BARRIER, "general.close");
     }

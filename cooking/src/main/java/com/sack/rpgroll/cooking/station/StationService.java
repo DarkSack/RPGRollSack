@@ -265,6 +265,7 @@ public final class StationService {
     public void unload(World world) {
         repository.loaded().stream().map(s -> s.block().getChunk()).filter(c -> c.getWorld().equals(world)).distinct().toList()
                 .forEach(this::unload);
+        repository.forget(world);
     }
 
     public void unload(Chunk chunk) {
@@ -451,7 +452,12 @@ public final class StationService {
     }
 
     Larder larder(Player player, Station at) {
-        return new Larder(kitchen(), player.getInventory(), stores(player, at), this::touched, containers(player, at));
+        return larder(player, at, new Larder.Held());
+    }
+
+    /** @param held lo sacado en los intentos anteriores */
+    Larder larder(Player player, Station at, Larder.Held held) {
+        return new Larder(kitchen(), player.getInventory(), stores(player, at), this::touched, containers(player, at), held);
     }
 
     /** Lo que lleva encima y lo que hay en esa cocina, por ingrediente. */
@@ -467,14 +473,22 @@ public final class StationService {
             return 0;
         }
         advance(station);
-        Larder larder = larder(player, station);
+        return enqueue(player, station, recipe, batches, new Larder.Held());
+    }
+
+    private int enqueue(Player player, Station station, Recipe recipe, int batches, Larder.Held held) {
+        Larder larder = larder(player, station, held);
         List<Map<ItemRef, Integer>> chosen = CookPlan.selections(recipe, larder.count(), Math.min(batches, MAX_BATCHES));
         // Primero se comprueba y después se retira: un encargo rechazado no toca la mochila.
         if (chosen.isEmpty() || StationLogic.check(station.state(), recipe, env(station)) != StationLogic.Result.OK) {
+            held.giveBack(player);
             return 0;
         }
         List<List<ItemStack>> taken = larder.take(chosen);
-        larder.commit();
+        if (!larder.commit()) {
+            return enqueue(player, station, recipe, batches, held);
+        }
+        held.giveBack(player);
         StationLogic.enqueue(station.state(), recipe, player.getUniqueId(), cooks.hand(player, recipe), taken, env(station));
         touched(station);
         return chosen.size();
@@ -494,7 +508,7 @@ public final class StationService {
                 || kitchen().content().recipe(recipe.id()).filter(recipe::equals).isEmpty()) {
             return false;
         }
-        Larder larder = new Larder(kitchen(), inventory, List.of(), station -> { }, List.of());
+        Larder larder = new Larder(kitchen(), inventory, List.of(), station -> { }, List.of(), new Larder.Held());
         List<Map<ItemRef, Integer>> chosen = CookPlan.selections(recipe, larder.count(), 1);
         if (chosen.isEmpty()) {
             return false;

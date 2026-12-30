@@ -144,7 +144,7 @@ public final class ContestService {
 
     /** Entrega el mejor que lleva encima, que se queda en el concurso. */
     public Result enter(Player player) {
-        Contest contest = open().filter(c -> clock.getAsLong() < c.ends()).orElse(null);
+        Contest contest = open().filter(c -> !closing && clock.getAsLong() < c.ends()).orElse(null);
         if (contest == null) {
             return Result.NONE;
         }

@@ -1,6 +1,7 @@
 package com.sack.rpgroll.cooking.restaurant;
 
 import com.sack.rpgroll.common.lang.LangManager;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -17,7 +18,7 @@ public record RestaurantNews(LangManager lang, UnaryOperator<String> name) imple
     @Override
     public void ordered(Restaurant restaurant, Order order) {
         Player customer = Bukkit.getPlayer(order.customer());
-        tell(restaurant.owner(), "restaurant.new_order", "restaurant", restaurant.name(), "dish", name.apply(order.dish()),
+        tell(restaurant.owner(), "restaurant.new_order", "restaurant", Component.text(restaurant.name()), "dish", name.apply(order.dish()),
                 "player", customer == null ? "?" : customer.getName());
     }
 

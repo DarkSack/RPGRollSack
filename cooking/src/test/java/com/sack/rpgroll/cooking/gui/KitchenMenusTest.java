@@ -72,6 +72,10 @@ class KitchenMenusTest {
         when(s.world.world.getPlayers()).thenReturn(List.of(s.player, leo));
         open();
         s.click(PantryMenu.TRUST);
+        assertEquals("GLASS_PANE", s.at(22).split(" ")[0], "a quien está oculto no se le ve");
+        when(s.player.canSee(leo)).thenReturn(true);
+        s.click(PagedMenu.BACK);
+        s.click(PantryMenu.TRUST);
         assertEquals(1, s.between(0, 44).size());
         s.click(0);
         assertTrue(pantry.state().trusted().containsKey(leo.getUniqueId()));

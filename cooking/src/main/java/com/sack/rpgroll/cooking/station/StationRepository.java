@@ -105,6 +105,11 @@ public final class StationRepository {
         return out;
     }
 
+    /** Se descargó entero: sus chunks sin estaciones no avisan, y apuntados lo dejarían en memoria. */
+    void forget(World world) {
+        chunks.removeIf(place -> place.world().equals(world));
+    }
+
     private static Place place(Block block) {
         return new Place(block.getWorld(), block.getX() >> 4, block.getZ() >> 4);
     }

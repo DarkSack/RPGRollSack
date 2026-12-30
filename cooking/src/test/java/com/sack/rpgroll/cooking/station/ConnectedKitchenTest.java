@@ -405,4 +405,65 @@ class ConnectedKitchenTest {
         List<ItemStack> many = larder.take(List.of(Map.of(WHEAT, 150))).getFirst();
         assertEquals(List.of(64, 64, 22), many.stream().map(ItemStack::getAmount).toList());
     }
+
+    /** Unos cajones, con la cantidad de trigo de cada uno, vistos desde uno de ellos o desde su controlador. */
+    private record Drawers(org.bukkit.block.Block at, long[] wheat, int from, int slots) implements com.sack.rpgroll.common.block.ItemContainer {
+
+        public org.bukkit.block.Block anchor() {
+            return at;
+        }
+
+        public List<org.bukkit.block.Block> cells() {
+            return List.of(at);
+        }
+
+        public ItemStack item(int slot) {
+            return Live.stack(WHEAT, 1);
+        }
+
+        public long amount(int slot) {
+            return wheat[from + slot];
+        }
+
+        public boolean may(Player player) {
+            return true;
+        }
+
+        public int insert(ItemStack stack, boolean simulate) {
+            for (int i = from; i < from + slots; i++) { // como los de verdad: vacío, ya no es de nada
+                if (wheat[i] > 0) {
+                    wheat[i] += stack.getAmount();
+                    return stack.getAmount();
+                }
+            }
+            return 0;
+        }
+
+        public int take(int slot, int amount) {
+            int out = (int) Math.min(amount, wheat[from + slot]);
+            wheat[from + slot] -= out;
+            return out;
+        }
+    }
+
+    /** Con el cajón y su controlador pegados se ve dos veces lo mismo, pero solo se saca lo que hay. */
+    @Test
+    void aDrawerAndItsControllerAreNotTwice() {
+        Station mill = put(StationKind.MILL, 1, 64, 0);
+        long[] wheat = {4, 4};
+        Drawers drawer = new Drawers(world.block(0, 65, 0), wheat, 0, 1);
+        Drawers controller = new Drawers(world.block(1, 65, 0), wheat, 0, 2);
+        world.service.containers(b -> java.util.stream.Stream.of(drawer, controller).filter(d -> d.at().equals(b))
+                .map(d -> (com.sack.rpgroll.common.block.ItemContainer) d).findFirst());
+        assertEquals(ChainService.Result.NOT_ENOUGH, world.chains.start(cook, pantry, recipe("flour"), 5));
+        assertEquals(8, wheat[0] + wheat[1] + Live.count(bag.getStorageContents()).getOrDefault(WHEAT, 0), "rechazado, no se pierde nada");
+        assertTrue(pantry.state().chains().isEmpty());
+        assertEquals(4, world.service.enqueue(cook, mill, recipe("flour"), 16));
+        assertEquals(0, wheat[0] + wheat[1]);
+        assertEquals(8, mill.state().queue().stream().flatMap(o -> o.items().stream()).mapToInt(ItemStack::getAmount).sum()
+                + (mill.state().running() == null ? 0 : mill.state().running().spent().stream().mapToInt(ItemStack::getAmount).sum()));
+        wheat[1] = 4;
+        assertEquals(ChainService.Result.OK, world.chains.start(cook, pantry, recipe("flour"), 2));
+        assertEquals(0, wheat[0] + wheat[1]);
+    }
 }
