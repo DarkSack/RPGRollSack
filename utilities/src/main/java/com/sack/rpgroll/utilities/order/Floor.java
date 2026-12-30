@@ -135,7 +135,7 @@ public final class Floor {
             }
             boolean full = !type(m).stuff(m, MachineType.OUTPUT).isEmpty();
             if (!collect(p, o, m)) note(Why.SPACE, null);
-            else if (full || h.made() > 0) changed = true; // la cuenta del pedido va en el mismo guardado que lo recogido
+            else if (h.made() > 0) changed = true; // la cuenta del pedido va en el mismo guardado que lo recogido
             h = Turn.of(m).orElseThrow();
             UtilRecipe r = type(m).recipe(h.recipe()).orElse(null);
             if (h.todo() > 0 && (r == null || !type(m).stocked(m, r)) || h.todo() == 0 && !type(m).stuff(m, MachineType.INPUT).isEmpty()) {
