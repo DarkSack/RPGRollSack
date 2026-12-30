@@ -26,3 +26,9 @@ Un cajón con 10 de trigo y su controlador, pegados a la cocina; cada tanda de h
 - Con el cajón y el controlador pegados, los menús siguen enseñando la cantidad doble; al encargar solo se usa lo que hay.
 - Si por eso «Preparar todo» se rechaza, lo que ya salió vuelve a su almacén. Un cajón que quedó vacío no lo admite, y entonces va a la
   mochila.
+
+## RPGRoll-Cooking-Industrial 1.0.1
+
+Utilities 1.3.0 añadió dos botones de pedidos (casillas 46 y 52) al menú de las máquinas; salen al instalar Storage. Los cuatro fondos de Industrial
+son anteriores y no les dibujaban marco. Redibujados con `fondos()` de `cooking-industrial/art/industrial.py`; no cambia nada más. Visto en la vista
+previa del dibujo, no en el cliente.
