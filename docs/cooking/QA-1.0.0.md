@@ -34,7 +34,17 @@ Suite completa del repositorio: 8690 pruebas, 0 fallos.
 | Energía de un banco de baterías a la cocina por cable | PASS |
 | Agua de un tanque a la cocina por conducto de Transport | PASS, con la cara del tanque en Salida |
 
+## Venta (2026-12-29)
+
+- A la venta a 14.99 USD / 299.99 MXN. Industrial es gratis: la clave de Cooking lo cubre y lo descarga. En la tienda está oculto, porque no
+  hay compra de 0.
+- Jars de venta desde el commit `066be154`. Sin clave, los dos se desactivan y dicen en qué archivo va.
+- Con ellas: Lib 1.1.22, Utilities 1.2.1, Machines 1.1.18, Workers 1.1.16 y Traders 1.0.3.
+- Capturas hechas con el cliente 26.3 en el banco.
+
 ## Sin comprobar
+
+- Los jars de venta con una clave de verdad: ni activarlos ni descargarlos con ella.
 
 - MySQL de Oracle: se probó con MariaDB.
 - Rendimiento con muchas máquinas de Industrial a la vez, o con muchos invernaderos.

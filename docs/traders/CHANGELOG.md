@@ -2,7 +2,7 @@
 
 Una sección por versión, desde la 1.0.1. Cada una dice qué cambia para quien ya tiene contenido montado.
 
-## 1.0.3 (sin publicar)
+## 1.0.3 (2026-12-29)
 
 - Con RPGRoll-Cooking (0.8.1 o posterior), los encargos pueden pedir sus platos y cultivos: `item: rpgcooking:tomato_soup` en `COOK` y
   `DELIVERY`, `crop: rpgcooking:tomato` en `FARM`. Hay tres plantillas nuevas, `huerto` en el tablero del campo y `carta` y `a_la_mesa`
