@@ -44,9 +44,28 @@ Suite completa del repositorio: 8690 pruebas, 0 fallos.
 - Con ellas: Lib 1.1.22, Utilities 1.2.1, Machines 1.1.18, Workers 1.1.16 y Traders 1.0.3.
 - Capturas hechas con el cliente 26.3 en el banco.
 
+## Rendimiento (30 de diciembre, en el banco)
+
+Tick medio del servidor con un jugador delante. La mitad de las máquinas eran cocinas y la otra mitad molinos, todas trabajando; los invernaderos,
+de 9x9 y cerrados, con 80 tomates cada uno.
+
+| Carga | Antes | Después | Peor tick |
+|---|---|---|---|
+| 200 máquinas | 4,3 ms | 4,5 ms | 50 ms, uno |
+| y además 20 invernaderos (1600 plantas) | 4,5 ms | 4,7 ms | 32 ms |
+| 1000 máquinas | 2,5 ms | 5,1 ms | 22 ms |
+| y además 100 invernaderos (8000 plantas) | 5,1 ms | 4,2 ms | 60 ms; dos de más de 50 ms en 20 s |
+
+Cada par de filas es un arranque distinto. En 20 s no maduró ninguna planta: no se midió la cosecha en masa.
+
+## En main, con el cliente (30 de diciembre)
+
+- La Granja de Machines cosechó tomate, fresa y maíz a su cofre y los dejó plantados.
+- El granjero de Workers cosechó tomate y maíz. Con lluvia o de noche no trabaja, como con los cultivos del juego.
+- Los tableros de Traders se abren, pero ese día no salió ningún encargo de Cooking: se sortean dos diarios por tablero.
+
 ## Sin comprobar
 
 
 - MySQL de Oracle: se probó con MariaDB.
-- Rendimiento con muchas máquinas de Industrial a la vez, o con muchos invernaderos.
 - Leche por conducto: va por el mismo camino que el agua.
