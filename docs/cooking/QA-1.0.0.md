@@ -64,8 +64,20 @@ Cada par de filas es un arranque distinto. En 20 s no maduró ninguna planta: no
 - El granjero de Workers cosechó tomate y maíz. Con lluvia o de noche no trabaja, como con los cultivos del juego.
 - Los tableros de Traders se abren, pero ese día no salió ningún encargo de Cooking: se sortean dos diarios por tablero.
 
+## MySQL de Oracle 8.4.13, con los ajustes de fábrica (30 de diciembre)
+
+| Prueba | Resultado |
+|---|---|
+| Crear las tablas | PASS |
+| Niveles, maestría, especialidad y recetas aprendidas | PASS |
+| Restaurante: carta, cobro, cancelar, servir y pagar al dueño | PASS |
+| Concurso: abrir, entregar, empate y premio pendiente | PASS |
+| Todo ello tras cortar el servidor de golpe | PASS, el premio se cobra una vez |
+| Reiniciar MySQL con el servidor en marcha | PASS, se reconecta sola |
+
+Si alguien entra justo cuando MySQL se cae, está hasta un minuto sin perfil y no puede aprender recetas; lo que cocine queda en espera y se suma
+después (visto en el código, no en el juego).
+
 ## Sin comprobar
 
-
-- MySQL de Oracle: se probó con MariaDB.
 - Leche por conducto: va por el mismo camino que el agua.
