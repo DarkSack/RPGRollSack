@@ -295,9 +295,9 @@ public final class Digger implements Listener {
         return true;
     }
 
-    /** De hierro hasta la dureza 3 y de diamante por encima; pala o hacha si el bloque la pide. Con los encantamientos de los módulos. */
+    /** De hierro hasta la dureza 3 y de diamante por encima, o siempre si rompe obsidiana: hay menas de otros plugins que lo piden; pala o hacha si el bloque la pide. Con los encantamientos de los módulos. */
     private static ItemStack tool(Block b, float hard, Vehicle v) {
-        String kind = hard > 3 ? "DIAMOND_" : "IRON_";
+        String kind = hard > 3 || v.fitted().stream().anyMatch(m -> m.stat("hardness", 0) >= 50) ? "DIAMOND_" : "IRON_";
         ItemStack best = new ItemStack(Material.valueOf(kind + "PICKAXE"));
         for (String t : new String[] {"PICKAXE", "SHOVEL", "AXE"}) {
             ItemStack s = new ItemStack(Material.valueOf(kind + t));

@@ -109,9 +109,8 @@ final class Boxes {
             Container box = arms.box(b);
             if (box == null && (work.load() == 0 || !movable(b, hardness))) continue;
             if (box != null && (!Arms.opens(p, box) || Arrays.stream(inside(box).getContents()).anyMatch(s -> s != null && lifted(s)))) no = "locked";
-            else if (!new MachineBreakEvent(b, p, new ItemStack(Material.IRON_AXE), -1).callEvent()) no = "protected";
+            else if (!Protection.canBreak(p, b)) no = "protected";
             if (no != null) break;
-            if (box != null && !(b.getState(false) instanceof Container)) continue; // otro plugin lo quitó al preguntarle
             items.put(b, item(b, box != null, new int[] {b.getX() - aim.getX(), b.getY() - base.getY(), b.getZ() - aim.getZ()}));
             cost += box != null ? BOX : BLOCK;
         }
@@ -120,6 +119,23 @@ final class Boxes {
         Map<Block, byte[]> bytes = new LinkedHashMap<>();
         items.forEach((b, s) -> bytes.put(b, s.serializeAsBytes()));
         if (no == null) no = items.isEmpty() ? work.load() == 0 ? "no_box" : "no_load" : v.energy < cost ? "no_energy" : bytes.values().stream().anyMatch(b -> b.length > HEAVIEST) ? "too_heavy" : room < items.size() ? "full" : null;
+        // Lo último: quien oye este aviso da el bloque por roto
+        for (Block b : no == null ? List.copyOf(items.keySet()) : List.<Block>of()) {
+            MachineBreakEvent e = new MachineBreakEvent(b, p, new ItemStack(Material.IRON_AXE), -1);
+            if (!e.callEvent()) {
+                no = "protected";
+                break;
+            }
+            Container box = arms.box(b);
+            if (b.getType() != items.get(b).getType()) items.remove(b); // otro plugin lo quitó
+            else if (!e.isDropItems() && (box == null || inside(box).isEmpty())) { // o dio su propio objeto: llevárselo también lo duplicaría
+                b.setType(Material.AIR);
+                items.remove(b);
+            } else if (box != null) { // o le sacó algo
+                items.put(b, item(b, true, new int[] {b.getX() - aim.getX(), b.getY() - base.getY(), b.getZ() - aim.getZ()}));
+                bytes.put(b, items.get(b).serializeAsBytes());
+            }
+        }
         if (no != null) {
             Arms.end(v, now, no);
             return;

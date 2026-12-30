@@ -267,7 +267,8 @@ public final class Vehicle {
     }
 
     private SlotType looked(float look) {
-        boolean front = fitted.containsKey(SlotType.FRONT), rear = fitted.containsKey(SlotType.REAR);
+        // El archivo de la máquina pudo perder la ranura con la herramienta puesta
+        boolean front = fitted.containsKey(SlotType.FRONT) && def.slots().containsKey(SlotType.FRONT), rear = fitted.containsKey(SlotType.REAR) && def.slots().containsKey(SlotType.REAR);
         if (front && rear) return Math.abs(ArmMath.off(yaw, look)) > 90 ? SlotType.REAR : SlotType.FRONT;
         return front ? SlotType.FRONT : rear ? SlotType.REAR : null;
     }

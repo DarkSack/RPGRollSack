@@ -1,5 +1,19 @@
 # RPGRoll-Vehicles — Historial de cambios
 
+## 1.0.2 — 2026-12-30
+
+- Las grúas, las horquillas y los demás ganchos avisaban a los otros plugins de que habían roto un bloque antes de comprobar si podían llevárselo.
+  Con la bodega llena o sin energía, un elevador de RPGRoll-Extras soltaba su objeto y seguía en pie. Ahora avisan lo último.
+- Un bloque que da su propio objeto al romperse, como ese elevador, ya no viaja además en la bodega: antes salían dos.
+- Una caja de shulker ya no entra en otra al volcar o al descargar con el brazo, igual que en el juego.
+- El límite de máquinas por chunk mira el chunk donde se coloca, no el del jugador: desde el de al lado se podía pasar, o se negaba sin motivo.
+- El permiso `rpgvehicles.limit.*` impedía colocar ninguna. Ahora solo cuentan los que llevan número, y sin ellos manda `config.yml`.
+- Las máquinas que rompen obsidiana pican también las menas de RPGRoll-Items que piden pico de diamante.
+- Quitar del archivo de una máquina la ranura de una herramienta ya instalada la dejaba parada y llenaba el registro de errores. Ahora sigue andando sin
+  ella y la herramienta se puede sacar en el menú de módulos.
+
+Se cambia el jar y se reinicia; no migra nada.
+
 ## 1.0.1 — 2026-12-29
 
 - Las máquinas largas responden al clic en todo su largo, no solo en la cabina: subir, abrir el panel y recoger valen también

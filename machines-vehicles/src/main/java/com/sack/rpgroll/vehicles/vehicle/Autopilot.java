@@ -106,7 +106,7 @@ public final class Autopilot {
     /** Lo que puede hacer un trabajador con ella tal como está, o null. */
     public static Job job(Vehicle v) {
         var m = v.module(SlotType.FRONT);
-        if (m == null || v.def.fixed() || v.def.rails()) return null;
+        if (m == null || !v.def.slots().containsKey(SlotType.FRONT) || v.def.fixed() || v.def.rails()) return null;
         Work work = m.work(), head = v.head();
         if (work.type() == Work.Type.ARM) {
             return v.def.turret() && work.shape() == Work.Shape.JOINTED && head != null && head.type() == Work.Type.HEAD && head.only().empty() && !head.fell() && !v.lifts() && !v.pours() ? Job.DIG : null;

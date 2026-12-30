@@ -48,7 +48,7 @@ public final class ModulesMenu extends VehicleMenu {
         SlotType slot = SLOTS.get(at);
         ModuleDef m = slot == null ? null : v.module(slot);
         if (m == null || moving()) return;
-        if (slot.required()) {
+        if (slot.required() && v.def.slots().containsKey(slot)) {
             lang.send(player, "module.required");
             return;
         }
@@ -101,7 +101,7 @@ public final class ModulesMenu extends VehicleMenu {
     }
 
     private void done() {
-        v.body.dress();
+        if (v.body != null) v.body.dress();
         player.getWorld().playSound(player, Sound.BLOCK_SMITHING_TABLE_USE, 1, 1.2f);
         menus.moved(player, v);
         paint();

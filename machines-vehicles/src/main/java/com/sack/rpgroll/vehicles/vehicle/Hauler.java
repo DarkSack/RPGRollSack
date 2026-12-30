@@ -93,7 +93,7 @@ final class Hauler {
         ItemStack s = v.cargo().get(from).clone();
         int in = s.getAmount();
         if (other != null) in = other.cargo().insert(s, false);
-        else if (box != null) in -= box.getInventory().addItem(s.clone()).values().stream().mapToInt(ItemStack::getAmount).sum();
+        else if (box != null) in = Arms.store(box, s);
         else w.dropItem(to, s, i -> i.setVelocity(new Vector()));
         if (in == 0) {
             v.status = "no_room";

@@ -201,7 +201,7 @@ public final class Arms {
             if (all.isEmpty()) continue;
             int in = all.getAmount();
             if (to != null) in = to.cargo().insert(all, false);
-            else if (box != null) in -= box.getInventory().addItem(all.clone()).values().stream().mapToInt(ItemStack::getAmount).sum();
+            else if (box != null) in = store(box, all);
             else dropped.add(all);
             take(v, all, in);
             if (in < all.getAmount()) left.add(all.asQuantity(all.getAmount() - in));
@@ -219,6 +219,12 @@ public final class Arms {
     /** Los que solo guardan: en un horno o en una máquina, cada casilla es para una cosa. */
     Container box(Block b) {
         return !service.isDevice(b) && b.getState(false) instanceof Container c && (c instanceof Chest || c instanceof Barrel || c instanceof ShulkerBox || c instanceof Hopper) ? c : null;
+    }
+
+    /** Mete en ese cofre lo que quepa y devuelve cuánto. Como en el juego, una shulker no entra en otra. */
+    static int store(Container box, ItemStack s) {
+        if (box instanceof ShulkerBox && s.getType().name().endsWith("SHULKER_BOX")) return 0;
+        return s.getAmount() - box.getInventory().addItem(s.clone()).values().stream().mapToInt(ItemStack::getAmount).sum();
     }
 
     private static void take(Vehicle v, ItemStack s, int amount) {

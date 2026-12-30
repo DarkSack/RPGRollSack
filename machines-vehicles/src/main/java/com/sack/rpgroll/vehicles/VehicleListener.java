@@ -128,6 +128,10 @@ final class VehicleListener implements Listener {
             lang.send(p, "place.room");
             return;
         }
+        if (crowded(w, x, z)) {
+            lang.send(p, "place.limit_chunk");
+            return;
+        }
         if (!Protection.canPlace(p, cells(w, v.def, x, y, z), null)) { // sin el ítem: Utilities lo tomaría por un dispositivo suyo
             lang.send(p, "place.protected");
             return;
@@ -144,22 +148,22 @@ final class VehicleListener implements Listener {
         if (disabledWorlds.contains(p.getWorld().getName())) return "place.world";
         if (!p.hasPermission("rpgvehicles.use")) return "place.permission";
         if (!p.hasPermission("rpgutilities.tier." + def.tier())) return "place.tier";
-        List<Vehicle> out = service.all().stream().filter(o -> o.world != null).toList();
-        if (!p.hasPermission("rpgvehicles.admin") && out.stream().filter(o -> o.owner.equals(p.getUniqueId())).count() >= limit(p)) return "place.limit_player";
-        Chunk c = p.getLocation().getChunk();
-        long near = out.stream().filter(o -> o.world.equals(c.getWorld().getName()) && (int) Math.floor(o.x) >> 4 == c.getX() && (int) Math.floor(o.z) >> 4 == c.getZ()).count();
-        return near >= perChunk ? "place.limit_chunk" : null;
+        return !p.hasPermission("rpgvehicles.admin") && service.all().stream().filter(o -> o.world != null && o.owner.equals(p.getUniqueId())).count() >= limit(p) ? "place.limit_player" : null;
+    }
+
+    /** Si en el chunk de ese sitio ya no caben más. */
+    private boolean crowded(World w, double x, double z) {
+        int cx = (int) Math.floor(x) >> 4, cz = (int) Math.floor(z) >> 4;
+        return service.all().stream().filter(o -> w.getName().equals(o.world) && (int) Math.floor(o.x) >> 4 == cx && (int) Math.floor(o.z) >> 4 == cz).count() >= perChunk;
     }
 
     private int limit(Player p) {
-        return p.getEffectivePermissions().stream().filter(a -> a.getValue() && a.getPermission().startsWith("rpgvehicles.limit."))
-                .mapToInt(a -> {
-                    try {
-                        return Integer.parseInt(a.getPermission().substring("rpgvehicles.limit.".length()));
-                    } catch (NumberFormatException e) {
-                        return -1;
-                    }
-                }).max().orElse(perPlayer);
+        return limit(p.getEffectivePermissions().stream().filter(a -> a.getValue()).map(a -> a.getPermission()), perPlayer);
+    }
+
+    /** El mayor de los {@code rpgvehicles.limit.<n>}; {@code missing} si no hay ninguno. Un {@code rpgvehicles.limit.*} no dice cuántos: no cuenta. */
+    static int limit(java.util.stream.Stream<String> permissions, int missing) {
+        return permissions.filter(s -> s.matches("rpgvehicles\\.limit\\.\\d{1,9}")).mapToInt(s -> Integer.parseInt(s.substring("rpgvehicles.limit.".length()))).max().orElse(missing);
     }
 
     private static List<Block> cells(World w, VehicleDef def, double x, double y, double z) {
