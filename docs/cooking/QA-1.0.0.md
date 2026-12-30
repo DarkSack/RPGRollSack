@@ -56,13 +56,23 @@ de 9x9 y cerrados, con 80 tomates cada uno.
 | 1000 máquinas | 2,5 ms | 5,1 ms | 22 ms |
 | y además 100 invernaderos (8000 plantas) | 5,1 ms | 4,2 ms | 60 ms; dos de más de 50 ms en 20 s |
 
-Cada par de filas es un arranque distinto. En 20 s no maduró ninguna planta: no se midió la cosecha en masa.
+Cada par de filas es un arranque distinto.
+
+8000 plantas al aire libre (tomate, fresa, maíz y repollo), con 3,1 ms de partida:
+
+| Momento | Tick medio | Peor tick |
+|---|---|---|
+| Maduran todas de golpe | 2,9 ms | 13 ms |
+| Se cosechan de 100 en 100 por tick, por donde lo hacen la Granja y el granjero | 12,1 ms | 30 ms |
+
+Se cosecharon las 8000 y todas quedaron plantadas.
 
 ## En main, con el cliente (30 de diciembre)
 
 - La Granja de Machines cosechó tomate, fresa y maíz a su cofre y los dejó plantados.
 - El granjero de Workers cosechó tomate y maíz. Con lluvia o de noche no trabaja, como con los cultivos del juego.
 - Los tableros de Traders se abren, pero ese día no salió ningún encargo de Cooking: se sortean dos diarios por tablero.
+  Calculado con el código y el `contracts.yml` de main: sale al menos uno cada día del 31 de diciembre al 10 de enero.
 
 ## MySQL de Oracle 8.4.13, con los ajustes de fábrica (30 de diciembre)
 
@@ -72,12 +82,17 @@ Cada par de filas es un arranque distinto. En 20 s no maduró ninguna planta: no
 | Niveles, maestría, especialidad y recetas aprendidas | PASS |
 | Restaurante: carta, cobro, cancelar, servir y pagar al dueño | PASS |
 | Concurso: abrir, entregar, empate y premio pendiente | PASS |
-| Todo ello tras cortar el servidor de golpe | PASS, el premio se cobra una vez |
+| Experiencia de cocinera de la cocina industrial | PASS |
+| Todo ello, salvo esa experiencia, tras cortar el servidor de golpe | PASS, el premio se cobra una vez |
 | Reiniciar MySQL con el servidor en marcha | PASS, se reconecta sola |
 
 Si alguien entra justo cuando MySQL se cae, está hasta un minuto sin perfil y no puede aprender recetas; lo que cocine queda en espera y se suma
 después (visto en el código, no en el juego).
 
+## Leche por conducto (30 de diciembre)
+
+De un tanque básico a la cocina industrial por un conducto de fluidos: PASS, llegan los 1000 mB.
+
 ## Sin comprobar
 
-- Leche por conducto: va por el mismo camino que el agua.
+- Un encargo de Cooking aceptado y entregado en main.
