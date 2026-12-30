@@ -2,7 +2,8 @@
 #
 # Las cuatro máquinas hacen las recetas de RPGRoll-Cooking, sin copiarlas: si cambias una allí y recargas, cambia aquí.
 # Traen su utensilio y no necesitan fuego. No hacen las recetas que un cocinero tiene que aprender, y lo que sale llega como mucho a
-# calidad excelente. Su dueño gana la cuarta parte de la experiencia de cocinero, y nada de maestría.
+# calidad excelente. Su dueño gana la cuarta parte de la experiencia de cocinero por lo que se come, nada por las preparaciones,
+# y nada de maestría.
 #
 # Las mejoras de velocidad, eficiencia y paralelo de RPGRoll-Utilities valen en todas.
 machines:

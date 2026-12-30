@@ -206,7 +206,7 @@ class ChefServiceTest {
     void aMachineTeachesLessAndMastersNothing() {
         service.join(ANA);
         for (int i = 0; i < 300; i++) {
-            service.automated(ANA, "tomato_soup", true, 1, 0.25);
+            service.automated(ANA, "tomato_soup", 1, 0.25);
         }
         Chef ana = service.chef(ANA).orElseThrow();
         assertTrue(ana.xp >= 300);
@@ -216,7 +216,7 @@ class ChefServiceTest {
         service.cooked(ANA, "burger", true, 6, 0, 1);
         long byHand = ana.xp - before;
         before = ana.xp;
-        service.automated(ANA, "pizza", true, 6, 0.25);
+        service.automated(ANA, "pizza", 6, 0.25);
         assertTrue(byHand > 3 * (ana.xp - before));
     }
 }

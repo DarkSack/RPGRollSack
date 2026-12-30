@@ -22,7 +22,7 @@ public final class IndustrialPlugin extends JavaPlugin {
     private static final String BASE = "RPGRoll-Utilities";
     private static final String BASE_FROM = "1.2.1";
     private static final String COOKING = "RPGRoll-Cooking";
-    private static final String COOKING_FROM = "0.9.0";
+    private static final String COOKING_FROM = "1.0.0";
 
     private static final class Texts extends LangManager implements ExpansionTexts {
         private Texts(Plugin plugin) {

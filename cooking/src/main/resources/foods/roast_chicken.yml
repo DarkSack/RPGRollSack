@@ -3,6 +3,7 @@ roast_chicken:
   fallback: COOKED_CHICKEN
   vessel: "rpgcooking:plate"
   effect: brawny
+  hunger: 8
   recipe:
     station: oven
     ingredients:

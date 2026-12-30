@@ -81,9 +81,11 @@ public record ChefCooks(Supplier<Kitchen> kitchen, ChefService chefs, BiPredicat
         return of(player).specialty == Specialty.FIELD ? SPECIALTY_POINTS : 0;
     }
 
-    /** Lo que aprende el dueño de una máquina que acabó una tanda: la cuarta parte, y nada de maestría. */
+    /** Lo que aprende el dueño de una máquina que acabó una tanda: la cuarta parte, y nada de maestría. Una preparación no enseña: un molino solo subiría a cualquiera de nivel. */
     public void automated(UUID owner, Recipe recipe) {
-        chefs.automated(owner, recipe.output().id(), edible(recipe), kitchen.get().effort().steps(recipe.output()), MACHINE_XP);
+        if (edible(recipe)) {
+            chefs.automated(owner, recipe.output().id(), kitchen.get().effort().steps(recipe.output()), MACHINE_XP);
+        }
     }
 
     private boolean edible(Recipe recipe) {

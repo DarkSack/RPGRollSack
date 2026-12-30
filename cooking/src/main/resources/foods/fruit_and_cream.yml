@@ -3,6 +3,7 @@ fruit_and_cream:
   fallback: RABBIT_STEW
   vessel: "minecraft:bowl"
   effect: sweet
+  hunger: 8
   recipe:
     station: prep
     ingredients:

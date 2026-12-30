@@ -3,6 +3,7 @@ ribs:
   fallback: COOKED_PORKCHOP
   vessel: "rpgcooking:plate"
   effect: brawny
+  hunger: 12
   recipe:
     station: smoker
     ingredients:

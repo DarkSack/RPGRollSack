@@ -115,12 +115,12 @@ public final class ChefService {
     }
 
     /** Acabó una tanda una máquina suya: da experiencia, pero no cuenta para la maestría ni para los desafíos. */
-    public void automated(UUID player, String id, boolean edible, int steps, double share) {
+    public void automated(UUID player, String id, int steps, double share) {
         Entry entry = entry(player);
         change(player, entry, chef -> {
             ChefRules now = rules();
             int level = now.level(chef.xp);
-            chef.learned(id, now.gain(chef, id, edible, steps, share), now.last());
+            chef.learned(id, now.gain(chef, id, true, steps, share), now.last());
             if (now.level(chef.xp) > level) {
                 listener.leveled(player, now.level(chef.xp));
             }
