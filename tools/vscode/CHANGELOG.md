@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.5.1
+
+- Conoce RPGRoll-Vehicles, RPGRoll-Utilities-Storage y RPGRoll-Cooking-Industrial, y lo nuevo de los demás módulos.
+- «Servidor»: recarga esos tres plugins y dice qué archivos no se aplican hasta reiniciar.
+
 ## 0.5.0
 
 - «Servidor» en el panel: comparar por SSH, ver diferencias, subir con copia previa, recargar y deshacer. También descarga todo

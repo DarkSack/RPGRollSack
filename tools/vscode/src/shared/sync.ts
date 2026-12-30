@@ -56,16 +56,21 @@ const RELOAD: Record<string, string> = {
   "RPGRoll-Magic": "magicadmin reload", "RPGRoll-Mobs": "mobadmin reload", "RPGRoll-NPCs": "npc reload", "RPGRoll-Pass": "passadmin reload",
   "RPGRoll-Quests": "questadmin reload", "RPGRoll-Ranching": "ranchingadmin reload", "RPGRoll-Recipes": "recetas recargar", "RPGRoll-Seasons": "seasonsadmin reload",
   "RPGRoll-Structures": "structuresadmin reload", "RPGRoll-TAB": "tabadmin reload", "RPGRoll-Traders": "rpgtraders reload", "RPGRoll-Traps": "trapadmin reload",
-  "RPGRoll-Utilities": "rpgu reload", "RPGRoll-Utilities-Machines": "rpgu reload", "RPGRoll-Utilities-Transport": "rpgu reload", "RPGRoll-Workers": "workersadmin reload",
+  "RPGRoll-Utilities": "rpgu reload", "RPGRoll-Utilities-Machines": "rpgu reload", "RPGRoll-Utilities-Transport": "rpgu reload", "RPGRoll-Utilities-Storage": "rpgu reload", "RPGRoll-Cooking-Industrial": "rpgu reload", "RPGRoll-Vehicles": "rpgvehicles reload", "RPGRoll-Workers": "workersadmin reload",
   "RPGRoll-WorldForge": "worldforge reload-config", "SackResourcePack": "srp reload",
 };
-/** Con qué se recarga cada archivo, sin repetir. Los plugins sin comando propio (la Lib) piden reiniciar. */
+/** Lo que no va con el comando de su plugin; null: solo se lee al arrancar. */
+const SPECIAL: [RegExp, string | null][] = [
+  [/^RPGRoll-Crates\/lucky\//, "lucky reload"], [/^RPGRoll-Crates\/treasures\//, "tesoro reload"],
+  [/^RPGRoll-(Vehicles|Cooking-Industrial)\/config\.yml$/, null], [/^RPGRoll-Utilities\/storage\.yml$/, null], [/^RPGRoll-Vehicles\/(recipes\.yml$|lang\/)/, "rpgu reload"],
+];
+/** Con qué se recarga cada archivo, sin repetir, y los que piden reiniciar: esos y los de plugins sin comando (la Lib). */
 export function reloads(paths: string[]): { commands: string[]; restart: string[] } {
   const commands = new Set<string>(), restart = new Set<string>();
   for (const p of paths) {
-    const [plugin, folder] = p.split("/");
-    const c = plugin === "RPGRoll-Crates" && folder === "lucky" ? "lucky reload" : plugin === "RPGRoll-Crates" && folder === "treasures" ? "tesoro reload" : RELOAD[plugin];
-    if (c) commands.add(c); else restart.add(plugin);
+    const own = SPECIAL.find(([r]) => r.test(p));
+    const c = own ? own[1] : RELOAD[p.split("/")[0]];
+    if (c) commands.add(c); else restart.add(p);
   }
   return { commands: [...commands], restart: [...restart] };
 }

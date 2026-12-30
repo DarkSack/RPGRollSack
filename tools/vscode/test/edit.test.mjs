@@ -124,7 +124,9 @@ test("el formulario enseña todo lo que hay en cada archivo", () => {
       else if (f?.kind === "area") assert.equal(f.value, v.replace(/\n$/, ""), `${file}: ${p}`);
       else if (v && typeof v === "object") for (const k of Object.keys(v)) check(v[k], [...p, Array.isArray(v) ? Number(k) : k]);
       else if (f && f.kind !== "select" && v !== null && f.kind !== "group" && f.kind !== "list") {
-        assert.equal(typeof v === "string" || typeof v === "boolean" ? f.value : Number(f.value), v, `${file}: ${p}`);
+        // Un «off» sin comillas donde se espera un texto se enseña como está escrito.
+        if (typeof v === "boolean" && f.kind === "text") assert.match(f.value, /^(on|off|yes|no|y|n|true|false)$/i);
+        else assert.equal(typeof v === "string" || typeof v === "boolean" ? f.value : Number(f.value), v, `${file}: ${p}`);
         // Escribir lo mismo que ya hay no puede cambiar nada.
         const c = num % 7 === 0 && (a.where.type || leaf++ % 40 === 0) && forms.prepare(a, { op: "set", path: p, value: f.value });
         if (c) assert.equal(applyChange(text, c), text, `${file}: ${p} no vuelve igual`);

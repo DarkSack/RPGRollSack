@@ -294,5 +294,41 @@
  [
   "%rpgrolleffects_stacks_<id>%",
   "Cargas de ese efecto (0 si no lo tiene)."
+ ],
+ [
+  "%rpgtraders_rep_<id>%",
+  "Puntos de reputación con ese comerciante o facción."
+ ],
+ [
+  "%rpgtraders_level_<id>%",
+  "Nivel de reputación con ese comerciante o facción."
+ ],
+ [
+  "%rpgtraders_contracts_active%",
+  "Encargos en marcha."
+ ],
+ [
+  "%rpgrollcombat_family%",
+  "Familia del arma de la mano."
+ ],
+ [
+  "%rpgrollcombat_level%",
+  "Nivel de maestría de esa familia."
+ ],
+ [
+  "%rpgrollcombat_xp%",
+  "Experiencia de esa familia."
+ ],
+ [
+  "%rpgrollcombat_points%",
+  "Puntos del árbol sin gastar."
+ ],
+ [
+  "%rpgrollcombat_stamina%",
+  "Stamina del jugador en combate."
+ ],
+ [
+  "%rpgrollcombat_level_<familia>%",
+  "Nivel de una familia concreta. También xp_ y points_."
  ]
 ]

@@ -111,7 +111,13 @@ test("sabe qué lado ha cambiado", () => {
 test("contraseñas y recargas", () => {
   for (const s of ["password: abc", "  bot-token: 'x'", "webhook-url: https://x", 'api-key: "1"\r\n']) assert.equal(sync.hasSecret(s), true, s);
   for (const s of ["password: ''", 'token: ""  # nada', "password:", "password:\r\nx: 1", "# password: x", "token: &6Ficha", "tokens: 3", "name: password"]) assert.equal(sync.hasSecret(s), false, s);
-  assert.deepEqual(sync.reloads(["RPGRoll-Items/a.yml", "RPGRoll-Items/b.yml", "RPGRoll-Crates/lucky/a.yml", "RPGRoll-Lib/config.yml"]), { commands: ["itemadmin reload", "lucky reload"], restart: ["RPGRoll-Lib"] });
+  assert.deepEqual(sync.reloads(["RPGRoll-Items/a.yml", "RPGRoll-Items/b.yml", "RPGRoll-Crates/lucky/a.yml", "RPGRoll-Lib/config.yml"]), { commands: ["itemadmin reload", "lucky reload"], restart: ["RPGRoll-Lib/config.yml"] });
+  assert.deepEqual(sync.reloads(["RPGRoll-Vehicles/vehicles/a.yml", "RPGRoll-Vehicles/recipes.yml", "RPGRoll-Vehicles/config.yml"]), { commands: ["rpgvehicles reload", "rpgu reload"], restart: ["RPGRoll-Vehicles/config.yml"] });
+  // Un módulo nuevo tiene que decir cómo se recarga.
+  const repo = new URL("../../../", import.meta.url), known = [...sync.RELOAD_PLUGINS, "RPGRoll-Lib"];
+  const names = fs.readdirSync(repo).map((m) => new URL(`${m}/src/main/resources/plugin.yml`, repo)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8").match(/^name:\s*["']?([\w-]+)/m)[1]);
+  assert.ok(names.length > 35);
+  assert.deepEqual(names.filter((n) => !known.includes(n)), []);
 });
 
 test("el paquete lleva todo lo que se carga de dist", () => {

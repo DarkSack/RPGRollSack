@@ -266,6 +266,15 @@
    ],
    "example": "forest_goblin.yml"
   },
+  "machines-vehicles/vehicles": {
+   "label": "vehículo"
+  },
+  "machines-vehicles/modules": {
+   "label": "módulo de vehículo"
+  },
+  "machines-vehicles/professions": {
+   "label": "oficio"
+  },
   "cooking/foods": {
    "label": "comida"
   },

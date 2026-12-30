@@ -2,7 +2,7 @@
   "name": "rpgroll-yaml",
   "displayName": "RPGRoll YAML",
   "description": "Autocompletado, validación, colores, formato y asistentes para el contenido YAML de RPGRoll y todos sus módulos.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "darksack",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",

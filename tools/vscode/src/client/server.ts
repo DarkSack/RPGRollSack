@@ -166,7 +166,7 @@ export function serverView(context: vscode.ExtensionContext, client: LanguageCli
       over ? `Ojo: ${count(over, "archivo tiene", "archivos tienen")} en el servidor cambios que no están aquí, y se perderán.\n` : "",
       "Antes se guarda una copia de lo que hay.",
       t.console && commands.length ? `Recargar es: ${commands.map((c) => "/" + c).join(", ")}` : "",
-      restart.length ? `${restart.join(", ")} solo ${restart.length === 1 ? "lee" : "leen"} los cambios al reiniciar el servidor.` : "",
+      restart.length ? `Hasta reiniciar el servidor no se ${restart.length === 1 ? "aplica" : "aplican"}: ${restart.join(", ")}` : "",
     ].filter((l, i) => l || i === 2).join("\n");
     const WITH = "Subir y recargar", ONLY = t.console && commands.length ? "Solo subir" : "Subir";
     const go = await vscode.window.showWarningMessage(`¿Subir ${count(files.length, "archivo", "archivos")} al servidor?`, { modal: true, detail }, ...(ONLY === "Subir" ? [ONLY] : [WITH, ONLY]));
