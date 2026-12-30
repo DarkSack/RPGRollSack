@@ -1,5 +1,29 @@
 # RPGRoll-Vehicles — Pruebas
 
+## Auditoría y 1.0.2 (2026-12-30)
+
+Se leyó el módulo entero (código, YAML, idiomas y permisos). Cada fallo se repitió primero con la 1.0.1 y después con la 1.0.2, en Paper 26.1.2 con RPGRoll-Items y
+RPGRoll-Extras instalados, que hasta ahora no estaban en el banco.
+
+| Prueba | 1.0.1 | 1.0.2 |
+|---|---|---|
+| `ascensor`: la grúa coge un elevador de Extras | Suelta su objeto y además se lleva el bloque | Suelta su objeto y no se lleva nada |
+| `grua_llena`: lo mismo con la bodega llena | Suelta el objeto y el elevador sigue en pie | No toca nada |
+| `shulker`: el volquete vuelca una shulker en otra | Entra | Se queda en la bodega, «sin sitio» |
+| `chunk`: cuatro máquinas en un chunk y una más en el de al lado, colocada desde el lleno | No deja | Deja |
+| `ranura.js`: quitar del archivo la ranura de la herramienta puesta | Clavada, 54 excepciones en segundos | Anda y la herramienta se saca |
+| `mena_fuerte`: mena de pico de diamante con la máquina de demolición | Sin medir: la prueba no llegó a colocar la máquina | La pica |
+| `VehicleListenerTest`: `rpgvehicles.limit.*` | Leído en el código: daba -1 | PASS |
+| `menas` y `mena_dura`: menas de Items con la perforadora ligera | PASS | PASS |
+| Grúas, horquillas, volquetes, cabrestante, demolición y excavadora hidráulica | — | PASS |
+
+Las pruebas nuevas están en `auditoria.js`; `menas` y las demás piden Items con dos menas de prueba, de nivel 2 y 3. `ranura.js` recarga el plugin y baja a todos los
+pilotos: va sola.
+
+Queda como está: la ficha de una máquina cuyo ítem se destruyó no se borra nunca. Ocupa una fila y no se ve.
+
+Sin probar: el cliente (no cambia nada que se vea), el jar de venta con una licencia y el servidor main.
+
 ## 1.0.1 en la tienda (2026-12-29)
 
 | Jar | SHA-256 |
