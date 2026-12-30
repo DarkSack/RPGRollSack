@@ -987,6 +987,45 @@ Compilados de `eeb48859` en una copia limpia, sin `-Prpgroll.dev`. sha256: `3fa5
 
 La licencia de prueba quedó anulada. Fichas en español, inglés y portugués, y las 7 capturas, comprobadas en la web.
 
+## Fase 6C: pedidos (2026-12-29)
+
+Banco: `E:\Dev\scratchpad\utilities-qa-6c-20261229`: `utilities-qa-6c` y su copia `-b` (Paper 26.1.2). Pasos en `scripts/qa6c.js`, `qa6cb.js`,
+`cortes6c.js`, `cortesmaq6c.js`, `carga6c.js` y `mundos6c.sh`. La escena entera (`escena6c.js`) son doce máquinas, un procesador y diez cajones de
+materia prima.
+
+| Paso | Resultado |
+|---|---|
+| `criterio`: 64 procesadores avanzados desde mineral, 20 pasos | PASS: exacto, en 239 s |
+| 25 `docker kill` a mitad de un pedido: 10 de mesa y 15 con seis máquinas | PASS: 25 exactos |
+| `dos` y `tres`: al segundo le falta lo que el primero ya dio por suyo; tres pedidos con tres procesadores | PASS: exactos |
+| `cancelar`: a los 0, 0,3, 4, 9, 16 y 24 s | PASS: todo vuelve |
+| `romper`: una máquina con ocho piezas dentro, en supervivencia | PASS: se para, dice que se perdió una parte y con «Volver a pedir esto» acaba |
+| `mudar`: el procesador roto a medias y vuelto a poner | PASS: exacto, con las máquinas esperándole |
+| `paradas` y `lleno`: sin energía en el procesador o en una máquina, sin agua destilada, sin sitio | PASS: dice qué falta y dónde, y al arreglarlo sigue solo, también tras reiniciar |
+| `mina`: una trituradora que no para de recibir cobre | PASS: cede el turno, hace los 40 y vuelve al cobre |
+| `chunks`: sin nadie, la máquina sin cargar y luego todo | PASS: espera y acaba; exacto |
+| `lejanos`: materiales en un cofre sin cargar, a 12 chunks | PASS: exacto |
+| `personas` y `raros`: sin permiso no hay botón ni efecto; lingotes con nombre y espada encantada no cuentan | PASS |
+| `ordenes`: `/rpgu admin orders` y cancelar con `confirm` | PASS |
+| `sinstorage` y `sinmachines`: un arranque sin el plugin a mitad de un pedido | PASS: sin errores ni pérdidas. Sin Machines, al volver sigue; sin Storage, las máquinas se sueltan con lo que tenían y hay que vaciarlas o cancelar |
+| Actualizar el mundo de la 5D y el de la 6B | PASS: 4 104 y 2 146 dispositivos, idénticos |
+| Repetido de la 6B (`terminal`, `personas`, `dos`), la 6A (`red`), la 5D (`lejos`) y la fábrica de la 5A con su horno de varios bloques | PASS |
+| Ocho pedidos de 10 000 en una red con 64 trituradoras (tope +1 ms por tick) | PASS: 3,72 ms de media contra 3,81 las mismas 64 trabajando solas |
+| Calcular 60 procesadores cuánticos, fuera del hilo principal (tope 1 s) | PASS: 10 ms medido aparte; desde el menú no se distingue del tiempo de los clics, y el primero tras arrancar suma 0,2 s |
+| Cliente 26.3 | PENDIENTE |
+
+- Encontrado y arreglado: al recoger lo hecho sin dar más trabajo en la misma vuelta no se guardaba la cuenta del pedido, y un reinicio ahí lo dejaba
+  parado por «una parte perdida» que ya estaba hecha. Ahora todas las pruebas comprueban, en cada vuelta, que lo guardado es lo que hay.
+- Encontrado y arreglado: una máquina que recibe sin parar nunca cedía el turno, porque el pedido se cansaba al minuto. El minuto cuenta solo si no trabaja.
+- Encontrado y arreglado: un arranque sin Machines daba por perdidas las máquinas que trabajaban.
+- Sin probar: un cofre en terreno de GriefPrevention, que este banco no tiene. Los permisos son los mismos de la terminal, vistos en la 6B.
+
+### Trampas nuevas
+
+- `execute if loaded` da falso en el chunk vecino de uno forzado, que sigue activo: para descargar de verdad hay que alejarse tres.
+- Lo guardado va hasta `flush-seconds` por detrás; el banco lo tiene en 3 y los guiones esperan 4,5 s.
+- La carpeta de datos de una expansión se llama como su jar: al quitarla, filtrar por `.jar`.
+
 ## Fase 6B: discos y terminal (2026-12-29)
 
 Banco: `E:\Dev\scratchpad\utilities-qa-6b-20261228`: `utilities-qa-6b` (Paper 26.1.2), `-v` (copia del mundo de la 6A), `-5` (copia del de la 5D) y `-cliente`

@@ -2,7 +2,24 @@
 
 Última actualización: 2026-12-29.
 
-## Fase actual: 6B · Discos y terminal — probada en el banco y vista en el cliente
+## Fase actual: 6C · Pedidos — probada en el banco, falta el cliente
+
+Plan `docs/superpowers/plans/2026-12-29-utilities-fase6c-pedidos.md` (spec `2026-12-29-utilities-fase6c-pedidos-design.md`, aprobada por Sack).
+Sin publicar ni desplegar: con ella Storage está completo para la venta. Detalle en `QA.md`, «Fase 6C».
+
+| Criterio | Estado |
+|---|---|
+| 64 procesadores avanzados desde mineral, con un clic y sin plantillas | Hecho: banco `criterio`, 20 pasos, exacto |
+| Un corte en cualquier momento no pierde ni duplica | Hecho: 25 cortes, 25 exactos |
+| Cancelar devuelve lo no gastado y lo ya hecho | Hecho: banco `cancelar`, en seis momentos |
+| Las máquinas dan turno y vuelven a lo suyo | Hecho: banco `mina` |
+| Una máquina rota solo cuesta su parte, y se vuelve a pedir | Hecho: banco `romper` |
+| Quien no tiene permiso no puede pedir | Hecho: banco `personas` |
+| Actualizar no cambia nada | Hecho: desde los mundos de la 5D y la 6B |
+| Tiempos de los pedidos y del cálculo | Hecho: dentro de los topes |
+| Modelos y menús dibujados | Dibujados; falta verlos en el cliente |
+
+## Fase 6B · Discos y terminal — probada en el banco y vista en el cliente
 
 Plan `docs/superpowers/plans/2026-12-28-utilities-fase6b-discos-terminal.md` (spec `2026-12-28-utilities-fase6b-discos-terminal-design.md`, aprobada por Sack).
 Sin publicar ni desplegar: Storage sale a la venta con la 6C. Detalle en `QA.md`, «Fase 6B».
